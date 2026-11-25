@@ -15,7 +15,7 @@ sauf `flyer-create-account`, appelée sans session par `/flyercadeau` (`src/publ
 | `stand-create-account` | compte du stand · écran Associer un Fragment | admin |
 | `shopify-callback` | échange le code OAuth contre un jeton (affiché, à copier à la main), boutique fixe · redirection Shopify | publique (sans code : 400) |
 | `shopify-order-webhook` | webhook `orders/paid` : profil et Fragments · Shopify | signature HMAC obligatoire |
-| `shopify-client-webhook` | webhooks `customers/create` et `customers/update` : l'accord aux nouvelles suit Shopify (le plus récent gagne, `lib/accord.ts`), fiche créée pour un inscrit inconnu · Shopify | signature HMAC obligatoire |
+| `shopify-client-webhook` | webhooks `customers/create`, `customers/update` et `customers_email_marketing_consent/update` (le seul qui porte l'accord depuis l'API 2025-01) : l'accord aux nouvelles suit Shopify (le plus récent gagne, `lib/accord.ts`), fiche créée pour un inscrit inconnu · Shopify | signature HMAC obligatoire |
 | `missives-envoyer` | envoie les Missives programmées, un lot de 250 par réveil, par Resend (`lib/resend.ts`) ; lien de désabonnement signé (`lib/jeton.ts`) · `pg_cron` toutes les 5 min (`_reveiller_missives`, mig 541) | en-tête `X-Missives-Secret` = `MISSIVES_SECRET` |
 | `missives-essai` | « M'envoyer un essai » : la Missive enregistrée part tout de suite à l'admin connecté, objet « [Essai] … » · écran Écrire | admin (`lib/admin.ts`) |
 | `questionnaire` | « Dis-nous qui tu es » (/qui-es-tu) : lire, répondre, demander son lien par e-mail · page publique | lien signé, usage « questionnaire » (`lib/jeton.ts`) |

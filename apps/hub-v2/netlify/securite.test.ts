@@ -433,107 +433,144 @@ describe('flyer-create-account : publique, donc freinée', () => {
 
 describe('shopify-client-webhook : l’accord aux nouvelles venu de Shopify', () => {
   type Appel = { url: string; methode: string; corps: unknown }
+  type FicheSimulee = {
+    id: string
+    first_name: string
+    account_source: string
+    created_at: string
+    accord_nouvelles: boolean
+    accord_nouvelles_le: string | null
+  }
 
-  // `fiches` : ce que la base rend pour l'e-mail du client ; `parClient` : pour son identifiant Shopify.
-  function simuler(fiches: unknown[], parClient: unknown[] = []) {
+  const NEE_DE_SHOPIFY: FicheSimulee = {
+    id: 'shopify-42', first_name: 'Claire', account_source: 'shopify', created_at: '2026-10-23T10:00:02Z',
+    accord_nouvelles: false, accord_nouvelles_le: null,
+  }
+
+  // La base : ce qu'elle rend par e-mail et par client Shopify. Une écriture ignorée en doublon répond
+  // pareil qu'une écriture réussie : `apres` est la fiche qu'on relit ensuite, la nôtre ou celle d'un autre.
+  function simuler({ parEmail, parClient, apres }: { parEmail?: FicheSimulee; parClient?: FicheSimulee; apres?: FicheSimulee } = {}) {
     const appels: Appel[] = []
+    let ecrite = false
     vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
-      appels.push({ url, methode: init?.method ?? 'GET', corps: init?.body ? JSON.parse(String(init.body)) : null })
-      if (url.includes('/rest/v1/users?shopify_customer_id')) return Promise.resolve(Response.json(parClient))
-      if (url.includes('/rest/v1/users?email_address')) return Promise.resolve(Response.json(fiches))
+      const methode = init?.method ?? 'GET'
+      appels.push({ url, methode, corps: init?.body ? JSON.parse(String(init.body)) : null })
+      if (methode === 'POST') ecrite = true
+      const lue = (fiche?: FicheSimulee) => Promise.resolve(Response.json(fiche ? [fiche] : []))
+      if (methode === 'GET' && url.includes('/rest/v1/users?shopify_customer_id')) return lue(ecrite ? apres : parClient)
+      if (methode === 'GET' && url.includes('/rest/v1/users?email_address')) return lue(parEmail)
       return Promise.resolve(new Response(null, { status: 201 }))
     }))
     return appels
   }
 
-  function client(etat: string, le: string | null) {
+  // Les deux formats que Shopify envoie depuis l'API 2025-01 : le client ne porte plus son accord.
+  const client = JSON.stringify({ id: 42, email: 'Claire@Exemple.fr', first_name: 'Claire' })
+  function accord(etat: string, le: string | null) {
     return JSON.stringify({
-      id: 42,
-      email: 'Claire@Exemple.fr',
-      first_name: 'Claire',
-      created_at: '2025-03-01T10:00:00Z',
-      updated_at: '2026-10-20T10:00:00Z',
+      customer_id: 42,
+      email_address: 'Claire@Exemple.fr',
       email_marketing_consent: { state: etat, opt_in_level: 'single_opt_in', consent_updated_at: le },
     })
   }
 
-  function recevoir(corps: string, sujet: string, signature = signer(corps)) {
-    return post(corps, { 'x-shopify-hmac-sha256': signature, 'x-shopify-topic': sujet })
+  async function recevoir(corps: string, signature = signer(corps)) {
+    const handler = await charger('shopify-client-webhook')
+    return handler(post(corps, { 'x-shopify-hmac-sha256': signature }))
   }
+
+  const creation = (appels: Appel[]) => appels.find((a) => a.methode === 'POST')
+  const maj = (appels: Appel[]) => appels.find((a) => a.methode === 'PATCH')
 
   beforeEach(() => vi.stubEnv('SHOPIFY_WEBHOOK_SECRET', SECRET))
 
   test('sans signature : 401, rien n’est appelé', async () => {
-    const appels = simuler([])
+    const appels = simuler()
     const handler = await charger('shopify-client-webhook')
-    const r = await handler(post(client('subscribed', '2026-10-23T10:00:00Z'), { 'x-shopify-topic': 'customers/create' }))
+    const r = await handler(post(client))
     expect(r.status).toBe(401)
     expect(appels).toEqual([])
   })
 
   test('signature fausse : 401', async () => {
-    simuler([])
-    const handler = await charger('shopify-client-webhook')
-    const r = await handler(recevoir(client('subscribed', '2026-10-23T10:00:00Z'), 'customers/create', signer('autre')))
-    expect(r.status).toBe(401)
+    simuler()
+    expect((await recevoir(client, signer('autre'))).status).toBe(401)
   })
 
-  test('un inscrit à la newsletter du site, inconnu : sa fiche naît avec l’accord, porte « site »', async () => {
-    const appels = simuler([])
-    const handler = await charger('shopify-client-webhook')
-    const r = await handler(recevoir(client('subscribed', '2026-10-23T10:00:00Z'), 'customers/create'))
-    expect(r.status).toBe(200)
-    const creation = appels.find((a) => a.methode === 'POST')
+  test('un client inconnu : sa fiche naît, sans accord', async () => {
+    const appels = simuler({ apres: NEE_DE_SHOPIFY })
+    expect((await recevoir(client)).status).toBe(200)
     // Le stand et le flyer créent la même fiche au même moment : la première arrivée garde la place.
-    expect(creation?.url).toContain('on_conflict=id')
-    expect(creation?.corps).toMatchObject({
-      id: 'shopify-42',
-      email_address: 'claire@exemple.fr',
-      account_source: 'shopify',
-      accord_nouvelles: true,
-      accord_nouvelles_le: '2026-10-23T10:00:00Z',
-      accord_nouvelles_porte: 'site',
+    expect(creation(appels)?.url).toContain('on_conflict=id')
+    expect(creation(appels)?.corps).toMatchObject({
+      id: 'shopify-42', email_address: 'claire@exemple.fr', first_name: 'Claire', account_source: 'shopify',
+    })
+    expect(creation(appels)?.corps).not.toHaveProperty('accord_nouvelles')
+    expect(maj(appels)).toBeUndefined()
+  })
+
+  test('l’accord d’un inscrit à la newsletter du site : porte « site »', async () => {
+    const appels = simuler({ parClient: NEE_DE_SHOPIFY })
+    expect((await recevoir(accord('subscribed', '2026-10-23T10:00:00Z'))).status).toBe(200)
+    expect(maj(appels)?.url).toContain('id=eq.shopify-42')
+    expect(maj(appels)?.corps).toEqual({
+      accord_nouvelles: true, accord_nouvelles_le: '2026-10-23T10:00:00Z', accord_nouvelles_porte: 'site',
     })
   })
 
+  // La fiche est écrite puis relue : si la création est arrivée entre-temps, l'accord n'est pas perdu.
+  test('l’accord arrivé avant la création : la fiche naît, puis reçoit l’accord', async () => {
+    const appels = simuler({ apres: { ...NEE_DE_SHOPIFY, first_name: 'Client Shopify' } })
+    await recevoir(accord('subscribed', '2026-10-23T10:00:00Z'))
+    expect(creation(appels)?.corps).toMatchObject({ id: 'shopify-42', first_name: 'Client Shopify' })
+    expect(maj(appels)?.corps).toMatchObject({ accord_nouvelles: true, accord_nouvelles_porte: 'site' })
+  })
+
+  test('la création arrivée après l’accord donne son prénom à la fiche', async () => {
+    const appels = simuler({ parClient: { ...NEE_DE_SHOPIFY, first_name: 'Client Shopify' } })
+    await recevoir(client)
+    expect(maj(appels)?.corps).toEqual({ first_name: 'Claire' })
+  })
+
+  test('un message livré en retard reste une inscription du site', async () => {
+    const appels = simuler({ parClient: { ...NEE_DE_SHOPIFY, created_at: '2026-10-23T18:00:00Z' } })
+    await recevoir(accord('subscribed', '2026-10-23T10:00:00Z'))
+    expect(maj(appels)?.corps).toMatchObject({ accord_nouvelles_porte: 'site' })
+  })
+
+  test('une fiche plus ancienne que l’accord : porte « shopify », pas de Bienvenue', async () => {
+    const appels = simuler({ parClient: { ...NEE_DE_SHOPIFY, created_at: '2025-03-01T10:00:00Z' } })
+    await recevoir(accord('subscribed', '2026-10-23T10:00:00Z'))
+    expect(maj(appels)?.corps).toMatchObject({ accord_nouvelles_porte: 'shopify' })
+  })
+
   test('un désabonnement Shopify plus récent que l’accord de la fiche l’emporte', async () => {
-    const appels = simuler([{ id: 'u1', accord_nouvelles: true, accord_nouvelles_le: '2026-10-01T10:00:00Z' }])
-    const handler = await charger('shopify-client-webhook')
-    await handler(recevoir(client('unsubscribed', '2026-10-23T10:00:00Z'), 'customers/update'))
-    const maj = appels.find((a) => a.methode === 'PATCH')
-    expect(maj?.url).toContain('id=eq.u1')
-    expect(maj?.corps).toEqual({
-      accord_nouvelles: false,
-      accord_nouvelles_le: '2026-10-23T10:00:00Z',
-      accord_nouvelles_porte: 'shopify',
+    const appels = simuler({
+      parEmail: { ...NEE_DE_SHOPIFY, id: 'u1', account_source: 'app', accord_nouvelles: true, accord_nouvelles_le: '2026-10-01T10:00:00Z' },
+    })
+    await recevoir(accord('unsubscribed', '2026-10-23T10:00:00Z'))
+    expect(maj(appels)?.url).toContain('id=eq.u1')
+    expect(maj(appels)?.corps).toEqual({
+      accord_nouvelles: false, accord_nouvelles_le: '2026-10-23T10:00:00Z', accord_nouvelles_porte: 'shopify',
     })
   })
 
   test('une fiche à l’e-mail en casse mixte se retrouve par son client Shopify : pas de seconde fiche', async () => {
-    const appels = simuler([], [{ id: 'u1', accord_nouvelles: false, accord_nouvelles_le: null }])
-    const handler = await charger('shopify-client-webhook')
-    await handler(recevoir(client('subscribed', '2026-10-23T10:00:00Z'), 'customers/update'))
-    expect(appels.some((a) => a.methode === 'POST')).toBe(false)
-    expect(appels.find((a) => a.methode === 'PATCH')?.url).toContain('id=eq.u1')
-  })
-
-  test('un abonné Shopify sans date de consentement est repris, daté de sa dernière mise à jour', async () => {
-    const appels = simuler([{ id: 'u1', accord_nouvelles: false, accord_nouvelles_le: null }])
-    const handler = await charger('shopify-client-webhook')
-    await handler(recevoir(client('subscribed', null), 'customers/update'))
-    expect(appels.find((a) => a.methode === 'PATCH')?.corps).toEqual({
-      accord_nouvelles: true,
-      accord_nouvelles_le: '2026-10-20T10:00:00Z',
-      accord_nouvelles_porte: 'shopify',
-    })
+    const appels = simuler({ parClient: { ...NEE_DE_SHOPIFY, id: 'u1' } })
+    await recevoir(accord('subscribed', '2026-10-23T10:00:00Z'))
+    expect(creation(appels)).toBeUndefined()
+    expect(maj(appels)?.url).toContain('id=eq.u1')
   })
 
   test('un choix Shopify plus ancien que celui de la fiche ne change rien', async () => {
-    const appels = simuler([{ id: 'u1', accord_nouvelles: false, accord_nouvelles_le: '2026-10-23T10:00:00Z' }])
-    const handler = await charger('shopify-client-webhook')
-    const r = await handler(recevoir(client('subscribed', '2026-10-01T10:00:00Z'), 'customers/update'))
-    expect(r.status).toBe(200)
+    const appels = simuler({ parClient: { ...NEE_DE_SHOPIFY, accord_nouvelles_le: '2026-10-23T10:00:00Z' } })
+    expect((await recevoir(accord('subscribed', '2026-10-01T10:00:00Z'))).status).toBe(200)
     expect(appels.some((a) => a.methode !== 'GET')).toBe(false)
+  })
+
+  test('la fiche introuvable après son écriture : 500, Shopify renverra le message', async () => {
+    simuler()
+    expect((await recevoir(accord('subscribed', '2026-10-23T10:00:00Z'))).status).toBe(500)
   })
 })
 
