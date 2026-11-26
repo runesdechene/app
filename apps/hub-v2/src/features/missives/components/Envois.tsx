@@ -1,6 +1,7 @@
 /**
  * QUOI     — « Envois » : une ligne par Missive, la plus récente en tête — son objet, sa liste, son état, et
  *            ce qu'il en est advenu (envoyés, échecs, ouverts, clics). Au style du tableau de Comptes.
+ *            Un envoi qui attend son départ ou qui est en cours se voit, et la page se relit seule.
  * POURQUOI — un brouillon ou une Missive programmée se rouvre dans « Écrire » ; une Missive partie ne
  *            change plus.
  */
@@ -23,9 +24,31 @@ function moment(iso: string): string {
   return `le ${jour.format(date)}, ${h} h${m === '00' ? '' : ` ${m}`}`
 }
 
-function etat(e: Envoi): string {
+/** L'envoi passe toutes les cinq minutes : à l'heure dite, une Missive attend encore son passage. */
+function Etat({ e, luA }: { e: Envoi; luA: number }) {
+  if (e.statut === 'en_cours') {
+    const faits = e.envoyes + e.echecs
+    return (
+      <span className={styles.enMouvement}>
+        <span className={styles.pouls} aria-hidden="true" />
+        {`En cours · ${nombre.format(faits)} / ${nombre.format(e.total)}`}
+        <progress className={styles.progres} value={faits} max={e.total} aria-label="Avancement de l’envoi" />
+      </span>
+    )
+  }
+  if (e.statut === 'programmee' && new Date(e.date).getTime() <= luA) {
+    return (
+      <span className={styles.enMouvement}>
+        <span className={styles.pouls} aria-hidden="true" />
+        Départ dans moins de 5 min
+      </span>
+    )
+  }
+  return texteDeLEtat(e)
+}
+
+function texteDeLEtat(e: Envoi): string {
   if (e.statut === 'programmee') return `Programmée pour ${moment(e.date)}`
-  if (e.statut === 'en_cours') return 'En route'
   if (e.statut === 'envoyee') return `Partie ${moment(e.date)}`
   return `Brouillon du ${jour.format(new Date(e.date))}`
 }
@@ -36,7 +59,13 @@ function part(n: number, sur: number): string {
 }
 
 export function Envois() {
-  const { data, error } = useQuery({ queryKey: ['missives-envois'], queryFn: lireEnvois })
+  // « Maintenant » est l’heure de la dernière lecture : la page se relit seule tant qu’un envoi attend.
+  const { data, error, dataUpdatedAt } = useQuery({
+    queryKey: ['missives-envois'],
+    queryFn: lireEnvois,
+    // Tant qu'une Missive attend ou part, la page se relit seule.
+    refetchInterval: (q) => (q.state.data?.some((e) => e.statut === 'programmee' || e.statut === 'en_cours') ? 15_000 : false),
+  })
 
   return (
     <div className={styles.ecran}>
@@ -52,6 +81,7 @@ export function Envois() {
                 <th scope="col">Liste</th>
                 <th scope="col">État</th>
                 <th scope="col">Envoyés</th>
+                <th scope="col">Rebonds</th>
                 <th scope="col">Échecs</th>
                 <th scope="col">Ouverts</th>
                 <th scope="col">Clics</th>
@@ -68,8 +98,9 @@ export function Envois() {
                     )}
                   </th>
                   <td>{e.liste ? LISTES[e.liste].nom : '—'}</td>
-                  <td>{etat(e)}</td>
+                  <td><Etat e={e} luA={dataUpdatedAt} /></td>
                   <td>{nombre.format(e.envoyes)}</td>
+                  <td>{part(e.rebonds, e.envoyes)}</td>
                   <td>{nombre.format(e.echecs)}</td>
                   <td>{part(e.ouverts, e.envoyes)}</td>
                   <td>{part(e.clics, e.envoyes)}</td>

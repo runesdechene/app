@@ -13,7 +13,11 @@ export type Envoi = {
   statut: Statut
   /** Partie, programmée ou écrite, selon l'état. */
   date: string
+  /** Les destinataires préparés au départ ; 0 tant que la Missive n’est pas partie. */
+  total: number
   envoyes: number
+  /** Compris dans les envoyés : l’adresse ne reçoit pas. */
+  rebonds: number
   echecs: number
   ouverts: number
   clics: number

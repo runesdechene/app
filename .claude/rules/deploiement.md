@@ -248,3 +248,15 @@ L'appli (site plus ancien) l'avait à `false`.
 **How to apply :** à la création d'un site, `netlify api updateSite --data
 '{"site_id":"<ID>","body":{"built_with_badge_enabled":false}}'`, puis vérifier :
 `curl -s https://<domaine>/ | grep -c 'netlify/scripts/hud'` doit répondre 0.
+
+## L'envoi des Missives ne se prouve pas avec « M'envoyer un essai »
+
+**Le piège** (26/11/2026, premier vrai envoi) : l'essai part avec la session de l'admin. Le vrai envoi passe
+par pg_cron → `missives-envoyer`, gardé par un secret partagé (Vault `missives_secret` = Netlify
+`MISSIVES_SECRET`, contexte production). Les deux ne s'accordaient pas : 401 à chaque réveil, rien ne partait,
+et le Hub affichait « Programmée ». Netlify masque sa valeur : on ne peut pas comparer, seulement essayer.
+
+**How to apply :** regarder les réveils (`net._http_response`, code et corps). Pour éprouver le passage sans
+rien envoyer : vérifier qu'aucune Missive n'est `programmee`/`en_cours` et qu'aucune suite n'est due, puis
+`net.http_post` vers `missives_envoi_url` avec le secret lu dans Vault, comme `_reveiller_missives` →
+`200 {"envoyes":0}`. Changer le secret : le poser aux deux endroits, puis redéployer le Hub.

@@ -52,14 +52,19 @@ export function useMissive(id: number | null) {
     chargement: lue.isPending && id !== null,
     erreurDeLecture: lue.error,
     changer: setEcrit,
-    // Un e-mail de suite n'a pas de moment « Programmer » : il s'enregistre déjà tel qu'il partira.
+    // Un e-mail de suite n'a pas de moment « Programmer », et une Missive programmée attend son départ : les deux
+    // s'enregistrent tels qu'ils partiront. Sans cela, enregistrer effaçait la version prête (26/11/2026).
     enregistrer: useMutation({
       mutationFn: async ({ b, titres }: { b: Brouillon; titres: Photographier }) =>
-        enregistrer(b, b.etape === null ? null : await lettreQuiPart(b, titres)),
+        enregistrer(b, b.etape === null && !b.programmee ? null : await lettreQuiPart(b, titres)),
     }),
     programmer: useMutation({
       mutationFn: async ({ b, quand, titres }: { b: Brouillon; quand: string | null; titres: Photographier }) => {
-        await programmerMissive(await enregistrer(b, await lettreQuiPart(b, titres)), quand)
+        const id = await enregistrer(b, await lettreQuiPart(b, titres))
+        await programmerMissive(id, quand)
+        // Rouverte, elle se sait programmée ; et « Les envois » la montre aussitôt dans son nouvel état.
+        client.setQueryData(['missive', id], { ...b, id, programmee: true })
+        await client.invalidateQueries({ queryKey: ['missives-envois'] })
       },
     }),
     essai: useMutation({

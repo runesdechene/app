@@ -142,15 +142,18 @@ export function Ecrire({ id = null }: { id?: number | null }) {
         </Bouton>
       ) : (
       <Bouton
-        disabled={!pret || enCours}
+        disabled={!pret || enCours || missive.programmer.isSuccess}
         onClick={() => {
           missive.programmer.mutate(
             { b, quand: quand === 'maintenant' ? null : new Date(heure).toISOString(), titres },
-            { onSuccess: () => { setMessage(quand === 'maintenant' ? 'Elle part dans les cinq minutes.' : 'Programmée.') } },
+            // « Les envois » montre la suite ; quitter l'écran empêche aussi de recliquer.
+            { onSuccess: () => { void navigate('/missives/envois') } },
           )
         }}
       >
-        {`Programmer pour ${nombre.format(personnes)} personne${personnes > 1 ? 's' : ''}`}
+        {missive.programmer.isPending || missive.programmer.isSuccess
+          ? 'Programmation…'
+          : `${quand === 'maintenant' ? 'Envoyer à' : 'Programmer pour'} ${nombre.format(personnes)} personne${personnes > 1 ? 's' : ''}`}
       </Bouton>
       )}
     </div>

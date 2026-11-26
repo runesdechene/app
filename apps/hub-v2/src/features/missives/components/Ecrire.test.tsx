@@ -104,17 +104,17 @@ test('des couleurs illisibles empêchent de programmer et le disent', async () =
   fireEvent.change(screen.getByLabelText('Fond'), { target: { value: '#f5ead6' } })
   fireEvent.change(screen.getByLabelText('Titres'), { target: { value: '#f0e0c0' } })
   expect(screen.getByText(/Le texte deviendrait difficile à lire/)).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /Programmer pour/ })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /Envoyer à/ })).toBeDisabled()
 })
 
-test('« Programmer » annonce combien de personnes la recevront', async () => {
+test('le bouton d’envoi annonce combien de personnes la recevront', async () => {
   monter()
   await userEvent.click(await screen.findByRole('radio', { name: /Porteurs/ }))
   // Sans objet, rien ne part.
-  expect(screen.getByRole('button', { name: /^Programmer pour 1\s041 personnes$/ })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /^Envoyer à 1\s041 personnes$/ })).toBeDisabled()
   await userEvent.type(screen.getByLabelText('L’objet'), 'Le drop de novembre')
   // Les indications « {…} » du modèle et ses photos d'exemple ne partent jamais.
-  expect(screen.getByRole('button', { name: /^Programmer pour 1\s041 personnes$/ })).toBeDisabled()
+  expect(screen.getByRole('button', { name: /^Envoyer à 1\s041 personnes$/ })).toBeDisabled()
   expect(screen.getByText(/Reste à remplacer : .*\{ville\}/)).toBeInTheDocument()
 })
 
@@ -194,3 +194,26 @@ test('un e-mail de suite sans objet ne s’enregistre pas : il pourrait partir v
   expect(await screen.findByText('JOUR TROIS')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeDisabled()
 })
+
+test('réenregistrer une Missive programmée refait la version qui part', async () => {
+  const { EXEMPLES } = await import('@runes/missives')
+  mockLire.mockResolvedValue({
+    data: { id: 5, modele: 'missive', contenu: EXEMPLES.missive, couleurs: { fond: '#3f3024', titres: '#c49a5a', rupture: '#a94842' }, objet: 'Cinq', apercu: '', liste: 'porteurs', statut: 'programmee' },
+    error: null,
+  })
+  mockRpc.mockImplementation((nom: string) =>
+    Promise.resolve({ data: nom === 'hub_listes' ? LISTES : nom === 'hub_enregistrer_missive' ? 5 : null, error: null }),
+  )
+  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(new Blob(['photo'])))))
+  const router = createMemoryRouter([{ path: '/missives/ecrire/:id', Component: EcrireMissive }], { initialEntries: ['/missives/ecrire/5'] })
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer le brouillon' }))
+  await waitFor(() => {
+    expect(enregistree()?.contenu_envoi?.titresEnImages?.titre?.src).toBe('https://stockage.test/titre.png')
+  })
+})
+

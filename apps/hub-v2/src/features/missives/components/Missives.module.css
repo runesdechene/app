@@ -116,3 +116,41 @@
 .defile .tableau {
   min-width: 640px;
 }
+
+/* Un envoi qui attend son départ ou qui part : un point qui bat, et sa barre. */
+.enMouvement {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-accent);
+  font-weight: var(--weight-semi);
+}
+
+.pouls {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+  animation: pouls 1.4s ease-in-out infinite;
+}
+
+.progres {
+  width: 120px;
+  height: 6px;
+  accent-color: var(--color-accent);
+}
+
+@keyframes pouls {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pouls {
+    animation: none;
+  }
+}
