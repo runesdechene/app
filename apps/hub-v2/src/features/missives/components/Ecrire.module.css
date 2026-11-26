@@ -276,3 +276,33 @@
     max-height: none;
   }
 }
+
+/* L'essai : l'adresse, le bouton, et ce qui arrivera. */
+.essai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  animation: essai-parait 0.18s ease-out;
+}
+
+.essai > :first-child {
+  width: min(340px, 100%);
+}
+
+.essai > :last-child {
+  flex-basis: 100%;
+}
+
+@keyframes essai-parait {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .essai {
+    animation: none;
+  }
+}

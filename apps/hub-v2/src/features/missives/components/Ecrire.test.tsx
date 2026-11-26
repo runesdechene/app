@@ -24,7 +24,7 @@ vi.mock('@/shared/supabase/client', () => ({
       }),
     },
     from: () => ({ select: () => ({ eq: () => ({ single: mockLire }) }) }),
-    auth: { getSession: () => Promise.resolve({ data: { session: { access_token: 'jwt' } } }) },
+    auth: { getSession: () => Promise.resolve({ data: { session: { access_token: 'jwt', user: { email: '' } } } }) },
   },
 }))
 
@@ -78,7 +78,9 @@ test('écrire dans le titre change la Missive qui part en essai', async () => {
   // jsdom ne calcule pas innerText : on le pose, comme le ferait la frappe.
   titre.innerText = 'LA NEIGE EST LÀ'
   fireEvent.blur(titre)
-  await userEvent.click(screen.getByRole('button', { name: 'M’envoyer un essai' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Envoyer un essai' }))
+  await userEvent.type(await screen.findByLabelText('L’adresse qui reçoit l’essai'), 'ami@gmail.com')
+  await userEvent.click(screen.getByRole('button', { name: 'Envoyer l’essai' }))
   await waitFor(() => {
     expect(f).toHaveBeenCalledWith('/.netlify/functions/missives-essai', expect.objectContaining({ method: 'POST' }))
   })

@@ -13,7 +13,7 @@ import { useNavigate, useParams } from 'react-router'
 import { verifierFichier } from '@/shared/lib/envoi'
 import { Bouton } from '@/shared/ui/Bouton'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
-import { deposerPhoto } from '../api/missives'
+import { deposerPhoto, monAdresse } from '../api/missives'
 import { photographierTitres } from '../lib/titres'
 import { useListes } from '../hooks/useListes'
 import { useMissive } from '../hooks/useMissive'
@@ -48,6 +48,8 @@ export function Ecrire({ id = null }: { id?: number | null }) {
   const [quand, setQuand] = useState<'maintenant' | 'plus-tard'>('maintenant')
   const [heure, setHeure] = useState('')
   const [message, setMessage] = useState<string | null>(null)
+  // null : le champ de l'essai est fermé.
+  const [essaiA, setEssaiA] = useState<string | null>(null)
   const choixDePhoto = useRef<HTMLInputElement>(null)
   const lettreAffichee = useRef<HTMLDivElement>(null)
   const zoneDePhoto = useRef<string | null>(null)
@@ -110,6 +112,18 @@ export function Ecrire({ id = null }: { id?: number | null }) {
     }
   }
 
+  const adresseValable = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(essaiA?.trim() ?? '')
+
+  async function ouvrirLEssai() {
+    setEssaiA(essaiA === null ? await monAdresse() : null)
+  }
+
+  function envoyerLEssai() {
+    const adresse = essaiA?.trim() ?? ''
+    if (!b || !adresseValable || enCours) return
+    missive.essai.mutate({ b, titres, adresse }, { onSuccess: () => { setMessage(`L’essai est parti vers ${adresse}.`) } })
+  }
+
   const boutons = (
     <div className={styles.boutons}>
       <Bouton
@@ -124,11 +138,9 @@ export function Ecrire({ id = null }: { id?: number | null }) {
       <Bouton
         sorte="secondaire"
         disabled={enCours}
-        onClick={() => {
-          missive.essai.mutate({ b, titres }, { onSuccess: () => { setMessage('L’essai est parti vers ta boîte.') } })
-        }}
+        onClick={() => { void ouvrirLEssai() }}
       >
-        M’envoyer un essai
+        Envoyer un essai
       </Bouton>
       {etape !== null ? (
         <Bouton
@@ -167,6 +179,16 @@ export function Ecrire({ id = null }: { id?: number | null }) {
         phrase="Tu écris directement dans l’e-mail : touche un titre, un texte ou une photo pour le changer."
         aDroite={boutons}
       />
+      {essaiA !== null && (
+        <form className={styles.essai} onSubmit={(e) => { e.preventDefault(); envoyerLEssai() }}>
+          <label className={styles.champ}>
+            <span className={styles.rubrique}>L’adresse qui reçoit l’essai</span>
+            <input type="email" autoFocus value={essaiA} onChange={(e) => { setEssaiA(e.target.value) }} />
+          </label>
+          <Bouton disabled={!adresseValable || enCours} onClick={envoyerLEssai}>Envoyer l’essai</Bouton>
+          <p className={styles.aide}>Il arrive comme la vraie lettre, sans « [Essai] » dans l’objet.</p>
+        </form>
+      )}
       {(restes.length > 0 || message || erreur || prepare) && (
         <div className={styles.etat}>
           {prepare && <p className={styles.aide} role="status">La lettre se prépare : photos et titres, quelques secondes…</p>}

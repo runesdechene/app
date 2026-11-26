@@ -599,7 +599,7 @@ async function chargerEssai(): Promise<Fonction> {
   return ((await import('./missives/missives-essai.ts')) as { default: Fonction }).default
 }
 
-describe('missives-essai : la Missive part tout de suite, à l’admin seulement', () => {
+describe('missives-essai : la Missive part tout de suite, à une adresse choisie par l’admin', () => {
   test('sans jeton : 401 ; un joueur : 403 ; un admin sans Missive désignée : 400', async () => {
     const appels = simulerReseau('admin')
     expect((await (await chargerEssai())(post('{}'))).status).toBe(401)
@@ -610,7 +610,10 @@ describe('missives-essai : la Missive part tout de suite, à l’admin seulement
     expect((await (await chargerEssai())(post('{}', { Authorization: 'Bearer jwt' }))).status).toBe(400)
   })
 
-  test('l’admin la reçoit à son adresse, objet préfixé « [Essai] »', async () => {
+  test.each([
+    ['sans adresse, l’admin la reçoit à la sienne', '{"id":7}', 'uriel@exemple.fr'],
+    ['à une adresse choisie, elle part là, sans « [Essai] »', '{"id":7,"adresse":" Ami@Gmail.com "}', 'ami@gmail.com'],
+  ])('%s', async (_, demande, attendu) => {
     vi.stubEnv('RESEND_API_KEY', 're_cle')
     vi.stubEnv('MISSIVES_JETON_SECRET', 'cle-des-jetons')
     const { EXEMPLES } = await import('@runes/missives')
@@ -621,6 +624,7 @@ describe('missives-essai : la Missive part tout de suite, à l’admin seulement
       if (url.includes('/rest/v1/users?select=email_address')) {
         return Promise.resolve(Response.json([{ email_address: 'uriel@exemple.fr', first_name: 'Uriel' }]))
       }
+      if (url.includes('/rest/v1/users?select=id,first_name')) return Promise.resolve(Response.json([]))
       if (url.includes('/rest/v1/missives?')) {
         return Promise.resolve(Response.json([{
           id: 7, modele: 'carnet', objet: 'Sur la route', apercu: 'Le camion repart',
@@ -634,9 +638,16 @@ describe('missives-essai : la Missive part tout de suite, à l’admin seulement
       return Promise.resolve(new Response('{}', { status: 500 }))
     }))
     const handler = await chargerEssai()
-    const r = await handler(post('{"id":7}', { Authorization: 'Bearer jwt' }))
+    const r = await handler(post(demande, { Authorization: 'Bearer jwt' }))
     expect(r.status).toBe(200)
-    expect(envois).toEqual([expect.objectContaining({ to: ['uriel@exemple.fr'], subject: '[Essai] Sur la route' })])
+    expect(envois).toEqual([expect.objectContaining({ to: [attendu], subject: 'Sur la route' })])
+  })
+
+  test('deux adresses d’un coup : 400', async () => {
+    vi.stubEnv('RESEND_API_KEY', 're_cle')
+    simulerReseau('admin')
+    const r = await (await chargerEssai())(post('{"id":7,"adresse":"a@x.fr,b@y.fr"}', { Authorization: 'Bearer jwt' }))
+    expect(r.status).toBe(400)
   })
 })
 

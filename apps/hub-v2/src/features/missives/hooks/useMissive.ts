@@ -68,8 +68,8 @@ export function useMissive(id: number | null) {
       },
     }),
     essai: useMutation({
-      mutationFn: async ({ b, titres }: { b: Brouillon; titres: Photographier }) => {
-        await envoyerEssai(await enregistrer(b, await lettreQuiPart(b, titres)))
+      mutationFn: async ({ b, titres, adresse }: { b: Brouillon; titres: Photographier; adresse: string }) => {
+        await envoyerEssai(await enregistrer(b, await lettreQuiPart(b, titres)), adresse)
       },
     }),
   }

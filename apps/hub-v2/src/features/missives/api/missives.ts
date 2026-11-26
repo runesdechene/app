@@ -60,6 +60,12 @@ export async function cuirePhoto(url: string, degres: number, couleur: string): 
   return deposerPhoto(await pencher(await r.blob(), degres, couleur))
 }
 
-export async function envoyerEssai(id: number): Promise<void> {
-  await lireReponse(await appelerFonction('missives-essai', { methode: 'POST', corps: { id } }))
+export async function envoyerEssai(id: number, adresse: string): Promise<void> {
+  await lireReponse(await appelerFonction('missives-essai', { methode: 'POST', corps: { id, adresse } }))
+}
+
+/** L'adresse du compte connecté : celle que l'essai propose d'abord. */
+export async function monAdresse(): Promise<string> {
+  const { data } = await supabase.auth.getSession()
+  return data.session?.user.email ?? ''
 }

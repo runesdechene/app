@@ -24,7 +24,8 @@ export function Fragment({ contenu, couleurs, apercu, destinataire, edition }: P
 }
 
 function Histoire({ histoire }: { histoire: ContenuFragment['histoire'] }) {
-  const { couleurs: c } = useEncre();
+  const { couleurs: c, edition } = useEncre();
+  if (!edition && !histoire.texte.trim()) return null;
   return (
     <Section style={{ padding: '14px 48px 0' }}>
       <Link href={histoire.lien} data-zone="histoire.lien" style={{ ...styleRubrique(c.titres, 14), textDecoration: 'underline' }}>

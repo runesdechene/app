@@ -33,6 +33,9 @@ export function TitreRupture({ nom, valeur, taille }: { nom: string; valeur: str
 
 /** Pas de bouton : les mots de l'appel, en grand, soulignés d'un trait épais. */
 export function Appel({ nom, appel, couleur }: { nom: string; appel: AppelContenu; couleur: string }) {
+  const { edition } = useEncre();
+  // Un texte effacé retire son lien : sinon il partait, invisible (26/11/2026).
+  if (!edition && !appel.texte.trim()) return null;
   return (
     <Text style={{ margin: '16px 0 0' }}>
       <Link

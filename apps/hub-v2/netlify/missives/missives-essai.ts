@@ -1,6 +1,7 @@
 // Source : `pnpm build` l'empaquette en un seul fichier dans netlify/functions (build:fonctions, voir le README).
-// « M'envoyer un essai » dans l'écran Écrire du Hub : la Missive enregistrée part tout de suite, à l'adresse
-// de l'admin connecté seulement, objet préfixé « [Essai] ». Rien n'est noté dans missive_envois.
+// « Envoyer un essai » dans l'écran Écrire du Hub (admin seulement) : la Missive enregistrée part tout de suite
+// à UNE adresse choisie (la sienne par défaut), telle que la vraie : sans « [Essai] » dans l'objet, pour voir
+// où une boîte la range (Uriel, 26/11/2026). Rien n'est noté dans missive_envois.
 
 import { exigerAdmin } from '../functions/lib/admin'
 import { message, type Missive } from '../functions/lib/missive'
@@ -14,6 +15,25 @@ function json(data: unknown, status = 200) {
     status,
     headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
   })
+}
+
+// Les mêmes faux prénoms que missives_prendre_lot : la lettre dit alors « Explorateur ».
+const FAUX_PRENOMS = ['Un Voyageur', 'Client Shopify', 'Pionnier']
+
+/**
+ * La personne qui reçoit l'essai. Son lien de désabonnement doit être le SIEN : signé à l'admin, il désabonnerait
+ * l'admin au clic d'un testeur. Une adresse inconnue du Hub reçoit un lien qui ne désabonne personne.
+ */
+async function destinataire(adresse: string) {
+  const [fiche] = await lire<{ id: string; first_name: string | null }>(
+    `users?select=id,first_name&email_address=eq.${encodeURIComponent(adresse)}&limit=1`,
+  )
+  const prenom = fiche?.first_name?.trim()
+  return {
+    user_id: fiche?.id ?? 'essai',
+    email: adresse,
+    prenom: prenom && !FAUX_PRENOMS.includes(prenom) ? prenom : null,
+  }
 }
 
 async function lire<T>(chemin: string): Promise<T[]> {
@@ -38,8 +58,13 @@ export default async function handler(request: Request) {
   const auth = await exigerAdmin(request)
   if ('error' in auth) return json({ error: auth.error }, auth.status)
 
-  const corps = (await request.json().catch(() => ({}))) as { id?: unknown }
+  const corps = (await request.json().catch(() => ({}))) as { id?: unknown; adresse?: unknown }
   if (typeof corps.id !== 'number') return json({ error: 'Quelle Missive ?' }, 400)
+  const adresse = typeof corps.adresse === 'string' ? corps.adresse.trim().toLowerCase() : ''
+  // Une seule adresse : ni virgule, ni point-virgule, ni chevrons.
+  if (adresse && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(adresse)) {
+    return json({ error: 'Cette adresse n’est pas valable.' }, 400)
+  }
   const cle = process.env.RESEND_API_KEY
   if (!cle) return json({ error: 'RESEND_API_KEY manquante dans Netlify' }, 500)
 
@@ -54,10 +79,10 @@ export default async function handler(request: Request) {
     const missive = lue && ({ ...lue, contenu: lue.contenu_envoi ?? lue.contenu } as Missive)
     if (!moi || !missive) return json({ error: 'Missive ou compte introuvable' }, 404)
 
+    const aMoi = !adresse || adresse === moi.email_address.toLowerCase()
     const essai = await message(
       missive,
-      { user_id: auth.userId, email: moi.email_address, prenom: moi.first_name },
-      `[Essai] ${missive.objet}`,
+      aMoi ? { user_id: auth.userId, email: moi.email_address, prenom: moi.first_name } : await destinataire(adresse),
     )
     const [resultat] = await envoyerLot([{ message: essai, cle: `essai-${String(missive.id)}-${String(Date.now())}` }], cle)
     // Le texte de Resend peut citer l'adresse : il ne quitte pas la fonction.

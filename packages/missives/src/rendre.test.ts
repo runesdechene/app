@@ -115,3 +115,17 @@ describe('ce qu’on écrit arrive tel quel', () => {
     expect(texte).toContain('Un.\nDeux.\n\nTrois.');
   });
 });
+
+describe('un lien dont on efface le texte', () => {
+  it('ne part pas, même invisible', async () => {
+    const contenu = {
+      ...EXEMPLES.fragment,
+      histoire: { texte: '', lien: 'https://exemple.fr/histoire' },
+      appel: { texte: ' ', lien: 'https://exemple.fr/appel' },
+    };
+    const { html, texte } = await rendre(envoi({ modele: 'fragment', contenu }), destinataire);
+    expect(html + texte).not.toContain('exemple.fr/histoire');
+    expect(html + texte).not.toContain('exemple.fr/appel');
+  });
+});
+

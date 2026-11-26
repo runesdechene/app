@@ -27,7 +27,7 @@ export function Missive({ contenu, couleurs, apercu, destinataire, edition }: Pr
 }
 
 function Nouvelles({ rubrique, nouvelles }: { rubrique: string; nouvelles: NouvelleContenu[] }) {
-  const { couleurs: c } = useEncre();
+  const { couleurs: c, edition } = useEncre();
   return (
     <Section style={{ padding: '44px 48px 0' }}>
       <Text style={{ ...styleRubrique(c.rubriques), marginBottom: '8px' }}>
@@ -51,13 +51,15 @@ function Nouvelles({ rubrique, nouvelles }: { rubrique: string; nouvelles: Nouve
             <Text style={{ fontFamily: ALEGREYA, fontSize: '17px', lineHeight: '27px', color: c.texte, margin: '0 0 6px' }}>
               <Zone nom={`nouvelles.${i}.texte`} valeur={nouvelle.texte} />
             </Text>
-            <Link
-              href={nouvelle.appel.lien}
-              data-zone={`nouvelles.${i}.appel.lien`}
-              style={{ ...styleRubrique(c.titres), textDecoration: 'underline' }}
-            >
-              <Zone nom={`nouvelles.${i}.appel.texte`} valeur={nouvelle.appel.texte} />
-            </Link>
+            {(edition || nouvelle.appel.texte.trim()) && (
+              <Link
+                href={nouvelle.appel.lien}
+                data-zone={`nouvelles.${i}.appel.lien`}
+                style={{ ...styleRubrique(c.titres), textDecoration: 'underline' }}
+              >
+                <Zone nom={`nouvelles.${i}.appel.texte`} valeur={nouvelle.appel.texte} />
+              </Link>
+            )}
           </Column>
         </Row>
       ))}
