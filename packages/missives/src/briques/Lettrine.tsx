@@ -1,11 +1,13 @@
 // L'ouverture : sa première lettre dans un carré de la couleur de rupture, puis le corps de la lettre.
 
 import { Column, Row, Section, Text } from '@react-email/components';
-import { ALEGREYA, BEBAS, Paragraphes, styleCorps, useEncre, Zone } from './encre';
+import { ALEGREYA, BEBAS, Paragraphes, personnaliser, styleCorps, useEncre, Zone } from './encre';
 
 export function Lettrine({ ouverture, corps }: { ouverture: string; corps: string }) {
-  const { couleurs: c } = useEncre();
-  const premiere = ouverture.slice(0, 1);
+  const { couleurs: c, destinataire } = useEncre();
+  // Le prénom se pose AVANT de détacher la première lettre : sinon « {prénom} » est coupé après son accolade.
+  const texte = personnaliser(ouverture, destinataire);
+  const premiere = texte.slice(0, 1);
   return (
     <Section style={{ padding: '40px 48px 0' }}>
       <Row>
@@ -20,7 +22,7 @@ export function Lettrine({ ouverture, corps }: { ouverture: string; corps: strin
         </Column>
         <Column style={{ paddingLeft: '18px', verticalAlign: 'top' }}>
           <Text style={{ fontFamily: ALEGREYA, fontWeight: 500, fontSize: '20px', lineHeight: '32px', color: c.texte, margin: 0 }}>
-            <Zone nom="ouverture" valeur={ouverture.slice(1)} avant={premiere} />
+            <Zone nom="ouverture" valeur={texte.slice(1)} avant={premiere} />
           </Text>
         </Column>
       </Row>

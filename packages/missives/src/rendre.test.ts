@@ -99,3 +99,19 @@ describe('le lien {questionnaire}', () => {
     expect(html).toContain('https://hub.runesdechene.com/qui-es-tu?epoque=celtes');
   });
 });
+
+describe('ce qu’on écrit arrive tel quel', () => {
+  const lettre = (champs: object) => envoi({ modele: 'fragment', contenu: { ...EXEMPLES.fragment, ...champs } });
+
+  it('remplace le prénom même quand il ouvre la lettre, sous la lettrine', async () => {
+    const { html, texte } = await rendre(lettre({ ouverture: '{prénom}, il donna aux dieux.' }), destinataire);
+    expect(html).not.toContain('prénom}');
+    expect(html).toMatch(/>K<\/td>/);
+    expect(texte).toContain('elpie, il donna aux dieux.');
+  });
+
+  it('garde les sauts de ligne du corps, comme dans l’éditeur', async () => {
+    const { texte } = await rendre(lettre({ corps: 'Un.\nDeux.\n\nTrois.' }), destinataire);
+    expect(texte).toContain('Un.\nDeux.\n\nTrois.');
+  });
+});

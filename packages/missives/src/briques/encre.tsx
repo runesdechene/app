@@ -1,7 +1,7 @@
 // Ce que toutes les briques partagent : les couleurs, le destinataire, le mode édition du Hub, les polices.
 
 import { Img, Text } from '@react-email/components';
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { CouleursDeduites } from '../couleurs';
 import type { Destinataire, Edition, TitreEnImage } from '../types';
 
@@ -59,7 +59,10 @@ export function Zone({ nom, valeur, avant = '' }: { nom: string; valeur: string;
   );
 }
 
-/** Un texte de plusieurs paragraphes, séparés par une ligne vide. */
+/**
+ * Un texte de plusieurs lignes : chaque saut de ligne tapé dans le Hub donne un <br />, une ligne vide donne un
+ * blanc. Pas de « white-space: pre-line » dans l’e-mail : Outlook l’ignore.
+ */
 export function Paragraphes({ nom, valeur, style }: { nom: string; valeur: string; style: CSSProperties }) {
   const { edition } = useEncre();
   if (edition) {
@@ -69,11 +72,16 @@ export function Paragraphes({ nom, valeur, style }: { nom: string; valeur: strin
       </Text>
     );
   }
-  return valeur.split(/\n\s*\n/).map((paragraphe, i) => (
-    <Text key={i} style={style}>
-      <Zone nom={nom} valeur={paragraphe} />
+  return (
+    <Text style={style}>
+      {valeur.trimEnd().split('\n').map((ligne, i) => (
+        <Fragment key={i}>
+          {i > 0 && <br />}
+          <Zone nom={nom} valeur={ligne} />
+        </Fragment>
+      ))}
     </Text>
-  ));
+  );
 }
 
 /**
@@ -102,7 +110,7 @@ export function EnImage({ zone, texte, centre = false, children }: { zone: strin
   );
 }
 
-function personnaliser(valeur: string, destinataire: Destinataire | undefined): string {
+export function personnaliser(valeur: string, destinataire: Destinataire | undefined): string {
   if (!destinataire) return valeur;
   return valeur.replaceAll('{prénom}', destinataire.prenom?.trim() || 'Explorateur');
 }
