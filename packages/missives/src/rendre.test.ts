@@ -142,3 +142,19 @@ describe('la lettre simple se lit comme un message écrit à la main', () => {
     expect(texte).toContain('Salut Ana,');
   });
 });
+
+describe('un Fragment sans vente', () => {
+  it('bande et produits vidés : rien n’en reste, la photo et le lien demeurent', async () => {
+    const contenu = {
+      ...EXEMPLES.fragment,
+      rupture: { titre: '', texte: '' },
+      pieces: [{ photo: 'https://img.test/piece.png', nom: '', prix: '' }],
+      autresCoupes: '',
+    };
+    const { html } = await rendre({ modele: 'fragment', contenu, couleurs: PALETTES.hiver, apercu: '' }, destinataire);
+    expect(html).not.toContain('piece.png');
+    expect(html).not.toContain(`background-color:${PALETTES.hiver.rupture};padding`);
+    expect(html).toContain(EXEMPLES.fragment.photo.url);
+    expect(html).toContain(EXEMPLES.fragment.appel.texte);
+  });
+});

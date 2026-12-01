@@ -20,6 +20,8 @@ export async function photographierTitres(
   const titres: Record<string, TitreEnImage> = {}
   for (const element of elements) {
     const zone = element.dataset.titre
+    // Un titre vidé ne se photographie pas : il n'a rien à montrer.
+    if (element.textContent.trim() === '') continue
     const image = await prendre(element)
     if (!zone || !image) continue
     titres[zone] = { src: await deposer(image), largeur: Math.ceil(element.offsetWidth), hauteur: Math.ceil(element.offsetHeight) }
