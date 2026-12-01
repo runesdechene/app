@@ -167,3 +167,10 @@ it('l’éditeur montre ce qui part : une bande vidée n’y laisse aucun vide',
   const html = await render(createElement(Fragment, { contenu, couleurs: PALETTES.hiver, apercu: '', edition: { onChange: () => {} } }));
   expect(html).not.toContain('data-zone="rupture.');
 });
+
+it('la lettre simple porte au plus une image : la sienne, qu’on remplace en la touchant dans le Hub', async () => {
+  const contenu = { ...EXEMPLES.lettre, photo: 'https://img.test/loki.jpg' };
+  const { html } = await rendre({ modele: 'lettre', couleurs: PALETTES.marque, apercu: '', contenu }, destinataire);
+  expect(html.match(/<img/g)).toHaveLength(1);
+  expect(html).toContain('data-zone="photo"');
+});

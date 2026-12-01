@@ -49,8 +49,8 @@ export type ContenuCarnet = Commun & {
   salut: string;
 };
 
-/** La lettre simple : du texte, un lien, une signature. Rien d'autre. */
-export type ContenuSimple = { corps: string; appel: Appel; salut: string; titresEnImages?: Record<string, TitreEnImage> };
+/** La lettre simple : une image si on veut, du texte, un lien, une signature. Rien d'autre. */
+export type ContenuSimple = { photo?: string; corps: string; appel: Appel; salut: string; titresEnImages?: Record<string, TitreEnImage> };
 
 export type Lettre =
   | { modele: 'missive'; contenu: ContenuMissive }

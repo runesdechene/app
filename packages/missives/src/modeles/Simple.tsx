@@ -1,7 +1,7 @@
-// La lettre simple : un message qui se lit comme écrit à la main. Ni image, ni police, ni couleur, un seul lien
+// La lettre simple : un message qui se lit comme écrit à la main. Une image au plus, ni police, ni couleur, un seul lien
 // vers la boutique — pour viser la boîte principale plutôt que « Promotions » (Uriel, 01/12/2026).
 
-import { Body, Head, Html, Link, Section, Text } from '@react-email/components';
+import { Body, Head, Html, Img, Link, Section, Text } from '@react-email/components';
 import type { CSSProperties } from 'react';
 import { FournisseurEncre, Paragraphes, Zone } from '../briques/encre';
 import { deduireCouleurs } from '../couleurs';
@@ -13,6 +13,9 @@ const pied: CSSProperties = { fontSize: '12px', lineHeight: '1.6', color: '#6b6b
 export function Simple({ contenu, couleurs, destinataire, edition }: ProprietesModele<ContenuSimple>) {
   const lettre = (
     <Section style={{ maxWidth: '600px', margin: 0, padding: '0 4px' }}>
+      {contenu.photo && (
+        <Img src={contenu.photo} alt="" width="600" data-zone="photo" style={{ display: 'block', width: '100%', height: 'auto', margin: '0 0 24px' }} />
+      )}
       <Paragraphes nom="corps" valeur={contenu.corps} style={texte} />
       <Text style={texte}>
         <Link href={contenu.appel.lien} data-zone="appel.lien" style={{ textDecoration: 'underline' }}>
