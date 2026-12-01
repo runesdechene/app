@@ -22,6 +22,10 @@ export function liensDe(lettre: Lettre): LienDeLettre[] {
       { zone: 'appel.lien', texte: c.appel.texte, adresse: c.appel.lien },
     ]
   }
+  if (lettre.modele === 'lettre') {
+    const c = lettre.contenu
+    return [{ zone: 'appel.lien', texte: c.appel.texte, adresse: c.appel.lien }]
+  }
   const c = lettre.contenu
   return [
     ...c.rupture.haltes.map((h, i) => ({ zone: `rupture.haltes.${String(i)}.lien`, texte: h.lieu, adresse: h.lien })),

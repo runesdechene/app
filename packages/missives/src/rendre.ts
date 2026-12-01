@@ -6,6 +6,7 @@ import type { Couleurs } from './couleurs';
 import { Carnet } from './modeles/Carnet';
 import { Fragment } from './modeles/Fragment';
 import { Missive } from './modeles/Missive';
+import { Simple } from './modeles/Simple';
 import type { Destinataire, Lettre } from './types';
 
 export type Envoi = Lettre & { couleurs: Couleurs; apercu: string };
@@ -25,7 +26,9 @@ export async function rendre(envoi: Envoi, destinataire: Destinataire): Promise<
       ? createElement(Missive, { ...props, contenu: envoi.contenu })
       : envoi.modele === 'fragment'
         ? createElement(Fragment, { ...props, contenu: envoi.contenu })
-        : createElement(Carnet, { ...props, contenu: envoi.contenu });
+        : envoi.modele === 'carnet'
+          ? createElement(Carnet, { ...props, contenu: envoi.contenu })
+          : createElement(Simple, { ...props, contenu: envoi.contenu });
   const [html, texte] = await Promise.all([render(page), render(page, { plainText: true })]);
   const lien = destinataire.lienQuestionnaire ?? PAGE_QUESTIONNAIRE;
   return { html: poserLeQuestionnaire(html, lien, '&amp;'), texte: poserLeQuestionnaire(texte, lien, '&') };

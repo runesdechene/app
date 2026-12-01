@@ -31,6 +31,7 @@ function Vignette({ c }: { c: Couleurs }) {
 
 const MODELES: OptionDeChoix<Modele>[] = [
   { valeur: 'missive', libelle: 'Missive — les nouvelles', groupe: 'Lettres', detail: 'Le mot du mois et ses nouvelles', vignette: <Vignette c={PALETTES.hiver} /> },
+  { valeur: 'lettre', libelle: 'Lettre simple', groupe: 'Lettres', detail: 'Un message sans mise en forme, avec un seul lien', vignette: <Vignette c={{ fond: '#ffffff', titres: '#222222', rupture: '#dddddd' }} /> },
   { valeur: 'carnet', libelle: 'Carnet de route', groupe: 'Lettres', detail: 'Le stand et ses prochaines haltes', vignette: <Vignette c={PALETTES.automne} /> },
   {
     valeur: 'fragment', libelle: 'Fragment — un nouveau dessin', groupe: 'Fragments', detail: 'Son histoire et les pièces qui le portent',
@@ -57,6 +58,8 @@ export function Reglages({ b, onChange, listes }: {
   listes: LigneDeListe[] | undefined
 }) {
   const palette = (Object.keys(PALETTES) as (keyof typeof PALETTES)[]).find((p) => memePalette(PALETTES[p], b.couleurs)) ?? null
+  // La lettre simple n’a ni couleurs ni ligne d’aperçu : un réglage sans effet ne s’affiche pas.
+  const simple = b.lettre.modele === 'lettre'
   const nouvelles = b.lettre.modele === 'missive' ? b.lettre.contenu.nouvelles : null
 
   return (
@@ -75,6 +78,7 @@ export function Reglages({ b, onChange, listes }: {
           recherche="Chercher un modèle…"
           libelleAccessible="Le modèle"
         />
+        {!simple && (<>
         <Pastilles
           nom="Palettes toutes faites"
           options={(Object.keys(PALETTES) as (keyof typeof PALETTES)[]).map((p) => ({ valeur: p, libelle: NOMS_DES_PALETTES[p] }))}
@@ -107,6 +111,7 @@ export function Reglages({ b, onChange, listes }: {
         ) : (
           <p role="alert" className={styles.alerte}>Le texte deviendrait difficile à lire : change le fond, les titres ou la rupture.</p>
         )}
+        </>)}
       </section>
 
       <section className={styles.carte}>
@@ -131,7 +136,7 @@ export function Reglages({ b, onChange, listes }: {
             }}
           />
         </label>
-        <label className={styles.champ}>
+        {!simple && <label className={styles.champ}>
           <span className={styles.rubrique}>La ligne d’aperçu</span>
           <input
             value={b.apercu}
@@ -140,7 +145,7 @@ export function Reglages({ b, onChange, listes }: {
               onChange({ ...b, apercu: e.target.value })
             }}
           />
-        </label>
+        </label>}
       </section>
 
       <section className={styles.carte}>

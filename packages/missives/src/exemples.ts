@@ -1,7 +1,7 @@
 // Les textes et photos des maquettes : un point de départ pour écrire, et les tests.
 
 import { ADRESSE } from './briques/encre';
-import type { ContenuCarnet, ContenuFragment, ContenuMissive } from './types';
+import type { ContenuCarnet, ContenuFragment, ContenuMissive, ContenuSimple } from './types';
 
 const missive: ContenuMissive = {
   enTete: { gauche: 'MISSIVE N° 12', droite: 'DÉCEMBRE' },
@@ -87,4 +87,10 @@ const carnet: ContenuCarnet = {
   salut: 'Au plaisir de te croiser, sur les chemins ou sur un stand.',
 };
 
-export const EXEMPLES = { missive, fragment, carnet };
+const lettre: ContenuSimple = {
+  corps: 'Salut {prénom},\n\n{Ton message, comme à quelqu’un que tu connais. Deux ou trois paragraphes courts.}',
+  appel: { texte: 'Viens voir', lien: 'https://runesdechene.com' },
+  salut: 'À bientôt,\nUriel',
+};
+
+export const EXEMPLES = { missive, fragment, carnet, lettre };

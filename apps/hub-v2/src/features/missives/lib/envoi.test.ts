@@ -9,7 +9,7 @@ test('chaque photo qui penche est préparée sur la couleur du moment ; le reste
   const fond = deduireCouleurs(PALETTES.hiver).fond
   expect(pret.modele === 'carnet' && pret.contenu.photo.url).toBe(`${EXEMPLES.carnet.photo.url}#2@${fond}`)
   expect(pret.modele === 'carnet' && pret.contenu.tirages.gauche).toBe(`${EXEMPLES.carnet.tirages.gauche}#-3@${fond}`)
-  expect(pret.contenu.titre).toBe(EXEMPLES.carnet.titre)
+  expect(pret.contenu).toMatchObject({ titre: EXEMPLES.carnet.titre })
   // Le brouillon garde ses originaux.
   expect(lettre.contenu.photo.url).toBe(EXEMPLES.carnet.photo.url)
 })

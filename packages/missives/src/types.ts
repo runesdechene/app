@@ -1,9 +1,9 @@
-// Le contenu des trois modèles : un champ par zone des maquettes (Figma App v2, page « Hub Emails »).
+// Le contenu des modèles : un champ par zone (les trois premiers : maquettes Figma App v2, page « Hub Emails »).
 // Un texte peut porter « {prénom} », remplacé à l'envoi. Un corps sépare ses paragraphes par une ligne vide.
 
 import type { Couleurs } from './couleurs';
 
-export type Modele = 'missive' | 'fragment' | 'carnet';
+export type Modele = 'missive' | 'fragment' | 'carnet' | 'lettre';
 
 export type Photo = { url: string; legende: string; inclinaison: number };
 export type Appel = { texte: string; lien: string };
@@ -49,10 +49,14 @@ export type ContenuCarnet = Commun & {
   salut: string;
 };
 
+/** La lettre simple : du texte, un lien, une signature. Rien d'autre. */
+export type ContenuSimple = { corps: string; appel: Appel; salut: string; titresEnImages?: Record<string, TitreEnImage> };
+
 export type Lettre =
   | { modele: 'missive'; contenu: ContenuMissive }
   | { modele: 'fragment'; contenu: ContenuFragment }
-  | { modele: 'carnet'; contenu: ContenuCarnet };
+  | { modele: 'carnet'; contenu: ContenuCarnet }
+  | { modele: 'lettre'; contenu: ContenuSimple };
 
 /** `lienQuestionnaire` : le lien personnel du questionnaire, qui remplace `{questionnaire}` dans les liens. */
 export type Destinataire = { prenom: string | null; lienDesabonnement: string; lienQuestionnaire?: string };

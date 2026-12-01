@@ -7,7 +7,7 @@
  * ATTENTION — une photo reste droite dans le brouillon ; elle n'est penchée, aux couleurs finales, qu'à l'essai
  *             ou à la programmation (lib/envoi).
  */
-import { Carnet, Fragment, Missive, contrasteSuffisant, type Edition } from '@runes/missives'
+import { Carnet, Fragment, Missive, Simple, contrasteSuffisant, type Edition } from '@runes/missives'
 import { useRef, useState, type MouseEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { verifierFichier } from '@/shared/lib/envoi'
@@ -31,7 +31,8 @@ function Lettre({ b, edition }: { b: Brouillon; edition: Edition }) {
   const props = { couleurs: b.couleurs, apercu: b.apercu, edition }
   if (b.lettre.modele === 'missive') return <Missive {...props} contenu={b.lettre.contenu} />
   if (b.lettre.modele === 'fragment') return <Fragment {...props} contenu={b.lettre.contenu} />
-  return <Carnet {...props} contenu={b.lettre.contenu} />
+  if (b.lettre.modele === 'carnet') return <Carnet {...props} contenu={b.lettre.contenu} />
+  return <Simple {...props} contenu={b.lettre.contenu} />
 }
 
 /** Une adresse, une Missive : changer d'adresse repart de zéro, sans garder la lettre précédente en mémoire. */

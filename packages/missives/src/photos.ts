@@ -9,6 +9,7 @@ export const INCLINAISONS = { rupture: 3, tirageGauche: -3, tirageDroite: 2.5 } 
 export type PhotoPenchee = { zone: string; url: string; degres: number; sur: 'fond' | 'rupture' };
 
 export function photosPenchees(lettre: Lettre): PhotoPenchee[] {
+  if (lettre.modele === 'lettre') return [];
   const photos: PhotoPenchee[] = [
     { zone: 'photo.url', url: lettre.contenu.photo.url, degres: lettre.contenu.photo.inclinaison, sur: 'fond' },
   ];

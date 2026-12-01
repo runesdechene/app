@@ -5,7 +5,8 @@ import { rendre } from './rendre';
 import type { Lettre } from './types';
 
 const destinataire = { prenom: 'Kelpie', lienDesabonnement: 'https://hub.runesdechene.com/desabonnement?j=abc.def' };
-const lettres: Lettre[] = [
+// Les trois modèles mis en forme ; la lettre simple, sans titre, a son test plus bas.
+const lettres: Exclude<Lettre, { modele: 'lettre' }>[] = [
   { modele: 'missive', contenu: EXEMPLES.missive },
   { modele: 'fragment', contenu: EXEMPLES.fragment },
   { modele: 'carnet', contenu: EXEMPLES.carnet },
@@ -129,3 +130,15 @@ describe('un lien dont on efface le texte', () => {
   });
 });
 
+
+describe('la lettre simple se lit comme un message écrit à la main', () => {
+  it('sans aucune image ni police : un lien pour découvrir, un pour se désabonner', async () => {
+    const { html, texte } = await rendre(
+      { modele: 'lettre', couleurs: PALETTES.marque, apercu: '', contenu: { corps: 'Salut {prénom},\n\nVoici Loki.', appel: { texte: 'Viens le découvrir', lien: 'https://runesdechene.com/collections/loki' }, salut: 'À bientôt,\nUriel' } },
+      { prenom: 'Ana', lienDesabonnement: 'https://hub.test/desabonnement' },
+    );
+    expect(html).not.toMatch(/<img|@font-face|background-color/);
+    expect([...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['https://runesdechene.com/collections/loki', 'https://hub.test/desabonnement']);
+    expect(texte).toContain('Salut Ana,');
+  });
+});

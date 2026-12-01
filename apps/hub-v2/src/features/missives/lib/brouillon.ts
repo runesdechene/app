@@ -26,7 +26,8 @@ function contenuNeuf(modele: Modele): Lettre {
   // Une copie profonde : le brouillon ne doit jamais modifier les exemples.
   if (modele === 'missive') return { modele, contenu: structuredClone(EXEMPLES.missive) }
   if (modele === 'fragment') return { modele, contenu: structuredClone(EXEMPLES.fragment) }
-  return { modele, contenu: structuredClone(EXEMPLES.carnet) }
+  if (modele === 'carnet') return { modele, contenu: structuredClone(EXEMPLES.carnet) }
+  return { modele, contenu: structuredClone(EXEMPLES.lettre) }
 }
 
 export function brouillonVide(modele: Modele): Brouillon {

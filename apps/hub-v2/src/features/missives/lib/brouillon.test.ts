@@ -16,7 +16,7 @@ test('changer une zone, même profonde, ne touche qu’à elle', () => {
   const apres = changerZone(avant, 'nouvelles.1.titre', 'LE CAMION EST PRÊT')
   expect(apres.lettre.modele === 'missive' && apres.lettre.contenu.nouvelles[1]?.titre).toBe('LE CAMION EST PRÊT')
   expect(avant.lettre.modele === 'missive' && avant.lettre.contenu.nouvelles[1]?.titre).not.toBe('LE CAMION EST PRÊT')
-  expect(changerZone(avant, 'titre', 'NEIGE').lettre.contenu.titre).toBe('NEIGE')
+  expect(changerZone(avant, 'titre', 'NEIGE').lettre.contenu).toMatchObject({ titre: 'NEIGE' })
 })
 
 test('cinq nouvelles au plus, une au moins', () => {
