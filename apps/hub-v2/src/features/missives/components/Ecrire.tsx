@@ -175,7 +175,8 @@ export function Ecrire({ id = null }: { id?: number | null }) {
     <div className={styles.ecran}>
       <EnTeteDePage
         surtitre="Missives"
-        titre={etape === null ? 'Écrire une Missive' : 'Un e-mail de suite'}
+        // L'objet nomme la Missive ; tant qu'il est vide, l'écran dit ce qu'on y fait.
+        titre={b.objet.trim() || (etape === null ? 'Écrire une Missive' : 'Un e-mail de suite')}
         phrase="Tu écris directement dans l’e-mail : touche un titre, un texte ou une photo pour le changer."
         aDroite={boutons}
       />
