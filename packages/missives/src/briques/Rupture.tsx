@@ -52,9 +52,8 @@ export function Appel({ nom, appel, couleur }: { nom: string; appel: AppelConten
           display: 'inline-block',
         }}
       >
-        <EnImage zone={nom} texte={`${appel.texte} →`}>
-          <Zone nom={`${nom}.texte`} valeur={appel.texte} /> →
-        </EnImage>
+        {/* Du vrai texte, jamais photographié : un lien qui n'est qu'une image pèse chez les filtres (01/12/2026). */}
+        <Zone nom={`${nom}.texte`} valeur={appel.texte} /> →
       </Link>
     </Text>
   );

@@ -12,7 +12,7 @@ describe('les titres en Bebas', () => {
     const html = renderToStaticMarkup(
       <Fragment contenu={EXEMPLES.fragment} couleurs={PALETTES.hiver} apercu="" edition={{ onChange: () => undefined }} />,
     );
-    for (const zone of ['titre', 'rupture.titre', 'appel', 'signature']) expect(html).toContain(`data-titre="${zone}"`);
+    for (const zone of ['titre', 'rupture.titre', 'signature']) expect(html).toContain(`data-titre="${zone}"`);
   });
 
   it('à l’envoi, un titre photographié part en image, son texte en description', async () => {

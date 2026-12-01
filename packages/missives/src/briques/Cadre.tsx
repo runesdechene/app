@@ -1,6 +1,6 @@
 // La page de l'e-mail : polices, aperçu, fond, colonne de 600 px, pied de page.
 
-import { Body, Container, Head, Html, Link, Preview, Section, Text } from '@react-email/components';
+import { Body, Container, Head, Html, Link, Section, Text } from '@react-email/components';
 import type { ReactNode } from 'react';
 import { deduireCouleurs, VELIN, type Couleurs } from '../couleurs';
 import type { Destinataire, Edition, TitreEnImage } from '../types';
@@ -57,7 +57,10 @@ export function Cadre({ couleurs, apercu, destinataire, edition, titres, childre
           <Head>
             <style>{polices(adresse)}</style>
           </Head>
-          <Preview>{apercu}</Preview>
+          {/* La ligne d'aperçu, sans le bourrage de caractères invisibles de <Preview> : un signe de spam. */}
+          <div data-skip-in-text="true" style={{ display: 'none', overflow: 'hidden', maxHeight: 0, maxWidth: 0, opacity: 0 }}>
+            {apercu}
+          </div>
           {/* Gmail ignore le fond du <body> : c'est une table pleine largeur qui porte le vélin. */}
           <Body style={{ margin: 0, backgroundColor: autour }}>
             <Section style={{ backgroundColor: autour, padding: '24px 0' }}>{colonne}</Section>

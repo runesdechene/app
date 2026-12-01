@@ -22,6 +22,12 @@
 [functions."shopify-proxy"]
   timeout = 15
 
+# Les images des Missives, relayées depuis le stockage : dans l'e-mail, elles portent notre domaine.
+[[redirects]]
+  from = "/lettre-images/*"
+  to = "https://ukpapqssgsxirsgmcvof.supabase.co/storage/v1/object/public/missives/:splat"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

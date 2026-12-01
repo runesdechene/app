@@ -18,6 +18,9 @@ type Encre = {
 const ContexteEncre = createContext<Encre | null>(null);
 export const FournisseurEncre = ContexteEncre.Provider;
 
+/** Vrai pendant le rendu de la version texte : les mots restent entiers et les titres restent des mots. */
+export const VersionTexte = createContext(false);
+
 export function useEncre(): Encre {
   const encre = useContext(ContexteEncre);
   if (!encre) throw new Error('Une brique de Missive doit vivre dans un Cadre');
@@ -90,6 +93,7 @@ export function Paragraphes({ nom, valeur, style }: { nom: string; valeur: strin
  */
 export function EnImage({ zone, texte, centre = false, children }: { zone: string; texte: string; centre?: boolean; children: ReactNode }) {
   const { edition, titres } = useEncre();
+  const enTexte = useContext(VersionTexte);
   if (edition) {
     return (
       <span data-titre={zone} style={{ display: 'inline-block' }}>
@@ -97,7 +101,7 @@ export function EnImage({ zone, texte, centre = false, children }: { zone: strin
       </span>
     );
   }
-  const image = titres?.[zone];
+  const image = enTexte ? undefined : titres?.[zone];
   if (!image) return <>{children}</>;
   return (
     <Img

@@ -1,13 +1,23 @@
 // L'ouverture : sa première lettre dans un carré de la couleur de rupture, puis le corps de la lettre.
 
 import { Column, Row, Section, Text } from '@react-email/components';
-import { ALEGREYA, BEBAS, Paragraphes, personnaliser, styleCorps, useEncre, Zone } from './encre';
+import { useContext } from 'react';
+import { ALEGREYA, BEBAS, Paragraphes, personnaliser, styleCorps, useEncre, VersionTexte, Zone } from './encre';
 
 export function Lettrine({ ouverture, corps }: { ouverture: string; corps: string }) {
   const { couleurs: c, destinataire } = useEncre();
   // Le prénom se pose AVANT de détacher la première lettre : sinon « {prénom} » est coupé après son accolade.
   const texte = personnaliser(ouverture, destinataire);
   const premiere = texte.slice(0, 1);
+  // En texte seul, pas de lettrine : détachée, elle coupait le premier mot (« E », puis « xplorateur »).
+  if (useContext(VersionTexte)) {
+    return (
+      <>
+        <Text>{texte}</Text>
+        <Paragraphes nom="corps" valeur={corps} style={styleCorps(c.texte)} />
+      </>
+    );
+  }
   return (
     <Section style={{ padding: '40px 48px 0' }}>
       <Row>
