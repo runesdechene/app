@@ -1,7 +1,7 @@
 /**
  * QUOI     — une Missive dans le Hub : la lire, l'enregistrer, la programmer, poser une photo, s'envoyer un essai.
  * POURQUOI — l'équipe lit la table `missives` directement (RLS : admins, mig 539) ; elle écrit par les RPC de la
- *            mig 543, qui refusent de toucher une Missive déjà partie.
+ *            mig 543, qui refusent de toucher une Missive déjà partie. La rouvrir en donne donc une copie.
  */
 import type { Couleurs, Lettre } from '@runes/missives'
 import { pencher } from '../lib/pencher'
@@ -18,13 +18,15 @@ export async function lireMissive(id: number): Promise<Brouillon> {
     .eq('id', id)
     .single()
   if (error) throw error
+  // Partie : on rend une copie neuve, sans liste, pour qu'elle ne reparte pas aux mêmes en un clic.
+  const partie = data.statut === 'en_cours' || data.statut === 'envoyee'
   return {
-    id: data.id,
+    id: partie ? null : data.id,
     lettre: { modele: data.modele, contenu: data.contenu } as Lettre,
     couleurs: data.couleurs as Couleurs,
     objet: data.objet,
     apercu: data.apercu ?? '',
-    liste: data.liste as Liste | null,
+    liste: partie ? null : (data.liste as Liste | null),
     etape: data.suite_etapes?.id ?? null,
     programmee: data.statut === 'programmee',
   }

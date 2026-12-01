@@ -2,8 +2,8 @@
  * QUOI     — « Envois » : une ligne par Missive, la plus récente en tête — son objet, sa liste, son état, et
  *            ce qu'il en est advenu (envoyés, échecs, ouverts, clics). Au style du tableau de Comptes.
  *            Un envoi qui attend son départ ou qui est en cours se voit, et la page se relit seule.
- * POURQUOI — un brouillon ou une Missive programmée se rouvre dans « Écrire » ; une Missive partie ne
- *            change plus.
+ * POURQUOI — chaque Missive se rouvre dans « Écrire » ; une Missive partie ne change plus, elle s'y ouvre
+ *            en copie (api/missives).
  */
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -91,11 +91,7 @@ export function Envois() {
               {data.map((e) => (
                 <tr key={e.id}>
                   <th scope="row">
-                    {e.statut === 'brouillon' || e.statut === 'programmee' ? (
-                      <Link to={`/missives/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
-                    ) : (
-                      e.objet
-                    )}
+                    <Link to={`/missives/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
                   </th>
                   <td>{e.liste ? LISTES[e.liste].nom : '—'}</td>
                   <td><Etat e={e} luA={dataUpdatedAt} /></td>

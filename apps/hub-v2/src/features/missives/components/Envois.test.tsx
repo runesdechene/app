@@ -50,8 +50,8 @@ test('un envoi en cours montre son avancement', async () => {
   expect(screen.getByRole('progressbar', { name: 'Avancement de l’envoi' })).toHaveAttribute('value', '250')
 })
 
-test('un brouillon s’ouvre dans « Écrire »', async () => {
+test('chaque Missive, même partie, s’ouvre dans « Écrire »', async () => {
   monter()
   expect(await screen.findByRole('link', { name: 'Hécate est là' })).toHaveAttribute('href', '/missives/ecrire/2')
-  expect(screen.queryByRole('link', { name: 'Sur la route' })).not.toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Sur la route' })).toHaveAttribute('href', '/missives/ecrire/1')
 })
