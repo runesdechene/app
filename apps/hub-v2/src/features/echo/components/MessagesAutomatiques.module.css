@@ -1,0 +1,448 @@
+/*
+ * QUOI     — les messages automatiques d'Écho : le menu des parcours à gauche, le parcours choisi à droite, lu de haut en bas.
+ */
+.page {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 56px;
+  max-width: 1040px;
+  padding: 32px clamp(16px, 4vw, 48px) 100px;
+}
+
+.intro {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--echo-doux);
+}
+
+.alerte {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--echo-doux);
+}
+
+/* Le menu des parcours : un panneau à lui, bordé, séparé du parcours ouvert. */
+.liste {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  padding: 6px;
+  border: 1px solid var(--echo-trait);
+  border-radius: 14px;
+  background: var(--echo-creux);
+}
+
+.titreListe {
+  margin: 0;
+  padding: 10px 12px 8px;
+  color: var(--echo-pale);
+  font-size: var(--echo-rubrique);
+  font-weight: var(--echo-gras);
+  letter-spacing: var(--echo-ecarte);
+  text-transform: uppercase;
+}
+
+.parcours {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: none;
+  border-top: 1px solid var(--echo-trait);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.titreListe + .parcours {
+  border-top: none;
+}
+
+.parcours:hover {
+  background: var(--echo-survol);
+}
+
+.parcours[aria-current="true"] {
+  background: var(--echo-panneau);
+  box-shadow: inset 3px 0 0 var(--echo-accent);
+}
+
+.nomDuParcours {
+  font-weight: var(--echo-medium);
+}
+
+.etat {
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+}
+
+.suiteDe {
+  padding: 8px 12px 0 24px;
+  border-top: 1px solid var(--echo-trait);
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+}
+
+.suiteDe + .parcours {
+  border-top: none;
+}
+
+.gelule {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: var(--echo-ok-fond);
+  color: var(--echo-ok);
+  font-size: var(--echo-rubrique);
+  font-weight: var(--echo-gras);
+  line-height: var(--echo-interligne);
+}
+
+/* Le parcours choisi. */
+.vue {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  max-width: 560px;
+  min-width: 0;
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nom {
+  margin: 0;
+  font-size: var(--echo-grand);
+  font-weight: var(--echo-gras);
+  letter-spacing: var(--echo-serre);
+}
+
+.interrupteur {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--echo-doux);
+}
+
+.bascule {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: var(--echo-trait);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.bascule::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--echo-panneau);
+  transition: transform 0.2s;
+}
+
+.bascule[aria-checked="true"] {
+  background: var(--echo-ok);
+}
+
+.bascule[aria-checked="true"]::after {
+  transform: translateX(16px);
+}
+
+.bascule:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chiffres {
+  margin: -24px 0 0;
+  color: var(--echo-doux);
+}
+
+.confirmer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--echo-creux);
+}
+
+.confirmer p {
+  margin: 0;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.principal,
+.secondaire {
+  padding: 8px 16px;
+  border: 1px solid var(--echo-encre);
+  border-radius: 8px;
+  background: var(--echo-encre);
+  color: var(--echo-fond);
+  font: inherit;
+  font-weight: var(--echo-medium);
+  cursor: pointer;
+}
+
+.secondaire {
+  border-color: var(--echo-trait);
+  background: none;
+  color: var(--echo-doux);
+}
+
+.principal:disabled,
+.secondaire:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* La frise : le déclencheur, chaque e-mail avec son délai, la fin. */
+.frise {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 0 34px;
+  margin: 0;
+  list-style: none;
+}
+
+.frise::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 11px;
+  width: 2px;
+  background: var(--echo-trait);
+}
+
+.etape {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 30px;
+}
+
+.etape:last-child {
+  padding-bottom: 0;
+}
+
+.etape::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -30px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--echo-encre);
+  border-radius: 50%;
+  background: var(--echo-panneau);
+}
+
+.debut::before {
+  border-color: var(--echo-accent);
+  background: var(--echo-accent);
+}
+
+.fin::before {
+  border-color: var(--echo-pale);
+}
+
+.quand {
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+}
+
+.quoi {
+  font-size: var(--echo-lecture);
+  font-weight: var(--echo-medium);
+}
+
+.detail {
+  color: var(--echo-doux);
+}
+
+.liensDeLEtape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.lien {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--echo-accent);
+  font: inherit;
+  font-weight: var(--echo-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lien:hover {
+  text-decoration: underline;
+}
+
+.champJour {
+  width: 72px;
+  padding: 4px 8px;
+  border: 1px solid var(--echo-accent);
+  border-radius: 6px;
+  background: var(--echo-panneau);
+  color: var(--echo-encre);
+  font: inherit;
+}
+
+.ajout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.etiquette {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--echo-doux);
+}
+
+.regles {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding-top: 26px;
+  border-top: 1px solid var(--echo-trait);
+}
+
+.regle {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.regle dt {
+  color: var(--echo-pale);
+}
+
+.regle dd {
+  margin: 0;
+}
+
+/* Le message de première réponse : son objet et son texte s'écrivent sous le déclencheur. */
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--echo-doux);
+  font-size: var(--echo-petit);
+}
+
+.champ input,
+.champ textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--echo-trait);
+  border-radius: 8px;
+  background: var(--echo-panneau);
+  color: var(--echo-encre);
+  font: inherit;
+  line-height: var(--echo-interligne-lecture);
+}
+
+.champ textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.champ input:focus,
+.champ textarea:focus {
+  outline: 2px solid var(--echo-accent);
+  outline-offset: 1px;
+}
+
+.jeton {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--echo-accent-fond);
+  color: var(--echo-accent);
+  font-size: var(--echo-petit);
+}
+
+.apercu {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--echo-creux);
+  line-height: var(--echo-interligne-lecture);
+  white-space: pre-wrap;
+}
+
+.petit {
+  margin: 0;
+  color: var(--echo-doux);
+  font-size: var(--echo-petit);
+}
+
+.pied {
+  grid-column: 1 / -1;
+  max-width: 640px;
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--echo-trait);
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+}
+
+@media (width <= 760px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .regle {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parcours,
+  .bascule,
+  .bascule::after {
+    transition: none;
+  }
+}

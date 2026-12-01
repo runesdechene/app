@@ -9,7 +9,7 @@ import { createBrowserRouter, Navigate, redirect, type RouteObject } from 'react
 import { Ouverture } from '@/features/accueil/components/Ouverture'
 import { Apercu } from '@/features/echo/components/Apercu'
 import { CoquilleEcho } from '@/features/echo/components/CoquilleEcho'
-import { Hebergee, HebergeeRoute } from '@/features/echo/components/Hebergee'
+import { HebergeeRoute } from '@/features/echo/components/Hebergee'
 import { MessagesAutomatiques } from '@/features/echo/components/MessagesAutomatiques'
 import { Nouvelle } from '@/features/echo/components/Nouvelle'
 import { Reponses } from '@/features/echo/components/Reponses'
@@ -37,7 +37,6 @@ import { Enigmes } from '@/features/jeu/components/Enigmes'
 import { EnigmesSignalees } from '@/features/jeu/components/EnigmesSignalees'
 import { Blog } from '@/features/joueurs/components/Blog'
 import { EcrireMissive } from '@/features/missives/components/Ecrire'
-import { Automatisations } from '@/features/missives/components/Automatisations'
 import { Envois } from '@/features/missives/components/Envois'
 import { Listes } from '@/features/missives/components/Listes'
 import { QuiSontIls } from '@/features/missives/components/QuiSontIls'
@@ -113,17 +112,7 @@ export const routes: RouteObject[] = [
       { index: true, Component: Apercu },
       { path: 'nouvelle', Component: Nouvelle },
       { path: 'reponses', Component: Reponses },
-      {
-        path: 'automatiques',
-        element: (
-          <>
-            <MessagesAutomatiques />
-            <Hebergee>
-              <Automatisations />
-            </Hebergee>
-          </>
-        ),
-      },
+      { path: 'automatiques', Component: MessagesAutomatiques },
       // Les écrans du Hub accueillis tels quels (leurs jetons sont redéfinis dans features/echo/tokens.css).
       {
         Component: HebergeeRoute,

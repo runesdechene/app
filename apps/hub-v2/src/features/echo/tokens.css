@@ -27,6 +27,9 @@
   --echo-chiffre: 30px;
   --echo-serre: -0.02em;
   --echo-interligne: 1.5;
+  --echo-ecarte: 0.06em;
+  --echo-grand: 1.375rem;
+  --echo-rubrique: 0.75rem;
   --echo-titre-lecture: 1.25rem;
   --echo-lecture: 1rem;
   --echo-interligne-lecture: 1.6;

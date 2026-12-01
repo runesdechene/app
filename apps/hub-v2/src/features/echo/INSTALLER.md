@@ -7,14 +7,14 @@
 
 ## Ce qu'Écho est
 
-- `src/features/echo/` : le cadre (menu, pages), l'aperçu, les réponses, le message de première réponse, le choix
-  du modèle et du thème. Style à lui : `tokens.css` (sobre, un accent bleu, clair et sombre).
+- `src/features/echo/` : le cadre (menu, pages), l'aperçu, les réponses, les messages automatiques (les parcours :
+  les suites Bienvenue, Bienvenue du stand, Après le premier achat, et la première réponse), le choix du modèle et du thème. Style à lui : `tokens.css` (sobre, un accent bleu, clair et sombre).
 - `@runes/missives` (`packages/missives`) : le moteur de lettres — modèles, briques, thèmes (`PALETTES`), rendu.
-- Les écrans des Missives (`features/missives`) : l'éditeur, la liste des lettres, les listes, les suites. Écho les
+- Les écrans des Missives (`features/missives`) : l’éditeur, la liste des lettres, les listes. Écho les
   accueille tels quels ; `tokens.css` redéfinit les jetons du Hub pour qu'ils prennent son apparence.
 - Le serveur (`netlify/functions`) : l'envoi par lots (`missives-envoyer`), l'essai, le désabonnement, le webhook de
   Resend (`resend-webhook` : envois, rebonds, plaintes **et réponses reçues**, `lib/echo-recevoir.ts`).
-- La base (`supabase/migrations`) : les Missives (539 à 599) et Écho (601 : `echo_reponses`, `echo_messages`).
+- La base (`supabase/migrations`) : les Missives (539 à 599) et Écho (601 et 602 : `echo_reponses`, `echo_messages`) ; les suites sont celles des migrations 548 à 552.
 
 ## Ce qui change d'un projet à l'autre (le skin)
 
