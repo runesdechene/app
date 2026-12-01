@@ -1,8 +1,9 @@
 // L'ouverture : sa première lettre dans un carré de la couleur de rupture, puis le corps de la lettre.
+// La lettrine reste du texte (elle dépend du prénom) : à empattements, car les messageries ignorent Bebas.
 
 import { Column, Row, Section, Text } from '@react-email/components';
 import { useContext } from 'react';
-import { ALEGREYA, BEBAS, Paragraphes, personnaliser, styleCorps, useEncre, VersionTexte, Zone } from './encre';
+import { ALEGREYA, Paragraphes, personnaliser, styleCorps, useEncre, VersionTexte, Zone } from './encre';
 
 export function Lettrine({ ouverture, corps }: { ouverture: string; corps: string }) {
   const { couleurs: c, destinataire } = useEncre();
@@ -26,7 +27,7 @@ export function Lettrine({ ouverture, corps }: { ouverture: string; corps: strin
           height="84"
           align="center"
           valign="middle"
-          style={{ backgroundColor: c.rupture, fontFamily: BEBAS, fontSize: '80px', lineHeight: '72px', color: c.titres }}
+          style={{ backgroundColor: c.rupture, fontFamily: ALEGREYA, fontSize: '60px', lineHeight: '72px', color: c.titres }}
         >
           {premiere}
         </Column>
