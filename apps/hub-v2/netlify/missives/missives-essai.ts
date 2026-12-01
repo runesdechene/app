@@ -84,7 +84,9 @@ export default async function handler(request: Request) {
       missive,
       aMoi ? { user_id: auth.userId, email: moi.email_address, prenom: moi.first_name } : await destinataire(adresse),
     )
-    const [resultat] = await envoyerLot([{ message: essai, cle: `essai-${String(missive.id)}-${String(Date.now())}` }], cle)
+    // TEMPORAIRE (test Gmail du 01/12/2026) : l'essai part au nom de « Uriel » seul. À retirer après le test.
+    const aEnvoyer = { ...essai, from: 'Uriel <uriel@missives.runesdechene.com>' }
+    const [resultat] = await envoyerLot([{ message: aEnvoyer, cle: `essai-${String(missive.id)}-${String(Date.now())}` }], cle)
     // Le texte de Resend peut citer l'adresse : il ne quitte pas la fonction.
     if (!resultat || 'erreur' in resultat) return json({ error: 'Resend a refusé l’essai : le domaine est-il vérifié ?' }, 502)
     return json({ ok: true })
