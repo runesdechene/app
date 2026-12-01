@@ -9,10 +9,10 @@ import { lireLettres, lireListes } from '../api/apercu'
 import { resumer } from '../lib/apercu'
 import styles from './Apercu.module.css'
 import { PageEcho } from './PageEcho'
+import { TableauDeLettres } from './TableauDeLettres'
 
 const nombre = new Intl.NumberFormat('fr-FR')
 const pourcent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFractionDigits: 1 })
-const jour = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })
 
 export function Apercu() {
   const listes = useQuery({ queryKey: ['echo-listes'], queryFn: lireListes })
@@ -44,29 +44,7 @@ export function Apercu() {
         {parties.length === 0 ? (
           <p className={styles.doux}>Aucune lettre n’est encore partie.</p>
         ) : (
-          <div className={styles.tableau}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Lettre</th>
-                  <th scope="col" className={styles.nombre}>Envoyées</th>
-                  <th scope="col" className={styles.nombre}>Rebonds</th>
-                </tr>
-              </thead>
-              <tbody>
-                {parties.slice(0, 5).map((e) => (
-                  <tr key={e.id}>
-                    <td>
-                      {e.objet}
-                      <span className={styles.doux}>{` · ${jour.format(new Date(e.date))}`}</span>
-                    </td>
-                    <td className={styles.nombre}>{nombre.format(e.envoyes)}</td>
-                    <td className={styles.nombre}>{nombre.format(e.rebonds)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TableauDeLettres lettres={parties.slice(0, 5)} />
         )}
       </div>
     </PageEcho>
