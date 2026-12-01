@@ -1,7 +1,7 @@
 /**
  * QUOI     — une Missive dans le Hub : la lire, l'enregistrer, la programmer, poser une photo, s'envoyer un essai.
  * POURQUOI — l'équipe lit la table `missives` directement (RLS : admins, mig 539) ; elle écrit par les RPC de la
- *            mig 543, qui refusent de toucher une Missive déjà partie. La rouvrir en donne donc une copie.
+ *            mig 543, qui refusent de toucher une Missive déjà partie.
  */
 import type { Couleurs, Lettre } from '@runes/missives'
 import { pencher } from '../lib/pencher'
@@ -18,15 +18,13 @@ export async function lireMissive(id: number): Promise<Brouillon> {
     .eq('id', id)
     .single()
   if (error) throw error
-  // Partie : on rend une copie neuve, sans liste, pour qu'elle ne reparte pas aux mêmes en un clic.
-  const partie = data.statut === 'en_cours' || data.statut === 'envoyee'
   return {
-    id: partie ? null : data.id,
+    id: data.id,
     lettre: { modele: data.modele, contenu: data.contenu } as Lettre,
     couleurs: data.couleurs as Couleurs,
     objet: data.objet,
     apercu: data.apercu ?? '',
-    liste: partie ? null : (data.liste as Liste | null),
+    liste: data.liste as Liste | null,
     etape: data.suite_etapes?.id ?? null,
     programmee: data.statut === 'programmee',
   }
@@ -48,6 +46,12 @@ export async function enregistrerMissive(b: Brouillon, envoi: Lettre | null = nu
 export async function programmerMissive(id: number, quand: string | null): Promise<void> {
   const { error } = await supabase.rpc('hub_programmer_missive', { p_id: id, p_quand: quand ?? new Date().toISOString() })
   if (error) throw error
+}
+
+/** Un brouillon neuf, copie d'une Missive, sans liste : il ne repart pas aux mêmes en un clic. Rend son id. */
+export async function dupliquerMissive(id: number): Promise<number> {
+  const b = await lireMissive(id)
+  return enregistrerMissive({ ...b, id: null, liste: null, etape: null, programmee: false })
 }
 
 export async function deposerPhoto(photo: Blob): Promise<string> {

@@ -72,8 +72,6 @@ export function Ecrire({ id = null }: { id?: number | null }) {
   const lettrePrete = contrasteSuffisant(b.couleurs) && restes.length === 0 && b.objet.trim() !== ''
   const pret = lettrePrete && b.liste !== null && (quand === 'maintenant' || heure !== '')
   const etape = b.etape
-  // Une adresse qui porte un id, un brouillon qui n'en a pas : c'est la copie d'une Missive partie.
-  const copie = id !== null && b.id === null
   const enCours = missive.programmer.isPending || missive.essai.isPending || missive.enregistrer.isPending || retirer.isPending
   // Préparer la lettre qui part (photos penchées, titres photographiés) prend quelques secondes.
   const prepare = missive.programmer.isPending || missive.essai.isPending || (etape !== null && missive.enregistrer.isPending)
@@ -191,9 +189,8 @@ export function Ecrire({ id = null }: { id?: number | null }) {
           <p className={styles.aide}>Il arrive comme la vraie lettre, sans « [Essai] » dans l’objet.</p>
         </form>
       )}
-      {(copie || restes.length > 0 || message || erreur || prepare) && (
+      {(restes.length > 0 || message || erreur || prepare) && (
         <div className={styles.etat}>
-          {copie && <p className={styles.aide}>Cette Missive est déjà partie : en voici une copie. Choisis sa liste ; l’originale ne change pas.</p>}
           {prepare && <p className={styles.aide} role="status">La lettre se prépare : photos et titres, quelques secondes…</p>}
           {restes.length > 0 && <p className={styles.aide}>Reste à remplacer : {restes.join(', ')}.</p>}
           {message && <p className={styles.aide} role="status">{message}</p>}

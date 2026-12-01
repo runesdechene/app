@@ -2,14 +2,16 @@
  * QUOI     — « Envois » : une ligne par Missive, la plus récente en tête — son objet, sa liste, son état, et
  *            ce qu'il en est advenu (envoyés, échecs, ouverts, clics). Au style du tableau de Comptes.
  *            Un envoi qui attend son départ ou qui est en cours se voit, et la page se relit seule.
- * POURQUOI — chaque Missive se rouvre dans « Écrire » ; une Missive partie ne change plus, elle s'y ouvre
- *            en copie (api/missives).
+ * POURQUOI — un brouillon ou une Missive programmée se rouvre dans « Écrire » ; une Missive partie ne
+ *            change plus, elle se duplique en un nouveau brouillon.
  */
-import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, useNavigate } from 'react-router'
 import { Bloc } from '@/shared/ui/Bloc'
+import { Bouton } from '@/shared/ui/Bouton'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { lireEnvois, type Envoi } from '../api/envois'
+import { dupliquerMissive } from '../api/missives'
 import { LISTES } from '../lib/listes'
 import styles from './Missives.module.css'
 
@@ -67,10 +69,21 @@ export function Envois() {
     refetchInterval: (q) => (q.state.data?.some((e) => e.statut === 'programmee' || e.statut === 'en_cours') ? 15_000 : false),
   })
 
+  const client = useQueryClient()
+  const navigate = useNavigate()
+  const dupliquer = useMutation({
+    mutationFn: dupliquerMissive,
+    onSuccess: async (id) => {
+      await client.invalidateQueries({ queryKey: ['missives-envois'] })
+      await navigate(`/missives/ecrire/${String(id)}`)
+    },
+  })
+
   return (
     <div className={styles.ecran}>
       <EnTeteDePage surtitre="Missives" titre="Les envois" phrase="Ce qui est parti, ce qui attend son heure, et les brouillons." />
       {error && <p role="alert" className={styles.erreur}>Les envois n’ont pas pu se charger : {error.message}</p>}
+      {dupliquer.error && <p role="alert" className={styles.erreur}>La Missive n’a pas pu être dupliquée : {dupliquer.error.message}</p>}
       {data?.length === 0 && <p className={styles.calme}>Aucune Missive encore. <Link to="/missives/ecrire">Écrire la première</Link></p>}
       {data && data.length > 0 && (
         <Bloc className={styles.defile ?? ''}>
@@ -91,7 +104,16 @@ export function Envois() {
               {data.map((e) => (
                 <tr key={e.id}>
                   <th scope="row">
-                    <Link to={`/missives/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
+                    {e.statut === 'brouillon' || e.statut === 'programmee' ? (
+                      <Link to={`/missives/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
+                    ) : (
+                      <>
+                        {e.objet}{' '}
+                        <Bouton sorte="discret" disabled={dupliquer.isPending} onClick={() => { dupliquer.mutate(e.id) }}>
+                          Dupliquer
+                        </Bouton>
+                      </>
+                    )}
                   </th>
                   <td>{e.liste ? LISTES[e.liste].nom : '—'}</td>
                   <td><Etat e={e} luA={dataUpdatedAt} /></td>

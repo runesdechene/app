@@ -1,11 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import { Envois } from './Envois'
 
 const mockRpc = vi.hoisted(() => vi.fn())
-vi.mock('@/shared/supabase/client', () => ({ supabase: { rpc: mockRpc } }))
+// La Missive partie qu'on duplique.
+const PARTIE = { id: 1, modele: 'missive', contenu: {}, couleurs: {}, objet: 'Sur la route', apercu: '', liste: 'meilleurs', statut: 'envoyee' }
+vi.mock('@/shared/supabase/client', () => ({
+  supabase: { rpc: mockRpc, from: () => ({ select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: PARTIE, error: null }) }) }) }) },
+}))
 
 const ENVOIS = [
   { id: 3, objet: 'Pour Noël', liste: 'tous', statut: 'programmee', date: '2026-12-07T17:00:00Z', envoyes: 0, rebonds: 0, echecs: 0, ouverts: 0, clics: 0 },
@@ -50,8 +55,18 @@ test('un envoi en cours montre son avancement', async () => {
   expect(screen.getByRole('progressbar', { name: 'Avancement de l’envoi' })).toHaveAttribute('value', '250')
 })
 
-test('chaque Missive, même partie, s’ouvre dans « Écrire »', async () => {
+test('un brouillon s’ouvre dans « Écrire »', async () => {
   monter()
   expect(await screen.findByRole('link', { name: 'Hécate est là' })).toHaveAttribute('href', '/missives/ecrire/2')
-  expect(screen.getByRole('link', { name: 'Sur la route' })).toHaveAttribute('href', '/missives/ecrire/1')
+  expect(screen.queryByRole('link', { name: 'Sur la route' })).not.toBeInTheDocument()
+})
+
+test('une Missive partie se duplique en un brouillon neuf, sans liste', async () => {
+  monter()
+  const partie = await screen.findByRole('row', { name: /Sur la route/ })
+  await userEvent.click(within(partie).getByRole('button', { name: 'Dupliquer' }))
+  await waitFor(() => {
+    expect(mockRpc).toHaveBeenCalledWith('hub_enregistrer_missive', { p: expect.objectContaining({ id: null, liste: null, objet: 'Sur la route' }) as unknown })
+  })
+  expect(screen.getAllByRole('button', { name: 'Dupliquer' })).toHaveLength(1)
 })

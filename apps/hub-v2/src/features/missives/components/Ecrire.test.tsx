@@ -120,27 +120,6 @@ test('le bouton d’envoi annonce combien de personnes la recevront', async () =
   expect(screen.getByText(/Reste à remplacer : .*\{ville\}/)).toBeInTheDocument()
 })
 
-test('une Missive partie se rouvre en copie : neuve, sans liste, l’originale intacte', async () => {
-  mockRpc.mockClear()
-  mockRpc.mockImplementation((nom: string) => Promise.resolve({ data: nom === 'hub_enregistrer_missive' ? 12 : [], error: null }))
-  const { EXEMPLES } = await import('@runes/missives')
-  mockLire.mockResolvedValue({
-    data: { id: 5, modele: 'missive', statut: 'envoyee', contenu: { ...EXEMPLES.missive, titre: 'DÉJÀ PARTIE' }, couleurs: { fond: '#3f3024', titres: '#c49a5a', rupture: '#a94842' }, objet: 'Loki', apercu: '', liste: 'porteurs' },
-    error: null,
-  })
-  const router = createMemoryRouter([{ path: '/missives/ecrire/:id', Component: EcrireMissive }], { initialEntries: ['/missives/ecrire/5'] })
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  expect(await screen.findByText(/en voici une copie/)).toBeInTheDocument()
-  expect(screen.getByText('DÉJÀ PARTIE')).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Enregistrer le brouillon' }))
-  await screen.findByText('Brouillon enregistré.')
-  expect(enregistree()).toMatchObject({ id: null, liste: null })
-})
-
 test('quitter une Missive rouverte pour « Écrire » ouvre une lettre neuve, pas la précédente', async () => {
   mockRpc.mockResolvedValue({ data: [], error: null })
   const { EXEMPLES } = await import('@runes/missives')
