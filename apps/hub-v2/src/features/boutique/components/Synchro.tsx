@@ -1,6 +1,7 @@
 /**
- * QUOI     — « La synchro Shopify » : relier les comptes d'Explore aux clients de la boutique, puis poser sur
- *            chaque client relié l'étiquette de provenance (source:app ou source:shopify, app-player).
+ * QUOI     — « La synchro Shopify » : relier les comptes d'Explore aux clients de la boutique, transmettre à
+ *            Shopify les refus du Hub, puis poser sur chaque client relié l'étiquette de provenance
+ *            (source:app ou source:shopify, app-player).
  * POURQUOI — deux actions longues qui touchent la boutique : jamais en même temps, une progression pendant,
  *            un compte rendu à la fin, les erreurs nommées client par client. Aucune étiquette de faction.
  */
@@ -8,7 +9,7 @@ import { pluriel } from '@/shared/lib/texte'
 import { Bloc } from '@/shared/ui/Bloc'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { TitreDeSection } from '@/shared/ui/TitreDeSection'
-import { useLiaison, usePoseDesEtiquettes, type FinDePose } from '../hooks/useSynchro'
+import { useAlignement, useLiaison, usePoseDesEtiquettes, type FinDePose } from '../hooks/useSynchro'
 import type { ResultatLiaison } from '../api/synchro'
 import styles from './Boutique.module.css'
 
@@ -36,7 +37,8 @@ function finDePose(f: FinDePose): string {
 export function Synchro() {
   const liaison = useLiaison()
   const pose = usePoseDesEtiquettes()
-  const occupe = liaison.isPending || pose.isPending
+  const { verification, alignement, fait } = useAlignement()
+  const occupe = liaison.isPending || pose.isPending || verification.isPending || alignement.isPending
 
   function lancerLaLiaison() {
     liaison.reset()
@@ -82,6 +84,29 @@ export function Synchro() {
           </>
         )}
         {liaison.isError && <p role="alert">{liaison.error.message}</p>}
+      </Bloc>
+
+      <TitreDeSection titre="Aligner Shopify sur le Hub" />
+      <Bloc>
+        <p>Un rebond ou un désabonnement noté dans le Hub vaut aussi chez Shopify : sinon ses propres e-mails continuent de partir. Seuls les refus sont transmis, jamais un accord.</p>
+        <button type="button" className={styles.boutonContour} disabled={occupe} onClick={() => { alignement.reset(); verification.mutate() }}>
+          {verification.isPending ? 'Vérification…' : 'Vérifier'}
+        </button>
+        {verification.data === 0 && <p role="status">Shopify est à jour : aucun client abonné malgré un refus du Hub.</p>}
+        {verification.data !== undefined && verification.data > 0 && !alignement.data && (
+          <>
+            <p role="status">{`${String(verification.data)} ${pluriel(verification.data, 'client est', 'clients sont')} encore ${pluriel(verification.data, 'abonné', 'abonnés')} chez Shopify malgré un refus du Hub.`}</p>
+            <button type="button" className={styles.boutonContour} disabled={occupe} onClick={() => { alignement.mutate() }}>
+              {alignement.isPending ? `${String(fait)} désabonnés…` : 'Les désabonner chez Shopify'}
+            </button>
+          </>
+        )}
+        {alignement.data && (
+          <p role={alignement.data.restant > 0 ? 'alert' : 'status'}>
+            {`${String(alignement.data.fait)} ${pluriel(alignement.data.fait, 'client désabonné', 'clients désabonnés')} chez Shopify.${alignement.data.restant > 0 ? ` ${String(alignement.data.restant)} ${pluriel(alignement.data.restant, 'reste', 'restent')} : Shopify les a refusés, voir les journaux.` : ''}`}
+          </p>
+        )}
+        {(verification.isError || alignement.isError) && <p role="alert">{(verification.error ?? alignement.error)?.message}</p>}
       </Bloc>
 
       <TitreDeSection titre="L’étiquette de provenance" />

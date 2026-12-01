@@ -20,6 +20,19 @@ export async function relierComptesEtClients(): Promise<ResultatLiaison> {
   return lireReponse<ResultatLiaison>(reponse)
 }
 
+export type LotDesabonne = { traites: number; echecs: number; restant: number }
+
+/** Combien de clients Shopify sont encore abonnés alors que le Hub a noté leur refus (rebond, désabonnement). */
+export async function compterLesRefusAtransmettre(): Promise<number> {
+  const { restant } = await lireReponse<{ restant: number }>(await appelerFonction('shopify-aligner', { methode: 'POST', corps: {} }))
+  return restant
+}
+
+/** Désabonne un lot (25) chez Shopify ; la fonction dit combien il en reste. */
+export async function desabonnerUnLot(): Promise<LotDesabonne> {
+  return lireReponse<LotDesabonne>(await appelerFonction('shopify-aligner', { methode: 'POST', corps: { confirmer: true } }))
+}
+
 export async function lireComptesClients(): Promise<CompteClient[]> {
   const { data, error } = await supabase.rpc('hub_comptes_clients')
   if (error) throw new Error(error.message)

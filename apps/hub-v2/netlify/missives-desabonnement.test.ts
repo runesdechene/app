@@ -126,6 +126,9 @@ describe('resend-webhook', () => {
     expect(envoi?.corps).toEqual({ statut: 'rebond' })
     const fiche = appels.find((a) => a.methode === 'PATCH' && a.url.includes('users?id=eq.u1'))
     expect(fiche?.corps).toMatchObject({ accord_nouvelles: false, accord_nouvelles_porte: 'rebond' })
+    // Shopify ne doit plus lui écrire non plus.
+    const shopify = appels.find((a) => a.url.includes('/customers/42.json'))
+    expect(shopify?.corps).toMatchObject({ customer: { email_marketing_consent: { state: 'unsubscribed' } } })
   })
 
   test('un rebond arrivé avant que l’envoi soit noté : 503, pour que Resend le renvoie', async () => {

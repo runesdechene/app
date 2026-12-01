@@ -1,6 +1,6 @@
 // Webhook de Resend : ce qu'il advient de chaque Missive envoyée (missive_envois, retrouvé par resend_id).
-// Ouverture et clic : la première date. Rebond : l'adresse ne reçoit plus rien (accord retiré, porte
-// « rebond »). Plainte (marquée comme indésirable) : l'accord est retiré, jusque chez Shopify.
+// Ouverture et clic : la première date. Rebond (porte « rebond ») ou plainte (marquée comme indésirable) :
+// l'adresse ne reçoit plus rien, l'accord est retiré, jusque chez Shopify.
 // Un rebond ou une plainte arrivé avant que l'envoi soit noté répond 503 : Resend le renverra.
 // Signature Svix obligatoire : HMAC-SHA256 de « id.horodatage.corps », clé = RESEND_WEBHOOK_SECRET décodé.
 
@@ -59,7 +59,7 @@ async function retirerAccord(envoi: string, statut: 'rebond' | 'plainte', porte:
     method: 'PATCH',
     body: JSON.stringify(colonnesAccord({ accord: false, le, porte })),
   })
-  if (statut === 'plainte') await desabonnerChezShopify(userId, le)
+  await desabonnerChezShopify(userId, le)
   return true
 }
 

@@ -7,7 +7,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { lireClientsShopify } from '../api/shopify'
-import { envoyerEtiquettes, lireComptesClients, relierComptesEtClients } from '../api/synchro'
+import { compterLesRefusAtransmettre, desabonnerUnLot, envoyerEtiquettes, lireComptesClients, relierComptesEtClients } from '../api/synchro'
 import { envoyerParLots, preparerEtiquetage, type Progres } from '../lib/provenance'
 
 export type FinDePose = Progres & { ignores: number }
@@ -18,6 +18,25 @@ export function useLiaison() {
     mutationFn: relierComptesEtClients,
     onSuccess: () => Promise.all(['hub-comptes', 'hub-ouverture'].map((k) => client.invalidateQueries({ queryKey: [k] }))),
   })
+}
+
+export function useAlignement() {
+  const [fait, setFait] = useState(0)
+  const verification = useMutation({ mutationFn: compterLesRefusAtransmettre })
+  const alignement = useMutation({
+    mutationFn: async () => {
+      setFait(0)
+      let total = 0
+      // Un lot après l'autre ; on s'arrête quand il n'en reste plus, ou quand Shopify n'en accepte plus aucun.
+      for (;;) {
+        const lot = await desabonnerUnLot()
+        total += lot.traites
+        setFait(total)
+        if (lot.restant === 0 || lot.traites === 0) return { fait: total, restant: lot.restant }
+      }
+    },
+  })
+  return { verification, alignement, fait }
 }
 
 export function usePoseDesEtiquettes() {

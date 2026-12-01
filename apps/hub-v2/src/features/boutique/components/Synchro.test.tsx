@@ -9,11 +9,15 @@ const api = vi.hoisted(() => ({
   lireComptesClients: vi.fn(),
   envoyerEtiquettes: vi.fn(),
   lireClientsShopify: vi.fn(),
+  compterLesRefusAtransmettre: vi.fn(),
+  desabonnerUnLot: vi.fn(),
 }))
 vi.mock('../api/synchro', () => ({
   relierComptesEtClients: api.relierComptesEtClients,
   lireComptesClients: api.lireComptesClients,
   envoyerEtiquettes: api.envoyerEtiquettes,
+  compterLesRefusAtransmettre: api.compterLesRefusAtransmettre,
+  desabonnerUnLot: api.desabonnerUnLot,
 }))
 vi.mock('../api/shopify', () => ({ lireClientsShopify: api.lireClientsShopify }))
 
@@ -58,6 +62,27 @@ test('une liaison en échec montre le message reçu', async () => {
   afficher()
   await userEvent.click(screen.getByRole('button', { name: 'Lancer la liaison' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Forbidden — admin only')
+})
+
+test('« Vérifier » compte les refus du Hub encore abonnés chez Shopify, puis les désabonne lot par lot', async () => {
+  api.compterLesRefusAtransmettre.mockResolvedValue(30)
+  api.desabonnerUnLot
+    .mockResolvedValueOnce({ traites: 25, echecs: 0, restant: 5 })
+    .mockResolvedValueOnce({ traites: 5, echecs: 0, restant: 0 })
+  afficher()
+  await userEvent.click(screen.getByRole('button', { name: 'Vérifier' }))
+  expect(await screen.findByText('30 clients sont encore abonnés chez Shopify malgré un refus du Hub.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Les désabonner chez Shopify' }))
+  expect(await screen.findByText('30 clients désabonnés chez Shopify.')).toBeInTheDocument()
+  expect(api.desabonnerUnLot).toHaveBeenCalledTimes(2)
+})
+
+test('« Vérifier » quand Shopify est à jour : rien à faire, aucun bouton de désabonnement', async () => {
+  api.compterLesRefusAtransmettre.mockResolvedValue(0)
+  afficher()
+  await userEvent.click(screen.getByRole('button', { name: 'Vérifier' }))
+  expect(await screen.findByText(/Shopify est à jour/)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Les désabonner chez Shopify' })).not.toBeInTheDocument()
 })
 
 test('« Poser les étiquettes » envoie des lots sans étiquette heritage- ajoutée et dit la fin', async () => {
