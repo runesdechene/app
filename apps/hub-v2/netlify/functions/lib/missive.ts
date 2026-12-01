@@ -2,12 +2,11 @@
 // désabonnement signé et le désabonnement en un clic (RFC 8058). Partagé par l'envoi et l'essai.
 
 import { rendre, type Envoi } from '@runes/missives'
+import { EXPEDITEUR, HUB, REPONSES } from './adresses'
 import { signer } from './jeton'
 import type { MessageResend } from './resend'
 
-export const EXPEDITEUR = 'Uriel de Runes de Chêne <uriel@missives.runesdechene.com>'
-export const REPONSES = 'uriel@missives.runesdechene.com'
-export const HUB = 'https://hub.runesdechene.com'
+export { EXPEDITEUR, HUB, REPONSES } from './adresses'
 
 export type Missive = Envoi & { id: number; objet: string }
 

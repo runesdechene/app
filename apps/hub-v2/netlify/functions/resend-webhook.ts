@@ -6,14 +6,14 @@
 
 import crypto from 'crypto'
 import { colonnesAccord, type Porte } from './lib/accord'
+import { recevoir, type Recu } from './lib/echo-recevoir'
+import { supabase } from './lib/rest'
 import { desabonnerChezShopify } from './lib/shopify'
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL!
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!
 // Au-delà, une requête signée est une requête rejouée.
 const TOLERANCE_S = 5 * 60
 
-type Evenement = { type: string; created_at: string; data?: { email_id?: string; from?: string } }
+type Evenement = Recu
 
 // Le même compte Resend envoie les e-mails de service de l'appli (mail.runesdechene.com) : seuls ceux des
 // Missives nous regardent. Les autres répondent 200, pour que Resend ne les relance jamais.
@@ -21,18 +21,6 @@ const DOMAINE = '@missives.runesdechene.com'
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })
-}
-
-function supabase(chemin: string, init: RequestInit = {}) {
-  return fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, {
-    ...init,
-    headers: {
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`,
-      'Content-Type': 'application/json',
-      'Prefer': 'return=representation',
-    },
-  })
 }
 
 function signatureValide(request: Request, corps: string, secret: string): boolean {
@@ -75,6 +63,14 @@ export default async function handler(request: Request) {
     evenement = JSON.parse(corps)
   } catch {
     return json({ error: 'Invalid JSON' }, 400)
+  }
+  // Un e-mail reçu (une réponse aux lettres) est l'affaire d'Écho ; tout le reste suit les envois ci-dessous.
+  if (evenement.type === 'email.received') {
+    try {
+      return await recevoir(evenement)
+    } catch {
+      return json({ error: 'Unexpected error' }, 500)
+    }
   }
   const emailId = evenement.data?.email_id
   if (!emailId || !evenement.data?.from?.includes(DOMAINE)) return json({ ok: true, ignore: 'hors Missives' })

@@ -35,7 +35,14 @@ export async function envoyerLot(lot: AEnvoyer[], cleApi: string): Promise<Resul
   return resultats
 }
 
-async function envoyerSeul(m: AEnvoyer, cleApi: string): Promise<Resultat> {
+/** Un message écrit à la main, en texte seul, à une seule personne (la réponse d'Écho à une première réponse). */
+export type MessageTexte = Omit<MessageResend, 'html'>
+
+export function envoyerTexte(message: MessageTexte, cleApi: string, cle: string): Promise<Resultat> {
+  return envoyerSeul({ message, cle }, cleApi)
+}
+
+async function envoyerSeul(m: { message: unknown; cle: string }, cleApi: string): Promise<Resultat> {
   const r = await appeler('/emails', m.message, cleApi, m.cle)
   const corps = (await r.json().catch(() => ({}))) as { id?: string; message?: string }
   return r.ok && corps.id ? { id: corps.id } : { erreur: corps.message ?? `HTTP ${String(r.status)}` }
