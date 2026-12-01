@@ -96,7 +96,7 @@ describe('resend-webhook', () => {
       headers: { 'svix-id': id, 'svix-timestamp': horodatage, 'svix-signature': `v1,${signature}` },
     })
   }
-  const evenement = (type: string, from = 'Uriel · Runes de Chêne <uriel@missives.runesdechene.com>') =>
+  const evenement = (type: string, from = 'Uriel de Runes de Chêne <uriel@missives.runesdechene.com>') =>
     JSON.stringify({ type, created_at: '2026-10-23T10:00:00Z', data: { email_id: 're_1', from } })
 
   beforeEach(() => vi.stubEnv('RESEND_WEBHOOK_SECRET', `whsec_${CLE}`))

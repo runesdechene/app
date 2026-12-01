@@ -5,7 +5,7 @@ import { rendre, type Envoi } from '@runes/missives'
 import { signer } from './jeton'
 import type { MessageResend } from './resend'
 
-export const EXPEDITEUR = 'Uriel · Runes de Chêne <uriel@missives.runesdechene.com>'
+export const EXPEDITEUR = 'Uriel de Runes de Chêne <uriel@missives.runesdechene.com>'
 export const REPONSES = 'uriel@missives.runesdechene.com'
 export const HUB = 'https://hub.runesdechene.com'
 
