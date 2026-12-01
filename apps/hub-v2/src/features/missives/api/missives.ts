@@ -54,6 +54,12 @@ export async function dupliquerMissive(id: number): Promise<number> {
   return enregistrerMissive({ ...b, id: null, liste: null, etape: null, programmee: false })
 }
 
+/** Un brouillon ou une Missive programmée s'efface ; une Missive partie quitte seulement « Les envois ». */
+export async function supprimerMissive(id: number): Promise<void> {
+  const { error } = await supabase.rpc('hub_supprimer_missive', { p_id: id })
+  if (error) throw error
+}
+
 export async function deposerPhoto(photo: Blob): Promise<string> {
   const nom = `${crypto.randomUUID()}.${photo.type === 'image/png' ? 'png' : 'jpg'}`
   return envoyerFichier('missives', nom, new File([photo], nom, { type: photo.type }))

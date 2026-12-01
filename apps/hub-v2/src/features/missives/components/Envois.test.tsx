@@ -70,3 +70,24 @@ test('une Missive partie se duplique en un brouillon neuf, sans liste', async ()
   })
   expect(screen.getAllByRole('button', { name: 'Dupliquer' })).toHaveLength(1)
 })
+
+test('supprimer demande confirmation ; refusée, rien ne part vers la base', async () => {
+  const confirmer = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  mockRpc.mockClear()
+  monter()
+  const brouillon = await screen.findByRole('row', { name: /Hécate est là/ })
+  await userEvent.click(within(brouillon).getByRole('button', { name: 'Supprimer' }))
+  expect(mockRpc).not.toHaveBeenCalledWith('hub_supprimer_missive', expect.anything())
+  confirmer.mockReturnValue(true)
+  await userEvent.click(within(brouillon).getByRole('button', { name: 'Supprimer' }))
+  await waitFor(() => {
+    expect(mockRpc).toHaveBeenCalledWith('hub_supprimer_missive', { p_id: 2 })
+  })
+  confirmer.mockRestore()
+})
+
+test('une Missive en cours d’envoi ne se supprime pas', async () => {
+  monter([{ ...ENVOIS[0], statut: 'en_cours', total: 314 }])
+  await screen.findByText(/En cours/)
+  expect(screen.queryByRole('button', { name: 'Supprimer' })).not.toBeInTheDocument()
+})

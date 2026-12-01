@@ -19,6 +19,7 @@ import { useListes } from '../hooks/useListes'
 import { useMissive } from '../hooks/useMissive'
 import { useSuites } from '../hooks/useSuites'
 import { changerZone, indicationsRestantes, type Brouillon } from '../lib/brouillon'
+import { confirmerSuppression } from '../lib/suppression'
 import { pencher } from '../lib/pencher'
 import styles from './Ecrire.module.css'
 import { Pastilles } from './Pastilles'
@@ -73,10 +74,10 @@ export function Ecrire({ id = null }: { id?: number | null }) {
   const lettrePrete = contrasteSuffisant(b.couleurs) && restes.length === 0 && b.objet.trim() !== ''
   const pret = lettrePrete && b.liste !== null && (quand === 'maintenant' || heure !== '')
   const etape = b.etape
-  const enCours = missive.programmer.isPending || missive.essai.isPending || missive.enregistrer.isPending || retirer.isPending
+  const enCours = missive.programmer.isPending || missive.essai.isPending || missive.enregistrer.isPending || missive.supprimer.isPending || retirer.isPending
   // Préparer la lettre qui part (photos penchées, titres photographiés) prend quelques secondes.
   const prepare = missive.programmer.isPending || missive.essai.isPending || (etape !== null && missive.enregistrer.isPending)
-  const erreur = missive.programmer.error ?? missive.essai.error ?? missive.enregistrer.error ?? retirer.error
+  const erreur = missive.programmer.error ?? missive.essai.error ?? missive.enregistrer.error ?? missive.supprimer.error ?? retirer.error
 
   // Les titres se photographient tels qu'affichés : sans curseur ni pointillé d'édition dessus.
   const titres = () => {
@@ -127,6 +128,19 @@ export function Ecrire({ id = null }: { id?: number | null }) {
 
   const boutons = (
     <div className={styles.boutons}>
+      {/* Un e-mail de suite se retire de sa suite ; une Missive neuve, jamais enregistrée, n'a rien à supprimer. */}
+      {etape === null && b.id !== null && (
+        <Bouton
+          sorte="discret"
+          disabled={enCours}
+          onClick={() => {
+            if (b.id === null || !confirmerSuppression(b.objet, b.programmee ? 'programmee' : 'brouillon')) return
+            missive.supprimer.mutate(b.id, { onSuccess: () => { void navigate('/missives/envois') } })
+          }}
+        >
+          Supprimer
+        </Bouton>
+      )}
       <Bouton
         sorte="secondaire"
         disabled={enCours || (etape !== null && !lettrePrete)}

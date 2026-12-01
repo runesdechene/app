@@ -11,8 +11,9 @@ import { Bloc } from '@/shared/ui/Bloc'
 import { Bouton } from '@/shared/ui/Bouton'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { lireEnvois, type Envoi } from '../api/envois'
-import { dupliquerMissive } from '../api/missives'
+import { dupliquerMissive, supprimerMissive } from '../api/missives'
 import { LISTES } from '../lib/listes'
+import { confirmerSuppression } from '../lib/suppression'
 import styles from './Missives.module.css'
 
 const nombre = new Intl.NumberFormat('fr-FR')
@@ -79,11 +80,17 @@ export function Envois() {
     },
   })
 
+  const supprimer = useMutation({
+    mutationFn: supprimerMissive,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['missives-envois'] }),
+  })
+
   return (
     <div className={styles.ecran}>
       <EnTeteDePage surtitre="Missives" titre="Les envois" phrase="Ce qui est parti, ce qui attend son heure, et les brouillons." />
       {error && <p role="alert" className={styles.erreur}>Les envois n’ont pas pu se charger : {error.message}</p>}
       {dupliquer.error && <p role="alert" className={styles.erreur}>La Missive n’a pas pu être dupliquée : {dupliquer.error.message}</p>}
+      {supprimer.error && <p role="alert" className={styles.erreur}>La Missive n’a pas pu être supprimée : {supprimer.error.message}</p>}
       {data?.length === 0 && <p className={styles.calme}>Aucune Missive encore. <Link to="/missives/ecrire">Écrire la première</Link></p>}
       {data && data.length > 0 && (
         <Bloc className={styles.defile ?? ''}>
@@ -113,6 +120,17 @@ export function Envois() {
                           Dupliquer
                         </Bouton>
                       </>
+                    )}
+                    {e.statut !== 'en_cours' && (
+                      <Bouton
+                        sorte="discret"
+                        disabled={supprimer.isPending}
+                        onClick={() => {
+                          if (e.statut !== 'en_cours' && confirmerSuppression(e.objet, e.statut)) supprimer.mutate(e.id)
+                        }}
+                      >
+                        Supprimer
+                      </Bouton>
                     )}
                   </th>
                   <td>{e.liste ? LISTES[e.liste].nom : '—'}</td>

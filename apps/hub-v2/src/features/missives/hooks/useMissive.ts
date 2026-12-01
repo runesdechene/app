@@ -6,7 +6,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { Lettre, TitreEnImage } from '@runes/missives'
-import { cuirePhoto, enregistrerMissive, envoyerEssai, lireMissive, programmerMissive } from '../api/missives'
+import { cuirePhoto, enregistrerMissive, envoyerEssai, lireMissive, programmerMissive, supprimerMissive } from '../api/missives'
 import { brouillonVide, type Brouillon } from '../lib/brouillon'
 import { lettrePourEnvoi } from '../lib/envoi'
 
@@ -64,6 +64,13 @@ export function useMissive(id: number | null) {
         await programmerMissive(id, quand)
         // Rouverte, elle se sait programmée ; et « Les envois » la montre aussitôt dans son nouvel état.
         client.setQueryData(['missive', id], { ...b, id, programmee: true })
+        await client.invalidateQueries({ queryKey: ['missives-envois'] })
+      },
+    }),
+    supprimer: useMutation({
+      mutationFn: async (aSupprimer: number) => {
+        await supprimerMissive(aSupprimer)
+        client.removeQueries({ queryKey: ['missive', aSupprimer] })
         await client.invalidateQueries({ queryKey: ['missives-envois'] })
       },
     }),

@@ -8586,6 +8586,10 @@ export type Database = {
         Args: { p_id: number; p_quand: string }
         Returns: undefined
       }
+      hub_supprimer_missive: {
+        Args: { p_id: number }
+        Returns: undefined
+      }
       hub_qui_sont_ils: { Args: { p_segment?: string }; Returns: Json }
       hub_regler_etape: {
         Args: { p_id: number; p_jour: number }
