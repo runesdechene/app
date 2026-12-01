@@ -33,8 +33,10 @@ test('une ligne par Missive, et ce qu’il en est advenu', async () => {
   monter()
   const partie = await screen.findByRole('row', { name: /Sur la route/ })
   expect(within(partie).getByText('80')).toBeInTheDocument()
-  expect(within(partie).getByText('40 · 50 %')).toBeInTheDocument()
   expect(within(partie).getByText('2 · 3 %')).toBeInTheDocument()
+  // Le suivi des ouvertures et des clics est coupé : ses colonnes n'affichent pas un « 0 % » trompeur.
+  expect(screen.queryByRole('columnheader', { name: 'Ouverts' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('columnheader', { name: 'Clics' })).not.toBeInTheDocument()
   expect(screen.getAllByRole('row')).toHaveLength(4)
 })
 
@@ -57,7 +59,7 @@ test('un envoi en cours montre son avancement', async () => {
 
 test('un brouillon s’ouvre dans « Écrire »', async () => {
   monter()
-  expect(await screen.findByRole('link', { name: 'Hécate est là' })).toHaveAttribute('href', '/missives/ecrire/2')
+  expect(await screen.findByRole('link', { name: 'Hécate est là' })).toHaveAttribute('href', '/echo/ecrire/2')
   expect(screen.queryByRole('link', { name: 'Sur la route' })).not.toBeInTheDocument()
 })
 

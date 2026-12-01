@@ -30,8 +30,9 @@ function contenuNeuf(modele: Modele): Lettre {
   return { modele, contenu: structuredClone(EXEMPLES.lettre) }
 }
 
-export function brouillonVide(modele: Modele): Brouillon {
-  return { id: null, lettre: contenuNeuf(modele), couleurs: PALETTES.marque, objet: '', apercu: '', liste: null, etape: null, programmee: false }
+/** Une lettre neuve : le texte de son modèle, dans la palette choisie (celle de la marque par défaut). */
+export function brouillonVide(modele: Modele, palette: keyof typeof PALETTES = 'marque'): Brouillon {
+  return { id: null, lettre: contenuNeuf(modele), couleurs: PALETTES[palette], objet: '', apercu: '', liste: null, etape: null, programmee: false }
 }
 
 /** Le même modèle ne change rien : rechoisir l'actuel n'efface pas la lettre. */

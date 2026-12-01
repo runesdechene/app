@@ -6,7 +6,11 @@ test('chaque adresse du menu est unique', () => {
 })
 
 test('le menu suit les domaines de la spec', () => {
-  expect(MENU.map((d) => d.titre)).toEqual([null, 'Communauté', 'Le jeu', 'Fragments et boutique', 'Missives', 'Parler aux joueurs', 'Réglages'])
+  expect(MENU.map((d) => d.titre)).toEqual([null, 'Communauté', 'Le jeu', 'Fragments et boutique', 'Écho', 'Parler aux joueurs', 'Réglages'])
+})
+
+test('Écho a une seule entrée dans le menu du Hub : le reste est dans son propre menu', () => {
+  expect(MENU.find((d) => d.titre === 'Écho')?.liens).toEqual([{ libelle: 'Écho', chemin: '/echo' }])
 })
 
 test('chaque onglet du téléphone mène à une adresse du menu', () => {

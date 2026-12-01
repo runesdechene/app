@@ -115,7 +115,7 @@ export function Listes() {
   return (
     <div className={styles.ecran}>
       <EnTeteDePage
-        surtitre="Missives"
+        surtitre="Écho"
         titre="Les listes"
         phrase="Elles se tiennent seules, d’après la fiche de chacun. Sauf les Ambassadeurs : c’est toi qui les choisis."
       />

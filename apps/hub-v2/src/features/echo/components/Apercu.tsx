@@ -1,12 +1,14 @@
 /**
  * QUOI     — « Aperçu » d'Écho : combien d'abonnés, la part de rebonds de la dernière lettre, et les dernières
  *            lettres parties. Tiré des listes et des envois du Hub : rien n'est copié.
- * POURQUOI — les réponses et les ventes par lettre s'ajouteront ici quand elles existeront ; on ne montre
- *            pas un chiffre qu'on n'a pas.
+ *            Les réponses à lire s'y ajoutent. Les ventes par lettre viendront quand elles se mesureront.
+ * POURQUOI — on ne montre pas un chiffre qu'on n'a pas : sans réponses lisibles, « — ».
  */
 import { useQuery } from '@tanstack/react-query'
 import { lireLettres, lireListes } from '../api/apercu'
+import { useReponses } from '../hooks/useReponses'
 import { resumer } from '../lib/apercu'
+import { estALire } from '../lib/reponses'
 import styles from './Apercu.module.css'
 import { PageEcho } from './PageEcho'
 import { TableauDeLettres } from './TableauDeLettres'
@@ -17,6 +19,8 @@ const pourcent = new Intl.NumberFormat('fr-FR', { style: 'percent', maximumFract
 export function Apercu() {
   const listes = useQuery({ queryKey: ['echo-listes'], queryFn: lireListes })
   const lettres = useQuery({ queryKey: ['echo-lettres'], queryFn: lireLettres })
+  const reponses = useReponses()
+  const aLire = reponses.data ? reponses.data.filter(estALire).length : null
 
   if (listes.isError || lettres.isError) {
     return <PageEcho titre="Aperçu"><p role="alert" className={styles.doux}>L’aperçu n’a pas pu être lu. Recharge la page.</p></PageEcho>
@@ -29,6 +33,11 @@ export function Apercu() {
   return (
     <PageEcho titre="Aperçu">
       <dl className={styles.chiffres}>
+        <div className={styles.chiffre}>
+          {/* Tant que les réponses ne sont pas lisibles (base pas prête), pas de chiffre inventé. */}
+          <dd>{aLire === null ? '—' : nombre.format(aLire)}</dd>
+          <dt>réponses à lire</dt>
+        </div>
         <div className={styles.chiffre}>
           <dd>{abonnes === null ? '—' : nombre.format(abonnes)}</dd>
           <dt>abonnés</dt>

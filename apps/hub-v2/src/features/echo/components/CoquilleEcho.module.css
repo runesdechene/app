@@ -78,6 +78,14 @@
   gap: 1px;
 }
 
+.nombre {
+  margin-left: auto;
+  color: var(--echo-accent);
+  font-size: var(--echo-petit);
+  font-weight: var(--echo-gras);
+  font-variant-numeric: tabular-nums;
+}
+
 .icone {
   width: 16px;
   height: 16px;
@@ -87,6 +95,11 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.hebergee {
+  min-width: 0;
+  padding: var(--space-6) clamp(16px, 4vw, 48px) 80px;
 }
 
 .contenu {

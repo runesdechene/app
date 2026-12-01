@@ -7,16 +7,16 @@
  * ATTENTION — une photo reste droite dans le brouillon ; elle n'est penchée, aux couleurs finales, qu'à l'essai
  *             ou à la programmation (lib/envoi).
  */
-import { Carnet, Fragment, Missive, Simple, contrasteSuffisant, type Edition } from '@runes/missives'
+import { Carnet, Fragment, Missive, PALETTES, Simple, contrasteSuffisant, type Edition, type Modele } from '@runes/missives'
 import { useRef, useState, type MouseEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { verifierFichier } from '@/shared/lib/envoi'
 import { Bouton } from '@/shared/ui/Bouton'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { deposerPhoto, monAdresse } from '../api/missives'
 import { photographierTitres } from '../lib/titres'
 import { useListes } from '../hooks/useListes'
-import { useMissive } from '../hooks/useMissive'
+import { useMissive, type Depart } from '../hooks/useMissive'
 import { useSuites } from '../hooks/useSuites'
 import { changerZone, indicationsRestantes, type Brouillon } from '../lib/brouillon'
 import { confirmerSuppression } from '../lib/suppression'
@@ -39,11 +39,19 @@ function Lettre({ b, edition }: { b: Brouillon; edition: Edition }) {
 /** Une adresse, une Missive : changer d'adresse repart de zéro, sans garder la lettre précédente en mémoire. */
 export function EcrireMissive() {
   const { id } = useParams()
-  return <Ecrire key={id ?? 'neuve'} id={id ? Number(id) : null} />
+  const [choix] = useSearchParams()
+  // Écho choisit le modèle et la palette avant d'écrire (/echo/ecrire?modele=fragment&palette=hiver) ; une valeur inconnue est ignorée.
+  const modele = choix.get('modele')
+  const palette = choix.get('palette')
+  const depart: Depart | undefined = estUnModele(modele) && estUnePalette(palette) ? { modele, palette } : undefined
+  return <Ecrire key={id ?? 'neuve'} id={id ? Number(id) : null} depart={depart} />
 }
 
-export function Ecrire({ id = null }: { id?: number | null }) {
-  const missive = useMissive(id)
+const estUnModele = (v: string | null): v is Modele => v === 'missive' || v === 'fragment' || v === 'carnet' || v === 'lettre'
+const estUnePalette = (v: string | null): v is keyof typeof PALETTES => v !== null && v in PALETTES
+
+export function Ecrire({ id = null, depart }: { id?: number | null; depart?: Depart | undefined }) {
+  const missive = useMissive(id, depart)
   const listes = useListes()
   const { retirer } = useSuites()
   const navigate = useNavigate()
@@ -135,7 +143,7 @@ export function Ecrire({ id = null }: { id?: number | null }) {
           disabled={enCours}
           onClick={() => {
             if (b.id === null || !confirmerSuppression(b.objet, b.programmee ? 'programmee' : 'brouillon')) return
-            missive.supprimer.mutate(b.id, { onSuccess: () => { void navigate('/missives/envois') } })
+            missive.supprimer.mutate(b.id, { onSuccess: () => { void navigate('/echo/lettres') } })
           }}
         >
           Supprimer
@@ -162,7 +170,7 @@ export function Ecrire({ id = null }: { id?: number | null }) {
           sorte="discret"
           disabled={enCours}
           onClick={() => {
-            retirer.mutate(etape, { onSuccess: () => { void navigate('/missives/automatisations') } })
+            retirer.mutate(etape, { onSuccess: () => { void navigate('/echo/automatiques') } })
           }}
         >
           Retirer de la suite
@@ -174,7 +182,7 @@ export function Ecrire({ id = null }: { id?: number | null }) {
           missive.programmer.mutate(
             { b, quand: quand === 'maintenant' ? null : new Date(heure).toISOString(), titres },
             // « Les envois » montre la suite ; quitter l'écran empêche aussi de recliquer.
-            { onSuccess: () => { void navigate('/missives/envois') } },
+            { onSuccess: () => { void navigate('/echo/lettres') } },
           )
         }}
       >
@@ -189,7 +197,7 @@ export function Ecrire({ id = null }: { id?: number | null }) {
   return (
     <div className={styles.ecran}>
       <EnTeteDePage
-        surtitre="Missives"
+        surtitre="Écho"
         // L'objet nomme la Missive ; tant qu'il est vide, l'écran dit ce qu'on y fait.
         titre={b.objet.trim() || (etape === null ? 'Écrire une Missive' : 'Un e-mail de suite')}
         phrase="Tu écris directement dans l’e-mail : touche un titre, un texte ou une photo pour le changer."

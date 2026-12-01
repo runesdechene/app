@@ -5,11 +5,14 @@
  *            Les trois pages publiques (QR imprimés, spec §3) passent AVANT la porte : sœurs de
  *            `/`, chargées à la demande, elles n'appellent jamais `hub_est_admin`.
  */
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, redirect, type RouteObject } from 'react-router'
 import { Ouverture } from '@/features/accueil/components/Ouverture'
 import { Apercu } from '@/features/echo/components/Apercu'
 import { CoquilleEcho } from '@/features/echo/components/CoquilleEcho'
-import { Lettres } from '@/features/echo/components/Lettres'
+import { Hebergee, HebergeeRoute } from '@/features/echo/components/Hebergee'
+import { MessagesAutomatiques } from '@/features/echo/components/MessagesAutomatiques'
+import { Nouvelle } from '@/features/echo/components/Nouvelle'
+import { Reponses } from '@/features/echo/components/Reponses'
 import { AssocierUnFragment } from '@/features/communaute/components/AssocierUnFragment'
 import { Compagnies } from '@/features/communaute/components/Compagnies'
 import { Comptes } from '@/features/communaute/components/Comptes'
@@ -92,12 +95,6 @@ export const routes: RouteObject[] = [
       { path: 'boutique/photos', Component: Photos },
       { path: 'boutique/audio', Component: Ecoutes },
       { path: 'boutique/synchro', Component: Synchro },
-      { path: 'missives/ecrire', Component: EcrireMissive },
-      { path: 'missives/ecrire/:id', Component: EcrireMissive },
-      { path: 'missives/envois', Component: Envois },
-      { path: 'missives/listes', Component: Listes },
-      { path: 'missives/automatisations', Component: Automatisations },
-      { path: 'missives/qui-sont-ils', Component: QuiSontIls },
       { path: 'joueurs/mises-a-jour', Component: MisesAJour, children: [{ path: 'nouvelle', Component: TiroirMiseAJour }, { path: ':id', Component: TiroirMiseAJour }] },
       { path: 'joueurs/notifications', Component: Notifications },
       { path: 'joueurs/blog', Component: Blog, children: [{ path: 'nouveau', Component: TiroirArticle }, { path: ':id', Component: TiroirArticle }] },
@@ -114,9 +111,39 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, Component: Apercu },
-      { path: 'lettres', Component: Lettres },
+      { path: 'nouvelle', Component: Nouvelle },
+      { path: 'reponses', Component: Reponses },
+      {
+        path: 'automatiques',
+        element: (
+          <>
+            <MessagesAutomatiques />
+            <Hebergee>
+              <Automatisations />
+            </Hebergee>
+          </>
+        ),
+      },
+      // Les écrans du Hub accueillis tels quels (leurs jetons sont redéfinis dans features/echo/tokens.css).
+      {
+        Component: HebergeeRoute,
+        children: [
+          { path: 'lettres', Component: Envois },
+          { path: 'ecrire', Component: EcrireMissive },
+          { path: 'ecrire/:id', Component: EcrireMissive },
+          { path: 'listes', Component: Listes },
+          { path: 'qui-sont-ils', Component: QuiSontIls },
+        ],
+      },
     ],
   },
+  // Les Missives du Hub ont déménagé dans Écho : les anciennes adresses (favoris, liens) y mènent.
+  { path: 'missives/ecrire', loader: () => redirect('/echo/nouvelle') },
+  { path: 'missives/ecrire/:id', loader: ({ params }) => redirect(`/echo/ecrire/${params.id ?? ''}`) },
+  { path: 'missives/envois', loader: () => redirect('/echo/lettres') },
+  { path: 'missives/listes', loader: () => redirect('/echo/listes') },
+  { path: 'missives/automatisations', loader: () => redirect('/echo/automatiques') },
+  { path: 'missives/qui-sont-ils', loader: () => redirect('/echo/qui-sont-ils') },
   { path: '*', element: <Navigate to="/" replace /> },
 ]
 

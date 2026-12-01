@@ -44,18 +44,8 @@ export const MENU: Domaine[] = [
       { libelle: 'Écoutes audio', chemin: '/boutique/audio' },
     ],
   },
-  {
-    titre: 'Missives',
-    icone: 'missives',
-    liens: [
-      { libelle: 'Écho', chemin: '/echo' },
-      { libelle: 'Écrire', chemin: '/missives/ecrire' },
-      { libelle: 'Envois', chemin: '/missives/envois' },
-      { libelle: 'Listes', chemin: '/missives/listes' },
-      { libelle: 'Automatisations', chemin: '/missives/automatisations' },
-      { libelle: 'Qui sont-ils ?', chemin: '/missives/qui-sont-ils' },
-    ],
-  },
+  // Écho a son propre cadre : une seule entrée ici, le reste (lettres, réponses, listes…) est dans son menu.
+  { titre: 'Écho', icone: 'missives', liens: [{ libelle: 'Écho', chemin: '/echo' }] },
   {
     titre: 'Parler aux joueurs',
     icone: 'joueurs',

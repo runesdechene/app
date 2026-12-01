@@ -6,15 +6,19 @@ import { render, screen } from '@testing-library/react'
 import { vi } from 'vitest'
 import { Apercu } from './Apercu'
 
-const api = vi.hoisted(() => ({ lireLettres: vi.fn(), lireListes: vi.fn() }))
+const api = vi.hoisted(() => ({ lireLettres: vi.fn(), lireListes: vi.fn(), lireReponses: vi.fn() }))
 vi.mock('../api/apercu', () => ({ lireLettres: api.lireLettres, lireListes: api.lireListes }))
+vi.mock('../api/reponses', () => ({ lireReponses: api.lireReponses }))
 
 function afficher() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<QueryClientProvider client={client}><Apercu /></QueryClientProvider>)
 }
 
-beforeEach(() => { vi.clearAllMocks() })
+beforeEach(() => {
+  vi.clearAllMocks()
+  api.lireReponses.mockResolvedValue([])
+})
 
 test('les abonnés, la part de rebonds et les dernières lettres', async () => {
   api.lireListes.mockResolvedValue([{ cle: 'tous', avecAccord: 3948 }])
@@ -34,7 +38,31 @@ test('rien n’est parti : l’écran le dit, sans chiffre inventé', async () =
   api.lireLettres.mockResolvedValue([])
   afficher()
   expect(await screen.findByText('Aucune lettre n’est encore partie.')).toBeInTheDocument()
+  expect(await screen.findByText('0')).toBeInTheDocument()
   expect(screen.getAllByText('—')).toHaveLength(1)
+})
+
+test('les réponses à lire se comptent : seules les vraies réponses non lues', async () => {
+  api.lireListes.mockResolvedValue([{ cle: 'tous', avecAccord: 10 }])
+  api.lireLettres.mockResolvedValue([])
+  api.lireReponses.mockResolvedValue([
+    { id: 'a', genre: 'reponse', lu: false },
+    { id: 'b', genre: 'reponse', lu: false },
+    { id: 'c', genre: 'reponse', lu: true },
+    { id: 'd', genre: 'absence', lu: false },
+  ])
+  afficher()
+  expect(await screen.findByText('2')).toBeInTheDocument()
+  expect(screen.getByText('réponses à lire')).toBeInTheDocument()
+})
+
+test('les réponses pas lisibles (base pas prête) : « — », et le reste de l’aperçu s’affiche quand même', async () => {
+  api.lireListes.mockResolvedValue([{ cle: 'tous', avecAccord: 3948 }])
+  api.lireLettres.mockResolvedValue([])
+  api.lireReponses.mockRejectedValue(new Error('pas prête'))
+  afficher()
+  expect(await screen.findByText('3 948')).toBeInTheDocument()
+  expect(screen.getAllByText('—').length).toBeGreaterThanOrEqual(1)
 })
 
 test('une lecture qui échoue est dite', async () => {

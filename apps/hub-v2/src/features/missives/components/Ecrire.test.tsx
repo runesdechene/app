@@ -6,7 +6,7 @@ import { afterEach, vi } from 'vitest'
 import { Ecrire, EcrireMissive } from './Ecrire'
 
 const mockRpc = vi.hoisted(() => vi.fn())
-// Une Missive déjà enregistrée, rouverte par son adresse : /missives/ecrire/5.
+// Une Missive déjà enregistrée, rouverte par son adresse : /echo/ecrire/5.
 const mockLire = vi.hoisted(() => vi.fn())
 // jsdom n'a pas de canvas : la photo « penchée » est un simple Blob, et le dépôt rend une adresse lisible.
 vi.mock('../lib/pencher', () => ({ pencher: () => Promise.resolve(new Blob(['photo'])) }))
@@ -120,6 +120,28 @@ test('le bouton d’envoi annonce combien de personnes la recevront', async () =
   expect(screen.getByText(/Reste à remplacer : .*\{ville\}/)).toBeInTheDocument()
 })
 
+function ecrireA(adresse: string) {
+  mockRpc.mockImplementation((nom: string) => Promise.resolve({ data: nom === 'hub_listes' ? LISTES : null, error: null }))
+  const router = createMemoryRouter([{ path: '/echo/ecrire', Component: EcrireMissive }], { initialEntries: [adresse] })
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}
+
+test('Écho choisit le modèle et la palette avant d’écrire : la lettre neuve les porte', async () => {
+  ecrireA('/echo/ecrire?modele=fragment&palette=hiver')
+  expect(await screen.findByText('HÉCATE')).toBeInTheDocument()
+  expect(screen.getByLabelText('Fond')).toHaveValue('#1f2827')
+})
+
+test('un modèle ou une palette inconnus sont ignorés : la Missive de la marque', async () => {
+  ecrireA('/echo/ecrire?modele=inconnu&palette=hiver')
+  expect(await screen.findByText(/L’HIVER SE PRÉPARE/)).toBeInTheDocument()
+  expect(screen.getByLabelText('Fond')).toHaveValue('#3f3024')
+})
+
 test('quitter une Missive rouverte pour « Écrire » ouvre une lettre neuve, pas la précédente', async () => {
   mockRpc.mockResolvedValue({ data: [], error: null })
   const { EXEMPLES } = await import('@runes/missives')
@@ -128,8 +150,8 @@ test('quitter une Missive rouverte pour « Écrire » ouvre une lettre neuve, pa
     error: null,
   })
   const router = createMemoryRouter(
-    [{ path: '/missives/ecrire', Component: EcrireMissive }, { path: '/missives/ecrire/:id', Component: EcrireMissive }],
-    { initialEntries: ['/missives/ecrire/5'] },
+    [{ path: '/echo/ecrire', Component: EcrireMissive }, { path: '/echo/ecrire/:id', Component: EcrireMissive }],
+    { initialEntries: ['/echo/ecrire/5'] },
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -137,7 +159,7 @@ test('quitter une Missive rouverte pour « Écrire » ouvre une lettre neuve, pa
     </QueryClientProvider>,
   )
   expect(await screen.findByText('MISSIVE CINQ')).toBeInTheDocument()
-  await router.navigate('/missives/ecrire')
+  await router.navigate('/echo/ecrire')
   await waitFor(() => {
     expect(screen.queryByText('MISSIVE CINQ')).not.toBeInTheDocument()
   })
@@ -157,8 +179,8 @@ test('un e-mail de suite n’a ni liste ni Programmer : on l’enregistre tel qu
     error: null,
   })
   const router = createMemoryRouter(
-    [{ path: '/missives/ecrire/:id', Component: EcrireMissive }, { path: '/missives/automatisations', element: <p>Les suites</p> }],
-    { initialEntries: ['/missives/ecrire/40'] },
+    [{ path: '/echo/ecrire/:id', Component: EcrireMissive }, { path: '/echo/automatiques', element: <p>Les suites</p> }],
+    { initialEntries: ['/echo/ecrire/40'] },
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -187,7 +209,7 @@ test('un e-mail de suite sans objet ne s’enregistre pas : il pourrait partir v
     },
     error: null,
   })
-  const router = createMemoryRouter([{ path: '/missives/ecrire/:id', Component: EcrireMissive }], { initialEntries: ['/missives/ecrire/41'] })
+  const router = createMemoryRouter([{ path: '/echo/ecrire/:id', Component: EcrireMissive }], { initialEntries: ['/echo/ecrire/41'] })
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <RouterProvider router={router} />
@@ -207,7 +229,7 @@ test('réenregistrer une Missive programmée refait la version qui part', async 
     Promise.resolve({ data: nom === 'hub_listes' ? LISTES : nom === 'hub_enregistrer_missive' ? 5 : null, error: null }),
   )
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(new Blob(['photo'])))))
-  const router = createMemoryRouter([{ path: '/missives/ecrire/:id', Component: EcrireMissive }], { initialEntries: ['/missives/ecrire/5'] })
+  const router = createMemoryRouter([{ path: '/echo/ecrire/:id', Component: EcrireMissive }], { initialEntries: ['/echo/ecrire/5'] })
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <RouterProvider router={router} />

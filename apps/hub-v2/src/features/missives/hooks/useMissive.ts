@@ -5,7 +5,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import type { Lettre, TitreEnImage } from '@runes/missives'
+import type { Lettre, Modele, PALETTES, TitreEnImage } from '@runes/missives'
 import { cuirePhoto, enregistrerMissive, envoyerEssai, lireMissive, programmerMissive, supprimerMissive } from '../api/missives'
 import { brouillonVide, type Brouillon } from '../lib/brouillon'
 import { lettrePourEnvoi } from '../lib/envoi'
@@ -13,13 +13,16 @@ import { lettrePourEnvoi } from '../lib/envoi'
 /** Photographie les titres de la lettre affichée (lib/titres) : l'écran la fournit, lui seul a la lettre sous les yeux. */
 export type Photographier = () => Promise<Record<string, TitreEnImage>>
 
-export function useMissive(id: number | null) {
+/** Le modèle et la palette d'une lettre neuve, choisis avant d'écrire (Écho) ; sans eux, la Missive aux couleurs de la marque. */
+export type Depart = { modele: Modele; palette: keyof typeof PALETTES }
+
+export function useMissive(id: number | null, depart?: Depart) {
   const client = useQueryClient()
   const lue = useQuery({ queryKey: ['missive', id], queryFn: () => lireMissive(id ?? 0), enabled: id !== null })
   const [ecrit, setEcrit] = useState<Brouillon | null>(null)
   // Une photo déjà préparée pour ces couleurs ne se prépare pas deux fois (essai puis programmation).
   const [cuites] = useState(() => new Map<string, Promise<string>>())
-  const brouillon = ecrit ?? lue.data ?? (id === null ? brouillonVide('missive') : null)
+  const brouillon = ecrit ?? lue.data ?? (id === null ? brouillonVide(depart?.modele ?? 'missive', depart?.palette) : null)
 
   function cuire(url: string, degres: number, couleur: string): Promise<string> {
     const cle = `${url}|${String(degres)}|${couleur}`

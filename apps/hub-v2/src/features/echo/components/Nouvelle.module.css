@@ -1,0 +1,141 @@
+/*
+ * QUOI     — le choix du modèle et du thème d'une lettre neuve : les choix à gauche, la lettre telle qu'elle partira à droite.
+ */
+.choix {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.reglages {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 20px;
+  overflow-y: auto;
+  border-right: 1px solid var(--echo-trait);
+}
+
+.rubrique {
+  margin: 0 0 8px;
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+  font-weight: var(--echo-medium);
+}
+
+.modeles,
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.modele {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--echo-trait);
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.modele:hover {
+  border-color: var(--echo-accent);
+}
+
+.modele[aria-checked="true"] {
+  border-color: var(--echo-accent);
+  background: var(--echo-accent-fond);
+}
+
+.nomDuModele {
+  font-weight: var(--echo-gras);
+}
+
+.detail {
+  color: var(--echo-doux);
+  font-size: var(--echo-petit);
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--echo-trait);
+  border-radius: 99px;
+  background: none;
+  color: var(--echo-doux);
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme[aria-checked="true"] {
+  border-color: var(--echo-encre);
+  color: var(--echo-encre);
+}
+
+.pastille {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--titres);
+  border-radius: 50%;
+  background: var(--fond);
+}
+
+.ecrire {
+  align-self: flex-start;
+  padding: 9px 18px;
+  border: 1px solid var(--echo-encre);
+  border-radius: 8px;
+  background: var(--echo-encre);
+  color: var(--echo-fond);
+  font-weight: var(--echo-medium);
+  text-decoration: none;
+}
+
+.apercu {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--echo-creux);
+}
+
+.lettre {
+  width: 100%;
+  max-width: 640px;
+  height: 1400px;
+  border: 1px solid var(--echo-trait);
+  border-radius: 8px;
+  background: var(--echo-panneau);
+}
+
+@media (width <= 820px) {
+  .choix {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+  }
+
+  .reglages {
+    border-right: none;
+    border-bottom: 1px solid var(--echo-trait);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modele {
+    transition: none;
+  }
+}

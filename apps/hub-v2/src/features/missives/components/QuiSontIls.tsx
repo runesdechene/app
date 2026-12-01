@@ -93,7 +93,7 @@ export function QuiSontIls() {
 
   return (
     <div className={commun.ecran}>
-      <EnTeteDePage surtitre="Missives" titre="Qui sont-ils ?" phrase={phrase} />
+      <EnTeteDePage surtitre="Écho" titre="Qui sont-ils ?" phrase={phrase} />
       <ChoixSegmente nom="Qui" options={SEGMENTS} choisi={segment} onChoix={setSegment} />
       {error && <p role="alert" className={commun.erreur}>Les réponses n’ont pas pu se charger : {error.message}</p>}
 

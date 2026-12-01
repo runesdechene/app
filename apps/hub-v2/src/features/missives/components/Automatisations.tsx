@@ -113,7 +113,7 @@ function UneSuite({ s }: { s: Suite }) {
                 <strong>{e.objet || 'Sans objet'}</strong>
                 <span className={commun.detail}>{statistiques(e)}</span>
               </span>
-              <Link className={styles.lien} to={`/missives/ecrire/${String(e.missiveId)}`}>Écrire</Link>
+              <Link className={styles.lien} to={`/echo/ecrire/${String(e.missiveId)}`}>Écrire</Link>
             </li>
           ))}
         </ul>
@@ -131,7 +131,7 @@ function UneSuite({ s }: { s: Suite }) {
               ev.preventDefault()
               ajouter.mutate(
                 { cle: s.cle, jour: Number(ajout) },
-                { onSuccess: (id) => { void navigate(`/missives/ecrire/${String(id)}`) } },
+                { onSuccess: (id) => { void navigate(`/echo/ecrire/${String(id)}`) } },
               )
             }}
           >
@@ -153,7 +153,7 @@ export function Automatisations() {
   return (
     <div className={commun.ecran}>
       <EnTeteDePage
-        surtitre="Missives"
+        surtitre="Écho"
         titre="Automatisations"
         phrase="Chaque suite accueille seule ceux qui arrivent. Tu écris ses e-mails, tu règles leurs jours, tu l’actives quand elle est prête."
       />

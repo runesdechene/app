@@ -19,6 +19,7 @@
   --echo-accent-fond: #eaf0ff;
   --echo-ok: #1f8a56;
   --echo-ok-fond: #e6f4ec;
+  --echo-sur-accent: #fff;
   --echo-police: "Inter", system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
   --echo-corps: 14px;
   --echo-petit: 13px;
@@ -26,8 +27,58 @@
   --echo-chiffre: 30px;
   --echo-serre: -0.02em;
   --echo-interligne: 1.5;
+  --echo-titre-lecture: 1.25rem;
+  --echo-lecture: 1rem;
+  --echo-interligne-lecture: 1.6;
   --echo-medium: 500;
   --echo-gras: 600;
+
+  /*
+   * Les écrans du Hub accueillis dans Écho (l'éditeur, les lettres, les listes…) s'écrivent avec les jetons de la DA
+   * du Hub : ici on les redéfinit, et ils prennent l'apparence d'Écho sans changer une ligne de leur code.
+   */
+  --color-fond: var(--echo-panneau);
+  --color-surface: var(--echo-creux);
+  --color-barre: var(--echo-fond);
+  --color-sable: var(--echo-trait);
+  --color-bord: var(--echo-trait);
+  --color-bloc: var(--echo-fond);
+  --color-feuille: var(--echo-panneau);
+  --color-encre: var(--echo-encre);
+  --color-texte: var(--echo-encre);
+  --color-texte-doux: var(--echo-doux);
+  --color-texte-pale: var(--echo-pale);
+  --color-accent: var(--echo-accent);
+  --color-accent-clair: var(--echo-accent);
+  --color-accent-bord: var(--echo-accent);
+  --color-sur-accent: var(--echo-sur-accent);
+  --color-lien: var(--echo-accent);
+  --color-pastille: var(--echo-accent-fond);
+  --color-choisie: var(--echo-accent-fond);
+  --color-doux-fond: var(--echo-creux);
+  --color-brun: var(--echo-doux);
+  --color-succes: var(--echo-ok);
+  --color-succes-fond: var(--echo-ok-fond);
+  --color-pilule: var(--echo-creux);
+  --color-pilule-texte: var(--echo-doux);
+  --color-rose: var(--echo-creux);
+  --color-ocre: var(--echo-doux);
+  --color-kaki: var(--echo-doux);
+  --color-ombre: var(--echo-encre);
+  --color-desactive-fond: var(--echo-creux);
+  --color-desactive-bord: var(--echo-trait);
+  --color-desactive-texte: var(--echo-pale);
+  --font-titre: var(--echo-police);
+  --font-corps: var(--echo-police);
+  --font-condensee: var(--echo-police);
+  --vitrine-lieux-titre-pc-size: 1.5rem;
+  --titre-ecran-size: 1.5rem;
+  --titre-section-size: 1.125rem;
+  --titre-carte-size: 1rem;
+  --rangee-size: 0.8125rem;
+  --titre-tracking: 0;
+  --bandeau-titre-tracking: 0.02em;
+  --ombre-bouton: none;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -46,5 +97,6 @@
     --echo-accent-fond: #1c2542;
     --echo-ok: #5fcf95;
     --echo-ok-fond: #16291f;
+    --echo-sur-accent: #121212;
   }
 }

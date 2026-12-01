@@ -8552,6 +8552,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      echo_enregistrer_message: {
+        Args: { p_actif: boolean; p_cle: string; p_objet: string; p_texte: string }
+        Returns: undefined
+      }
+      echo_marquer_reponse: { Args: { p_id: string; p_lu: boolean }; Returns: undefined }
+      echo_message: { Args: { p_cle: string }; Returns: Json }
+      echo_reponses: { Args: never; Returns: Json }
       hub_enregistrer_missive: { Args: { p: Json }; Returns: number }
       hub_envois: { Args: never; Returns: Json }
       hub_est_admin: { Args: never; Returns: boolean }

@@ -76,7 +76,7 @@ export function Envois() {
     mutationFn: dupliquerMissive,
     onSuccess: async (id) => {
       await client.invalidateQueries({ queryKey: ['missives-envois'] })
-      await navigate(`/missives/ecrire/${String(id)}`)
+      await navigate(`/echo/ecrire/${String(id)}`)
     },
   })
 
@@ -87,11 +87,16 @@ export function Envois() {
 
   return (
     <div className={styles.ecran}>
-      <EnTeteDePage surtitre="Missives" titre="Les envois" phrase="Ce qui est parti, ce qui attend son heure, et les brouillons." />
+      <EnTeteDePage
+        surtitre="Écho"
+        titre="Les lettres"
+        phrase="Ce qui est parti, ce qui attend son heure, et les brouillons."
+        aDroite={<Bouton onClick={() => { void navigate('/echo/nouvelle') }}>Nouvelle lettre</Bouton>}
+      />
       {error && <p role="alert" className={styles.erreur}>Les envois n’ont pas pu se charger : {error.message}</p>}
       {dupliquer.error && <p role="alert" className={styles.erreur}>La Missive n’a pas pu être dupliquée : {dupliquer.error.message}</p>}
       {supprimer.error && <p role="alert" className={styles.erreur}>La Missive n’a pas pu être supprimée : {supprimer.error.message}</p>}
-      {data?.length === 0 && <p className={styles.calme}>Aucune Missive encore. <Link to="/missives/ecrire">Écrire la première</Link></p>}
+      {data?.length === 0 && <p className={styles.calme}>Aucune lettre encore. <Link to="/echo/nouvelle">Écrire la première</Link></p>}
       {data && data.length > 0 && (
         <Bloc className={styles.defile ?? ''}>
           <table className={styles.tableau}>
@@ -103,8 +108,6 @@ export function Envois() {
                 <th scope="col">Envoyés</th>
                 <th scope="col">Rebonds</th>
                 <th scope="col">Échecs</th>
-                <th scope="col">Ouverts</th>
-                <th scope="col">Clics</th>
               </tr>
             </thead>
             <tbody>
@@ -112,7 +115,7 @@ export function Envois() {
                 <tr key={e.id}>
                   <th scope="row">
                     {e.statut === 'brouillon' || e.statut === 'programmee' ? (
-                      <Link to={`/missives/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
+                      <Link to={`/echo/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
                     ) : (
                       <>
                         {e.objet}{' '}
@@ -138,8 +141,6 @@ export function Envois() {
                   <td>{nombre.format(e.envoyes)}</td>
                   <td>{part(e.rebonds, e.envoyes)}</td>
                   <td>{nombre.format(e.echecs)}</td>
-                  <td>{part(e.ouverts, e.envoyes)}</td>
-                  <td>{part(e.clics, e.envoyes)}</td>
                 </tr>
               ))}
             </tbody>

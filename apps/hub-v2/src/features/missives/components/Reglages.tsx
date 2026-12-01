@@ -34,7 +34,7 @@ const MODELES: OptionDeChoix<Modele>[] = [
   { valeur: 'lettre', libelle: 'Lettre simple', groupe: 'Lettres', detail: 'Un message sans mise en forme, avec un seul lien', vignette: <Vignette c={{ fond: '#ffffff', titres: '#222222', rupture: '#dddddd' }} /> },
   { valeur: 'carnet', libelle: 'Carnet de route', groupe: 'Lettres', detail: 'Le stand et ses prochaines haltes', vignette: <Vignette c={PALETTES.automne} /> },
   {
-    valeur: 'fragment', libelle: 'Fragment — un nouveau dessin', groupe: 'Fragments', detail: 'Son histoire et les pièces qui le portent',
+    valeur: 'fragment', libelle: 'Fragment — un nouveau dessin', groupe: 'Fragments', detail: 'Son dessin et son histoire, sans rien qui vende',
     vignette: <Vignette c={{ fond: '#0d0a11', titres: '#dccba0', rupture: '#5a2140' }} />,
   },
 ]

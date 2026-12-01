@@ -29,8 +29,8 @@ function monter(erreurs: Record<string, string> = {}) {
     ),
   )
   const router = createMemoryRouter(
-    [{ path: '/missives/automatisations', Component: Automatisations }, { path: '/missives/ecrire/:id', element: <p>Écrire</p> }],
-    { initialEntries: ['/missives/automatisations'] },
+    [{ path: '/echo/automatiques', Component: Automatisations }, { path: '/echo/ecrire/:id', element: <p>Écrire</p> }],
+    { initialEntries: ['/echo/automatiques'] },
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -56,7 +56,7 @@ test('chaque e-mail mène à Écrire, sous l’id de sa Missive', async () => {
   monter()
   const bienvenue = await suite('Bienvenue')
   const liens = within(bienvenue).getAllByRole('link', { name: 'Écrire' })
-  expect(liens.map((l) => l.getAttribute('href'))).toEqual(['/missives/ecrire/40', '/missives/ecrire/41'])
+  expect(liens.map((l) => l.getAttribute('href'))).toEqual(['/echo/ecrire/40', '/echo/ecrire/41'])
 })
 
 test('ajouter un e-mail au jour saisi, puis ouvrir Écrire', async () => {
@@ -69,7 +69,7 @@ test('ajouter un e-mail au jour saisi, puis ouvrir Écrire', async () => {
   await userEvent.click(within(bienvenue).getByRole('button', { name: 'Ajouter' }))
   expect(mockRpc).toHaveBeenCalledWith('hub_ajouter_etape', expect.objectContaining({ p_cle: 'bienvenue', p_jour: 7 }))
   await screen.findByText('Écrire')
-  expect(router.state.location.pathname).toBe('/missives/ecrire/42')
+  expect(router.state.location.pathname).toBe('/echo/ecrire/42')
 })
 
 test('changer le jour d’un e-mail', async () => {
