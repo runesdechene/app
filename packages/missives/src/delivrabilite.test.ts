@@ -10,7 +10,7 @@ const contenu = {
   ...EXEMPLES.fragment,
   ouverture: '{prénom}, tu crois peut-être le connaître.',
   photo: { ...EXEMPLES.fragment.photo, url: `${STOCKAGE}photo.jpg` },
-  titresEnImages: { titre: image('titre'), appel: image('appel') },
+  titresEnImages: { titre: image('titre') },
 };
 const rendue = () =>
   rendre({ modele: 'fragment', contenu, couleurs: PALETTES.hiver, apercu: 'La ligne d’aperçu' }, { prenom: null, lienDesabonnement: 'https://x' });
@@ -22,18 +22,18 @@ describe('ce que lit un filtre', () => {
     expect(html).not.toMatch(/[​-‏﻿]/);
   });
 
-  it('la version texte dit la même chose : mots entiers, titre et appel', async () => {
+  it('la version texte dit la même chose : mots entiers, titre et lien de l’histoire', async () => {
     const { texte } = await rendue();
     expect(texte).toContain('Explorateur, tu crois peut-être le connaître.');
     expect(texte.toUpperCase()).toContain('HÉCATE');
-    expect(texte).toContain(EXEMPLES.fragment.appel.texte);
+    expect(texte).toContain(EXEMPLES.fragment.histoire.texte);
     expect(texte).not.toContain('La ligne d’aperçu');
   });
 
-  it('l’appel est un vrai lien en texte, jamais une image', async () => {
+  it('le lien de l’histoire est un vrai lien en texte, jamais une image', async () => {
     const { html } = await rendue();
-    expect(html).not.toContain('appel.png');
-    expect(html).toContain(EXEMPLES.fragment.appel.texte);
+    expect(html).not.toContain('histoire.png');
+    expect(html).toContain(EXEMPLES.fragment.histoire.texte);
   });
 
   it('les images déposées passent par notre domaine', async () => {

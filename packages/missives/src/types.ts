@@ -31,14 +31,9 @@ export type ContenuMissive = Commun & {
   salut: string;
 };
 
-export type Piece = { photo: string; nom: string; prix: string };
-
+/** Un Fragment : son dessin et son histoire, sans rien qui vende. */
 export type ContenuFragment = Commun & {
   histoire: Appel;
-  rupture: { titre: string; texte: string };
-  pieces: Piece[];
-  autresCoupes: string;
-  appel: Appel;
 };
 
 export type Halte = { date: string; lieu: string; lien: string };

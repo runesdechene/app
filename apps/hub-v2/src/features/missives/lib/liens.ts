@@ -19,7 +19,6 @@ export function liensDe(lettre: Lettre): LienDeLettre[] {
     const c = lettre.contenu
     return [
       { zone: 'histoire.lien', texte: c.histoire.texte, adresse: c.histoire.lien },
-      { zone: 'appel.lien', texte: c.appel.texte, adresse: c.appel.lien },
       // Sans texte, le lien ne part pas : son adresse n'a rien à faire dans le panneau.
     ].filter((l) => l.texte.trim() !== '')
   }

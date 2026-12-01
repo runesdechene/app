@@ -122,14 +122,9 @@ describe('ce qu’on écrit arrive tel quel', () => {
 
 describe('un lien dont on efface le texte', () => {
   it('ne part pas, même invisible', async () => {
-    const contenu = {
-      ...EXEMPLES.fragment,
-      histoire: { texte: '', lien: 'https://exemple.fr/histoire' },
-      appel: { texte: ' ', lien: 'https://exemple.fr/appel' },
-    };
+    const contenu = { ...EXEMPLES.fragment, histoire: { texte: ' ', lien: 'https://exemple.fr/histoire' } };
     const { html, texte } = await rendre(envoi({ modele: 'fragment', contenu }), destinataire);
     expect(html + texte).not.toContain('exemple.fr/histoire');
-    expect(html + texte).not.toContain('exemple.fr/appel');
   });
 });
 
@@ -146,26 +141,20 @@ describe('la lettre simple se lit comme un message écrit à la main', () => {
   });
 });
 
-describe('un Fragment sans vente', () => {
-  it('bande et produits vidés : rien n’en reste, la photo et le lien demeurent', async () => {
-    const contenu = {
-      ...EXEMPLES.fragment,
-      rupture: { titre: '', texte: '' },
-      pieces: [{ photo: 'https://img.test/piece.png', nom: '', prix: '' }],
-      autresCoupes: '',
-    };
-    const { html } = await rendre({ modele: 'fragment', contenu, couleurs: PALETTES.hiver, apercu: '' }, destinataire);
-    expect(html).not.toContain('piece.png');
+describe('un Fragment n’a rien de commercial', () => {
+  it('ni bande, ni produit, ni prix, ni bouton d’achat : la photo, le texte et le lien de l’histoire demeurent', async () => {
+    const { html, texte } = await rendre({ modele: 'fragment', contenu: EXEMPLES.fragment, couleurs: PALETTES.hiver, apercu: '' }, destinataire);
+    expect(html + texte).not.toMatch(/€|CHOISIR|PORTER|DROP/);
     expect(html).not.toContain(`background-color:${PALETTES.hiver.rupture};padding`);
+    expect(html).not.toMatch(/sweat-pourpre|tshirt-lavande/);
     expect(html).toContain(EXEMPLES.fragment.photo.url);
-    expect(html).toContain(EXEMPLES.fragment.appel.texte);
+    expect(html).toContain(EXEMPLES.fragment.histoire.texte);
   });
-});
 
-it('l’éditeur montre ce qui part : une bande vidée n’y laisse aucun vide', async () => {
-  const contenu = { ...EXEMPLES.fragment, rupture: { titre: '', texte: '' } };
-  const html = await render(createElement(Fragment, { contenu, couleurs: PALETTES.hiver, apercu: '', edition: { onChange: () => {} } }));
-  expect(html).not.toContain('data-zone="rupture.');
+  it('l’éditeur n’offre aucune zone de vente à écrire', async () => {
+    const html = await render(createElement(Fragment, { contenu: EXEMPLES.fragment, couleurs: PALETTES.hiver, apercu: '', edition: { onChange: () => {} } }));
+    expect(html).not.toMatch(/data-zone="(rupture|pieces|autresCoupes|appel)/);
+  });
 });
 
 it('la lettre simple porte au plus une image : la sienne, qu’on remplace en la touchant dans le Hub', async () => {

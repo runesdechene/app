@@ -40,7 +40,7 @@ const missive: ContenuMissive = {
 };
 
 const fragment: ContenuFragment = {
-  enTete: { gauche: 'NOUVEAU FRAGMENT', droite: 'LE DROP DE NOVEMBRE' },
+  enTete: { gauche: 'UN FRAGMENT', droite: 'NOVEMBRE' },
   titre: 'HÉCATE',
   sousTitre: 'GARDIENNE DES CARREFOURS',
   photo: { url: `${ADRESSE}/exemples/hecate.png`, legende: 'DESSINÉE À LA MAIN PAR LUNA · IMPRIMÉE EN BRETAGNE', inclinaison: 0 },
@@ -48,17 +48,6 @@ const fragment: ContenuFragment = {
   corps:
     'Hécate apparaît dans la littérature grecque dès le VIIIᵉ siècle avant notre ère, dans la Théogonie d’Hésiode. Déesse des carrefours, de la nuit et de la magie, elle préside aux seuils et aux passages. On la représente sous une forme triple, portant des flambeaux pour éclairer les ténèbres.\n\nLuna l’a dessinée trait par trait : trois visages, deux torches, et le serpent qui garde la porte.',
   histoire: { texte: 'ÉCOUTER SON HISTOIRE', lien: 'https://app.runesdechene.com' },
-  rupture: {
-    titre: 'PORTER HÉCATE',
-    texte: 'Six coupes, de la nuit au pourpre. Coton biologique, imprimé dans notre atelier en Bretagne.',
-  },
-  pieces: [
-    { photo: `${ADRESSE}/exemples/sweat-pourpre.png`, nom: 'Sweat à capuche · pourpre', prix: '89,90 €' },
-    { photo: `${ADRESSE}/exemples/tshirt-lavande.png`, nom: 'T-shirt oversized · lavande', prix: '59,90 €' },
-  ],
-  autresCoupes:
-    'Aussi en t-shirt (39,90 €), débardeur (29,90 €), veste zippée (99,90 €) et sweat premium (109,90 €).',
-  appel: { texte: 'CHOISIR MA COUPE', lien: 'https://runesdechene.com' },
 };
 
 const carnet: ContenuCarnet = {
