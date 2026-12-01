@@ -10,6 +10,9 @@ const mockChanger = vi.hoisted(() => vi.fn())
 vi.mock('../hooks/useCompte', async (orig) => ({ ...(await orig<typeof import('../hooks/useCompte')>()), useCompte: mockUseCompte }))
 vi.mock('../api/comptes', async (orig) => ({ ...(await orig<typeof import('../api/comptes')>()), changerRole: mockChanger }))
 
+const mockBilan = vi.hoisted(() => vi.fn())
+const mockSupprimer = vi.hoisted(() => vi.fn())
+vi.mock('../api/supprimerCompte', () => ({ lireBilanDeSuppression: mockBilan, supprimerCompte: mockSupprimer }))
 vi.mock('../api/sesMissives', () => ({ lireSesMissives: () => new Promise(() => undefined), nommerAmbassadeur: vi.fn() }))
 vi.mock('../api/fragmentsDuCompte', () => ({ lireFragmentsAssociables: () => Promise.resolve([]), associerFragment: vi.fn(), retirerFragment: vi.fn() }))
 
@@ -98,4 +101,26 @@ test('une trace d’énigme se lit « a percé l’énigme n° 295 »', () => {
   mockUseCompte.mockReturnValue({ data: { ...fiche, fragments: [], achats: [], traces: [{ type: 'enigme', quand: '2026-10-14T10:00:00Z', texte: 'Énigme n° 295' }] }, isPending: false })
   monter()
   expect(screen.getByText(/a percé l’énigme n° 295/)).toBeInTheDocument()
+})
+
+test('supprimer : un compte protégé dit pourquoi, sans bouton de confirmation', async () => {
+  mockUseCompte.mockReturnValue({ data: { ...fiche, fragments: [], achats: [], traces: [] }, isPending: false })
+  mockBilan.mockResolvedValue({ bloque: ['des Fragments'], connexion: true, shopify: 42 })
+  monter()
+  await userEvent.click(screen.getByRole('button', { name: 'Supprimer le compte' }))
+  expect(await screen.findByText(/il a des Fragments/)).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Confirmer la suppression' })).not.toBeInTheDocument()
+})
+
+test('supprimer : rien ne part avant la confirmation, puis retour à la liste', async () => {
+  mockUseCompte.mockReturnValue({ data: { ...fiche, fragments: [], achats: [], traces: [] }, isPending: false })
+  mockBilan.mockResolvedValue({ bloque: [], connexion: true, shopify: 42 })
+  mockSupprimer.mockResolvedValue(undefined)
+  monter()
+  await userEvent.click(screen.getByRole('button', { name: 'Supprimer le compte' }))
+  expect(await screen.findByText(/ne pourra plus entrer/)).toBeInTheDocument()
+  expect(mockSupprimer).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByRole('button', { name: 'Confirmer la suppression' }))
+  expect(await screen.findByText('La liste')).toBeInTheDocument()
+  expect(mockSupprimer.mock.calls[0]?.[0]).toBe('u1')
 })
