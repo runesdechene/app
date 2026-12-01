@@ -48,6 +48,7 @@ export const MENU: Domaine[] = [
     titre: 'Missives',
     icone: 'missives',
     liens: [
+      { libelle: 'Écho', chemin: '/echo' },
       { libelle: 'Écrire', chemin: '/missives/ecrire' },
       { libelle: 'Envois', chemin: '/missives/envois' },
       { libelle: 'Listes', chemin: '/missives/listes' },

@@ -7,6 +7,9 @@
  */
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { Ouverture } from '@/features/accueil/components/Ouverture'
+import { Apercu } from '@/features/echo/components/Apercu'
+import { CoquilleEcho } from '@/features/echo/components/CoquilleEcho'
+import { Lettres } from '@/features/echo/components/Lettres'
 import { AssocierUnFragment } from '@/features/communaute/components/AssocierUnFragment'
 import { Compagnies } from '@/features/communaute/components/Compagnies'
 import { Comptes } from '@/features/communaute/components/Comptes'
@@ -99,6 +102,19 @@ export const routes: RouteObject[] = [
       { path: 'joueurs/notifications', Component: Notifications },
       { path: 'joueurs/blog', Component: Blog, children: [{ path: 'nouveau', Component: TiroirArticle }, { path: ':id', Component: TiroirArticle }] },
       { path: 'reglages', Component: Reglages },
+    ],
+  },
+  // Écho a son propre cadre et sa propre apparence (features/echo) : sœur de la coquille, derrière la même porte.
+  {
+    path: 'echo',
+    element: (
+      <PorteDEntree>
+        <CoquilleEcho />
+      </PorteDEntree>
+    ),
+    children: [
+      { index: true, Component: Apercu },
+      { path: 'lettres', Component: Lettres },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },

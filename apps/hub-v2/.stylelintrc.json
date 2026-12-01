@@ -29,5 +29,14 @@
         "ignoreShorthands": ["grid-template"]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/features/echo/tokens.css"],
+      "rules": {
+        "color-no-hex": null,
+        "declaration-property-value-allowed-list": null
+      }
+    }
+  ]
 }

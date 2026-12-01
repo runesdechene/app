@@ -1,0 +1,72 @@
+/*
+ * QUOI     — l'Aperçu d'Écho : quelques chiffres, puis les dernières lettres.
+ */
+.chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 44px;
+  margin: 0;
+}
+
+.chiffre {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  margin: 0;
+}
+
+.chiffre dd {
+  margin: 0;
+  font-size: var(--echo-chiffre);
+  font-weight: var(--echo-medium);
+  letter-spacing: var(--echo-serre);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.chiffre dt {
+  color: var(--echo-doux);
+  font-size: var(--echo-petit);
+}
+
+.soustitre {
+  margin: 0 0 10px;
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+  font-weight: var(--echo-medium);
+}
+
+.tableau {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--echo-trait);
+  color: var(--echo-pale);
+  font-size: var(--echo-petit);
+  font-weight: var(--echo-medium);
+  text-align: left;
+}
+
+.table td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--echo-trait);
+}
+
+.table .nombre {
+  padding-right: 0;
+  padding-left: 12px;
+  text-align: right;
+}
+
+.doux {
+  margin: 0;
+  color: var(--echo-doux);
+}

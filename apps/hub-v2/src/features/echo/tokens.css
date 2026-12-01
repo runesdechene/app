@@ -1,0 +1,50 @@
+/*
+ * QUOI     — les couleurs et la police d'Écho, sous la classe « echo » : tout ce qui est dans son cadre.
+ * POURQUOI — Écho a sa propre apparence (sobre, neutre, un seul accent bleu) et ne prend rien de la DA du Hub :
+ *            le module doit pouvoir s'installer sur un autre projet sans elle (Uriel, 01/12/2026, maquette validée).
+ *            Seul fichier d'Écho où une couleur s'écrit en dur (stylelint : exception de ce fichier).
+ */
+.echo {
+  color-scheme: light;
+
+  --echo-fond: #fbfbfa;
+  --echo-panneau: #fff;
+  --echo-creux: #f4f4f2;
+  --echo-survol: #f0f0ee;
+  --echo-trait: #e8e8e5;
+  --echo-encre: #191919;
+  --echo-doux: #6b6b68;
+  --echo-pale: #9b9b97;
+  --echo-accent: #2f5bea;
+  --echo-accent-fond: #eaf0ff;
+  --echo-ok: #1f8a56;
+  --echo-ok-fond: #e6f4ec;
+  --echo-police: "Inter", system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+  --echo-corps: 14px;
+  --echo-petit: 13px;
+  --echo-titre: 15px;
+  --echo-chiffre: 30px;
+  --echo-serre: -0.02em;
+  --echo-interligne: 1.5;
+  --echo-medium: 500;
+  --echo-gras: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .echo {
+    color-scheme: dark;
+
+    --echo-fond: #121212;
+    --echo-panneau: #181818;
+    --echo-creux: #1d1d1d;
+    --echo-survol: #222;
+    --echo-trait: #2a2a2a;
+    --echo-encre: #ececea;
+    --echo-doux: #a1a19d;
+    --echo-pale: #6e6e6b;
+    --echo-accent: #7b9cff;
+    --echo-accent-fond: #1c2542;
+    --echo-ok: #5fcf95;
+    --echo-ok-fond: #16291f;
+  }
+}
