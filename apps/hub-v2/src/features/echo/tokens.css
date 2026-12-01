@@ -82,6 +82,18 @@
   --titre-tracking: 0;
   --bandeau-titre-tracking: 0.02em;
   --ombre-bouton: none;
+
+  /* Les boutons d'Écho : fins, nets, sans le contour épais du Hub (le secondaire est neutre, seul le principal est bleu). */
+  --bouton-hauteur: 34px;
+  --bouton-marge: 14px;
+  --bouton-rayon: 8px;
+  --bouton-bord: 1px;
+  --bouton-poids: var(--echo-medium);
+  --bouton-size: var(--echo-petit);
+  --bouton-tracking: 0;
+  --bouton-contour: var(--echo-trait);
+  --bouton-contour-texte: var(--echo-encre);
+  --bouton-survol: var(--echo-survol);
 }
 
 @media (prefers-color-scheme: dark) {

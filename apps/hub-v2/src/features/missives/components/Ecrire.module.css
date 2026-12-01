@@ -19,12 +19,19 @@
   position: sticky;
   top: var(--space-4);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-height: calc(100dvh - 2 * var(--space-4));
-  overflow-y: auto;
+
+  /* Jamais de défilement en travers (un texte long se replie) ; en hauteur, un filet discret. */
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-bord) transparent;
 }
 
 .carte {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);

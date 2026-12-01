@@ -8,32 +8,34 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--cible-tactile);
-  padding: 0 var(--space-6);
-  border-radius: var(--radius);
+
+  /* Les « --bouton-* » laissent un cadre (Écho) redessiner le bouton ; sans eux, c'est le dessin de l'appli. */
+  min-height: var(--bouton-hauteur, var(--cible-tactile));
+  padding: 0 var(--bouton-marge, var(--space-6));
+  border-radius: var(--bouton-rayon, var(--radius));
   font-family: var(--font-corps);
   font-size: var(--bouton-size);
-  font-weight: var(--weight-gras);
+  font-weight: var(--bouton-poids, var(--weight-gras));
   letter-spacing: var(--bouton-tracking);
   cursor: pointer;
 }
 
 .principal {
-  border: 2px solid var(--color-accent-clair);
+  border: var(--bouton-bord, 2px) solid var(--color-accent-clair);
   background: var(--color-accent);
   color: var(--color-sur-accent);
   box-shadow: var(--ombre-bouton);
 }
 
 .secondaire {
-  border: 2px solid var(--color-accent);
+  border: var(--bouton-bord, 2px) solid var(--bouton-contour, var(--color-accent));
   background: transparent;
-  color: var(--color-accent);
+  color: var(--bouton-contour-texte, var(--color-accent));
   box-shadow: var(--ombre-bouton);
 }
 
 .doux {
-  border: 2px solid var(--color-desactive-bord);
+  border: var(--bouton-bord, 2px) solid var(--color-desactive-bord);
   background: var(--color-doux-fond);
   color: var(--color-brun);
   box-shadow: 0 0 8px 5px color-mix(in srgb, var(--color-ocre) 15%, transparent);
@@ -59,6 +61,10 @@
   color: var(--color-desactive-texte);
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.secondaire:hover:not(:disabled) {
+  background: var(--bouton-survol, transparent);
 }
 
 .discret:disabled {
