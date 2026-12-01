@@ -1,3 +1,6 @@
+import { render } from '@react-email/render';
+import { createElement } from 'react';
+import { Fragment } from './modeles/Fragment';
 import { describe, expect, it } from 'vitest';
 import { PALETTES, VELIN } from './couleurs';
 import { EXEMPLES } from './exemples';
@@ -157,4 +160,10 @@ describe('un Fragment sans vente', () => {
     expect(html).toContain(EXEMPLES.fragment.photo.url);
     expect(html).toContain(EXEMPLES.fragment.appel.texte);
   });
+});
+
+it('l’éditeur montre ce qui part : une bande vidée n’y laisse aucun vide', async () => {
+  const contenu = { ...EXEMPLES.fragment, rupture: { titre: '', texte: '' } };
+  const html = await render(createElement(Fragment, { contenu, couleurs: PALETTES.hiver, apercu: '', edition: { onChange: () => {} } }));
+  expect(html).not.toContain('data-zone="rupture.');
 });

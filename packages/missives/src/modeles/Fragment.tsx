@@ -36,9 +36,9 @@ function Histoire({ histoire }: { histoire: ContenuFragment['histoire'] }) {
 }
 
 function PorterLeFragment({ rupture }: { rupture: ContenuFragment['rupture'] }) {
-  const { couleurs: c, edition } = useEncre();
-  // Titre et texte vidés : la bande ne part pas.
-  if (!edition && !rupture.titre.trim() && !rupture.texte.trim()) return null;
+  const { couleurs: c } = useEncre();
+  // Titre et texte vidés : plus de bande, dans l'e-mail comme dans l'éditeur, qui montre ce qui part.
+  if (!rupture.titre.trim() && !rupture.texte.trim()) return null;
   return (
     <Rupture style={{ padding: '48px 48px 40px', marginTop: '52px' }}>
       <TitreRupture nom="rupture.titre" valeur={rupture.titre} taille={72} />
