@@ -221,14 +221,9 @@
   border-top: 1px solid var(--echo-papier-trait);
 }
 
-/* Le logo est carré et de la hauteur du texte à sa droite. */
 .marque {
   flex: none;
-  align-self: stretch;
-  width: auto;
-  height: auto;
   border-radius: 8px;
-  aspect-ratio: 1;
   object-fit: cover;
 }
 

@@ -28,6 +28,8 @@ function Champ({ etiquette, valeur, onChange }: { etiquette: string; valeur: str
 
 function Apercu({ v }: { v: Valeurs }) {
   const insta = identifiant(v.instagram)
+  // Le logo est carré, de la hauteur du texte à sa droite : le nom (21 px), le rôle (21 px), les liens (20 px), comme dans l'e-mail.
+  const hauteur = 21 + (v.role ? 21 : 0) + (v.site || insta ? 20 : 0)
   return (
     <div className={styles.table}>
       <div className={styles.courrier}>
@@ -37,7 +39,7 @@ function Apercu({ v }: { v: Valeurs }) {
           <p>Merci beaucoup ! Oui, les Vikings arrivent au printemps.</p>
           {v.actif && (
             <div className={styles.signature}>
-              {v.logo && <img className={styles.marque} src={v.logo} alt="" />}
+              {v.logo && <img className={styles.marque} src={v.logo} alt="" width={hauteur} height={hauteur} />}
               <div>
                 <b>{v.nom}</b>
                 {v.role && <span className={styles.role}>{v.role}</span>}
