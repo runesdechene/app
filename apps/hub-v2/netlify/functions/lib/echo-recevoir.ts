@@ -95,8 +95,9 @@ export async function recevoir(evenement: Recu): Promise<Response> {
   const destinataires = [...(d?.to ?? []), ...(d?.received_for ?? [])]
   if (!d?.email_id || !d.from || !destinataires.some((a) => a.toLowerCase().includes(DOMAINE))) return json({ ok: true, ignore: 'pas pour Écho' })
 
-  const cleApi = process.env.RESEND_API_KEY
-  if (!cleApi) return json({ error: 'RESEND_API_KEY not configured' }, 500)
+  // Lire un e-mail reçu exige une clé à accès complet ; la clé d'envoi, elle, peut rester limitée à l'envoi.
+  const cleApi = process.env.RESEND_RECEPTION_KEY ?? process.env.RESEND_API_KEY
+  if (!cleApi) return json({ error: 'RESEND_RECEPTION_KEY not configured' }, 500)
   const lu = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(d.email_id)}`, { headers: { Authorization: `Bearer ${cleApi}` } })
   if (!lu.ok) return json({ error: `Resend n’a pas rendu l’e-mail (HTTP ${String(lu.status)})` }, 502)
   const contenu = (await lu.json()) as Contenu
