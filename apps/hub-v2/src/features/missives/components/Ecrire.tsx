@@ -12,6 +12,7 @@ import { useRef, useState, type MouseEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { verifierFichier } from '@/shared/lib/envoi'
 import { Alerte } from '@/shared/ui/Alerte'
+import { BoutonIcone } from '@/shared/ui/BoutonIcone'
 import { Bouton } from '@/shared/ui/Bouton'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { deposerPhoto, monAdresse } from '../api/missives'
@@ -145,21 +146,16 @@ export function Ecrire({ id = null, depart }: { id?: number | null; depart?: Dep
     <div className={styles.boutons}>
       {/* Un e-mail de suite se retire de sa suite ; une Missive neuve, jamais enregistrée, n'a rien à supprimer. */}
       {etape === null && b.id !== null && (
-        <button
-          type="button"
-          className={styles.poubelle}
-          aria-label="Supprimer"
-          title="Supprimer cette lettre"
+        <BoutonIcone
+          icone="poubelle"
+          libelle="Supprimer"
+          infobulle="Supprimer cette lettre"
           disabled={enCours}
           onClick={() => {
             if (b.id === null || !confirmerSuppression(b.objet, b.programmee ? 'programmee' : 'brouillon')) return
             missive.supprimer.mutate(b.id, { onSuccess: () => { void navigate('/echo/lettres') } })
           }}
-        >
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.6 8a1 1 0 0 0 1 .9h4.8a1 1 0 0 0 1-.9l.6-8M6.8 7v3.5M9.2 7v3.5" />
-          </svg>
-        </button>
+        />
       )}
       <Bouton
         sorte="secondaire"

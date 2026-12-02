@@ -9,7 +9,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
 import { Bloc } from '@/shared/ui/Bloc'
 import { Bouton } from '@/shared/ui/Bouton'
+import { BoutonIcone } from '@/shared/ui/BoutonIcone'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
+import { Pastille } from '@/shared/ui/Pastille'
 import { lireEnvois, type Envoi } from '../api/envois'
 import { dupliquerMissive, supprimerMissive } from '../api/missives'
 import { LISTES } from '../lib/listes'
@@ -47,18 +49,19 @@ function Etat({ e, luA }: { e: Envoi; luA: number }) {
       </span>
     )
   }
-  return texteDeLEtat(e)
+  if (e.statut === 'programmee') return <Pastille ton="attention" point>{`Programmée pour ${moment(e.date)}`}</Pastille>
+  if (e.statut === 'envoyee') return <Pastille ton="ok" point>{`Partie ${moment(e.date)}`}</Pastille>
+  return <Pastille>{`Brouillon du ${jour.format(new Date(e.date))}`}</Pastille>
 }
 
-function texteDeLEtat(e: Envoi): string {
-  if (e.statut === 'programmee') return `Programmée pour ${moment(e.date)}`
-  if (e.statut === 'envoyee') return `Partie ${moment(e.date)}`
-  return `Brouillon du ${jour.format(new Date(e.date))}`
-}
-
-// « 40 · 50 % » : les ouvertures, et leur part des envoyés.
+// « 40 · 50 % » : un compte (ouverts, clics, rebonds), et sa part des envoyés.
 function part(n: number, sur: number): string {
   return sur === 0 ? '—' : `${nombre.format(n)} · ${String(Math.round((n / sur) * 100))} %`
+}
+
+// Une lettre partie avant le suivi n'a ni ouverture ni clic enregistrés : un tiret, pas un « 0 % » qui laisserait croire que personne ne l'a lue.
+function suivi(e: Envoi, n: number): string {
+  return e.ouverts === 0 && e.clics === 0 ? '—' : part(n, e.envoyes)
 }
 
 export function Envois() {
@@ -98,54 +101,71 @@ export function Envois() {
       {supprimer.error && <p role="alert" className={styles.erreur}>La Missive n’a pas pu être supprimée : {supprimer.error.message}</p>}
       {data?.length === 0 && <p className={styles.calme}>Aucune lettre encore. <Link to="/echo/nouvelle">Écrire la première</Link></p>}
       {data && data.length > 0 && (
-        <Bloc className={styles.defile ?? ''}>
-          <table className={styles.tableau}>
-            <thead>
-              <tr>
-                <th scope="col">Objet</th>
-                <th scope="col">Liste</th>
-                <th scope="col">État</th>
-                <th scope="col">Envoyés</th>
-                <th scope="col">Rebonds</th>
-                <th scope="col">Échecs</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((e) => (
-                <tr key={e.id}>
-                  <th scope="row">
-                    {e.statut === 'brouillon' || e.statut === 'programmee' ? (
-                      <Link to={`/echo/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
-                    ) : (
-                      <>
-                        {e.objet}{' '}
-                        <Bouton sorte="discret" disabled={dupliquer.isPending} onClick={() => { dupliquer.mutate(e.id) }}>
-                          Dupliquer
-                        </Bouton>
-                      </>
-                    )}
-                    {e.statut !== 'en_cours' && (
-                      <Bouton
-                        sorte="discret"
-                        disabled={supprimer.isPending}
-                        onClick={() => {
-                          if (e.statut !== 'en_cours' && confirmerSuppression(e.objet, e.statut)) supprimer.mutate(e.id)
-                        }}
-                      >
-                        Supprimer
-                      </Bouton>
-                    )}
-                  </th>
-                  <td>{e.liste ? LISTES[e.liste].nom : '—'}</td>
-                  <td><Etat e={e} luA={dataUpdatedAt} /></td>
-                  <td>{nombre.format(e.envoyes)}</td>
-                  <td>{part(e.rebonds, e.envoyes)}</td>
-                  <td>{nombre.format(e.echecs)}</td>
+        <>
+          <p className={styles.resume}>
+            <strong>{data.length}</strong> {data.length > 1 ? 'lettres' : 'lettre'}
+            <span className={styles.sep} aria-hidden="true" />
+            <strong>{nombre.format(data.reduce((somme, e) => somme + e.envoyes, 0))}</strong> envois
+            <span className={styles.sep} aria-hidden="true" />
+            <strong>{data.filter((e) => e.statut === 'brouillon').length}</strong> brouillon{data.filter((e) => e.statut === 'brouillon').length > 1 ? 's' : ''}
+          </p>
+          <Bloc className={styles.defile ?? ''}>
+            <table className={styles.tableau}>
+              <thead>
+                <tr>
+                  <th scope="col">Objet</th>
+                  <th scope="col">État</th>
+                  <th scope="col">Envoyés</th>
+                  <th scope="col">Ouverts</th>
+                  <th scope="col">Clics</th>
+                  <th scope="col">Rebonds</th>
+                  <th scope="col">Échecs</th>
+                  <th scope="col"><span className={styles.cache}>Gestes</span></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Bloc>
+              </thead>
+              <tbody>
+                {data.map((e) => (
+                  <tr key={e.id}>
+                    <th scope="row">
+                      <span className={styles.objet}>
+                        {e.statut === 'brouillon' || e.statut === 'programmee' ? (
+                          <Link to={`/echo/ecrire/${String(e.id)}`}>{e.objet || 'Sans objet'}</Link>
+                        ) : (
+                          <strong>{e.objet}</strong>
+                        )}
+                        <span className={styles.detail}>{e.liste ? LISTES[e.liste].nom : 'Pas encore de liste'}</span>
+                      </span>
+                    </th>
+                    <td><Etat e={e} luA={dataUpdatedAt} /></td>
+                    <td className={styles.nombre}>{nombre.format(e.envoyes)}</td>
+                    <td className={styles.nombre}>{suivi(e, e.ouverts)}</td>
+                    <td className={styles.nombre}>{suivi(e, e.clics)}</td>
+                    <td className={styles.nombre}>{part(e.rebonds, e.envoyes)}</td>
+                    <td className={styles.nombre}>{nombre.format(e.echecs)}</td>
+                    <td>
+                      <div className={styles.actions}>
+                        {e.statut !== 'brouillon' && e.statut !== 'programmee' && (
+                          <BoutonIcone icone="dupliquer" libelle="Dupliquer" infobulle="Dupliquer cette lettre" disabled={dupliquer.isPending} onClick={() => { dupliquer.mutate(e.id) }} />
+                        )}
+                        {e.statut !== 'en_cours' && (
+                          <BoutonIcone
+                            icone="poubelle"
+                            libelle="Supprimer"
+                            infobulle="Supprimer cette lettre"
+                            disabled={supprimer.isPending}
+                            onClick={() => {
+                              if (e.statut !== 'en_cours' && confirmerSuppression(e.objet, e.statut)) supprimer.mutate(e.id)
+                            }}
+                          />
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Bloc>
+        </>
       )}
     </div>
   )

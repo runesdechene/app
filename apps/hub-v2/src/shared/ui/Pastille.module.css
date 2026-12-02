@@ -1,0 +1,53 @@
+/*
+ * QUOI     — la pastille : fond teinté, filet de la même teinte, texte de la teinte ; le point reprend la teinte.
+ * ÉCARTS   — les teintes sont celles des alertes (« --alerte-<ton> ») et les neutres ceux du cadre : un projet les règle une fois.
+ */
+.pastille {
+  --teinte: var(--color-texte-doux);
+  --fond: var(--color-doux-fond);
+  --filet: var(--color-bord);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--filet);
+  border-radius: var(--radius-rond);
+  background: var(--fond);
+  color: var(--teinte);
+  font-size: var(--pastille-size, var(--rangee-size));
+  font-weight: var(--pastille-poids, var(--weight-semi));
+  white-space: nowrap;
+}
+
+.pastille[data-ton="ok"] {
+  --teinte: var(--alerte-succes, var(--color-succes));
+  --fond: var(--alerte-succes-fond, var(--color-succes-fond));
+  --filet: color-mix(in srgb, var(--teinte) 30%, transparent);
+}
+
+.pastille[data-ton="attention"] {
+  --teinte: var(--alerte-attention, var(--color-accent));
+  --fond: var(--alerte-attention-fond, var(--color-pastille));
+  --filet: color-mix(in srgb, var(--teinte) 30%, transparent);
+}
+
+.pastille[data-ton="erreur"] {
+  --teinte: var(--alerte-erreur, var(--color-accent));
+  --fond: var(--alerte-erreur-fond, var(--color-pastille));
+  --filet: color-mix(in srgb, var(--teinte) 30%, transparent);
+}
+
+.pastille[data-ton="encre"] {
+  --teinte: var(--color-fond);
+  --fond: var(--color-encre);
+  --filet: var(--color-encre);
+}
+
+.point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teinte);
+}

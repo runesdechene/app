@@ -1,22 +1,21 @@
 /*
  * QUOI     — les messages automatiques d'Écho : le menu des parcours à gauche, le parcours choisi à droite, lu de haut en bas.
  */
-.page {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 56px;
-  max-width: 1040px;
-  padding: 32px clamp(16px, 4vw, 48px) 100px;
+.ecran {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  animation: entree 0.25s ease both;
 }
 
-.intro {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--echo-doux);
+.corps {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
 .alerte {
-  grid-column: 1 / -1;
   margin: 0;
   color: var(--echo-doux);
 }
@@ -26,10 +25,10 @@
   display: flex;
   flex-direction: column;
   align-self: start;
-  padding: 6px;
-  border: 1px solid var(--echo-trait);
-  border-radius: 14px;
-  background: var(--echo-creux);
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--echo-panneau);
+  box-shadow: var(--echo-ombre);
 }
 
 .titreListe {
@@ -48,7 +47,7 @@
   gap: 2px;
   padding: 12px;
   border: none;
-  border-top: 1px solid var(--echo-trait);
+  border-radius: 10px;
   background: none;
   color: inherit;
   font: inherit;
@@ -57,17 +56,13 @@
   transition: background 0.15s;
 }
 
-.titreListe + .parcours {
-  border-top: none;
-}
-
 .parcours:hover {
   background: var(--echo-survol);
 }
 
 .parcours[aria-current="true"] {
-  background: var(--echo-panneau);
-  box-shadow: inset 3px 0 0 var(--echo-accent);
+  background: var(--echo-creux);
+  box-shadow: 0 0 0 1px var(--echo-trait);
 }
 
 .nomDuParcours {
@@ -80,23 +75,23 @@
 }
 
 .suiteDe {
-  padding: 8px 12px 0 24px;
-  border-top: 1px solid var(--echo-trait);
+  margin: 2px 12px;
+  padding-left: 12px;
+  border-left: 2px solid var(--echo-trait);
   color: var(--echo-pale);
   font-size: var(--echo-petit);
 }
 
-.suiteDe + .parcours {
-  border-top: none;
-}
-
-/* Le parcours choisi. */
+/* Le parcours choisi : une carte blanche. */
 .vue {
   display: flex;
   flex-direction: column;
-  gap: 36px;
-  max-width: 560px;
+  gap: 28px;
   min-width: 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--echo-panneau);
+  box-shadow: var(--echo-ombre);
 }
 
 .entete {
@@ -107,6 +102,7 @@
 
 .nom {
   margin: 0;
+  font-family: var(--echo-affiche);
   font-size: var(--echo-grand);
   font-weight: var(--echo-gras);
   letter-spacing: var(--echo-serre);
@@ -159,7 +155,7 @@
 }
 
 .chiffres {
-  margin: -24px 0 0;
+  margin: -16px 0 0;
   color: var(--echo-doux);
 }
 
@@ -407,19 +403,27 @@
 }
 
 .pied {
-  grid-column: 1 / -1;
-  max-width: 640px;
+  max-width: 70ch;
   margin: 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--echo-trait);
   color: var(--echo-pale);
   font-size: var(--echo-petit);
 }
 
+@keyframes entree {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (width <= 760px) {
-  .page {
+  .corps {
     grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
   }
 
   .regle {
@@ -429,6 +433,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ecran,
   .parcours,
   .bascule,
   .bascule::after {

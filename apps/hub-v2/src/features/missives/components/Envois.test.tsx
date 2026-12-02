@@ -34,10 +34,15 @@ test('une ligne par Missive, et ce qu’il en est advenu', async () => {
   const partie = await screen.findByRole('row', { name: /Sur la route/ })
   expect(within(partie).getByText('80')).toBeInTheDocument()
   expect(within(partie).getByText('2 · 3 %')).toBeInTheDocument()
-  // Le suivi des ouvertures et des clics est coupé : ses colonnes n'affichent pas un « 0 % » trompeur.
-  expect(screen.queryByRole('columnheader', { name: 'Ouverts' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('columnheader', { name: 'Clics' })).not.toBeInTheDocument()
+  expect(within(partie).getByText('40 · 50 %')).toBeInTheDocument()
+  expect(within(partie).getByText('9 · 11 %')).toBeInTheDocument()
   expect(screen.getAllByRole('row')).toHaveLength(4)
+})
+
+test('une lettre partie sans ouverture ni clic enregistrés affiche un tiret, pas un « 0 % »', async () => {
+  monter([{ id: 4, objet: 'Avant le suivi', liste: 'tous', statut: 'envoyee', date: '2026-11-26T14:30:00Z', envoyes: 314, rebonds: 12, echecs: 0, ouverts: 0, clics: 0 }])
+  const ligne = await screen.findByRole('row', { name: /Avant le suivi/ })
+  expect(within(ligne).getAllByText('—')).toHaveLength(2)
 })
 
 test('une Missive programmée dit quand elle partira, à l’heure de Paris', async () => {

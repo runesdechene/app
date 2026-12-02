@@ -1,6 +1,6 @@
 /**
- * QUOI     — la pastille d'Écho : une étiquette arrondie, avec un point si elle annonce un état.
- * POURQUOI — une seule pastille pour tout Écho (genre d'une réponse, « Allumée », « Abonné »…), au lieu d'un style par écran.
+ * QUOI     — la pastille : une étiquette arrondie, avec un point si elle annonce un état.
+ * POURQUOI — une seule pastille pour tous les écrans (genre d'une réponse, « Allumée », « Abonné »…), au lieu d'un style par écran.
  *            Les tons : neutre (par défaut), ok, attention, erreur, encre (la plus forte : « Première réponse »).
  */
 import type { ReactNode } from 'react'

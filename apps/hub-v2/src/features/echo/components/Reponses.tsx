@@ -10,7 +10,7 @@ import type { Reponse } from '../api/reponses'
 import { useMarquerReponse, useReponses } from '../hooks/useReponses'
 import { estALire, moment, trier } from '../lib/reponses'
 import { BarreEcho, PageEcho } from './PageEcho'
-import { Pastille } from './Pastille'
+import { Pastille } from '@/shared/ui/Pastille'
 import { Repondre } from './Repondre'
 import styles from './Reponses.module.css'
 

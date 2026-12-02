@@ -54,7 +54,7 @@
   --color-barre: var(--echo-fond);
   --color-sable: var(--echo-trait);
   --color-bord: var(--echo-trait);
-  --color-bloc: var(--echo-fond);
+  --color-bloc: var(--echo-panneau);
   --color-feuille: var(--echo-panneau);
   --color-encre: var(--echo-encre);
   --color-texte: var(--echo-encre);
@@ -92,6 +92,26 @@
   --bandeau-titre-tracking: 0.02em;
   --ombre-bouton: none;
 
+  /* Les cartes (Bloc) : blanches, sans filet, posées sur le fond par leur ombre ; la pastille garde la graisse d'Écho. */
+  --bloc-bord: transparent;
+  --bloc-ombre: var(--echo-ombre);
+  --bloc-rayon: 16px;
+  --pastille-size: var(--echo-rubrique);
+  --pastille-poids: var(--echo-medium);
+
+  /* L'en-tête d'un écran : le grand titre d'affiche de « Ce qui t'attend », l'étiquette sans capitales. */
+  --page-titre-police: var(--echo-affiche);
+  --page-titre-size: var(--echo-gros);
+  --page-titre-poids: var(--echo-affiche-poids);
+  --page-titre-serre: var(--echo-serre-fort);
+  --page-surtitre-police: var(--echo-police);
+  --page-surtitre-casse: none;
+  --page-surtitre-tracking: 0;
+  --page-phrase-size: var(--echo-lecture);
+  --page-phrase-couleur: var(--echo-doux);
+  --page-textes-ecart: 12px;
+  --chiffre-size: var(--echo-chiffre);
+
   /* Les boutons d'Écho : fins, nets, sans le contour épais du Hub (le secondaire est neutre, seul le principal est à l'encre). */
   --bouton-hauteur: 34px;
   --bouton-marge: 14px;
@@ -119,44 +139,44 @@
   .echo:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --echo-fond: #0d0e0f;
-    --echo-panneau: #161819;
-    --echo-creux: #1b1d1e;
-    --echo-survol: #232627;
-    --echo-trait: #2a2d2e;
+    --echo-fond: #252627;
+    --echo-panneau: #2d2f30;
+    --echo-creux: #323435;
+    --echo-survol: #393c3d;
+    --echo-trait: #3f4243;
     --echo-encre: #eceeea;
     --echo-doux: #a2a9a4;
     --echo-pale: #6c726e;
     --echo-accent: #eceeea;
-    --echo-accent-fond: #232627;
+    --echo-accent-fond: #393c3d;
     --echo-ok: #5fcf95;
-    --echo-ok-fond: #14281d;
+    --echo-ok-fond: #2c3e34;
     --echo-erreur: #ff6b76;
-    --echo-erreur-fond: #2c1519;
+    --echo-erreur-fond: #412c30;
     --echo-attention: #f0a53a;
-    --echo-attention-fond: #2a2112;
-    --echo-sur-accent: #0d0e0f;
+    --echo-attention-fond: #3f372a;
+    --echo-sur-accent: #252627;
   }
 }
 
 .echo[data-theme="dark"] {
   color-scheme: dark;
 
-  --echo-fond: #0d0e0f;
-  --echo-panneau: #161819;
-  --echo-creux: #1b1d1e;
-  --echo-survol: #232627;
-  --echo-trait: #2a2d2e;
+  --echo-fond: #252627;
+  --echo-panneau: #2d2f30;
+  --echo-creux: #323435;
+  --echo-survol: #393c3d;
+  --echo-trait: #3f4243;
   --echo-encre: #eceeea;
   --echo-doux: #a2a9a4;
   --echo-pale: #6c726e;
   --echo-accent: #eceeea;
-  --echo-accent-fond: #232627;
+  --echo-accent-fond: #393c3d;
   --echo-ok: #5fcf95;
-  --echo-ok-fond: #14281d;
+  --echo-ok-fond: #2c3e34;
   --echo-erreur: #ff6b76;
-  --echo-erreur-fond: #2c1519;
+  --echo-erreur-fond: #412c30;
   --echo-attention: #f0a53a;
-  --echo-attention-fond: #2a2112;
-  --echo-sur-accent: #0d0e0f;
+  --echo-attention-fond: #3f372a;
+  --echo-sur-accent: #252627;
 }

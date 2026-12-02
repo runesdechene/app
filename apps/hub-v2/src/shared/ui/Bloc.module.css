@@ -1,11 +1,13 @@
 /*
  * QUOI     — fond clair, filet sable, coins de 15 px ; chaque enfant direct séparé d'un filet.
+ * ÉCARTS   — un cadre peut le poser sur son fond par une ombre (« --bloc-ombre », « --bloc-bord », « --bloc-rayon »).
  */
 .bloc {
   display: grid;
-  border: 1px solid var(--color-sable);
-  border-radius: var(--radius-carte);
+  border: 1px solid var(--bloc-bord, var(--color-sable));
+  border-radius: var(--bloc-rayon, var(--radius-carte));
   background: var(--color-bloc);
+  box-shadow: var(--bloc-ombre, none);
   overflow: clip;
 }
 

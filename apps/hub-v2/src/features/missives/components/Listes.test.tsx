@@ -29,13 +29,14 @@ function monter() {
   )
 }
 
-test('cinq listes, avec leurs personnes, leurs accords et le dernier envoi', async () => {
+test('quatre listes en cartes, avec leurs personnes, leurs accords et le dernier envoi ; les ambassadeurs ont leur section', async () => {
   monter()
-  const tous = await screen.findByRole('row', { name: /Tout le monde/ })
+  const tous = await screen.findByRole('listitem', { name: 'Tout le monde' })
   expect(within(tous).getByText('4 750')).toBeInTheDocument()
   expect(within(tous).getByText('3 412')).toBeInTheDocument()
   expect(within(tous).getByText(/Ce que cache notre logo/)).toBeInTheDocument()
-  expect(screen.getAllByRole('row')).toHaveLength(6)
+  expect(within(screen.getByRole('list', { name: 'Les listes' })).getAllByRole('listitem')).toHaveLength(4)
+  expect(screen.getByRole('list', { name: 'Ambassadeurs et égéries' })).toBeInTheDocument()
 })
 
 test('chercher un compte puis le nommer ambassadeur', async () => {

@@ -31,9 +31,20 @@ const TITRES: Record<Question, string> = {
 
 const nombre = new Intl.NumberFormat('fr-FR')
 
+const nomDuMois = () => new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'Europe/Paris' }).format(new Date())
+
 function moisEnCours(): string {
-  const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'Europe/Paris' }).format(new Date())
+  const mois = nomDuMois()
   return /^[aeiouéèêâô]/i.test(mois) ? `d’${mois}` : `de ${mois}`
+}
+
+/** « demain », « dans 4 jours » : ce qui reste avant un anniversaire de ce mois ; rien s'il est passé. */
+function dansJours(jour: number): string | null {
+  const aujourdhui = Number(new Intl.DateTimeFormat('fr-FR', { day: 'numeric', timeZone: 'Europe/Paris' }).format(new Date()))
+  const reste = jour - aujourdhui
+  if (reste < 0) return null
+  if (reste === 0) return 'aujourd’hui'
+  return reste === 1 ? 'demain' : `dans ${String(reste)} jours`
 }
 
 function Barres({ q, compte, libres }: { q: Question; compte: { cle: string; nombre: number }[]; libres: { texte: string; nombre: number }[] }) {
@@ -95,6 +106,18 @@ export function QuiSontIls() {
     <div className={commun.ecran}>
       <EnTeteDePage surtitre="Écho" titre="Qui sont-ils ?" phrase={phrase} />
       <ChoixSegmente nom="Qui" options={SEGMENTS} choisi={segment} onChoix={setSegment} />
+      {data && (
+        <ul className={styles.chiffres} aria-label="En chiffres">
+          <li className={commun.liste}>
+            <span className={commun.detail}>Ont répondu</span>
+            <span className={commun.chiffre}><strong>{nombre.format(data.repondants)}</strong></span>
+          </li>
+          <li className={commun.liste}>
+            <span className={commun.detail}>Anniversaires ce mois-ci</span>
+            <span className={commun.chiffre}><strong>{nombre.format(data.anniversaires_du_mois.length)}</strong></span>
+          </li>
+        </ul>
+      )}
       {error && <p role="alert" className={commun.erreur}>Les réponses n’ont pas pu se charger : {error.message}</p>}
 
       {data?.repondants === 0 && (
@@ -123,12 +146,18 @@ export function QuiSontIls() {
           <section aria-label={`Anniversaires ${moisEnCours()}`} className={styles.question}>
             <TitreDeSection titre={`Anniversaires ${moisEnCours()}`} />
             {data.anniversaires_du_mois.length === 0 && <p className={commun.calme}>Aucun ce mois-ci.</p>}
-            {data.anniversaires_du_mois.map((a) => (
-              <p key={a.id} className={styles.anniversaire}>
-                <span className={styles.jour}>{a.jour}</span>
-                <span>{a.nom ?? 'Sans nom'}</span>
-              </p>
-            ))}
+            <ul className={styles.rangs}>
+              {data.anniversaires_du_mois.map((a) => (
+                <li key={a.id} className={styles.rang}>
+                  <span className={styles.avatar} aria-hidden="true">{(a.nom ?? '?').slice(0, 1).toUpperCase()}</span>
+                  <span className={styles.nom}>{a.nom ?? 'Sans nom'}</span>
+                  <span className={styles.quand}>
+                    <strong>{`${String(a.jour)} ${nomDuMois()}`}</strong>
+                    <span className={commun.detail}>{dansJours(a.jour)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         </Bloc>
       )}

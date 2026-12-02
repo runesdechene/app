@@ -11,28 +11,32 @@
 
 .textes {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--page-textes-ecart, var(--space-1));
 }
 
 .surtitre {
   margin: 0;
-  font-family: var(--font-titre);
+  font-family: var(--page-surtitre-police, var(--font-titre));
   font-size: var(--rangee-size);
-  letter-spacing: var(--bandeau-titre-tracking);
-  text-transform: uppercase;
+  letter-spacing: var(--page-surtitre-tracking, var(--bandeau-titre-tracking));
+  text-transform: var(--page-surtitre-casse, uppercase);
   color: var(--color-texte-doux);
 }
 
 .titre {
   margin: 0;
-  font-family: var(--font-titre);
-  font-size: var(--vitrine-lieux-titre-pc-size);
-  font-weight: var(--weight-normal);
+  font-family: var(--page-titre-police, var(--font-titre));
+  font-size: var(--page-titre-size, var(--vitrine-lieux-titre-pc-size));
+  font-weight: var(--page-titre-poids, var(--weight-normal));
+  letter-spacing: var(--page-titre-serre, normal);
   line-height: 1;
   color: var(--color-encre);
+  text-wrap: balance;
 }
 
 .phrase {
+  max-width: 56ch;
   margin: 0;
-  color: var(--color-texte);
+  font-size: var(--page-phrase-size, inherit);
+  color: var(--page-phrase-couleur, var(--color-texte));
 }

@@ -13,7 +13,7 @@ import { useMarquerReponse, useReponses } from '../hooks/useReponses'
 import { resumer } from '../lib/apercu'
 import { estALire, filDuJour, ilYa } from '../lib/reponses'
 import styles from './Apercu.module.css'
-import { Pastille } from './Pastille'
+import { Pastille } from '@/shared/ui/Pastille'
 import { Repondre } from './Repondre'
 import { TableauDeLettres } from './TableauDeLettres'
 

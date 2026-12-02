@@ -11,7 +11,7 @@ import type { CleSuite } from '../api/suites'
 import type { useMessagesAutomatiques } from '../hooks/useMessagesAutomatiques'
 import type { Description, Vue } from '../lib/parcours'
 import { MessageDeReponse } from './MessageDeReponse'
-import { Pastille } from './Pastille'
+import { Pastille } from '@/shared/ui/Pastille'
 import styles from './MessagesAutomatiques.module.css'
 
 type Gestes = ReturnType<typeof useMessagesAutomatiques>

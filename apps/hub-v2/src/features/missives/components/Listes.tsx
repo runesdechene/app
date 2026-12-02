@@ -5,7 +5,7 @@
  *            ambassadeurs se choisissent : on cherche un compte, on lui donne un rôle, on le retire.
  */
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { dateCourte } from '@/shared/lib/dates'
 import { Balise } from '@/shared/ui/Balise'
 import { Bloc } from '@/shared/ui/Bloc'
@@ -20,32 +20,33 @@ import styles from './Missives.module.css'
 
 const nombre = new Intl.NumberFormat('fr-FR')
 
-function Tableau({ lignes }: { lignes: LigneDeListe[] }) {
+/** Une carte par liste : combien de personnes, la part qui accepte les nouvelles, le dernier envoi. */
+function Cartes({ lignes }: { lignes: LigneDeListe[] }) {
   return (
-    <Bloc className={styles.defile ?? ''}>
-      <table className={styles.tableau}>
-        <thead>
-          <tr>
-            <th scope="col">Liste</th>
-            <th scope="col">Qui y entre</th>
-            <th scope="col">Personnes</th>
-            <th scope="col">Acceptent les nouvelles</th>
-            <th scope="col">Dernier envoi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {lignes.map((l) => (
-            <tr key={l.cle}>
-              <th scope="row">{LISTES[l.cle].nom}</th>
-              <td>{LISTES[l.cle].regle}</td>
-              <td>{nombre.format(l.personnes)}</td>
-              <td>{nombre.format(l.avecAccord)}</td>
-              <td>{l.dernier ? `« ${l.dernier.objet} » · ${dateCourte(l.dernier.le)}` : '—'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Bloc>
+    <ul className={styles.grille} aria-label="Les listes">
+      {lignes.map((l) => (
+        <li key={l.cle} aria-label={LISTES[l.cle].nom} className={styles.liste}>
+          <div>
+            <h2>{LISTES[l.cle].nom}</h2>
+            <p className={styles.regle}>{LISTES[l.cle].regle}</p>
+          </div>
+          <p className={styles.chiffre}>
+            <strong>{nombre.format(l.personnes)}</strong>
+            <span className={styles.detail}>personnes</span>
+          </p>
+          <div className={styles.part}>
+            <span className={styles.piste} aria-hidden="true">
+              <span className={styles.remplissage} style={{ '--part': `${String(l.personnes === 0 ? 0 : Math.round((l.avecAccord / l.personnes) * 100))}%` } as CSSProperties} />
+            </span>
+            <span className={styles.reste}>
+              <span className={styles.detail}>Acceptent les nouvelles</span>
+              <strong>{nombre.format(l.avecAccord)}</strong>
+            </span>
+          </div>
+          <p className={styles.dernier}>{l.dernier ? `Dernier envoi : « ${l.dernier.objet} », le ${dateCourte(l.dernier.le)}` : 'Aucun envoi pour l’instant'}</p>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -120,7 +121,7 @@ export function Listes() {
         phrase="Elles se tiennent seules, d’après la fiche de chacun. Sauf les Ambassadeurs : c’est toi qui les choisis."
       />
       {error && <p role="alert" className={styles.erreur}>Les listes n’ont pas pu se charger : {error.message}</p>}
-      {data && <Tableau lignes={data} />}
+      {data && <Cartes lignes={data.filter((l) => l.cle !== 'ambassadeurs')} />}
       <Ambassadeurs />
     </div>
   )

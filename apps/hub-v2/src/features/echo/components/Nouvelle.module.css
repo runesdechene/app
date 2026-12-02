@@ -1,62 +1,70 @@
 /*
  * QUOI     — le choix du modèle et du thème d'une lettre neuve : les choix à gauche, la lettre telle qu'elle partira à droite.
  */
+.ecran {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  animation: entree 0.25s ease both;
+}
+
 .choix {
   display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
 }
 
 .reglages {
   display: flex;
   flex-direction: column;
   gap: 22px;
-  padding: 24px 20px;
-  overflow-y: auto;
-  border-right: 1px solid var(--echo-trait);
 }
 
 .rubrique {
-  margin: 0 0 8px;
-  color: var(--echo-pale);
-  font-size: var(--echo-petit);
-  font-weight: var(--echo-medium);
+  margin: 0 0 10px;
+  font-family: var(--echo-affiche);
+  font-size: var(--echo-titre);
+  font-weight: var(--echo-gras);
+  letter-spacing: var(--echo-serre);
 }
 
 .modeles,
 .themes {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   border: none;
+}
+
+.themes {
+  flex-flow: row wrap;
 }
 
 .modele {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--echo-trait);
-  border-radius: 10px;
-  background: none;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--echo-panneau);
+  box-shadow: 0 0 0 1px var(--echo-trait);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
 }
 
 .modele:hover {
-  border-color: var(--echo-accent);
+  background: var(--echo-creux);
 }
 
 .modele[aria-checked="true"] {
-  border-color: var(--echo-accent);
-  background: var(--echo-accent-fond);
+  box-shadow: 0 0 0 2px var(--echo-encre);
 }
 
 .nomDuModele {
@@ -72,17 +80,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
-  border: 1px solid var(--echo-trait);
+  padding: 6px 12px 6px 7px;
+  border: none;
   border-radius: 99px;
-  background: none;
+  background: var(--echo-panneau);
+  box-shadow: 0 0 0 1px var(--echo-trait);
   color: var(--echo-doux);
   font: inherit;
+  font-weight: var(--echo-medium);
   cursor: pointer;
 }
 
 .theme[aria-checked="true"] {
-  border-color: var(--echo-encre);
+  box-shadow: 0 0 0 2px var(--echo-encre);
   color: var(--echo-encre);
 }
 
@@ -108,33 +118,41 @@
 .apercu {
   display: flex;
   justify-content: center;
-  padding: 24px;
-  overflow-y: auto;
-  background: var(--echo-creux);
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--echo-survol);
 }
 
 .lettre {
   width: 100%;
   max-width: 640px;
   height: 1400px;
-  border: 1px solid var(--echo-trait);
-  border-radius: 8px;
+  border: none;
+  border-radius: 6px;
   background: var(--echo-panneau);
+  box-shadow: 0 12px 40px -16px color-mix(in srgb, var(--echo-encre) 40%, transparent);
+}
+
+@keyframes entree {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (width <= 820px) {
   .choix {
     grid-template-columns: minmax(0, 1fr);
-    overflow-y: auto;
-  }
-
-  .reglages {
-    border-right: none;
-    border-bottom: 1px solid var(--echo-trait);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ecran,
   .modele {
     transition: none;
   }

@@ -7,8 +7,8 @@ import { Carnet, EXEMPLES, Fragment, Missive, PALETTES, Simple, type Modele } fr
 import { useState, type CSSProperties, type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Link } from 'react-router'
+import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { adresseDeLEditeur, MODELES, THEMES, type Theme } from '../lib/modeles'
-import { BarreEcho } from './PageEcho'
 import styles from './Nouvelle.module.css'
 
 /** La lettre d'exemple de ce modèle, dans ce thème. Les couleurs ne servent pas à la lettre simple. */
@@ -26,8 +26,8 @@ export function Nouvelle() {
   const courant = MODELES.find((m) => m.cle === modele)
 
   return (
-    <>
-      <BarreEcho titre="Nouvelle lettre" />
+    <div className={styles.ecran}>
+      <EnTeteDePage surtitre="Écho" titre="Nouvelle lettre" phrase="Choisis un modèle et son thème. La lettre s’affiche telle qu’elle partira." />
       <div className={styles.choix}>
         <div className={styles.reglages}>
           <div>
@@ -61,6 +61,6 @@ export function Nouvelle() {
           <iframe className={styles.lettre} title={`Aperçu : ${courant?.nom ?? 'lettre'}`} sandbox="" srcDoc={renderToStaticMarkup(lettreD({ modele, theme }))} />
         </div>
       </div>
-    </>
+    </div>
   )
 }

@@ -1,0 +1,26 @@
+/*
+ * QUOI     — le bouton-icône : un carré de la hauteur d'un bouton, contour fin, gris au repos, encre au survol.
+ */
+.bouton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--bouton-hauteur, var(--cible-tactile));
+  height: var(--bouton-hauteur, var(--cible-tactile));
+  border: var(--bouton-bord, 2px) solid var(--bouton-contour, var(--color-bord));
+  border-radius: var(--bouton-rayon, var(--radius));
+  background: transparent;
+  color: var(--color-texte-doux);
+  cursor: pointer;
+}
+
+.bouton:disabled {
+  color: var(--color-desactive-texte);
+  cursor: not-allowed;
+}
+
+.bouton:hover:not(:disabled) {
+  background: var(--bouton-survol, transparent);
+  color: var(--color-encre);
+}

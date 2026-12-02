@@ -110,13 +110,13 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, Component: Apercu },
-      { path: 'nouvelle', Component: Nouvelle },
       { path: 'reponses', Component: Reponses },
-      { path: 'automatiques', Component: MessagesAutomatiques },
       // Les écrans du Hub accueillis tels quels (leurs jetons sont redéfinis dans features/echo/tokens.css).
       {
         Component: HebergeeRoute,
         children: [
+          { path: 'nouvelle', Component: Nouvelle },
+          { path: 'automatiques', Component: MessagesAutomatiques },
           { path: 'lettres', Component: Envois },
           { path: 'ecrire', Component: EcrireMissive },
           { path: 'ecrire/:id', Component: EcrireMissive },
