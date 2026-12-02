@@ -251,7 +251,7 @@
 }
 
 .citation {
-  margin: 16px 0 0;
+  margin: 32px 0 0;
   padding-left: 12px;
   border-left: 3px solid var(--echo-papier-trait);
   color: var(--echo-papier-doux);

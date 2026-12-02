@@ -13,7 +13,8 @@ import { useEnregistrerSignature, useSignature } from '../hooks/useSignature'
 import styles from './Signature.module.css'
 
 const LOGO = { types: ['image/png', 'image/jpeg', 'image/webp'], maxOctets: 5 * 1024 * 1024 }
-const identifiant = (insta: string) => insta.trim().replace(/^@/, '')
+// « @runesdechene » comme l'adresse complète du profil : on n'en garde que l'identifiant, comme le fait l'envoi.
+const identifiant = (insta: string) => insta.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/$/, '')
 
 function Champ({ etiquette, valeur, onChange }: { etiquette: string; valeur: string; onChange: (v: string) => void }) {
   const id = useId()

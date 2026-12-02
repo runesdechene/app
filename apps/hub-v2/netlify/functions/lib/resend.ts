@@ -54,7 +54,7 @@ export function texteEnHtml(texte: string, signatureHtml = ''): string {
     const groupe: string[] = []
     while (i < lignes.length && (lignes[i]?.startsWith('>') ?? false) === cite) groupe.push(lignes[i++] ?? '')
     const corps = echapper(groupe.map((l) => (cite ? l.replace(/^>\s?/, '') : l)).join('\n')).replace(/\n/g, '<br>')
-    blocs.push(cite ? `<blockquote style="margin:12px 0 0;padding-left:12px;border-left:3px solid #dcdfd9;color:#5d6560">${corps}</blockquote>` : `<div>${corps}</div>`)
+    blocs.push(cite ? `<blockquote style="margin:32px 0 0;padding-left:12px;border-left:3px solid #dcdfd9;color:#5d6560">${corps}</blockquote>` : `<div>${corps}</div>`)
   }
   // La signature se glisse avant la citation du message d'origine ; sans citation, elle ferme le message.
   const iCitation = blocs.findIndex((b) => b.startsWith('<blockquote'))
