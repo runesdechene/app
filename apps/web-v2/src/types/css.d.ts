@@ -11,6 +11,7 @@ declare module 'react' {
     '--nuance'?: string
     '--mesure'?: string
     '--icone'?: string
+    '--photo'?: string // la photo d'une porte de l'entrée
     '--nombre'?: string
     '--rang'?: string
     '--couleur'?: string // la couleur d'une Compagnie (gélule, message, fiche — mig 422)

@@ -23,9 +23,9 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { AccueilScreen } from '@/features/accueil/components/AccueilScreen'
-import { CarteNouveaute } from '@/features/notifications/components/CarteNouveaute'
+import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Entree } from '@/features/accueil/components/Entree'
+import { GeluleActivite } from '@/features/accueil/components/GeluleActivite'
 import { useExplorateur } from '@/features/compte/hooks/useExplorateur'
 import { useRetablirPush } from '@/features/compte/hooks/useRetablirPush'
 import { useMonIdentifiant } from '@/features/compte/hooks/useMonIdentifiant'
@@ -67,8 +67,7 @@ import { TabBar } from './TabBar'
 import styles from './Shell.module.css'
 
 const SCREENS: Record<TabId, () => ReactNode> = {
-  // La carte des Nouveautés (zone notifications) dans l'emplacement de l'Accueil.
-  accueil: () => <AccueilScreen nouveaute={<CarteNouveaute />} />,
+  accueil: Entree,
   carte: CarteDeLaCoquille,
   codex: CodexScreen,
   campement: CampementScreen,
@@ -119,7 +118,12 @@ function CarteDeLaCoquille() {
             { replace: true },
           )
         }}
-        sousLaRecherche={<JaugeEnergie />}
+        sousLaRecherche={
+          <>
+            <JaugeEnergie />
+            <GeluleActivite />
+          </>
+        }
         surPlace={(lieux, signaler) => (
           // Son propre Suspense : le bouton qui se charge ne cache pas la carte.
           <Suspense fallback={null}>
@@ -168,10 +172,11 @@ export function Shell() {
   const [replieSur, setReplieSur] = useState<string | null>(null)
   const tiroirVisible = tiroir && replieSur !== pathname
   // Le dernier onglet ouvert dans le tiroir : « déplier » depuis la Carte y ramène.
-  const [dernierTiroir, setDernierTiroir] = useState<TabId>('accueil')
+  const [dernierTiroir, setDernierTiroir] = useState<TabId>('codex')
   // La coquille elle-même : toutes les feuilles s'y posent, leur voile couvre toute l'app.
   const [racine, setRacine] = useState<HTMLDivElement | null>(null)
-  if (active !== null && active !== 'carte' && active !== dernierTiroir) setDernierTiroir(active)
+  if (active !== null && active !== 'carte' && active !== 'campement' && active !== dernierTiroir)
+    setDernierTiroir(active)
   // Un onglet ne démarre qu'à sa première visite, puis reste monté (il garde sa place) : à
   // l'ouverture, seul l'écran regardé charge ses images et ses données. Sur ordinateur, la carte
   // est toujours visible derrière le tiroir : elle démarre d'emblée.
@@ -208,12 +213,18 @@ export function Shell() {
     scrollers.current[tab]?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  // Sur PC, la carte est toujours là : pas d'entrée à choisir, et le Campement n'a pas d'écran
+  // (son segment du sélecteur est fermé) : /accueil et /campement mènent à la carte.
+  if (surOrdinateur && (active === 'accueil' || active === 'campement'))
+    return <Navigate to="/carte" replace />
+
   return (
     <RacineDesFeuilles value={racine}>
       <div
         ref={setRacine}
         className={styles.shell}
         data-tiroir={tiroirVisible ? 'open' : undefined}
+        data-accueil={active === 'accueil' ? true : undefined}
       >
         {/* Desktop seulement (le CSS le cache sur mobile), comme la V1. */}
         <button

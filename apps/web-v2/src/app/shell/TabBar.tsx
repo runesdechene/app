@@ -1,6 +1,6 @@
 /**
- * QUOI     — la barre : Accueil · Carte · Codex · Messages · Compte, sur PC
- *            Accueil · Codex · Messages · Compte ; icône
+ * QUOI     — la barre : Accueil · Carte · Codex · Messages · Compte ; sur PC, le sélecteur de
+ *            mode puis Codex · Messages · Compte ; icône
  *            gravée + libellé, lisière de forêt au-dessus ;
  *            l'onglet Compte montre l'avatar de l'Explorateur à la place d'une icône.
  * POURQUOI — un toucher est traduit par resolveTabPress (règles mobiles) puis appliqué ici.
@@ -29,6 +29,7 @@ import { ROUVERT_PAR_UN_ONGLET } from '../navigation/closeDetail'
 import { resolveTabPress, tabOf, TABS, type TabId } from '../navigation/tabs'
 import { useTabMemory } from '../navigation/useTabMemory'
 import { MenuDuProfil } from './MenuDuProfil'
+import { SelecteurDeMode } from './SelecteurDeMode'
 import styles from './TabBar.module.css'
 
 // Les Compagnies se retirent peu à peu (Uriel, 01/11) : plus d'onglet ; leurs fiches restent
@@ -40,9 +41,9 @@ const ONGLETS = TABS.filter((tab): tab is (typeof TABS)[number] & { id: OngletDe
   (DANS_LA_BARRE as readonly TabId[]).includes(tab.id),
 )
 
-// Sur PC, la barre n'a pas d'onglet Carte (la carte y est toujours là) : le curseur se range
-// parmi les autres, et disparaît quand la Carte est active.
-const ONGLETS_PC = ONGLETS.filter((tab) => tab.id !== 'carte')
+// Sur PC, la barre n'a ni Carte ni Accueil (la carte y est toujours là, le sélecteur de mode
+// remplace l'entrée) : le curseur se range parmi les autres, et disparaît quand la Carte est active.
+const ONGLETS_PC = ONGLETS.filter((tab) => tab.id !== 'carte' && tab.id !== 'accueil')
 
 const ICONS: Record<Exclude<OngletDeLaBarre, 'compte'>, string> = {
   accueil: accueilIcon,
@@ -86,44 +87,49 @@ export function TabBar({
 
   return (
     <nav className={styles.bar} aria-label="Navigation principale">
-      {rang >= 0 && (
-        <span className={styles.curseur} style={{ '--rang': String(rang) }} aria-hidden="true" />
-      )}
-      {ONGLETS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          className={styles.tab}
-          data-onglet={tab.id}
-          aria-current={tab.id === active ? 'page' : undefined}
-          onClick={() => {
-            press(tab.id)
-          }}
-        >
-          {tab.id === 'compte' ? (
-            <span className={styles.avatar} aria-hidden="true">
-              <Avatar url={profil?.avatarUrl ?? null} nom={profil?.nom ?? ''} taille="mini" />
-            </span>
-          ) : (
-            <span
-              className={styles.icon}
-              style={{ '--icone': `url("${ICONS[tab.id]}")` }}
-              aria-hidden="true"
-            />
-          )}
-          <Text variant="libelle">{tab.label}</Text>
-          {tab.id === 'messages' && (
-            <span className={styles.nonLus}>
-              {/* Rien pour moi : le point brun, si la communauté a parlé. */}
-              {pourMoi > 0 ? (
-                <Pastille count={pourMoi} />
-              ) : (
-                <Pastille count={registre.messages} discrete />
-              )}
-            </span>
-          )}
-        </button>
-      ))}
+      {surOrdinateur && <SelecteurDeMode />}
+      {/* Les onglets et leur curseur : le curseur se place depuis le haut de CE bloc, pas de la
+          barre — le sélecteur de mode, au-dessus, ne le décale pas. */}
+      <div className={styles.onglets}>
+        {rang >= 0 && (
+          <span className={styles.curseur} style={{ '--rang': String(rang) }} aria-hidden="true" />
+        )}
+        {ONGLETS.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={styles.tab}
+            data-onglet={tab.id}
+            aria-current={tab.id === active ? 'page' : undefined}
+            onClick={() => {
+              press(tab.id)
+            }}
+          >
+            {tab.id === 'compte' ? (
+              <span className={styles.avatar} aria-hidden="true">
+                <Avatar url={profil?.avatarUrl ?? null} nom={profil?.nom ?? ''} taille="mini" />
+              </span>
+            ) : (
+              <span
+                className={styles.icon}
+                style={{ '--icone': `url("${ICONS[tab.id]}")` }}
+                aria-hidden="true"
+              />
+            )}
+            <Text variant="libelle">{tab.label}</Text>
+            {tab.id === 'messages' && (
+              <span className={styles.nonLus}>
+                {/* Rien pour moi : le point brun, si la communauté a parlé. */}
+                {pourMoi > 0 ? (
+                  <Pastille count={pourMoi} />
+                ) : (
+                  <Pastille count={registre.messages} discrete />
+                )}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
       {menuOuvert && (
         <MenuDuProfil
           onFermer={() => {

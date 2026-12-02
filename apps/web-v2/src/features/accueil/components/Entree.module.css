@@ -1,0 +1,152 @@
+/*
+ * QUOI     — l'entrée : le logo en haut sur le parchemin, puis trois portes qui se partagent la
+ *            hauteur, bord à bord, un filet de sable entre elles. Chaque porte : sa photo, un voile
+ *            d'encre léger (les images ne doivent pas être sombres), puis icône, titre et
+ *            sous-titre en bas à gauche.
+ */
+.entree {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.marque {
+  width: min(250px, 66%);
+  height: auto;
+  margin-top: calc(env(safe-area-inset-top) + var(--space-6));
+}
+
+.invite {
+  margin: var(--space-6) 0 0;
+  padding-left: 0.45em; /* le dernier espacement de lettre ne décentre pas le titre */
+  color: color-mix(in srgb, var(--color-texte) 67%, transparent);
+  font-family: var(--font-titre);
+  font-size: var(--titre-carte-size);
+  font-weight: var(--weight-normal);
+  letter-spacing: var(--explore-tracking);
+  text-transform: uppercase;
+}
+
+.portes {
+  display: grid;
+  flex: 1;
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  width: 100%;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  background: var(--color-sable);
+  list-style: none;
+}
+
+.rang {
+  display: grid;
+  transition:
+    opacity var(--duree-douce) var(--courbe-douce),
+    translate var(--duree-douce) var(--courbe-douce);
+  transition-delay: calc(var(--rang) * 110ms);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+.porte {
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  min-height: 150px;
+  padding: var(--space-4) var(--space-6);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--color-sur-accent);
+  text-align: left;
+  text-decoration: none;
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--color-ombre) 70%, transparent);
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--photo) center / cover no-repeat;
+  transition: scale 0.8s var(--courbe-douce);
+}
+
+.porte:hover .fond {
+  scale: 1.06;
+}
+
+/* Le voile : un brun léger sur toute la photo, plus dense en bas là où le texte se pose. */
+.porte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-ombre) 18%, transparent),
+      color-mix(in srgb, var(--color-ombre) 18%, transparent)
+    ),
+    linear-gradient(
+      180deg,
+      transparent 25%,
+      color-mix(in srgb, var(--color-ombre) 65%, transparent) 100%
+    );
+}
+
+.icone {
+  width: 34px;
+  height: 34px;
+  margin-bottom: var(--space-1);
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.titre {
+  font-family: var(--font-titre);
+  font-size: var(--titre-ecran-size);
+  line-height: var(--titre-leading);
+  letter-spacing: var(--titre-tracking);
+}
+
+.mention {
+  opacity: 0.5;
+}
+
+.description {
+  margin-top: var(--space-1);
+  color: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+}
+
+/* La porte fermée : la photo un peu désaturée, la gélule « Bientôt » en haut à droite. */
+.porte[data-ferme] {
+  cursor: default;
+}
+
+.porte[data-ferme] .fond {
+  filter: saturate(0.55);
+}
+
+.porte[data-ferme]:hover .fond {
+  scale: 1;
+}
+
+.bientot {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rang,
+  .fond {
+    transition: none;
+  }
+}

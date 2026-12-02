@@ -74,6 +74,11 @@
     drop-shadow(0 0 14px var(--color-fond));
 }
 
+/* L'entrée porte déjà le logo : le logotype s'efface sur l'Accueil (scanner et cloche restent). */
+.shell[data-accueil] .logo {
+  display: none;
+}
+
 /* La pastille des notifications non lues, à cheval sur le coin haut droit de la cloche. */
 .nonLues {
   position: absolute;

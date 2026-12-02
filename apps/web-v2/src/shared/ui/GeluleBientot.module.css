@@ -1,0 +1,30 @@
+.bientot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--space-3) 6px var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 40%, transparent);
+  border-radius: var(--radius-petit);
+  background: color-mix(in srgb, var(--color-ombre) 60%, transparent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  font-weight: var(--weight-semi);
+}
+
+.bientot img {
+  width: 14px;
+  height: 14px;
+  filter: invert(1);
+}
+
+.bientot[data-petite] {
+  gap: 3px;
+  padding: 2px 6px 2px 4px;
+  font-size: var(--micro-size);
+}
+
+.bientot[data-petite] img {
+  width: 9px;
+  height: 9px;
+}

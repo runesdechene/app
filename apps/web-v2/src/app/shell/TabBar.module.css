@@ -66,6 +66,11 @@
   display: grid;
 }
 
+/* Mobile : le bloc s'efface, les onglets restent les enfants de la barre. */
+.onglets {
+  display: contents;
+}
+
 /* Le curseur n'existe que sur PC. */
 .curseur {
   display: none;
@@ -94,6 +99,15 @@
     display: none;
   }
 
+  /* Le bloc des onglets : même colonne que la barre, et le repère du curseur. */
+  .onglets {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
   .tab {
     position: relative; /* au-dessus du curseur */
     width: calc(var(--barre-laterale) - var(--space-4));
@@ -102,7 +116,8 @@
     padding: 0 var(--space-1);
   }
 
-  .tab[data-onglet='carte'] {
+  .tab[data-onglet='carte'],
+  .tab[data-onglet='accueil'] {
     display: none;
   }
 

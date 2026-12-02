@@ -27,6 +27,7 @@ import { FeuilleDeSignalement } from '@/shared/ui/FeuilleDeSignalement'
 import { IconButton } from '@/shared/ui/IconButton'
 import { Interrupteur } from '@/shared/ui/Interrupteur'
 import { LieuCarte } from '@/shared/ui/LieuCarte'
+import { GeluleBientot } from '@/shared/ui/GeluleBientot'
 import { Pastille } from '@/shared/ui/Pastille'
 import { PastilleChoix } from '@/shared/ui/PastilleChoix'
 import { PlanSatellite } from '@/shared/ui/PlanSatellite'
@@ -210,6 +211,12 @@ export function DaBriques() {
           <Pastille count={3} />
           <Pastille count={12} />
           <Pastille count={5} discrete />
+        </div>
+      </DaSection>
+
+      <DaSection name="GeluleBientot">
+        <div className={styles.rangee}>
+          <GeluleBientot />
         </div>
       </DaSection>
 

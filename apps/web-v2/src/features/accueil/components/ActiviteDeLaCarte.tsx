@@ -1,31 +1,25 @@
 /**
- * QUOI     — l'onglet Accueil (maquettes 27:2 et 275:128, spec V2 §5) : la bannière de la
- *            boutique, Ajoutés récemment, À explorer près de toi, les Grands Explorateurs, et Sur
- *            les chemins en dernier (lui seul s'étend, « Afficher plus »).
- * POURQUOI — « L'Accueil, on le lit » : il se nourrit presque seul de ce que fait la communauté.
- *            Un lieu ouvre sa fiche dans l'Accueil, et la fiche sait que l'Accueil est derrière
- *            elle. Un bloc vide ne s'affiche pas. En tête, une bannière de la boutique a remplacé
- *            « Nouvelles de la marque » (Uriel, 28/09 : les annonces du Hub ne sont pas à jour).
- *            Dessous, l'emplacement de la dernière mise à jour (Uriel, 11/10) : la coquille y pose la
- *            carte des Nouveautés, qui vit dans une autre zone.
+ * QUOI     — le contenu de l'« Activité de la carte » (maquettes 27:2 et 275:128, spec V2 §5) :
+ *            Ajoutés récemment, À explorer près de toi, les Grands Explorateurs, et Sur les chemins
+ *            en dernier (lui seul s'étend, « Afficher plus »).
+ * POURQUOI — l'ancien Accueil, devenu la feuille que la gélule « Activité » ouvre sous la
+ *            recherche de la carte (Uriel, 02/12) : « L'Accueil, on le lit », il se nourrit presque
+ *            seul de ce que fait la communauté, et seulement de ce qui touche la carte. Un lieu
+ *            ouvre sa fiche, et la fiche sait d'où l'on vient. Un bloc vide ne s'affiche pas.
  */
-import type { ReactNode } from 'react'
 import sectionAjoutes from '@/assets/ui/section-ajoutes.svg'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { useMaPosition } from '@/shared/hooks/useMaPosition'
 import { LieuCarte } from '@/shared/ui/LieuCarte'
 import { useAjoutes } from '../hooks/useAccueil'
-import styles from './AccueilScreen.module.css'
-import { Banniere } from './Banniere'
+import styles from './ActiviteDeLaCarte.module.css'
 import { GrandsExplorateurs } from './GrandsExplorateurs'
 import { PresDeToi } from './PresDeToi'
 import { SurLesChemins } from './SurLesChemins'
 
-export function AccueilScreen({ nouveaute }: { nouveaute?: ReactNode }) {
+export function ActiviteDeLaCarte() {
   return (
     <div className={styles.accueil}>
-      <Banniere />
-      {nouveaute}
       <Ajoutes />
       <PresDeToi />
       <GrandsExplorateurs />

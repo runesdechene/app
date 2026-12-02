@@ -90,7 +90,7 @@ function renderAt(path: string | string[]) {
 
 test('sur téléphone, un onglet ne démarre qu’à sa première visite, puis reste monté', async () => {
   const router = renderAt('/accueil')
-  await screen.findByText('La loutre')
+  await screen.findByText('Choisis ton chemin')
   expect(screen.queryByTestId('carte')).toBeNull()
   await act(async () => {
     await router.navigate('/carte')
@@ -106,13 +106,13 @@ test('sur téléphone, un onglet ne démarre qu’à sa première visite, puis r
 
 test('/ redirige vers l’Accueil', async () => {
   const router = renderAt('/')
-  expect(await screen.findByText('La loutre')).toBeVisible()
+  expect(await screen.findByText('Choisis ton chemin')).toBeVisible()
   expect(router.state.location.pathname).toBe('/accueil')
 })
 
 test('un onglet inconnu redirige vers l’Accueil', async () => {
   const router = renderAt('/nimporte')
-  await screen.findByText('La loutre')
+  await screen.findByText('Choisis ton chemin')
   expect(router.state.location.pathname).toBe('/accueil')
 })
 
@@ -121,8 +121,8 @@ test('changer d’onglet affiche le nouvel écran et garde l’ancien monté', a
   await userEvent.click(await screen.findByRole('button', { name: 'Carte' }))
   expect(router.state.location.pathname).toBe('/carte')
   expect(screen.getByTestId('carte')).toBeVisible()
-  expect(screen.getByText('La loutre')).not.toBeVisible()
-  expect(screen.getByText('La loutre')).toBeInTheDocument()
+  expect(screen.getByText('Choisis ton chemin')).not.toBeVisible()
+  expect(screen.getByText('Choisis ton chemin')).toBeInTheDocument()
 })
 
 test('changer d’onglet ajoute une entrée : le retour ramène à l’onglet précédent', async () => {
@@ -245,12 +245,17 @@ test('le « + » de la carte ouvre la feuille « Ajouter »', async () => {
 
 test('sur l’Accueil, la carte reste montée derrière le tiroir (desktop)', async () => {
   renderAt('/accueil')
-  await screen.findByText('La loutre')
+  await screen.findByText('Choisis ton chemin')
   const carte = screen.getByRole('region', { name: 'Carte' })
   expect(carte).not.toHaveAttribute('hidden')
   expect(carte).toHaveAttribute('data-derriere')
   expect(document.querySelector('[data-ecran="messages"]')).toHaveAttribute('hidden')
 })
+
+// Le bouton « Carte » du sélecteur de mode (PC) : la barre en a un autre, caché sur PC.
+function modeCarte() {
+  return within(screen.getByRole('group', { name: 'Mode' })).getByRole('button', { name: 'Carte' })
+}
 
 function coquille() {
   const element = document.querySelector('main')?.parentElement
@@ -288,16 +293,14 @@ function curseur() {
     .querySelector('[style*="--rang"]')
 }
 
-test('sur PC, le fond de l’onglet actif glisse d’un onglet à l’autre (Carte exclue)', async () => {
-  // Sur PC : Accueil, Codex, Messages, Compte (« Accueil », Uriel 03/11).
+test('sur PC, le fond de l’onglet actif glisse d’un onglet à l’autre (Carte et Accueil exclus)', async () => {
+  // Sur PC : Codex, Messages, Compte ; le sélecteur de mode remplace Accueil (Uriel, 02/12).
   ecran.pc = true
   renderAt('/codex')
   await screen.findByRole('button', { name: 'Codex' })
-  expect(curseur()?.getAttribute('style')).toContain('--rang: 1')
-  await userEvent.click(screen.getByRole('button', { name: 'Accueil' }))
   expect(curseur()?.getAttribute('style')).toContain('--rang: 0')
-  await userEvent.click(screen.getByRole('button', { name: 'Carte' }))
-  expect(curseur()).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Messages' }))
+  expect(curseur()?.getAttribute('style')).toContain('--rang: 1')
 })
 
 // Le menu du profil (maquette 476:434, Uriel 07/10), sur téléphone : le portrait l'ouvre ; la coupe,
@@ -372,13 +375,13 @@ test('sur PC, toucher le portrait ouvre le profil, sans menu', async () => {
 
 test('sur PC, les énigmes, les titres, les préférences et la sortie sont dans la barre, autour de la cloche', async () => {
   ecran.pc = true
-  const router = renderAt('/accueil')
+  const router = renderAt('/carte')
   await userEvent.click(await screen.findByRole('button', { name: 'Les énigmes' }))
-  expect(router.state.location.pathname).toBe('/accueil/enigmes')
+  expect(router.state.location.pathname).toBe('/carte/enigmes')
   await userEvent.click(screen.getByRole('button', { name: 'Tous les titres' }))
-  expect(router.state.location.pathname).toBe('/accueil/titres')
+  expect(router.state.location.pathname).toBe('/carte/titres')
   await userEvent.click(screen.getByRole('button', { name: 'Préférences' }))
-  expect(router.state.location.pathname).toBe('/accueil/preferences')
+  expect(router.state.location.pathname).toBe('/carte/preferences')
   expect(screen.getByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument()
 })
 
@@ -395,4 +398,29 @@ test('plus d’onglet Compagnies dans la barre (Uriel, 01/11)', async () => {
   await screen.findByRole('button', { name: 'Messages' })
   const barre = screen.getByRole('navigation', { name: 'Navigation principale' })
   expect(within(barre).queryByRole('button', { name: 'Compagnies' })).toBeNull()
+})
+
+test('sur PC, le segment Campement est fermé : grisé, sans clic, sous « Bientôt » (Uriel, 02/12)', async () => {
+  ecran.pc = true
+  const router = renderAt('/codex')
+  const campement = await screen.findByRole('button', { name: /Campement/ })
+  expect(campement).toBeDisabled()
+  expect(within(campement).getByText('Bientôt')).toBeInTheDocument()
+  expect(modeCarte()).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(campement)
+  expect(router.state.location.pathname).toBe('/codex')
+})
+
+test('sur PC, /campement mène à la carte : le Campement n’a pas d’écran (Uriel, 02/12)', async () => {
+  ecran.pc = true
+  const router = renderAt('/campement')
+  await screen.findByRole('group', { name: 'Mode' })
+  expect(router.state.location.pathname).toBe('/carte')
+})
+
+test('sur PC, /accueil mène à la carte, sans entrée (Uriel, 02/12)', async () => {
+  ecran.pc = true
+  const router = renderAt('/accueil')
+  await screen.findByRole('group', { name: 'Mode' })
+  expect(router.state.location.pathname).toBe('/carte')
 })

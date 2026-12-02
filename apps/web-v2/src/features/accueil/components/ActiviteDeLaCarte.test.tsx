@@ -1,17 +1,16 @@
 /**
- * QUOI     — l'Accueil (maquette 27:2) : les lieux ajoutés ouvrent leur fiche, le fil dit qui a
- *            fait quoi, et l'on y salue.
+ * QUOI     — l'Activité de la carte (maquette 27:2) : les lieux ajoutés ouvrent leur fiche, le fil
+ *            dit qui a fait quoi, et l'on y salue.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { AccueilScreen } from './AccueilScreen'
+import { ActiviteDeLaCarte } from './ActiviteDeLaCarte'
 import { PageChemins } from './PageChemins'
 
 const api = vi.hoisted(() => ({
-  fetchBanniere: vi.fn(),
   fetchAjoutes: vi.fn(),
   fetchPresDeMoi: vi.fn(),
   fetchGrandsExplorateurs: vi.fn(),
@@ -39,15 +38,6 @@ const VISITE = {
 
 beforeEach(() => {
   window.localStorage.clear()
-  api.fetchBanniere.mockResolvedValue({
-    image: 'celtes.jpg',
-    titre: 'Les Mystères Celtes',
-    sousTitre: 'Au cœur de la première Europe',
-    lien: 'https://runesdechene.com/celtes',
-    voile: { couleur: '#e3d5b1', opacite: 0.85 },
-    couleurs: { tag: '#3b4a78', titre: '#5b4949', sousTitre: '#69604f' },
-    ombre: { couleur: '#000000', force: 0 },
-  })
   api.fetchAjoutes.mockResolvedValue([
     {
       id: 'l9',
@@ -105,7 +95,7 @@ beforeEach(() => {
 })
 
 function monter() {
-  const router = createMemoryRouter([{ path: '*', element: <AccueilScreen /> }], {
+  const router = createMemoryRouter([{ path: '*', element: <ActiviteDeLaCarte /> }], {
     initialEntries: ['/accueil'],
   })
   render(
@@ -115,14 +105,6 @@ function monter() {
   )
   return router
 }
-
-test('une bannière de la boutique, tirée au hasard, mène à la boutique', async () => {
-  monter()
-  const banniere = await screen.findByRole('link', { name: /Les Mystères Celtes/ })
-  expect(banniere).toHaveAttribute('href', 'https://runesdechene.com/celtes')
-  expect(banniere).toHaveTextContent('Boutique')
-  expect(banniere).toHaveTextContent('Au cœur de la première Europe')
-})
 
 test('un lieu ajouté récemment ouvre sa fiche dans l’Accueil', async () => {
   const router = monter()
@@ -376,21 +358,6 @@ test('une revendication pour une Compagnie la nomme', async () => {
   expect(within(fil).getByRole('listitem')).toHaveTextContent(
     'Luna vient de revendiquer Pointe du Becquet pour Le Lys de Fer',
   )
-})
-
-test('l’emplacement de la nouveauté se pose sous la bannière, avant les lieux', async () => {
-  const router = createMemoryRouter(
-    [{ path: '*', element: <AccueilScreen nouveaute={<p>La carte des Nouveautés</p>} /> }],
-    { initialEntries: ['/accueil'] },
-  )
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  const carte = screen.getByText('La carte des Nouveautés')
-  const ajoutes = await screen.findByRole('region', { name: 'Ajoutés récemment' })
-  expect(carte.compareDocumentPosition(ajoutes) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('le filtre du fil : on éteint les énigmes, elles partent ; le choix est gardé', async () => {

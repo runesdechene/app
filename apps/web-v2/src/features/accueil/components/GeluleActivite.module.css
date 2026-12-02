@@ -1,0 +1,53 @@
+/*
+ * QUOI     — la gélule de verre des Actifs, reprise (même fond, même filet) ; la feuille : un titre
+ *            Bebas, puis l'Activité qui défile sous lui.
+ */
+.gelule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px var(--space-3);
+  border: 1px solid var(--color-sable);
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-feuille) 88%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+  transition: scale var(--duree-elan) var(--courbe-elan);
+}
+
+.gelule:active {
+  scale: 0.97;
+}
+
+.icone {
+  width: 14px;
+  height: 14px;
+}
+
+.titre {
+  margin: 0;
+  color: var(--color-encre);
+  font-family: var(--font-titre);
+  font-size: var(--titre-section-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--titre-leading);
+}
+
+/* L'Activité a ses propres marges de page : on annule celles de la feuille, et elle défile
+   sous le titre sans dépasser l'écran. */
+.corps {
+  max-height: calc(100dvh - 10rem);
+  margin-inline: calc(-1 * var(--space-6));
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gelule {
+    transition: none;
+  }
+}
