@@ -39,7 +39,24 @@ export async function envoyerLot(lot: AEnvoyer[], cleApi: string): Promise<Resul
 export type MessageTexte = Omit<MessageResend, 'html'>
 
 export function envoyerTexte(message: MessageTexte, cleApi: string, cle: string): Promise<Resultat> {
-  return envoyerSeul({ message, cle }, cleApi)
+  // Sans partie HTML, les messageries l'affichent en police à chasse fixe : le même texte part aussi en HTML, dans la police du courrier.
+  return envoyerSeul({ message: { ...message, html: texteEnHtml(message.text) }, cle }, cleApi)
+}
+
+const echapper = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/** Le texte tel qu'écrit, en HTML : un retour à la ligne reste un retour à la ligne, les lignes « > » forment une citation. */
+export function texteEnHtml(texte: string): string {
+  const lignes = texte.split('\n')
+  const blocs: string[] = []
+  for (let i = 0; i < lignes.length; ) {
+    const cite = lignes[i]?.startsWith('>') ?? false
+    const groupe: string[] = []
+    while (i < lignes.length && (lignes[i]?.startsWith('>') ?? false) === cite) groupe.push(lignes[i++] ?? '')
+    const corps = echapper(groupe.map((l) => (cite ? l.replace(/^>\s?/, '') : l)).join('\n')).replace(/\n/g, '<br>')
+    blocs.push(cite ? `<blockquote style="margin:12px 0 0;padding-left:12px;border-left:3px solid #dcdfd9;color:#5d6560">${corps}</blockquote>` : `<div>${corps}</div>`)
+  }
+  return `<div style="font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#15181a">${blocs.join('')}</div>`
 }
 
 async function envoyerSeul(m: { message: unknown; cle: string }, cleApi: string): Promise<Resultat> {
