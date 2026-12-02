@@ -23,8 +23,24 @@ export async function enregistrerSignature(s: Signature): Promise<void> {
   if (error) throw error
 }
 
+const COTE_DU_LOGO = 256
+
+/** L'image en PNG carré de 256 px, rognée au centre : les messageries n'affichent pas toutes le WebP, et un logo n'a pas besoin de plus. */
+async function enPng(fichier: File): Promise<File> {
+  const image = await createImageBitmap(fichier)
+  const cote = Math.min(image.width, image.height)
+  const toile = document.createElement('canvas')
+  toile.width = COTE_DU_LOGO
+  toile.height = COTE_DU_LOGO
+  const dessin = toile.getContext('2d')
+  if (!dessin) throw new Error('Ce navigateur ne sait pas préparer l’image.')
+  dessin.drawImage(image, (image.width - cote) / 2, (image.height - cote) / 2, cote, cote, 0, 0, COTE_DU_LOGO, COTE_DU_LOGO)
+  const png = await new Promise<Blob | null>((fini) => { toile.toBlob(fini, 'image/png') })
+  if (!png) throw new Error('L’image n’a pas pu être préparée.')
+  return new File([png], 'logo.png', { type: 'image/png' })
+}
+
 /** Le logo, déposé là où les photos des lettres le sont : une adresse publique, que les messageries savent afficher. */
-export function deposerLogo(fichier: File): Promise<string> {
-  const nom = `signature-${crypto.randomUUID()}.${fichier.type === 'image/png' ? 'png' : 'jpg'}`
-  return envoyerFichier('missives', nom, fichier)
+export async function deposerLogo(fichier: File): Promise<string> {
+  return envoyerFichier('missives', `signature-${crypto.randomUUID()}.png`, await enPng(fichier))
 }

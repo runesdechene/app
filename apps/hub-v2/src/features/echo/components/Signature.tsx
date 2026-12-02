@@ -12,7 +12,7 @@ import { deposerLogo, type Signature as Valeurs } from '../api/signature'
 import { useEnregistrerSignature, useSignature } from '../hooks/useSignature'
 import styles from './Signature.module.css'
 
-const LOGO = { types: ['image/png', 'image/jpeg'], maxOctets: 1024 * 1024 }
+const LOGO = { types: ['image/png', 'image/jpeg', 'image/webp'], maxOctets: 5 * 1024 * 1024 }
 const identifiant = (insta: string) => insta.trim().replace(/^@/, '')
 
 function Champ({ etiquette, valeur, onChange }: { etiquette: string; valeur: string; onChange: (v: string) => void }) {
@@ -82,7 +82,7 @@ function Formulaire({ depart }: { depart: Valeurs }) {
           {v.logo ? <img className={styles.vignette} src={v.logo} alt="Le logo" /> : <span className={styles.vignette} aria-hidden="true">R</span>}
           <div className={styles.logoActions}>
             <span className={styles.etiquette}>Le logo</span>
-            <input ref={fichier} className={styles.cache} type="file" accept="image/png,image/jpeg" aria-label="Choisir une image" onChange={(e) => { void choisirLogo(e.target.files?.[0]) }} />
+            <input ref={fichier} className={styles.cache} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Choisir une image" onChange={(e) => { void choisirLogo(e.target.files?.[0]) }} />
             <Bouton sorte="secondaire" onClick={() => { fichier.current?.click() }}>{v.logo ? 'Changer l’image' : 'Choisir une image'}</Bouton>
           </div>
         </div>
