@@ -7,24 +7,25 @@
 .echo {
   color-scheme: light;
 
-  --echo-fond: #fbfbfa;
+  --echo-fond: #eef0ed;
   --echo-panneau: #fff;
-  --echo-creux: #f4f4f2;
-  --echo-survol: #f0f0ee;
-  --echo-trait: #e8e8e5;
-  --echo-encre: #191919;
-  --echo-doux: #6b6b68;
-  --echo-pale: #9b9b97;
-  --echo-accent: #191919;
-  --echo-accent-fond: #efefec;
-  --echo-ok: #1f8a56;
-  --echo-ok-fond: #e6f4ec;
+  --echo-creux: #f5f6f3;
+  --echo-survol: #e6e9e4;
+  --echo-trait: #dcdfd9;
+  --echo-encre: #15181a;
+  --echo-doux: #5d6560;
+  --echo-pale: #939a95;
+  --echo-accent: #15181a;
+  --echo-accent-fond: #e6e9e4;
+  --echo-ok: #1d7a4d;
+  --echo-ok-fond: #e1f1e8;
   --echo-sur-accent: #fff;
-  --echo-erreur: #d92d3a;
-  --echo-erreur-fond: #fdecee;
-  --echo-attention: #b9710a;
-  --echo-attention-fond: #fdf3e1;
-  --echo-police: "Inter", system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+  --echo-erreur: #c93340;
+  --echo-erreur-fond: #fbe9eb;
+  --echo-attention: #d9890b;
+  --echo-attention-fond: #fbf0dc;
+  --echo-police: "Instrument Sans", system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+  --echo-affiche: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
   --echo-corps: 14px;
   --echo-petit: 13px;
   --echo-titre: 15px;
@@ -37,6 +38,10 @@
   --echo-titre-lecture: 1.25rem;
   --echo-lecture: 1rem;
   --echo-interligne-lecture: 1.6;
+  --echo-gros: clamp(2.125rem, 5.2vw, 3.375rem);
+  --echo-affiche-poids: 700;
+  --echo-serre-fort: -0.035em;
+  --echo-ombre: 0 0 0 1px var(--echo-trait), 0 1px 2px color-mix(in srgb, #000 5%, transparent), 0 8px 28px -14px color-mix(in srgb, #000 14%, transparent);
   --echo-medium: 500;
   --echo-gras: 600;
 
@@ -87,7 +92,7 @@
   --bandeau-titre-tracking: 0.02em;
   --ombre-bouton: none;
 
-  /* Les boutons d'Écho : fins, nets, sans le contour épais du Hub (le secondaire est neutre, seul le principal est bleu). */
+  /* Les boutons d'Écho : fins, nets, sans le contour épais du Hub (le secondaire est neutre, seul le principal est à l'encre). */
   --bouton-hauteur: 34px;
   --bouton-marge: 14px;
   --bouton-rayon: 8px;
@@ -99,7 +104,7 @@
   --bouton-contour-texte: var(--echo-encre);
   --bouton-survol: var(--echo-survol);
 
-  /* Les alertes : réussi en vert, erreur en rouge, attention en ambre, info en bleu. */
+  /* Les alertes : réussi en vert, erreur en rouge, attention en ambre, info en encre. */
   --alerte-info: var(--echo-accent);
   --alerte-info-fond: var(--echo-accent-fond);
   --alerte-succes: var(--echo-ok);
@@ -111,25 +116,47 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .echo {
+  .echo:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --echo-fond: #121212;
-    --echo-panneau: #181818;
-    --echo-creux: #1d1d1d;
-    --echo-survol: #222;
-    --echo-trait: #2a2a2a;
-    --echo-encre: #ececea;
-    --echo-doux: #a1a19d;
-    --echo-pale: #6e6e6b;
-    --echo-accent: #ececea;
-    --echo-accent-fond: #262626;
+    --echo-fond: #0d0e0f;
+    --echo-panneau: #161819;
+    --echo-creux: #1b1d1e;
+    --echo-survol: #232627;
+    --echo-trait: #2a2d2e;
+    --echo-encre: #eceeea;
+    --echo-doux: #a2a9a4;
+    --echo-pale: #6c726e;
+    --echo-accent: #eceeea;
+    --echo-accent-fond: #232627;
     --echo-ok: #5fcf95;
-    --echo-ok-fond: #16291f;
-    --echo-sur-accent: #121212;
+    --echo-ok-fond: #14281d;
     --echo-erreur: #ff6b76;
     --echo-erreur-fond: #2c1519;
     --echo-attention: #f0a53a;
-    --echo-attention-fond: #2a2010;
+    --echo-attention-fond: #2a2112;
+    --echo-sur-accent: #0d0e0f;
   }
+}
+
+.echo[data-theme="dark"] {
+  color-scheme: dark;
+
+  --echo-fond: #0d0e0f;
+  --echo-panneau: #161819;
+  --echo-creux: #1b1d1e;
+  --echo-survol: #232627;
+  --echo-trait: #2a2d2e;
+  --echo-encre: #eceeea;
+  --echo-doux: #a2a9a4;
+  --echo-pale: #6c726e;
+  --echo-accent: #eceeea;
+  --echo-accent-fond: #232627;
+  --echo-ok: #5fcf95;
+  --echo-ok-fond: #14281d;
+  --echo-erreur: #ff6b76;
+  --echo-erreur-fond: #2c1519;
+  --echo-attention: #f0a53a;
+  --echo-attention-fond: #2a2112;
+  --echo-sur-accent: #0d0e0f;
 }

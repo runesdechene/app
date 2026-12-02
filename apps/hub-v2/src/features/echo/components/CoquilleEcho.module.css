@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: 254px minmax(0, 1fr);
   height: 100dvh;
-  background: var(--echo-panneau);
+  background: var(--echo-fond);
   color: var(--echo-encre);
   font-family: var(--echo-police);
   font-size: var(--echo-corps);
@@ -91,6 +91,34 @@
   font-size: var(--echo-rubrique);
   font-weight: var(--echo-gras);
   font-variant-numeric: tabular-nums;
+}
+
+.theme {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: auto;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--echo-creux);
+  box-shadow: 0 0 0 1px var(--echo-trait);
+}
+
+.theme button {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--echo-doux);
+  font: inherit;
+  font-size: var(--echo-rubrique);
+  font-weight: var(--echo-medium);
+  cursor: pointer;
+}
+
+.theme button[aria-pressed="true"] {
+  background: var(--echo-panneau);
+  color: var(--echo-encre);
+  box-shadow: 0 0 0 1px var(--echo-trait);
 }
 
 .icone {

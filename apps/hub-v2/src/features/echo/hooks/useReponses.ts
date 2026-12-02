@@ -3,7 +3,7 @@
  * POURQUOI — le menu d'Écho (pastille), l'Aperçu et l'écran Réponses lisent la même requête : un seul état.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { lireReponses, marquerReponse } from '../api/reponses'
+import { lireReponses, marquerReponse, repondre } from '../api/reponses'
 
 const CLE = ['echo-reponses']
 
@@ -16,6 +16,14 @@ export function useMarquerReponse() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ id, lu }: { id: string; lu: boolean }) => marquerReponse(id, lu),
+    onSuccess: () => client.invalidateQueries({ queryKey: CLE }),
+  })
+}
+
+export function useRepondre() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, texte }: { id: string; texte: string }) => repondre(id, texte),
     onSuccess: () => client.invalidateQueries({ queryKey: CLE }),
   })
 }

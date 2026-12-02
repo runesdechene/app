@@ -21,8 +21,33 @@ export function moment(iso: string, maintenant: Date = new Date()): string {
   return date.format(d) === date.format(maintenant) ? heure.format(d) : jour.format(d)
 }
 
-/** Le lien qui ouvre la messagerie d'Uriel sur une réponse : « Re: » devant l'objet, sans le doubler. */
-export function lienDeReponse(r: Reponse): string {
-  const objet = /^\s*re\s*:/i.test(r.objet) ? r.objet : `Re: ${r.objet}`
-  return `mailto:${r.de}?subject=${encodeURIComponent(objet)}`
+/** Le début de ta réponse : « Bonjour Camille, », ta signature en bas. */
+export function debutDeReponse(r: Pick<Reponse, 'nom'>): string {
+  const prenom = r.nom?.trim().split(/\s+/)[0]
+  return `${prenom ? `Bonjour ${prenom}` : 'Bonjour'},
+
+
+
+Uriel`
+}
+
+/** « il y a 12 min », « il y a 3 h », « hier », puis la date. */
+export function ilYa(iso: string, maintenant: Date = new Date()): string {
+  const minutes = Math.max(0, Math.floor((maintenant.getTime() - new Date(iso).getTime()) / 60_000))
+  if (minutes < 1) return 'à l’instant'
+  if (minutes < 60) return `il y a ${String(minutes)} min`
+  if (minutes < 24 * 60) return `il y a ${String(Math.floor(minutes / 60))} h`
+  if (minutes < 48 * 60) return 'hier'
+  return jour.format(new Date(iso))
+}
+
+/** Ce qu'Écho a rangé seul aujourd'hui : les absences et les désabonnements reçus (jamais à lire). */
+export function filDuJour(reponses: Reponse[], maintenant: Date = new Date()): string[] {
+  const duJour = reponses.filter((r) => date.format(new Date(r.recuLe)) === date.format(maintenant))
+  const absences = duJour.filter((r) => r.genre === 'absence').length
+  const desabonnes = duJour.filter((r) => r.genre === 'desabonnement').length
+  const lignes: string[] = []
+  if (absences > 0) lignes.push(`${String(absences)} ${absences > 1 ? 'absences rangées' : 'absence rangée'}, sans réponse envoyée`)
+  if (desabonnes > 0) lignes.push(`${String(desabonnes)} ${desabonnes > 1 ? 'désabonnements reçus' : 'désabonnement reçu'} par e-mail, retiré${desabonnes > 1 ? 's' : ''} chez nous et chez Shopify`)
+  return lignes
 }

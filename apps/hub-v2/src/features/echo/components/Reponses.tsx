@@ -8,9 +8,10 @@ import { useState } from 'react'
 import { Alerte } from '@/shared/ui/Alerte'
 import type { Reponse } from '../api/reponses'
 import { useMarquerReponse, useReponses } from '../hooks/useReponses'
-import { estALire, lienDeReponse, moment, trier } from '../lib/reponses'
+import { estALire, moment, trier } from '../lib/reponses'
 import { BarreEcho, PageEcho } from './PageEcho'
 import { Pastille } from './Pastille'
+import { Repondre } from './Repondre'
 import styles from './Reponses.module.css'
 
 const GENRES = { reponse: 'Réponse', absence: 'Absence', desabonnement: 'Désabonnement' } as const
@@ -48,15 +49,14 @@ function Lecture({ r }: { r: Reponse }) {
         <h3 className={styles.objet}>{r.objet}</h3>
         <p className={styles.texte}>{r.texte || 'Aucun texte.'}</p>
       </section>
+      {r.envoyees.map((e) => (
+        <section key={e.envoyeLe} className={styles.envoyee} aria-label="Ta réponse">
+          <span className={styles.rubrique}>Toi, {dateComplete.format(new Date(e.envoyeLe))}</span>
+          <p className={styles.texte}>{e.texte}</p>
+        </section>
+      ))}
+      {r.genre === 'reponse' && <Repondre key={r.envoyees.length} r={r} />}
       <div className={styles.actions}>
-        {r.genre === 'reponse' && (
-          <a className={styles.principal} href={lienDeReponse(r)}>
-            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6.5 3L2.5 7l4 4M2.5 7h7a4 4 0 0 1 4 4v1.5" />
-            </svg>
-            Répondre
-          </a>
-        )}
         <button type="button" className={styles.secondaire} disabled={marquer.isPending} onClick={() => { marquer.mutate({ id: r.id, lu: !r.lu }) }}>
           {r.lu ? 'Marquer comme non lue' : 'Marquer comme lue'}
         </button>
