@@ -29,6 +29,8 @@ export function signatureEnHtml(s: Signature): string {
   const l = lignes(s)
   const lien = (href: string, texte: string) => `<a href="${echapper(href)}" style="color:#15181a;text-decoration:underline">${echapper(texte)}</a>`
   const liens = [l.site && lien(adresseDuSite(l.site), l.site), l.instagram && lien(`https://instagram.com/${l.instagram}`, `@${l.instagram}`)].filter(Boolean).join(' &nbsp;·&nbsp; ')
-  const logo = l.logo ? `<td style="padding-right:14px;vertical-align:middle"><img src="${echapper(l.logo)}" alt="" width="52" height="52" style="display:block;border-radius:10px"></td>` : ''
+  // Le logo est carré et de la hauteur du texte à sa droite : le nom (21 px), le rôle (21 px) et les liens (20 px), quand ils existent.
+  const hauteur = 21 + (l.role ? 21 : 0) + (liens ? 20 : 0)
+  const logo = l.logo ? `<td style="padding-right:14px;vertical-align:middle"><img src="${echapper(l.logo)}" alt="" width="${String(hauteur)}" height="${String(hauteur)}" style="display:block;width:${String(hauteur)}px;height:${String(hauteur)}px;border-radius:8px"></td>` : ''
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:20px;border-top:1px solid #e6e9e4;padding-top:16px"><tr>${logo}<td style="vertical-align:middle;font:14px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#15181a"><b>${echapper(l.nom)}</b>${l.role ? `<br><span style="color:#5d6560">${echapper(l.role)}</span>` : ''}${liens ? `<br><span style="font-size:13px">${liens}</span>` : ''}</td></tr></table>`
 }
