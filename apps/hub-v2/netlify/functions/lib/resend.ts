@@ -58,7 +58,7 @@ export function texteEnHtml(texte: string, signatureHtml = ''): string {
   }
   // La signature se glisse avant la citation du message d'origine ; sans citation, elle ferme le message.
   const iCitation = blocs.findIndex((b) => b.startsWith('<blockquote'))
-  if (signatureHtml) blocs.splice(iCitation === -1 ? blocs.length : iCitation, 0, signatureHtml)
+  if (signatureHtml) blocs.splice(iCitation === -1 ? blocs.length : iCitation, 0, `<div style="padding-bottom:24px">${signatureHtml}</div>`)
   return `<div style="font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#15181a">${blocs.join('')}</div>`
 }
 

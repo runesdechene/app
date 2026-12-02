@@ -248,7 +248,7 @@
   text-underline-offset: 2px;
 }
 
-.citation {
+.texte .citation {
   margin: 32px 0 0;
   padding-left: 12px;
   border-left: 3px solid var(--echo-papier-trait);
