@@ -21,14 +21,13 @@ export function moment(iso: string, maintenant: Date = new Date()): string {
   return date.format(d) === date.format(maintenant) ? heure.format(d) : jour.format(d)
 }
 
-/** Le début de ta réponse : « Bonjour Camille, », ta signature en bas. */
-export function debutDeReponse(r: Pick<Reponse, 'nom'>): string {
+/** Le début de ta réponse : « Bonjour Camille, », ta signature en bas (sauf si la signature d'Écho s'ajoute toute seule). */
+export function debutDeReponse(r: Pick<Reponse, 'nom'>, signeSeul = false): string {
   const prenom = r.nom?.trim().split(/\s+/)[0]
   return `${prenom ? `Bonjour ${prenom}` : 'Bonjour'},
 
 
-
-Uriel`
+${signeSeul ? '' : '\nUriel'}`
 }
 
 /** « il y a 12 min », « il y a 3 h », « hier », puis la date. */

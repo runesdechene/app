@@ -7,16 +7,20 @@ import { useId, useState } from 'react'
 import { Alerte } from '@/shared/ui/Alerte'
 import type { Reponse } from '../api/reponses'
 import { useRepondre } from '../hooks/useReponses'
+import { useSignature } from '../hooks/useSignature'
 import { debutDeReponse } from '../lib/reponses'
 import styles from './Repondre.module.css'
 
 export function Repondre({ r, onEnvoyee, ecarter }: { r: Reponse; onEnvoyee?: () => void; ecarter?: { libelle: string; onClick: () => void } }) {
   const id = useId()
-  const [texte, setTexte] = useState(() => debutDeReponse(r))
+  // La signature d'Écho, quand elle est allumée, remplace le « Uriel » du bas : le brouillon part sans.
+  const signeSeul = useSignature().data?.actif ?? false
+  const [modifie, setTexte] = useState<string | null>(null)
+  const texte = modifie ?? debutDeReponse(r, signeSeul)
   const envoi = useRepondre()
   const prenom = r.nom?.trim().split(/\s+/)[0] ?? r.de
   // Le brouillon de départ ne compte pas : il faut avoir écrit quelque chose entre « Bonjour » et la signature.
-  const ecrit = texte.trim() !== '' && texte.trim() !== debutDeReponse(r).trim()
+  const ecrit = texte.trim() !== '' && texte.trim() !== debutDeReponse(r, signeSeul).trim()
 
   return (
     <div className={styles.zone}>

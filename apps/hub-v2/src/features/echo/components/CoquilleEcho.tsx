@@ -22,6 +22,7 @@ const LIENS = [
   { libelle: 'Messages automatiques', chemin: '/echo/automatiques', prefixes: ['/echo/automatiques'], dessin: 'M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z' },
   { libelle: 'Listes', chemin: '/echo/listes', prefixes: ['/echo/listes'], dessin: 'M5.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM1.5 13c0-2.2 1.8-4 4-4s4 1.8 4 4M11 7a1.7 1.7 0 1 0 0-3.4M12 9.2c1.4.4 2.5 1.7 2.5 3.8' },
   { libelle: 'Qui sont-ils ?', chemin: '/echo/qui-sont-ils', prefixes: ['/echo/qui-sont-ils'], dessin: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3' },
+  { libelle: 'Signature', chemin: '/echo/signature', prefixes: ['/echo/signature'], dessin: 'M2 13c2-1 3-5 4-8 1 3 1 6 3 6 1.5 0 2-2 3-4M10 13h4' },
 ]
 
 type Theme = 'clair' | 'sombre'

@@ -38,15 +38,15 @@ export async function envoyerLot(lot: AEnvoyer[], cleApi: string): Promise<Resul
 /** Un message écrit à la main, en texte seul, à une seule personne (la réponse d'Écho à une première réponse). */
 export type MessageTexte = Omit<MessageResend, 'html'>
 
-export function envoyerTexte(message: MessageTexte, cleApi: string, cle: string): Promise<Resultat> {
+export function envoyerTexte(message: MessageTexte, cleApi: string, cle: string, signatureHtml = ''): Promise<Resultat> {
   // Sans partie HTML, les messageries l'affichent en police à chasse fixe : le même texte part aussi en HTML, dans la police du courrier.
-  return envoyerSeul({ message: { ...message, html: texteEnHtml(message.text) }, cle }, cleApi)
+  return envoyerSeul({ message: { ...message, html: texteEnHtml(message.text, signatureHtml) }, cle }, cleApi)
 }
 
 const echapper = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** Le texte tel qu'écrit, en HTML : un retour à la ligne reste un retour à la ligne, les lignes « > » forment une citation. */
-export function texteEnHtml(texte: string): string {
+/** Le texte tel qu'écrit, en HTML (`signatureHtml` : la signature, déjà en HTML) : un retour à la ligne reste un retour à la ligne, les lignes « > » forment une citation. */
+export function texteEnHtml(texte: string, signatureHtml = ''): string {
   const lignes = texte.split('\n')
   const blocs: string[] = []
   for (let i = 0; i < lignes.length; ) {
@@ -56,6 +56,9 @@ export function texteEnHtml(texte: string): string {
     const corps = echapper(groupe.map((l) => (cite ? l.replace(/^>\s?/, '') : l)).join('\n')).replace(/\n/g, '<br>')
     blocs.push(cite ? `<blockquote style="margin:12px 0 0;padding-left:12px;border-left:3px solid #dcdfd9;color:#5d6560">${corps}</blockquote>` : `<div>${corps}</div>`)
   }
+  // La signature se glisse avant la citation du message d'origine ; sans citation, elle ferme le message.
+  const iCitation = blocs.findIndex((b) => b.startsWith('<blockquote'))
+  if (signatureHtml) blocs.splice(iCitation === -1 ? blocs.length : iCitation, 0, signatureHtml)
   return `<div style="font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#15181a">${blocs.join('')}</div>`
 }
 

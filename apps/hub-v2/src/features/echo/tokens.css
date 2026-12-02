@@ -37,6 +37,10 @@
   --echo-rubrique: 0.75rem;
   --echo-titre-lecture: 1.25rem;
   --echo-titre-nom: 1.75rem;
+  --echo-papier: #fff;
+  --echo-papier-encre: #15181a;
+  --echo-papier-doux: #5d6560;
+  --echo-papier-trait: #e6e9e4;
   --echo-lecture: 1rem;
   --echo-interligne-lecture: 1.6;
   --echo-gros: clamp(2.125rem, 5.2vw, 3.375rem);

@@ -11,6 +11,7 @@ import { Apercu } from '@/features/echo/components/Apercu'
 import { CoquilleEcho } from '@/features/echo/components/CoquilleEcho'
 import { HebergeeRoute } from '@/features/echo/components/Hebergee'
 import { MessagesAutomatiques } from '@/features/echo/components/MessagesAutomatiques'
+import { Signature } from '@/features/echo/components/Signature'
 import { Nouvelle } from '@/features/echo/components/Nouvelle'
 import { Reponses } from '@/features/echo/components/Reponses'
 import { AssocierUnFragment } from '@/features/communaute/components/AssocierUnFragment'
@@ -117,6 +118,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: 'nouvelle', Component: Nouvelle },
           { path: 'automatiques', Component: MessagesAutomatiques },
+          { path: 'signature', Component: Signature },
           { path: 'lettres', Component: Envois },
           { path: 'ecrire', Component: EcrireMissive },
           { path: 'ecrire/:id', Component: EcrireMissive },

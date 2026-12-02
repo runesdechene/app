@@ -3,6 +3,7 @@
 // Des fonctions pures : la fonction Netlify les appelle, les tests les éprouvent seules.
 
 import { EXPEDITEUR, REPONSES } from './adresses'
+import { signatureEnTexte, type Signature } from './echo-signature'
 import type { MessageTexte } from './resend'
 
 export type ReponseRecue = { de: string; nom: string | null; objet: string; texte: string; recu_le: string }
@@ -19,14 +20,14 @@ function citation(r: ReponseRecue): string {
 }
 
 /** `idDuMessage` : l'identifiant (Message-ID) du message auquel on répond ; sans lui, le message part hors du fil. */
-export function composerReponse(r: ReponseRecue, texte: string, idDuMessage: string | null): MessageTexte {
+export function composerReponse(r: ReponseRecue, texte: string, idDuMessage: string | null, signature: Signature | null = null): MessageTexte {
   const lien = idDuMessage && /^<[^<>\s]+>$/.test(idDuMessage) ? idDuMessage : null
   return {
     from: EXPEDITEUR,
     to: [r.de],
     reply_to: REPONSES,
     subject: objetDeReponse(r.objet),
-    text: `${texte.trim()}\n\n${citation(r)}`,
+    text: [texte.trim(), signature?.actif ? signatureEnTexte(signature) : '', citation(r)].filter(Boolean).join('\n\n'),
     headers: lien ? { 'In-Reply-To': lien, 'References': lien } : {},
   }
 }

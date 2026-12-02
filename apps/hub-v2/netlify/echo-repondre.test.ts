@@ -4,6 +4,7 @@
  */
 import { describe, expect, test } from 'vitest'
 import { composerReponse, objetDeReponse } from './functions/lib/echo-repondre'
+import { signatureEnHtml, signatureEnTexte } from './functions/lib/echo-signature'
 import { texteEnHtml } from './functions/lib/resend'
 
 const recue = { de: 'camille@exemple.fr', nom: 'Camille Roussel', objet: 'Loki', texte: 'Merci !\nUne question.', recu_le: '2026-12-02T08:00:00Z' }
@@ -43,5 +44,29 @@ describe('texteEnHtml', () => {
     const h = texteEnHtml('Salut <b>\nUriel\n\nLe 2 décembre, X a écrit :\n> ça va ?\n> merci')
     expect(h).toContain('<div>Salut &lt;b&gt;<br>Uriel<br><br>Le 2 décembre, X a écrit :</div>')
     expect(h).toContain('>ça va ?<br>merci</blockquote>')
+  })
+})
+
+const signature = { actif: true, nom: 'Uriel', role: 'Fondateur de Runes de Chêne', logo: 'https://exemple.fr/logo.png', site: 'runesdechene.com', instagram: '@runesdechene' }
+
+describe('la signature', () => {
+  test('se glisse entre la réponse et la citation, en texte comme en HTML', () => {
+    const m = composerReponse(recue, 'Avec plaisir.', null, signature)
+    expect(m.text).toContain('Avec plaisir.\n\nUriel\nFondateur de Runes de Chêne\nrunesdechene.com · @runesdechene\n\nLe ')
+    const h = texteEnHtml(m.text, signatureEnHtml(signature))
+    expect(h.indexOf('<img')).toBeGreaterThan(-1)
+    expect(h.indexOf('<img')).toBeLessThan(h.indexOf('<blockquote'))
+  })
+
+  test('éteinte, ou absente, rien n’est ajouté', () => {
+    expect(composerReponse(recue, 'x', null, { ...signature, actif: false }).text).not.toContain('Uriel')
+    expect(composerReponse(recue, 'x', null).text).not.toContain('Fondateur')
+  })
+
+  test('échappe ce qu’on y écrit, et refuse un logo qui n’est pas en https', () => {
+    const h = signatureEnHtml({ ...signature, nom: '<b>X</b>', logo: 'javascript:alert(1)' })
+    expect(h).toContain('&lt;b&gt;X&lt;/b&gt;')
+    expect(h).not.toContain('<img')
+    expect(signatureEnTexte({ ...signature, role: '', instagram: '' })).toBe('Uriel\nrunesdechene.com')
   })
 })

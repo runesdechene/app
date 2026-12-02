@@ -6,6 +6,7 @@ import crypto from 'node:crypto'
 import { exigerAdmin } from './lib/admin'
 import { adresseSure } from './lib/echo'
 import { composerReponse, type ReponseRecue } from './lib/echo-repondre'
+import { signatureEnHtml, type Signature } from './lib/echo-signature'
 import { envoyerTexte } from './lib/resend'
 import { supabase } from './lib/rest'
 
@@ -26,6 +27,18 @@ async function idDuMessage(resendId: string): Promise<string | null> {
     const r = await fetch(`https://api.resend.com/emails/receiving/${encodeURIComponent(resendId)}`, { headers: { Authorization: `Bearer ${cle}` } })
     if (!r.ok) return null
     return ((await r.json()) as { message_id?: string }).message_id ?? null
+  } catch {
+    return null
+  }
+}
+
+/** La signature allumée, ou rien : une panne ici n'empêche pas de répondre, la réponse part alors sans signature. */
+async function laSignature(): Promise<Signature | null> {
+  try {
+    const r = await supabase('echo_signature?select=actif,nom,role,logo,site,instagram&limit=1')
+    if (!r.ok) return null
+    const [ligne] = (await r.json()) as Signature[]
+    return ligne?.actif ? ligne : null
   } catch {
     return null
   }
@@ -52,10 +65,11 @@ export default async function handler(request: Request) {
     if (!reponse) return json({ error: 'Réponse inconnue' }, 404)
     if (reponse.genre !== 'reponse' || !adresseSure(reponse.de)) return json({ error: 'On ne répond pas à cette personne depuis Écho.' }, 422)
 
-    const message = composerReponse(reponse, texte, await idDuMessage(reponse.resend_id))
+    const signature = await laSignature()
+    const message = composerReponse(reponse, texte, await idDuMessage(reponse.resend_id), signature)
     // La même réponse, envoyée deux fois d'un clic, ne part qu'une fois (Resend ignore la clé déjà vue, 24 h).
     const cle = `echo-repondre-${reponse.id}-${crypto.createHash('sha256').update(texte).digest('hex').slice(0, 16)}`
-    const envoi = await envoyerTexte(message, cleApi, cle)
+    const envoi = await envoyerTexte(message, cleApi, cle, signature?.actif ? signatureEnHtml(signature) : '')
     if ('erreur' in envoi) return json({ error: `Resend a refusé l’envoi : ${envoi.erreur}` }, 502)
 
     const rangee = await supabase('echo_envois_reponses?on_conflict=resend_id', {
