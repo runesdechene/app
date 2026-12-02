@@ -54,11 +54,11 @@ export function texteEnHtml(texte: string, signatureHtml = ''): string {
     const groupe: string[] = []
     while (i < lignes.length && (lignes[i]?.startsWith('>') ?? false) === cite) groupe.push(lignes[i++] ?? '')
     const corps = echapper(groupe.map((l) => (cite ? l.replace(/^>\s?/, '') : l)).join('\n')).replace(/\n/g, '<br>')
-    blocs.push(cite ? `<blockquote style="margin:32px 0 0;padding-left:12px;border-left:3px solid #dcdfd9;color:#5d6560">${corps}</blockquote>` : `<div>${corps}</div>`)
+    blocs.push(cite ? `<blockquote style="margin:0;padding-left:12px;border-left:3px solid #dcdfd9;color:#5d6560">${corps}</blockquote>` : `<div>${corps}</div>`)
   }
   // La signature se glisse avant la citation du message d'origine ; sans citation, elle ferme le message.
   const iCitation = blocs.findIndex((b) => b.startsWith('<blockquote'))
-  if (signatureHtml) blocs.splice(iCitation === -1 ? blocs.length : iCitation, 0, `<div style="padding-bottom:24px">${signatureHtml}</div>`)
+  if (signatureHtml) blocs.splice(iCitation === -1 ? blocs.length : iCitation, 0, `<div style="padding-bottom:16px">${signatureHtml}</div>`)
   return `<div style="font:15px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#15181a">${blocs.join('')}</div>`
 }
 
