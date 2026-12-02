@@ -117,23 +117,29 @@ test('un onglet inconnu redirige vers l’Accueil', async () => {
 })
 
 test('changer d’onglet affiche le nouvel écran et garde l’ancien monté', async () => {
-  const router = renderAt('/accueil')
+  const router = renderAt('/codex')
   await userEvent.click(await screen.findByRole('button', { name: 'Carte' }))
   expect(router.state.location.pathname).toBe('/carte')
-  expect(screen.getByTestId('carte')).toBeVisible()
-  expect(screen.getByText('Choisis ton chemin')).not.toBeVisible()
-  expect(screen.getByText('Choisis ton chemin')).toBeInTheDocument()
+  expect(await screen.findByTestId('carte', {}, { timeout: 5000 })).toBeVisible()
+  expect(document.querySelector('[data-ecran="codex"]')).toHaveAttribute('hidden')
+  expect(document.querySelector('[data-ecran="codex"]')).not.toBeEmptyDOMElement()
+})
+
+test('sur l’Accueil, pas de barre d’onglets (Uriel, 02/12)', async () => {
+  renderAt('/accueil')
+  await screen.findByText('Choisis ton chemin')
+  expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).toBeNull()
 })
 
 test('changer d’onglet ajoute une entrée : le retour ramène à l’onglet précédent', async () => {
-  const router = renderAt('/accueil')
+  const router = renderAt('/codex')
   await userEvent.click(await screen.findByRole('button', { name: 'Messages' }))
   await router.navigate(-1)
-  expect(router.state.location.pathname).toBe('/accueil')
+  expect(router.state.location.pathname).toBe('/codex')
 })
 
 test('la barre : Accueil, Carte, Codex, Messages, Compte (Uriel, 05/11)', async () => {
-  renderAt('/accueil')
+  renderAt('/codex')
   const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
   const libelles = within(barre)
     .getAllByRole('button')
@@ -151,14 +157,14 @@ test('l’onglet actif est annoncé', async () => {
 
 test('l’onglet Messages porte le nombre de murmures non lus', async () => {
   murmures.fetchFils.mockResolvedValue([{ nonLus: 2 }, { nonLus: 0 }, { nonLus: 1 }])
-  renderAt('/accueil')
+  renderAt('/codex')
   // jsdom ne connaît pas le CSS : il colle « Messages » et « 3 non lus » (pas le navigateur).
   expect(await screen.findByRole('button', { name: /^Messages ?3 non lus$/ })).toBeInTheDocument()
 })
 
 test('sans murmure, des messages ratés de la communauté : un point discret, sans nombre', async () => {
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0 })
-  renderAt('/accueil')
+  renderAt('/codex')
   expect(
     await screen.findByRole('button', { name: /^Messages ?Nouveaux messages$/ }),
   ).toBeInTheDocument()
@@ -167,20 +173,20 @@ test('sans murmure, des messages ratés de la communauté : un point discret, sa
 test('des murmures et des messages ratés : le rouge des murmures l’emporte', async () => {
   murmures.fetchFils.mockResolvedValue([{ nonLus: 1 }])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0 })
-  renderAt('/accueil')
+  renderAt('/codex')
   expect(await screen.findByRole('button', { name: /^Messages ?1 non lus$/ })).toBeInTheDocument()
 })
 
 test('mentionné dans la communauté : du rouge, comme un murmure, et les deux s’additionnent', async () => {
   murmures.fetchFils.mockResolvedValue([{ nonLus: 1 }])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 2 })
-  renderAt('/accueil')
+  renderAt('/codex')
   expect(await screen.findByRole('button', { name: /^Messages ?3 non lus$/ })).toBeInTheDocument()
 })
 
 test('un détail rouvert par son onglet se ferme sur l’onglet, pas sur l’onglet d’avant', async () => {
   const router = renderAt('/messages/preferences')
-  await userEvent.click(await screen.findByRole('button', { name: 'Accueil' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Codex' }))
   await userEvent.click(screen.getByRole('button', { name: 'Messages' }))
   expect(router.state.location.pathname).toBe('/messages/preferences')
   await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
@@ -326,7 +332,7 @@ test('toucher le portrait ouvre le menu du profil, même depuis Compte', async (
 })
 
 test('sur téléphone, la boutique est dans le menu du profil', async () => {
-  renderAt('/accueil')
+  renderAt('/codex')
   const menu = await ouvrirLeMenu()
   const lien = within(menu).getByRole('link', { name: /La boutique/ })
   expect(lien).toHaveAttribute('href', 'https://runesdechene.com')
@@ -334,7 +340,7 @@ test('sur téléphone, la boutique est dans le menu du profil', async () => {
 })
 
 test('« Mon profil » ferme le menu et ouvre l’onglet Compte', async () => {
-  const router = renderAt('/accueil')
+  const router = renderAt('/codex')
   const menu = await ouvrirLeMenu()
   await userEvent.click(within(menu).getByRole('button', { name: /Mon profil/ }))
   expect(router.state.location.pathname).toBe('/compte')
@@ -342,13 +348,13 @@ test('« Mon profil » ferme le menu et ouvre l’onglet Compte', async () => {
 })
 
 test('« Les énigmes » et « Tous les titres » s’ouvrent en panneau sur l’onglet courant', async () => {
-  const router = renderAt('/accueil')
+  const router = renderAt('/codex')
   await userEvent.click(within(await ouvrirLeMenu()).getByRole('button', { name: /Les énigmes/ }))
-  expect(router.state.location.pathname).toBe('/accueil/enigmes')
+  expect(router.state.location.pathname).toBe('/codex/enigmes')
   await userEvent.click(
     within(await ouvrirLeMenu()).getByRole('button', { name: /Tous les titres/ }),
   )
-  expect(router.state.location.pathname).toBe('/accueil/titres')
+  expect(router.state.location.pathname).toBe('/codex/titres')
 })
 
 test('« Préférences » s’ouvre depuis le menu', async () => {

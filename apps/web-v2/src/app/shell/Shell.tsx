@@ -367,12 +367,15 @@ export function Shell() {
         <InvitationInstaller />
         {/* Puis, une fois l'installation réglée, les notifications (et leur récompense). */}
         <InvitationNotifications />
-        <TabBar
-          onScrollTop={scrollTop}
-          onToucher={() => {
-            setReplieSur(null)
-          }}
-        />
+        {/* L'Accueil est une entrée plein écran : ses portes mènent aux onglets, sans barre (Uriel, 02/12). */}
+        {active !== 'accueil' && (
+          <TabBar
+            onScrollTop={scrollTop}
+            onToucher={() => {
+              setReplieSur(null)
+            }}
+          />
+        )}
       </div>
     </RacineDesFeuilles>
   )
