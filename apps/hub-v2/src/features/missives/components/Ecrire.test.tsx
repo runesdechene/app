@@ -117,7 +117,7 @@ test('le bouton d’envoi annonce combien de personnes la recevront', async () =
   await userEvent.type(screen.getByLabelText('L’objet'), 'Le drop de novembre')
   // Les indications « {…} » du modèle et ses photos d'exemple ne partent jamais.
   expect(screen.getByRole('button', { name: /^Envoyer à 1\s041 personnes$/ })).toBeDisabled()
-  expect(screen.getByText(/Reste à remplacer : .*\{ville\}/)).toBeInTheDocument()
+  expect(screen.getByText('Reste à remplacer').parentElement).toHaveTextContent('{ville}')
 })
 
 function ecrireA(adresse: string) {

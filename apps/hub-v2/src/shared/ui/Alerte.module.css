@@ -1,0 +1,81 @@
+/*
+ * QUOI     — la carte d'alerte : fond teinté, filet de la même teinte, pastille d'icône pleine à gauche.
+ * ÉCARTS   — les jetons « --alerte-<ton> » et « --alerte-<ton>-fond » viennent du cadre ; sans eux, l'accent de l'appli.
+ */
+.alerte {
+  --teinte: var(--alerte-info, var(--color-accent));
+  --fond: var(--alerte-info-fond, var(--color-pastille));
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--teinte) 35%, transparent);
+  border-radius: var(--bouton-rayon, var(--radius));
+  background: var(--fond);
+  color: var(--color-texte);
+  font-size: var(--legende-size);
+  line-height: var(--echo-interligne, 1.5);
+  animation: entree 0.22s ease both;
+}
+
+.alerte[data-ton="succes"] {
+  --teinte: var(--alerte-succes, var(--color-succes));
+  --fond: var(--alerte-succes-fond, var(--color-succes-fond));
+}
+
+.alerte[data-ton="erreur"] {
+  --teinte: var(--alerte-erreur, var(--color-accent));
+  --fond: var(--alerte-erreur-fond, var(--color-pastille));
+}
+
+.alerte[data-ton="attention"] {
+  --teinte: var(--alerte-attention, var(--color-accent));
+  --fond: var(--alerte-attention-fond, var(--color-pastille));
+}
+
+.icone {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--teinte);
+  color: var(--color-sur-accent);
+}
+
+.texte {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.titre {
+  font-weight: var(--bouton-poids, var(--weight-gras));
+}
+
+.detail {
+  color: var(--color-texte-doux);
+}
+
+@keyframes entree {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alerte {
+    animation: none;
+  }
+}

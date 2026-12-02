@@ -11,6 +11,7 @@ import { Carnet, Fragment, Missive, PALETTES, Simple, contrasteSuffisant, type E
 import { useRef, useState, type MouseEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { verifierFichier } from '@/shared/lib/envoi'
+import { Alerte } from '@/shared/ui/Alerte'
 import { Bouton } from '@/shared/ui/Bouton'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { deposerPhoto, monAdresse } from '../api/missives'
@@ -58,6 +59,8 @@ export function Ecrire({ id = null, depart }: { id?: number | null; depart?: Dep
   const [quand, setQuand] = useState<'maintenant' | 'plus-tard'>('maintenant')
   const [heure, setHeure] = useState('')
   const [message, setMessage] = useState<string | null>(null)
+  const [probleme, setProbleme] = useState<string | null>(null)
+  const [photoPrepare, setPhotoPrepare] = useState(false)
   // null : le champ de l'essai est fermé.
   const [essaiA, setEssaiA] = useState<string | null>(null)
   const choixDePhoto = useRef<HTMLInputElement>(null)
@@ -70,6 +73,7 @@ export function Ecrire({ id = null, depart }: { id?: number | null; depart?: Dep
 
   const changer = (suivant: Brouillon) => {
     setMessage(null)
+    setProbleme(null)
     missive.changer(suivant)
   }
   const edition: Edition = {
@@ -109,16 +113,19 @@ export function Ecrire({ id = null, depart }: { id?: number | null; depart?: Dep
     if (!fichier || !zone || !b) return
     const refus = verifierFichier(fichier, PHOTOS)
     if (refus) {
-      setMessage(refus)
+      setProbleme(refus)
       return
     }
-    setMessage('La photo se prépare…')
+    setProbleme(null)
+    setPhotoPrepare(true)
     try {
       // Droite et réduite : elle penche à l'écran, et ne sera penchée pour de bon qu'à l'envoi (lib/envoi).
       const url = await deposerPhoto(await pencher(fichier, 0, b.couleurs.fond))
       changer(changerZone(b, zone, url))
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'La photo n’a pas pu être posée.')
+      setProbleme(err instanceof Error ? err.message : 'La photo n’a pas pu être posée.')
+    } finally {
+      setPhotoPrepare(false)
     }
   }
 
@@ -218,12 +225,14 @@ export function Ecrire({ id = null, depart }: { id?: number | null; depart?: Dep
           <p className={styles.aide}>Il arrive comme la vraie lettre, sans « [Essai] » dans l’objet.</p>
         </form>
       )}
-      {(restes.length > 0 || message || erreur || prepare) && (
+      {(restes.length > 0 || message || photoPrepare || probleme || erreur || prepare) && (
         <div className={styles.etat}>
-          {prepare && <p className={styles.aide} role="status">La lettre se prépare : photos et titres, quelques secondes…</p>}
-          {restes.length > 0 && <p className={styles.aide}>Reste à remplacer : {restes.join(', ')}.</p>}
-          {message && <p className={styles.aide} role="status">{message}</p>}
-          {erreur && <p className={styles.alerte} role="alert">{erreur.message}</p>}
+          {prepare && <Alerte ton="info" titre="La lettre se prépare">Photos et titres, quelques secondes…</Alerte>}
+          {restes.length > 0 && <Alerte ton="attention" titre="Reste à remplacer">{restes.join(', ')}</Alerte>}
+          {photoPrepare && <Alerte ton="info" titre="La photo se prépare" />}
+          {message && <Alerte ton="succes" titre={message} />}
+          {probleme && <Alerte ton="erreur" titre="La photo n’a pas pu être posée">{probleme}</Alerte>}
+          {erreur && <Alerte ton="erreur" titre="Ça n’a pas marché">{erreur.message}</Alerte>}
         </div>
       )}
       <div className={styles.atelier}>

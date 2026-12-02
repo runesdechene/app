@@ -20,6 +20,10 @@
   --echo-ok: #1f8a56;
   --echo-ok-fond: #e6f4ec;
   --echo-sur-accent: #fff;
+  --echo-erreur: #d92d3a;
+  --echo-erreur-fond: #fdecee;
+  --echo-attention: #b9710a;
+  --echo-attention-fond: #fdf3e1;
   --echo-police: "Inter", system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
   --echo-corps: 14px;
   --echo-petit: 13px;
@@ -94,6 +98,16 @@
   --bouton-contour: var(--echo-trait);
   --bouton-contour-texte: var(--echo-encre);
   --bouton-survol: var(--echo-survol);
+
+  /* Les alertes : réussi en vert, erreur en rouge, attention en ambre, info en bleu. */
+  --alerte-info: var(--echo-accent);
+  --alerte-info-fond: var(--echo-accent-fond);
+  --alerte-succes: var(--echo-ok);
+  --alerte-succes-fond: var(--echo-ok-fond);
+  --alerte-erreur: var(--echo-erreur);
+  --alerte-erreur-fond: var(--echo-erreur-fond);
+  --alerte-attention: var(--echo-attention);
+  --alerte-attention-fond: var(--echo-attention-fond);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -113,5 +127,9 @@
     --echo-ok: #5fcf95;
     --echo-ok-fond: #16291f;
     --echo-sur-accent: #121212;
+    --echo-erreur: #ff6b76;
+    --echo-erreur-fond: #2c1519;
+    --echo-attention: #f0a53a;
+    --echo-attention-fond: #2a2010;
   }
 }
