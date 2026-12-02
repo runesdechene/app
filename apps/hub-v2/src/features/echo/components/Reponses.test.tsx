@@ -27,7 +27,7 @@ test('la première réponse s’ouvre, avec la lettre dont elle parle et un lien
   afficher()
   expect(await screen.findByRole('heading', { name: 'Camille' })).toBeInTheDocument()
   expect(screen.getByText('Première réponse')).toBeInTheDocument()
-  expect(screen.getByText(/À propos de « Loki n’est pas le frère de Thor »/)).toBeInTheDocument()
+  expect(screen.getByText('En réponse à la lettre').parentElement).toHaveTextContent('Loki n’est pas le frère de Thor')
   expect(screen.getByRole('link', { name: 'Répondre' })).toHaveAttribute('href', 'mailto:camille@exemple.fr?subject=Re%3A%20Loki')
   // Seule la non lue porte un point.
   expect(screen.getAllByRole('img', { name: 'Non lue' })).toHaveLength(1)

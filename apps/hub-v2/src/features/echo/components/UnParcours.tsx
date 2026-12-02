@@ -11,6 +11,7 @@ import type { CleSuite } from '../api/suites'
 import type { useMessagesAutomatiques } from '../hooks/useMessagesAutomatiques'
 import type { Description, Vue } from '../lib/parcours'
 import { MessageDeReponse } from './MessageDeReponse'
+import { Pastille } from './Pastille'
 import styles from './MessagesAutomatiques.module.css'
 
 type Gestes = ReturnType<typeof useMessagesAutomatiques>
@@ -77,7 +78,7 @@ export function UnParcours({ vue, description, message, gestes }: { vue: Vue; de
       <div className={styles.entete}>
         <h2 className={styles.nom}>{vue.nom}</h2>
         <span className={styles.interrupteur}>
-          {vue.actif ? <span className={styles.gelule}>Allumée</span> : 'Éteinte'}
+          <Pastille ton={vue.actif ? 'ok' : 'neutre'} point>{vue.actif ? 'Allumée' : 'Éteinte'}</Pastille>
           <button
             type="button"
             role="switch"

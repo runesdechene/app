@@ -1,0 +1,52 @@
+/*
+ * QUOI     — la pastille : fond teinté, filet de la même teinte, texte de la teinte ; le point reprend la teinte.
+ */
+.pastille {
+  --teinte: var(--echo-doux);
+  --fond: var(--echo-creux);
+  --filet: var(--echo-trait);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--filet);
+  border-radius: 99px;
+  background: var(--fond);
+  color: var(--teinte);
+  font-size: var(--echo-rubrique);
+  font-weight: var(--echo-medium);
+  white-space: nowrap;
+}
+
+.pastille[data-ton="ok"] {
+  --teinte: var(--echo-ok);
+  --fond: var(--echo-ok-fond);
+  --filet: color-mix(in srgb, var(--echo-ok) 30%, transparent);
+}
+
+.pastille[data-ton="attention"] {
+  --teinte: var(--echo-attention);
+  --fond: var(--echo-attention-fond);
+  --filet: color-mix(in srgb, var(--echo-attention) 30%, transparent);
+}
+
+.pastille[data-ton="erreur"] {
+  --teinte: var(--echo-erreur);
+  --fond: var(--echo-erreur-fond);
+  --filet: color-mix(in srgb, var(--echo-erreur) 30%, transparent);
+}
+
+.pastille[data-ton="encre"] {
+  --teinte: var(--echo-fond);
+  --fond: var(--echo-encre);
+  --filet: var(--echo-encre);
+}
+
+.point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teinte);
+}

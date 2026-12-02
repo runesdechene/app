@@ -1,6 +1,6 @@
 /*
  * QUOI     — les couleurs et la police d'Écho, sous la classe « echo » : tout ce qui est dans son cadre.
- * POURQUOI — Écho a sa propre apparence (sobre, neutre, un seul accent bleu) et ne prend rien de la DA du Hub :
+ * POURQUOI — Écho a sa propre apparence (sobre, neutre, l'encre pour accent : plus de bleu) et ne prend rien de la DA du Hub :
  *            le module doit pouvoir s'installer sur un autre projet sans elle (Uriel, 01/12/2026, maquette validée).
  *            Seul fichier d'Écho où une couleur s'écrit en dur (stylelint : exception de ce fichier).
  */
@@ -15,8 +15,8 @@
   --echo-encre: #191919;
   --echo-doux: #6b6b68;
   --echo-pale: #9b9b97;
-  --echo-accent: #2f5bea;
-  --echo-accent-fond: #eaf0ff;
+  --echo-accent: #191919;
+  --echo-accent-fond: #efefec;
   --echo-ok: #1f8a56;
   --echo-ok-fond: #e6f4ec;
   --echo-sur-accent: #fff;
@@ -122,8 +122,8 @@
     --echo-encre: #ececea;
     --echo-doux: #a1a19d;
     --echo-pale: #6e6e6b;
-    --echo-accent: #7b9cff;
-    --echo-accent-fond: #1c2542;
+    --echo-accent: #ececea;
+    --echo-accent-fond: #262626;
     --echo-ok: #5fcf95;
     --echo-ok-fond: #16291f;
     --echo-sur-accent: #121212;

@@ -79,9 +79,16 @@
 }
 
 .nombre {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
   margin-left: auto;
-  color: var(--echo-accent);
-  font-size: var(--echo-petit);
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--echo-encre);
+  color: var(--echo-fond);
+  font-size: var(--echo-rubrique);
   font-weight: var(--echo-gras);
   font-variant-numeric: tabular-nums;
 }

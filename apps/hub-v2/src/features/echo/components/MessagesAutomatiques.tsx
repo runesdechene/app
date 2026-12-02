@@ -6,6 +6,7 @@
 import { Fragment, useState } from 'react'
 import { useMessagesAutomatiques } from '../hooks/useMessagesAutomatiques'
 import { PARCOURS, vueDesParcours, type CleParcours } from '../lib/parcours'
+import { Pastille } from './Pastille'
 import styles from './MessagesAutomatiques.module.css'
 import { BarreEcho } from './PageEcho'
 import { UnParcours } from './UnParcours'
@@ -38,7 +39,7 @@ export function MessagesAutomatiques() {
                     <button type="button" className={styles.parcours} aria-current={v.cle === vue?.cle} onClick={() => { setChoisi(v.cle) }}>
                       <span className={styles.nomDuParcours}>{v.nom}</span>
                       <span className={styles.etat}>
-                        {v.actif ? <span className={styles.gelule}>Allumée</span> : 'Éteinte'}
+                        <Pastille ton={v.actif ? 'ok' : 'neutre'} point>{v.actif ? 'Allumée' : 'Éteinte'}</Pastille>
                         {` · ${v.etapes.length === 0 ? 'aucun e-mail' : `${String(v.etapes.length)} e-mail${v.etapes.length > 1 ? 's' : ''}`}`}
                       </span>
                     </button>

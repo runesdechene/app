@@ -90,17 +90,6 @@
   border-top: none;
 }
 
-.gelule {
-  display: inline-block;
-  padding: 1px 9px;
-  border-radius: 99px;
-  background: var(--echo-ok-fond);
-  color: var(--echo-ok);
-  font-size: var(--echo-rubrique);
-  font-weight: var(--echo-gras);
-  line-height: var(--echo-interligne);
-}
-
 /* Le parcours choisi. */
 .vue {
   display: flex;
