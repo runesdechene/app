@@ -36,6 +36,7 @@
   --echo-grand: 1.375rem;
   --echo-rubrique: 0.75rem;
   --echo-titre-lecture: 1.25rem;
+  --echo-titre-nom: 1.75rem;
   --echo-lecture: 1rem;
   --echo-interligne-lecture: 1.6;
   --echo-gros: clamp(2.125rem, 5.2vw, 3.375rem);

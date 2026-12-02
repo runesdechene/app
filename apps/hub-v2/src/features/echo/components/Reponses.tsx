@@ -24,6 +24,8 @@ const initiale = (r: Reponse) => (r.nom ?? r.de).trim().charAt(0).toUpperCase() 
 
 function Lecture({ r }: { r: Reponse }) {
   const marquer = useMarquerReponse()
+  const bascule = () => { marquer.mutate({ id: r.id, lu: !r.lu }) }
+  const libelleLu = r.lu ? 'Marquer comme non lue' : 'Marquer comme lue'
   return (
     <article className={styles.lecture}>
       <header className={styles.entete}>
@@ -41,26 +43,34 @@ function Lecture({ r }: { r: Reponse }) {
       </div>
       {r.lettre && (
         <p className={styles.contexte}>
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 4h12v8H2zM2 4l6 5 6-5" />
+          </svg>
           <span className={styles.rubrique}>En réponse à la lettre</span>
           {r.lettre}
         </p>
       )}
-      <section className={styles.message} aria-label="Son message">
-        <h3 className={styles.objet}>{r.objet}</h3>
-        <p className={styles.texte}>{r.texte || 'Aucun texte.'}</p>
-      </section>
-      {r.envoyees.map((e) => (
-        <section key={e.envoyeLe} className={styles.envoyee} aria-label="Ta réponse">
-          <span className={styles.rubrique}>Toi, {dateComplete.format(new Date(e.envoyeLe))}</span>
-          <p className={styles.texte}>{e.texte}</p>
+      <div className={styles.messages}>
+        <section className={styles.message} aria-label="Son message">
+          <h3 className={styles.objet}>{r.objet}</h3>
+          <p className={styles.texte}>{r.texte || 'Aucun texte.'}</p>
+          <span className={styles.signature}>{`${r.nom ?? r.de}, ${dateComplete.format(new Date(r.recuLe))}`}</span>
         </section>
-      ))}
-      {r.genre === 'reponse' && <Repondre key={r.envoyees.length} r={r} />}
-      <div className={styles.actions}>
-        <button type="button" className={styles.secondaire} disabled={marquer.isPending} onClick={() => { marquer.mutate({ id: r.id, lu: !r.lu }) }}>
-          {r.lu ? 'Marquer comme non lue' : 'Marquer comme lue'}
-        </button>
+        {r.envoyees.map((e) => (
+          <section key={e.envoyeLe} className={[styles.message, styles.envoyee].join(' ')} aria-label="Ta réponse">
+            <p className={styles.texte}>{e.texte}</p>
+            <span className={styles.signature}>{`Toi, ${dateComplete.format(new Date(e.envoyeLe))}`}</span>
+          </section>
+        ))}
       </div>
+      {/* Le geste « marquer » vit dans la barre du composer ; une absence n'a pas de composer, il reste seul. */}
+      {r.genre === 'reponse' ? (
+        <Repondre key={r.envoyees.length} r={r} ecarter={{ libelle: libelleLu, onClick: bascule }} />
+      ) : (
+        <div className={styles.actions}>
+          <button type="button" className={styles.secondaire} disabled={marquer.isPending} onClick={bascule}>{libelleLu}</button>
+        </div>
+      )}
       {marquer.error && <Alerte ton="erreur" titre="Le changement n’a pas pu être enregistré" />}
     </article>
   )

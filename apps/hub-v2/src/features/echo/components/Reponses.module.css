@@ -10,6 +10,10 @@
 }
 
 .fil {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
   overflow-y: auto;
   border-right: 1px solid var(--echo-trait);
 }
@@ -19,9 +23,9 @@
   align-items: flex-start;
   gap: 12px;
   width: 100%;
-  padding: 14px 20px;
+  padding: 12px;
   border: none;
-  border-bottom: 1px solid var(--echo-trait);
+  border-radius: 12px;
   background: none;
   color: inherit;
   font: inherit;
@@ -36,7 +40,7 @@
 
 .courrier[aria-current="true"] {
   background: var(--echo-panneau);
-  box-shadow: inset 3px 0 0 var(--echo-encre);
+  box-shadow: var(--echo-ombre);
 }
 
 .avatarPetit,
@@ -109,9 +113,8 @@
 .bascule {
   display: flex;
   width: 100%;
-  padding: 10px 20px;
+  padding: 10px 12px;
   border: none;
-  border-top: 1px solid var(--echo-trait);
   background: none;
   color: var(--echo-doux);
   font: inherit;
@@ -123,22 +126,26 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: 100%;
   max-width: 760px;
-  padding: 32px clamp(20px, 5vw, 56px) 48px;
+  margin: 0 auto;
+  padding: 40px clamp(16px, 4vw, 40px) 96px;
   overflow-y: auto;
-  animation: entree 0.22s ease both;
+  animation: entree 0.25s ease both;
 }
 
 .entete {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .avatar {
-  width: 46px;
-  height: 46px;
-  font-size: var(--echo-titre-lecture);
+  width: 52px;
+  height: 52px;
+  font-family: var(--echo-affiche);
+  font-size: var(--echo-grand);
 }
 
 .qui {
@@ -149,15 +156,16 @@
 
 .titre {
   margin: 0;
-  font-size: var(--echo-titre-lecture);
-  font-weight: var(--echo-gras);
-  letter-spacing: var(--echo-serre);
+  font-family: var(--echo-affiche);
+  font-size: var(--echo-titre-nom);
+  font-weight: var(--echo-affiche-poids);
+  line-height: 1;
+  letter-spacing: var(--echo-serre-fort);
   overflow-wrap: anywhere;
 }
 
 .adresse {
   color: var(--echo-doux);
-  font-size: var(--echo-petit);
   overflow-wrap: anywhere;
 }
 
@@ -174,43 +182,55 @@
   gap: 6px;
 }
 
+/* La lettre d'origine : une ligne discrète, sa pastille d'icône à gauche. */
 .contexte {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   margin: 0;
   padding: 10px 14px;
-  border-left: 3px solid var(--echo-trait);
-  border-radius: 0 8px 8px 0;
+  border-radius: 12px;
   background: var(--echo-creux);
+  box-shadow: 0 0 0 1px var(--echo-trait);
   color: var(--echo-encre);
-  font-weight: var(--echo-medium);
+  font-weight: var(--echo-gras);
+}
+
+.contexte svg {
+  flex: none;
+  color: var(--echo-doux);
 }
 
 .rubrique {
-  color: var(--echo-pale);
-  font-size: var(--echo-rubrique);
+  color: var(--echo-doux);
   font-weight: var(--echo-medium);
-  letter-spacing: var(--echo-ecarte);
-  text-transform: uppercase;
+}
+
+/* Le fil : son message en carte blanche, le tien à l'encre et à droite. */
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .message {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 24px 28px;
-  border: 1px solid var(--echo-trait);
-  border-radius: 12px;
+  gap: 10px;
+  max-width: 92%;
+  padding: 20px 22px;
+  border-radius: 16px;
   background: var(--echo-panneau);
+  box-shadow: var(--echo-ombre);
 }
 
 .objet {
   margin: 0;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--echo-trait);
+  font-family: var(--echo-affiche);
   font-size: var(--echo-titre);
   font-weight: var(--echo-gras);
+  letter-spacing: var(--echo-serre);
   overflow-wrap: anywhere;
 }
 
@@ -223,15 +243,20 @@
   white-space: pre-wrap;
 }
 
+.signature {
+  color: var(--echo-pale);
+  font-size: var(--echo-rubrique);
+}
+
 .envoyee {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-left: clamp(0px, 4vw, 40px);
-  padding: 16px 20px;
-  border-radius: 12px;
-  background: var(--echo-creux);
-  box-shadow: inset 0 0 0 1px var(--echo-trait);
+  align-self: flex-end;
+  background: var(--echo-encre);
+  box-shadow: none;
+  color: var(--echo-sur-accent);
+}
+
+.envoyee .signature {
+  color: color-mix(in srgb, var(--echo-sur-accent) 65%, transparent);
 }
 
 .actions {
@@ -285,6 +310,15 @@
 }
 
 @media (width <= 820px) {
+  .message {
+    max-width: 100%;
+  }
+
+  .date {
+    margin-left: 0;
+    text-align: left;
+  }
+
   .ecran {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
