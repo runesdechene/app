@@ -53,9 +53,11 @@ describe('la signature', () => {
   test('se glisse entre la réponse et la citation, en texte comme en HTML', () => {
     const m = composerReponse(recue, 'Avec plaisir.', null, signature)
     expect(m.text).toContain('Avec plaisir.\n\nUriel\nFondateur de Runes de Chêne\nrunesdechene.com · @runesdechene\n\nLe ')
-    const h = texteEnHtml(m.text, signatureEnHtml(signature))
+    const h = m.html ?? ''
     expect(h.indexOf('<img')).toBeGreaterThan(-1)
-    expect(h.indexOf('<img')).toBeLessThan(h.indexOf('<blockquote'))
+    expect(h.indexOf('<img')).toBeLessThan(h.indexOf('a écrit'))
+    // La signature n'y figure qu'une fois : la version texte n'est pas reprise dans le HTML.
+    expect(h.match(/Fondateur de Runes de Chêne/g)).toHaveLength(1)
   })
 
   test('éteinte, ou absente, rien n’est ajouté', () => {

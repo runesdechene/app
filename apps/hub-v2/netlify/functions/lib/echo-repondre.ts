@@ -3,8 +3,8 @@
 // Des fonctions pures : la fonction Netlify les appelle, les tests les éprouvent seules.
 
 import { EXPEDITEUR, REPONSES } from './adresses'
-import { signatureEnTexte, type Signature } from './echo-signature'
-import type { MessageTexte } from './resend'
+import { signatureEnHtml, signatureEnTexte, type Signature } from './echo-signature'
+import { texteEnHtml, type MessageTexte } from './resend'
 
 export type ReponseRecue = { de: string; nom: string | null; objet: string; texte: string; recu_le: string }
 
@@ -28,6 +28,12 @@ export function composerReponse(r: ReponseRecue, texte: string, idDuMessage: str
     reply_to: REPONSES,
     subject: objetDeReponse(r.objet),
     text: [texte.trim(), signature?.actif ? signatureEnTexte(signature) : '', citation(r)].filter(Boolean).join('\n\n'),
+    // Le HTML se compose par morceaux : la réponse, la signature, puis la citation. La signature ne repasse pas par le texte.
+    html: [
+      texteEnHtml(texte.trim()),
+      signature?.actif ? `<div style="padding-bottom:16px">${signatureEnHtml(signature)}</div>` : '',
+      texteEnHtml(citation(r)),
+    ].join(''),
     headers: lien ? { 'In-Reply-To': lien, 'References': lien } : {},
   }
 }
