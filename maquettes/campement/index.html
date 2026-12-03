@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Campement — maquette 2027 · le feu (téléphone 390)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cabin:ital,wght@0,400;0,600;0,700;1,400&family=IM+Fell+English&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MAQUETTE 2027 — Le Campement, « le havre »
+   Camaraderie (le feu, qui est là) · Découvertes (flux d'histoires,
+   pas des posts) · Sondages de la marque · Énigmes de la communauté ·
+   Rendez-vous (micro) et événements officiels.
+   Flat : un trait de sable, de l'air, une nuit d'encre autour du feu.
+   Icônes : les vraies de apps/web-v2/src/assets/ui.
+   ============================================================ */
+:root {
+  --fond: #fcf3e4;
+  --surface: #faedd7;
+  --barre: #f6e7cf;
+  --sable: #e7dcca;
+  --feuille: #fff9f0;
+  --encre: #494841;
+  --texte: #594848;
+  --texte-doux: #857575;
+  --texte-pale: #ab9d9d;
+  --sur-accent: #fffaf2;
+  --accent: #a94842;
+  --accent-clair: #e89f9f;
+  --or: #b4894f;
+  --ocre: #a89369;
+  --brun: #9c7963;
+  --pilule: #f6ead0;
+  --pilule-texte: #5a4331;
+  --succes: #5c8f41;
+  --nuit: #3f3024;      /* la nuit du feu : --color-carte-encre */
+  --nuit-plus: #2c2118; /* le fond de la nuit, encore plus bas */
+  --braise: #e89f9f;
+
+  --font-titre: "Bebas Neue", sans-serif;
+  --font-corps: "Cabin", sans-serif;
+  --font-inscription: "IM Fell English", serif;
+
+  --r: 16px;
+  --r-petit: 10px;
+  --r-rond: 999px;
+  --douce: 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --tabbar: 84px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-corps);
+  color: var(--texte);
+  background: #2e261f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0 40px;
+}
+
+/* Le sélecteur d'état, hors maquette */
+.commutateur { display: flex; gap: 8px; margin-bottom: 14px; }
+.commutateur button {
+  font-family: var(--font-corps); font-size: 12px; padding: 6px 14px;
+  border-radius: var(--r-rond); border: 1px solid #6b5a48;
+  background: transparent; color: #d8c8b2; cursor: pointer;
+}
+.commutateur button.choisi { background: #d8c8b2; color: #2e261f; font-weight: 700; border-color: #d8c8b2; }
+
+.telephone {
+  width: 390px; max-width: 96vw; height: 844px;
+  border-radius: 36px; overflow: hidden; position: relative;
+  background: var(--fond) url('assets/fond-parchemin.webp') center top / cover no-repeat;
+}
+.ecran {
+  height: 100%; overflow-y: auto;
+  padding: 0 0 calc(var(--tabbar) + 16px);
+  scrollbar-width: none;
+}
+.ecran::-webkit-scrollbar { display: none; }
+
+/* ═══════════ LE FEU — l'en-tête nuit, le havre ═══════════ */
+.le-feu {
+  background: linear-gradient(180deg, var(--nuit-plus), var(--nuit));
+  color: var(--sur-accent);
+  padding: 34px 20px 26px;
+  border-radius: 0 0 28px 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+/* la lueur du feu, plate : deux cercles pleins, sans flou */
+.lueur {
+  position: absolute; left: 50%; top: 46px;
+  width: 340px; height: 340px; transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--or) 26%, transparent) 0%, transparent 62%);
+  pointer-events: none;
+}
+.feu-icone {
+  position: relative;
+  height: 64px; margin: 0 auto 10px; width: 110px;
+  background: var(--or);
+  -webkit-mask: url('assets/feu.svg') center / contain no-repeat;
+  mask: url('assets/feu.svg') center / contain no-repeat;
+}
+.le-feu h1 {
+  position: relative;
+  font-family: var(--font-titre);
+  font-size: 2.75rem;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+.le-feu .devise {
+  position: relative;
+  font-family: var(--font-inscription);
+  font-size: 14px;
+  color: color-mix(in srgb, var(--sur-accent) 72%, transparent);
+  margin-top: 6px;
+}
+/* La camaraderie : qui est là, maintenant */
+.au-feu {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 18px;
+}
+.visages { display: flex; }
+.visage {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--nuit);
+  background: var(--ocre);
+  color: var(--feuille);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-left: -8px;
+}
+.visage:first-child { margin-left: 0; }
+.visage.vide { background: transparent; border: 1.5px dashed color-mix(in srgb, var(--sur-accent) 45%, transparent); color: transparent; }
+.au-feu .compte {
+  font-size: 13px; font-weight: 600;
+  color: color-mix(in srgb, var(--sur-accent) 85%, transparent);
+}
+.au-feu .compte .vif {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--braise); margin-right: 6px;
+}
+
+/* ═══════════ Le corps, sur parchemin ═══════════ */
+.corps { padding: 0 20px; }
+
+.rubrique {
+  font-family: var(--font-titre);
+  font-size: 1.375rem;
+  letter-spacing: 0.05em;
+  color: var(--encre);
+  margin: 26px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rubrique img { height: 20px; width: 20px; }
+.rubrique .trait { flex: 1; border-top: 1px solid var(--sable); }
+.sous-rubrique { font-size: 12px; color: var(--texte-doux); margin-bottom: 12px; }
+
+/* ---------- Les Découvertes : des histoires, pas des posts ---------- */
+.fleuve {
+  display: flex; gap: 12px;
+  overflow-x: auto;
+  margin: 0 -20px; padding: 4px 20px 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fleuve::-webkit-scrollbar { display: none; }
+.histoire {
+  scroll-snap-align: start;
+  flex: 0 0 250px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--feuille);
+  border: 1px solid var(--sable);
+}
+.histoire .photo {
+  height: 150px;
+  background: url('assets/immersif-centre.webp') center / cover no-repeat;
+  position: relative;
+}
+.histoire.deux .photo { background-image: url('assets/immersif-gauche.webp'); }
+.histoire .photo .qui {
+  position: absolute; left: 10px; top: 10px;
+  display: flex; align-items: center; gap: 7px;
+  background: color-mix(in srgb, var(--nuit) 72%, transparent);
+  color: var(--feuille);
+  font-size: 11px; font-weight: 700;
+  border-radius: var(--r-rond);
+  padding: 4px 10px 4px 4px;
+}
+.histoire .photo .qui .v {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ocre); color: var(--feuille);
+  font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.corps-histoire { padding: 12px 14px 14px; }
+.corps-histoire .titre {
+  font-family: var(--font-inscription);
+  font-size: 15px;
+  color: var(--encre);
+  margin-bottom: 5px;
+}
+.corps-histoire .extrait {
+  font-size: 12.5px; line-height: 1.45; color: var(--texte);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.chope-ligne {
+  display: flex; align-items: center; gap: 8px; margin-top: 12px;
+}
+.bouton-chope {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-corps); font-size: 11.5px; font-weight: 700;
+  color: var(--brun); background: transparent;
+  border: 1px solid var(--sable); border-radius: var(--r-rond);
+  padding: 7px 12px; cursor: pointer;
+  transition: background var(--douce), color var(--douce), border-color var(--douce);
+}
+.bouton-chope img { height: 13px; width: 13px; }
+.bouton-chope.levée { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
+.bouton-chope.levée img { filter: brightness(0) invert(1); }
+.compte-chope { font-size: 11.5px; color: var(--texte-pale); }
+
+/* ---------- La parole de la marque : le sondage ---------- */
+.bloc {
+  background: var(--feuille);
+  border: 1px solid var(--sable);
+  border-radius: var(--r);
+  padding: 18px;
+  margin-top: 12px;
+}
+.parole { border-left: 2px solid var(--or); border-radius: 0 var(--r) var(--r) 0; }
+.etiquette {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--or); margin-bottom: 8px; display: block;
+}
+.parole h3 {
+  font-family: var(--font-titre); font-size: 1.5rem;
+  letter-spacing: 0.02em; color: var(--encre); margin-bottom: 8px;
+}
+.engagement { font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+.engagement em { font-style: italic; color: var(--brun); }
+.candidats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.candidat {
+  border: 1px solid var(--sable); border-radius: var(--r-petit);
+  background: transparent; padding: 13px 4px 9px; text-align: center; cursor: pointer;
+  transition: border-color var(--douce), background var(--douce);
+}
+.candidat img { height: 20px; width: 20px; margin-bottom: 7px; opacity: .85; }
+.candidat .nom { font-family: var(--font-inscription); font-size: 12px; color: var(--texte); }
+.candidat.choisi { border-color: var(--accent); background: #f9ece7; }
+.resultat {
+  display: none; margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--sable);
+  font-size: 12px; color: var(--succes); font-weight: 700; text-align: center;
+}
+.parole.a-vote .resultat { display: block; }
+
+/* ---------- Les énigmes de la communauté ---------- */
+.enigme {
+  background: var(--feuille);
+  border: 1px solid var(--sable);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.enigme .haut {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px 10px;
+}
+.enigme .haut img { height: 22px; width: 22px; }
+.enigme .haut .par { font-size: 11px; color: var(--texte-pale); }
+.enigme .question {
+  font-family: var(--font-inscription);
+  font-size: 17px; line-height: 1.4; color: var(--encre);
+  padding: 0 16px 14px;
+}
+.enigme .bas {
+  display: flex; align-items: center; gap: 8px;
+  border-top: 1px solid var(--sable);
+  padding: 10px 16px;
+}
+.enigme .bas .compte-chope { flex: 1; }
+.lien-tendre {
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  background: transparent; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-corps);
+}
+.lien-tendre img { height: 12px; width: 12px; }
+
+/* ---------- Les rendez-vous : micro + officiel ---------- */
+.rendez-vous { display: flex; flex-direction: column; gap: 10px; }
+.rdv {
+  display: flex; gap: 12px; align-items: stretch;
+  background: var(--feuille); border: 1px solid var(--sable);
+  border-radius: var(--r); padding: 14px;
+}
+.rdv .quand {
+  flex: 0 0 52px; text-align: center;
+  border-right: 1px solid var(--sable); padding-right: 12px;
+}
+.rdv .quand .j {
+  font-family: var(--font-titre); font-size: 1.625rem; line-height: 1; color: var(--encre);
+}
+.rdv .quand .m {
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texte-pale); font-weight: 700;
+}
+.rdv .corps-rdv { flex: 1; }
+.rdv .titre-rdv { font-family: var(--font-inscription); font-size: 15px; color: var(--encre); }
+.rdv .detail { font-size: 12px; color: var(--texte-doux); margin-top: 3px; }
+.rdv .meta-rdv { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.pilule {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.02em;
+  background: var(--pilule); color: var(--pilule-texte);
+  border-radius: var(--r-rond); padding: 4px 10px;
+}
+.pilule.ok { background: #e3f2e4; color: var(--succes); }
+.pilule.marque { background: var(--nuit); color: var(--sur-accent); }
+.rdv.official { border-left: 2px solid var(--nuit); border-radius: 0 var(--r) var(--r) 0; }
+
+/* ---------- Le Codex ---------- */
+.codex { display: flex; align-items: center; gap: 14px; }
+.codex img.logo { height: 30px; width: auto; }
+.codex h3 { font-family: var(--font-titre); font-size: 1.25rem; letter-spacing: 0.02em; color: var(--encre); }
+.codex p { font-size: 12px; color: var(--texte-doux); margin-top: 2px; }
+.rangées { margin-top: 10px; display: flex; gap: 4px; }
+.rangée { width: 22px; height: 6px; border-radius: 3px; background: var(--sable); }
+.rangée.pleine { background: var(--ocre); }
+.codex .ouvrir {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  border: 1px solid var(--accent-clair); border-radius: var(--r-rond);
+  padding: 9px 16px; background: transparent; cursor: pointer;
+}
+.codex .ouvrir img { height: 12px; width: 12px; }
+
+/* ---------- La porte (sans Fragment) ---------- */
+.porte { display: none; padding: 0 20px; }
+.telephone.a-la-porte .porteur { display: none; }
+.telephone.a-la-porte .porte { display: block; }
+.compte-porteurs {
+  text-align: center; font-family: var(--font-inscription);
+  font-size: 2rem; color: var(--sur-accent); margin-top: 4px;
+}
+.legende-porteurs {
+  text-align: center; font-size: 12px;
+  color: color-mix(in srgb, var(--sur-accent) 70%, transparent);
+  margin-bottom: 4px;
+}
+.dans-le-feu {
+  background: linear-gradient(180deg, var(--nuit-plus), var(--nuit));
+  margin: -34px -20px 0; padding: 30px 20px 30px;
+  border-radius: 0 0 28px 28px;
+  text-align: center;
+}
+.voilé { position: relative; margin-top: 18px; }
+.voilé::after {
+  content: ""; position: absolute; inset: 0; border-radius: var(--r);
+  background: color-mix(in srgb, var(--fond) 78%, transparent);
+  backdrop-filter: blur(2.5px);
+}
+.voilé .contenu-voilé { filter: blur(2px); pointer-events: none; }
+.texte-porte { text-align: center; font-size: 14px; line-height: 1.55; margin: 20px 8px; }
+.bouton-confrérie {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; font-family: var(--font-titre); font-size: 1.25rem; letter-spacing: 0.06em;
+  color: var(--sur-accent); background: var(--accent); border: none;
+  border-radius: var(--r-petit); padding: 15px; cursor: pointer;
+}
+.bouton-confrérie img { height: 16px; width: auto; filter: brightness(0) invert(1); }
+.phrase-bas { text-align: center; font-size: 12px; color: var(--texte-pale); margin-top: 14px; line-height: 1.5; }
+
+/* ---------- La vraie barre ---------- */
+.tabbar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: var(--tabbar);
+  background: var(--barre) url('assets/barre-lisiere.png') top / 100% auto no-repeat;
+  display: flex; justify-content: space-around; align-items: flex-start; padding-top: 18px;
+}
+.onglet {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  font-family: var(--font-titre); font-size: 11px; letter-spacing: 0.05em;
+  color: var(--texte-pale); width: 60px;
+}
+.onglet img { height: 22px; width: 22px; opacity: .75; }
+.rond-avatar {
+  width: 22px; height: 22px; border-radius: var(--r-rond);
+  background: var(--ocre); color: var(--feuille);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.note { max-width: 390px; font-size: 11px; color: #b9a68e; margin-top: 14px; line-height: 1.5; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="commutateur">
+  <button id="btn-porteur" class="choisi">Porteur</button>
+  <button id="btn-porte">La porte (sans Fragment)</button>
+</div>
+
+<div class="telephone" id="telephone">
+
+  <!-- ═══════════ VUE PORTEUR ═══════════ -->
+  <div class="ecran porteur">
+
+    <!-- LE FEU -->
+    <header class="le-feu">
+      <div class="lueur"></div>
+      <div class="feu-icone"></div>
+      <h1>Le Campement</h1>
+      <p class="devise">Le havre de ceux qui portent l'Histoire</p>
+      <div class="au-feu">
+        <div class="visages">
+          <span class="visage">U</span><span class="visage">L</span><span class="visage">T</span>
+          <span class="visage vide">•</span><span class="visage vide">•</span>
+        </div>
+        <span class="compte"><span class="vif"></span>14 Porteurs au feu</span>
+      </div>
+    </header>
+
+    <div class="corps">
+
+      <!-- LES DÉCOUVERTES — des histoires qu'on se passe, pas des posts -->
+      <h2 class="rubrique">Les découvertes <span class="trait"></span></h2>
+      <p class="sous-rubrique">Leves ta chope, raconte — l'Histoire, le patrimoine, ce qui t'a fait sortir.</p>
+
+      <div class="fleuve">
+        <article class="histoire">
+          <div class="photo">
+            <span class="qui"><span class="v">U</span> Uriel</span>
+          </div>
+          <div class="corps-histoire">
+            <div class="titre">Pline est mort en courant vers le Vésuve</div>
+            <p class="extrait">La première encyclopédie du monde romain, et son auteur qui
+            accourt vers l'éruption pour mieux la voir. Je lis « L'Histoire naturelle »…</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope" onclick="leverChope(this)">
+                <img src="assets/coupe.svg" alt=""> Lever ma chope
+              </button>
+              <span class="compte-chope">42</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="histoire deux">
+          <div class="photo">
+            <span class="qui"><span class="v">L</span> Luna</span>
+          </div>
+          <div class="corps-histoire">
+            <div class="titre">Le four à chaux de Roquefortière</div>
+            <p class="extrait">Personne ne le regarde, et il a chauffé cent ans. La pierre
+            est encore noire à l'ouverture — je vous ai filmé l'intérieur…</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope" onclick="leverChope(this)">
+                <img src="assets/coupe.svg" alt=""> Lever ma chope
+              </button>
+              <span class="compte-chope">17</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- LA PAROLE DE LA MARQUE — le sondage -->
+      <h2 class="rubrique">La parole de la marque <span class="trait"></span></h2>
+
+      <section class="bloc parole" id="vote">
+        <span class="etiquette">Sondage · Vote en cours</span>
+        <h3>Le prochain Fragment mythologique</h3>
+        <p class="engagement">Un seul motif sortira au printemps — <em>celui que vous choisissez</em>.
+        La marque s'engage à le graver et à l'imprimer, quelle que soit la voix.</p>
+        <div class="candidats">
+          <button class="candidat"><img src="assets/etoile.svg" alt=""><div class="nom">Valkyrie</div></button>
+          <button class="candidat"><img src="assets/feuille-de-chene.svg" alt=""><div class="nom">Le Roi Chêne</div></button>
+          <button class="candidat"><img src="assets/rose-des-vents.svg" alt=""><div class="nom">Voyageur</div></button>
+        </div>
+        <p class="resultat">Votre voix est posée — le score se lèvera au feu, le 20.</p>
+      </section>
+
+      <!-- LES ÉNIGMES DE LA COMMUNAUTÉ -->
+      <h2 class="rubrique">Les énigmes du feu <span class="trait"></span></h2>
+      <p class="sous-rubrique">Posée par un Porteur, résolue par le campement.</p>
+
+      <section class="enigme">
+        <div class="haut">
+          <img src="assets/menu-enigmes.svg" alt="">
+          <span class="par">Posée par <strong style="color:var(--brun)">Tom</strong> · il y a 2 jours</span>
+        </div>
+        <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
+        m'ont bâti une couronne, et le vent me prend ma voix. Qui suis-je ? »</p>
+        <div class="bas">
+          <span class="compte-chope">23 réponses chuchotées · 4 ont trouvé</span>
+          <button class="lien-tendre"><img src="assets/plus.svg" alt=""> Répondre</button>
+        </div>
+      </section>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="lien-tendre"><img src="assets/plus.svg" alt=""> Poser ton énigme au feu</button>
+      </div>
+
+      <!-- LES RENDEZ-VOUS : le micro-événement et l'événement de la marque -->
+      <h2 class="rubrique">Les rendez-vous <span class="trait"></span></h2>
+
+      <div class="rendez-vous">
+        <!-- L'événement officiel de la marque -->
+        <article class="rdv official">
+          <div class="quand"><div class="j">21</div><div class="m">juin</div></div>
+          <div class="corps-rdv">
+            <div class="titre-rdv">Le solstice à Carnac</div>
+            <p class="detail">La grande expédition annuelle de la Confrérie —
+            la marque y sera, le feu est pour vous.</p>
+            <div class="meta-rdv">
+              <span class="pilule marque">Événement de la marque</span>
+              <span class="pilule ok">96 y seront</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Le micro-événement d'un Porteur -->
+        <article class="rdv">
+          <div class="quand"><div class="j">14</div><div class="m">juin</div></div>
+          <div class="corps-rdv">
+            <div class="titre-rdv">Mont-Saint-Michel</div>
+            <p class="detail">Luna y sera, qui vient partager le feu ?</p>
+            <div class="meta-rdv">
+              <span class="pilule">Micro-événement · Luna</span>
+              <span class="pilule ok">17 y seront</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- LE CODEX -->
+      <h2 class="rubrique">Ton registre <span class="trait"></span></h2>
+      <section class="bloc codex">
+        <img class="logo" src="assets/onglet-codex.svg" alt="">
+        <div>
+          <h3>Le Codex</h3>
+          <p>3 Fragments, 2 rangées à trous.</p>
+          <div class="rangées">
+            <span class="rangée pleine"></span><span class="rangée pleine"></span>
+            <span class="rangée pleine"></span><span class="rangée"></span><span class="rangée"></span>
+          </div>
+        </div>
+        <button class="ouvrir">Ouvrir <img src="assets/chevron.svg" alt=""></button>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ═══════════ VUE PORTE (sans Fragment) ═══════════ -->
+  <div class="ecran porte">
+    <div class="dans-le-feu">
+      <div class="lueur"></div>
+      <div class="feu-icone"></div>
+      <h1 style="position:relative;font-family:var(--font-titre);font-size:2.75rem;letter-spacing:0.03em;line-height:1;">Le Campement</h1>
+      <p class="compte-porteurs">64 Porteurs</p>
+      <p class="legende-porteurs">autour du feu, en ce moment</p>
+    </div>
+
+    <div class="voilé">
+      <div class="contenu-voilé">
+        <section class="bloc parole" style="border-left-color:var(--or);">
+          <span class="etiquette">Sondage · Vote en cours</span>
+          <h3>Le prochain Fragment mythologique</h3>
+          <p class="engagement">Le motif qui sortira au printemps est celui que la Confrérie choisira.</p>
+        </section>
+      </div>
+    </div>
+
+    <p class="texte-porte">Le havre des Porteurs : on y lève sa chope pour une découverte,
+    on y pose ses énigmes, on vote les prochains Fragments — et l'on se retrouve en vrai,
+    au solstice de Carnac.</p>
+
+    <button class="bouton-confrérie">
+      <img src="assets/cadenas.svg" alt=""> Rejoins la Confrérie
+    </button>
+    <p class="phrase-bas">Un Fragment porté ouvre la porte, à vie.<br>
+    Chaque Fragment vendu finance la redécouverte de ce que nos régions ont oublié.</p>
+  </div>
+
+  <!-- La vraie barre : Explore · Carte · Codex · Messages · Compte -->
+  <nav class="tabbar">
+    <div class="onglet"><img src="assets/onglet-accueil.png" alt="">Explore</div>
+    <div class="onglet"><img src="assets/onglet-carte.svg" alt="">Carte</div>
+    <div class="onglet"><img src="assets/onglet-codex.svg" alt="">Codex</div>
+    <div class="onglet"><img src="assets/onglet-messages.svg" alt="">Messages</div>
+    <div class="onglet"><span class="rond-avatar">U</span>Compte</div>
+  </nav>
+</div>
+
+<p class="note">Maquette 2027 « le havre » — le feu (présence, camaraderie) · les découvertes
+(histoires qu'on se passe) · sondages de la marque · énigmes posées par la communauté ·
+rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'appli.</p>
+
+<script>
+  const tel = document.getElementById('telephone');
+  const bp = document.getElementById('btn-porteur');
+  const bp2 = document.getElementById('btn-porte');
+  function montrerPorteur() { tel.classList.remove('a-la-porte'); bp.classList.add('choisi'); bp2.classList.remove('choisi'); }
+  function montrerPorte()   { tel.classList.add('a-la-porte');   bp2.classList.add('choisi'); bp.classList.remove('choisi'); }
+  bp.onclick = montrerPorteur;
+  bp2.onclick = montrerPorte;
+
+  // Un Porteur, une voix ; le score se découvre après avoir voté
+  document.querySelectorAll('.candidat').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('.candidat').forEach(x => x.classList.remove('choisi'));
+      c.classList.add('choisi');
+      document.getElementById('vote').classList.add('a-vote');
+    };
+  });
+
+  // Lever sa chope : un geste, un compteur, l'auteur prévenu — pas de liste de noms
+  function leverChope(btn) {
+    if (btn.classList.contains('levée')) return;
+    btn.classList.add('levée');
+    btn.lastChild.textContent = ' Chope levée';
+    const compte = btn.parentElement.querySelector('.compte-chope');
+    compte.textContent = compte.textContent.replace(/^(\d+)/, m => String(Number(m) + 1));
+  }
+</script>
+</body>
+</html>
