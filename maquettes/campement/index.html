@@ -721,9 +721,9 @@ body.mode-pc .cadre-pc {
           </div>
           <div class="corps-histoire">
             <div class="titre">Posée par Tom</div>
-            <p class="extrait">23 réponses chuchotées · 4 ont trouvé</p>
+            <p class="extrait">répondue 23 fois · 4 ont trouvé</p>
             <div class="chope-ligne">
-              <button class="bouton-chope fort" onclick="leverChope(this)">Répondre chuchoté</button>
+              <button class="bouton-chope fort" onclick="leverChope(this)">Répondre</button>
               <span class="compte-chope">31 chopes</span>
             </div>
           </div>
@@ -1041,9 +1041,9 @@ body.mode-pc .cadre-pc {
           </div>
           <div class="corps-histoire">
             <div class="titre">Posée par Tom</div>
-            <p class="extrait">23 réponses chuchotées · 4 ont trouvé</p>
+            <p class="extrait">répondue 23 fois · 4 ont trouvé</p>
             <div class="chope-ligne">
-              <button class="bouton-chope fort" onclick="leverChope(this)">Répondre chuchoté</button>
+              <button class="bouton-chope fort" onclick="leverChope(this)">Répondre</button>
               <span class="compte-chope">31 chopes</span>
             </div>
           </div>
@@ -1226,7 +1226,7 @@ rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'
 
   function ouvrirFeuille() { tel.classList.add('repond'); }
   function fermerFeuille() { tel.classList.remove('repond'); }
-  // Le bouton « Répondre chuchoté » de la carte Énigme ouvre la feuille
+  // Le bouton « Répondre » de la carte Énigme ouvre la feuille
   document.querySelectorAll('.bouton-chope.fort').forEach(b => {
     b.onclick = (e) => { e.stopPropagation(); ouvrirFeuille(); };
   });
