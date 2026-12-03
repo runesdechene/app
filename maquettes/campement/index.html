@@ -65,6 +65,10 @@ body {
 
 /* Le sélecteur d'état, hors maquette */
 .commutateur { display: flex; gap: 8px; margin-bottom: 14px; }
+/* Le sélecteur d'appareil, hors maquette */
+.commutateur.appareil { margin-bottom: 8px; }
+.commutateur.appareil button { border-color: #8a7458; color: #c9b492; }
+.commutateur.appareil button.choisi { background: #8a7458; border-color: #8a7458; color: #fff; }
 .commutateur button {
   font-family: var(--font-corps); font-size: 12px; padding: 6px 14px;
   border-radius: var(--r-rond); border: 1px solid #6b5a48;
@@ -401,12 +405,140 @@ body {
   display: flex; align-items: center; justify-content: center;
 }
 
+/* ═══════════ PC — la coquille : barre latérale, tiroir, le havre ═══════════ */
+.cadre-pc { display: none; }
+body.mode-pc .telephone { display: none; }
+body.mode-pc .cadre-pc {
+  display: grid;
+  grid-template-columns: 88px 420px 1fr;
+  width: 1360px; max-width: 97vw; height: 844px;
+  border-radius: 20px; overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  background: var(--fond) url('assets/fond-parchemin.webp') center top / cover no-repeat;
+}
+/* La barre latérale, comme la coquille : case de grille sur toute la hauteur */
+.barre-pc {
+  background: var(--barre);
+  border-right: 1px solid var(--sable);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 10px 0 12px;
+  gap: 14px;
+}
+.replier { transform: rotate(90deg); }
+.replier img { width: 22px; height: 22px; opacity: .7; }
+.barre-pc .emblème { width: 40px; height: auto; margin-top: 2px; }
+.selecteur-pc { display: flex; flex-direction: column; gap: 6px; width: 72px; }
+.selecteur-pc .segment {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-family: var(--font-titre); font-size: 12px; letter-spacing: 0.04em;
+  color: var(--texte-pale);
+  border-radius: var(--r-petit);
+  padding: 10px 4px 8px;
+  background: transparent;
+}
+.selecteur-pc .segment img { height: 20px; width: 20px; opacity: .75; }
+.selecteur-pc .segment.actif {
+  background: var(--feuille);
+  color: var(--encre);
+  border: 1px solid var(--sable);
+}
+.selecteur-pc .segment.actif img { opacity: 1; }
+.onglets-pc { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; align-items: center; }
+.onglets-pc .o { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--font-titre); font-size: 11px; color: var(--texte-pale); }
+.onglets-pc .o img { height: 20px; width: 20px; opacity: .75; }
+.rond-avatar {
+  width: 20px; height: 20px; border-radius: var(--r-rond);
+  background: var(--ocre); color: var(--feuille);
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.version-pc { margin-top: auto; font-size: 10px; color: var(--texte-pale); }
+
+/* Le tiroir : Discussions · Codex · Profil, glissé sur le havre */
+.tiroir-pc {
+  background: var(--feuille);
+  border-right: 1px solid var(--sable);
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+.segments-tiroir {
+  display: flex; gap: 4px;
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--sable);
+}
+.segments-tiroir button {
+  flex: 1;
+  font-family: var(--font-titre); font-size: 14px; letter-spacing: 0.05em;
+  color: var(--texte-pale);
+  background: transparent; border: none; border-radius: var(--r-petit);
+  padding: 8px 0; cursor: pointer;
+}
+.segments-tiroir button.choisi { background: var(--pilule); color: var(--pilule-texte); }
+.canal { flex: 1; overflow-y: auto; padding: 14px 14px 8px; scrollbar-width: none; }
+.canal::-webkit-scrollbar { display: none; }
+.canal .entete-canal { margin-bottom: 14px; }
+.canal .entete-canal .nom { font-family: var(--font-titre); font-size: 1.25rem; color: var(--encre); }
+.canal .entete-canal .membres { font-size: 11px; color: var(--texte-pale); }
+.message { display: flex; gap: 10px; margin-bottom: 14px; }
+.message .v {
+  flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--ocre); color: var(--feuille);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.message .bulle { font-size: 13px; line-height: 1.45; color: var(--texte); }
+.message .bulle .qui { font-weight: 700; color: var(--brun); margin-right: 6px; }
+.message .bulle .quand { font-size: 10px; color: var(--texte-pale); margin-left: 6px; }
+.message.mien .bulle { background: var(--pilule); border-radius: 12px 12px 2px 12px; padding: 8px 12px; }
+.saisie {
+  display: flex; align-items: center; gap: 10px;
+  border-top: 1px solid var(--sable);
+  padding: 12px 14px;
+}
+.saisie .champ {
+  flex: 1; font-size: 13px; color: var(--texte-pale);
+  background: var(--surface); border: 1px solid var(--sable);
+  border-radius: var(--r-rond); padding: 9px 14px;
+}
+.saisie .envoyer { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; }
+.saisie .envoyer img { height: 16px; width: 16px; filter: brightness(0) invert(1); }
+
+/* Le havre en écran principal */
+.havre-pc { overflow-y: auto; scrollbar-width: none; }
+.havre-pc::-webkit-scrollbar { display: none; }
+.le-feu.pc {
+  border-radius: 0 0 28px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  text-align: left;
+  padding: 22px 32px;
+}
+.le-feu.pc .lueur { left: 18%; top: -60px; }
+.le-feu.pc .gauche { display: flex; align-items: center; gap: 18px; position: relative; }
+.le-feu.pc .feu-icone { margin: 0; height: 52px; width: 90px; }
+.le-feu.pc h1 { font-size: 2.25rem; }
+.le-feu.pc .au-feu { margin: 0; position: relative; }
+.havre-pc .corps-pc { padding: 6px 32px 32px; }
+.colonnes-pc {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 4px;
+}
+.havre-pc .fleuve { margin: 0; padding: 4px 0 8px; }
+.havre-pc .histoire { flex: 0 0 300px; }
+
 .note { max-width: 390px; font-size: 11px; color: #b9a68e; margin-top: 14px; line-height: 1.5; text-align: center; }
 </style>
 </head>
 <body>
 
-<div class="commutateur">
+<div class="commutateur appareil">
+  <button id="btn-tel" class="choisi">Téléphone</button>
+  <button id="btn-pc">PC</button>
+</div>
+
+<div class="commutateur" id="etats">
   <button id="btn-porteur" class="choisi">Porteur</button>
   <button id="btn-porte">La porte (sans Fragment)</button>
 </div>
@@ -541,20 +673,7 @@ body {
         </article>
       </div>
 
-      <!-- LE CODEX -->
-      <h2 class="rubrique">Ton registre <span class="trait"></span></h2>
-      <section class="bloc codex">
-        <img class="logo" src="assets/onglet-codex.svg" alt="">
-        <div>
-          <h3>Le Codex</h3>
-          <p>3 Fragments, 2 rangées à trous.</p>
-          <div class="rangées">
-            <span class="rangée pleine"></span><span class="rangée pleine"></span>
-            <span class="rangée pleine"></span><span class="rangée"></span><span class="rangée"></span>
-          </div>
-        </div>
-        <button class="ouvrir">Ouvrir <img src="assets/chevron.svg" alt=""></button>
-      </section>
+      <!-- LE CODEX : plus dans la page — il a son onglet dans la barre (et son tiroir sur PC) -->
 
     </div>
   </div>
@@ -600,11 +719,216 @@ body {
   </nav>
 </div>
 
+<!-- ═══════════ PC : barre latérale · tiroir · le havre ═══════════ -->
+<div class="cadre-pc">
+
+  <!-- La barre latérale, comme la coquille (replier · emblème · sélecteur · onglets · version) -->
+  <aside class="barre-pc">
+    <div class="replier"><img src="assets/chevron.svg" alt=""></div>
+    <img class="emblème" src="assets/embleme.png" alt="">
+    <div class="selecteur-pc">
+      <div class="segment"><img src="assets/onglet-carte.svg" alt="">Carte</div>
+      <div class="segment actif"><img src="assets/onglet-campement.svg" alt="">Campement</div>
+    </div>
+    <div class="onglets-pc">
+      <div class="o"><img src="assets/onglet-codex.svg" alt="">Codex</div>
+      <div class="o"><img src="assets/onglet-messages.svg" alt="">Messages</div>
+      <div class="o"><span class="rond-avatar">U</span>Compte</div>
+    </div>
+    <div class="version-pc">1.59.0</div>
+  </aside>
+
+  <!-- Le tiroir Messages : ses propres onglets, comme l'écran Messages (Segments « La communauté
+       · Les Murmures ») — ici ouvert sur le canal des Porteurs (ChoixCanal) -->
+  <aside class="tiroir-pc">
+    <div class="segments-tiroir">
+      <button class="choisi">La communauté</button>
+      <button>Les Murmures</button>
+    </div>
+    <div class="canal">
+      <div class="entete-canal">
+        <div class="nom">Le canal des Porteurs</div>
+        <div class="membres">64 membres · choisi dans la pastille des canaux</div>
+      </div>
+      <div class="message">
+        <span class="v">L</span>
+        <div class="bulle"><span class="qui">Luna</span>Je pose les brassées de bois
+        avant le solstice, on aura besoin d'un vrai feu à Carnac.<span class="quand">09:12</span></div>
+      </div>
+      <div class="message">
+        <span class="v">T</span>
+        <div class="bulle"><span class="qui">Tom</span>Mon énigme a déjà 4 réponses justes,
+        elle était trop facile — la prochaine sera indigne.<span class="quand">09:31</span></div>
+      </div>
+      <div class="message mien">
+        <span class="v">U</span>
+        <div class="bulle"><span class="qui">Uriel</span>La vente privée d'été part
+        jeudi au feu, d'abord ici. Gardez-la entre Porteurs.<span class="quand">09:40</span></div>
+      </div>
+      <div class="message">
+        <span class="v">L</span>
+        <div class="bulle"><span class="qui">Luna</span>Et le vote ? Le Roi Chêne
+        repart loin, je le sens.<span class="quand">09:44</span></div>
+      </div>
+    </div>
+    <div class="saisie">
+      <div class="champ">Écrire dans le canal des Porteurs…</div>
+      <button class="envoyer"><img src="assets/envoyer.svg" alt=""></button>
+    </div>
+  </aside>
+
+  <!-- Le havre, en écran principal (le Campement prend la place de la carte) -->
+  <main class="havre-pc">
+    <header class="le-feu pc">
+      <div class="lueur"></div>
+      <div class="gauche">
+        <div class="feu-icone"></div>
+        <div>
+          <h1>Le Campement</h1>
+          <p class="devise">Le havre de ceux qui portent l'Histoire</p>
+        </div>
+      </div>
+      <div class="au-feu">
+        <div class="visages">
+          <span class="visage">U</span><span class="visage">L</span><span class="visage">T</span>
+          <span class="visage vide">•</span><span class="visage vide">•</span>
+        </div>
+        <span class="compte"><span class="vif"></span>14 Porteurs au feu</span>
+      </div>
+    </header>
+
+    <div class="corps-pc">
+      <h2 class="rubrique">Les découvertes <span class="trait"></span></h2>
+      <div class="fleuve">
+        <article class="histoire">
+          <div class="photo"><span class="qui"><span class="v">U</span> Uriel</span></div>
+          <div class="corps-histoire">
+            <div class="titre">Pline est mort en courant vers le Vésuve</div>
+            <p class="extrait">La première encyclopédie du monde romain, et son auteur qui
+            accourt vers l'éruption pour mieux la voir.</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope" onclick="leverChope(this)">
+                <img src="assets/coupe.svg" alt=""> Lever ma chope
+              </button>
+              <span class="compte-chope">42</span>
+            </div>
+          </div>
+        </article>
+        <article class="histoire deux">
+          <div class="photo"><span class="qui"><span class="v">L</span> Luna</span></div>
+          <div class="corps-histoire">
+            <div class="titre">Le four à chaux de Roquefortière</div>
+            <p class="extrait">Personne ne le regarde, et il a chauffé cent ans.
+            Je vous ai filmé l'intérieur.</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope" onclick="leverChope(this)">
+                <img src="assets/coupe.svg" alt=""> Lever ma chope
+              </button>
+              <span class="compte-chope">17</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="colonnes-pc">
+        <div>
+          <h2 class="rubrique">La parole de la marque <span class="trait"></span></h2>
+          <section class="bloc parole" id="vote">
+            <span class="etiquette">Sondage · Vote en cours</span>
+            <h3>Le prochain Fragment mythologique</h3>
+            <p class="engagement">Un seul motif sortira au printemps — <em>celui que vous choisissez</em>.
+            La marque s'engage à le graver et à l'imprimer, quelle que soit la voix.</p>
+            <div class="candidats">
+              <button class="candidat"><img src="assets/etoile.svg" alt=""><div class="nom">Valkyrie</div></button>
+              <button class="candidat"><img src="assets/feuille-de-chene.svg" alt=""><div class="nom">Le Roi Chêne</div></button>
+              <button class="candidat"><img src="assets/rose-des-vents.svg" alt=""><div class="nom">Voyageur</div></button>
+            </div>
+            <p class="resultat">Votre voix est posée — le score se lèvera au feu, le 20.</p>
+          </section>
+
+          <!-- L'autre parole possible : la vente privée, réservée aux Porteurs -->
+          <section class="bloc parole" style="margin-top:12px;">
+            <span class="etiquette">La parole de la marque · Vente privée</span>
+            <h3>L'été des Porteurs</h3>
+            <p class="engagement">Le code part <em>jeudi au feu</em>, ici d'abord —
+            -20 % sur tout le catalogue, jusqu'à dimanche minuit.</p>
+            <div class="meta-rdv"><span class="pilule marque">Réservé aux Porteurs</span></div>
+          </section>
+
+          <h2 class="rubrique">Les énigmes du feu <span class="trait"></span></h2>
+          <section class="enigme">
+            <div class="haut">
+              <img src="assets/menu-enigmes.svg" alt="">
+              <span class="par">Posée par <strong style="color:var(--brun)">Tom</strong> · il y a 2 jours</span>
+            </div>
+            <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
+            m'ont bâti une couronne, et le vent me prend ma voix. Qui suis-je ? »</p>
+            <div class="bas">
+              <span class="compte-chope">23 réponses chuchotées · 4 ont trouvé</span>
+              <button class="lien-tendre"><img src="assets/plus.svg" alt=""> Répondre</button>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <h2 class="rubrique">Les rendez-vous <span class="trait"></span></h2>
+          <div class="rendez-vous">
+            <article class="rdv official">
+              <div class="quand"><div class="j">21</div><div class="m">juin</div></div>
+              <div class="corps-rdv">
+                <div class="titre-rdv">Le solstice à Carnac</div>
+                <p class="detail">La grande expédition annuelle de la Confrérie —
+                la marque y sera, le feu est pour vous.</p>
+                <div class="meta-rdv">
+                  <span class="pilule marque">Événement de la marque</span>
+                  <span class="pilule ok">96 y seront</span>
+                </div>
+              </div>
+            </article>
+            <article class="rdv">
+              <div class="quand"><div class="j">14</div><div class="m">juin</div></div>
+              <div class="corps-rdv">
+                <div class="titre-rdv">Mont-Saint-Michel</div>
+                <p class="detail">Luna y sera, qui vient partager le feu ?</p>
+                <div class="meta-rdv">
+                  <span class="pilule">Micro-événement · Luna</span>
+                  <span class="pilule ok">17 y seront</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- LE CODEX : pas dans la page — il a son tiroir sur PC, son onglet dans la
+               barre sur téléphone. L'espace regagné respire. -->
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
 <p class="note">Maquette 2027 « le havre » — le feu (présence, camaraderie) · les découvertes
 (histoires qu'on se passe) · sondages de la marque · énigmes posées par la communauté ·
 rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'appli.</p>
 
 <script>
+  // Sélecteur d'appareil : téléphone ou PC
+  const bTel = document.getElementById('btn-tel');
+  const bPc = document.getElementById('btn-pc');
+  const etats = document.getElementById('etats');
+  function montrerTel() {
+    document.body.classList.remove('mode-pc');
+    bTel.classList.add('choisi'); bPc.classList.remove('choisi');
+    etats.style.display = 'flex';
+  }
+  function montrerPc() {
+    document.body.classList.add('mode-pc');
+    bPc.classList.add('choisi'); bTel.classList.remove('choisi');
+    etats.style.display = 'none'; // la porte n'existe pas en PC dans cette maquette
+  }
+  bTel.onclick = montrerTel;
+  bPc.onclick = montrerPc;
+
+  // Sélecteur d'état (téléphone)
   const tel = document.getElementById('telephone');
   const bp = document.getElementById('btn-porteur');
   const bp2 = document.getElementById('btn-porte');
@@ -616,9 +940,9 @@ rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'
   // Un Porteur, une voix ; le score se découvre après avoir voté
   document.querySelectorAll('.candidat').forEach(c => {
     c.onclick = () => {
-      document.querySelectorAll('.candidat').forEach(x => x.classList.remove('choisi'));
+      c.closest('.candidats').querySelectorAll('.candidat').forEach(x => x.classList.remove('choisi'));
       c.classList.add('choisi');
-      document.getElementById('vote').classList.add('a-vote');
+      c.closest('.parole').classList.add('a-vote');
     };
   });
 
