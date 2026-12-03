@@ -639,6 +639,16 @@ body.mode-pc .cadre-pc {
 .feuille .trouve-bloc .fete { font-size: 2.5rem; line-height: 1; }
 .feuille .trouve-bloc .bravo { font-family: var(--font-titre); font-size: 1.75rem; letter-spacing: 0.04em; color: var(--encre); margin-top: 6px; }
 .feuille .trouve-bloc .gain { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+/* La table des trouvés : la camaraderie, révélée à qui trouve */
+.table-trouves { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--sable); }
+.table-trouves .par { font-size: 11px; color: var(--texte-pale); margin-bottom: 8px; }
+.visages.centre { justify-content: center; }
+.visage.toi {
+  background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.table-trouves .salut { margin-top: 10px; text-align: center; }
+.table-trouves .lien-tendre { color: var(--brun); }
 
 .note { max-width: 390px; font-size: 11px; color: #b9a68e; margin-top: 14px; line-height: 1.5; text-align: center; }
 </style>
@@ -880,6 +890,20 @@ body.mode-pc .cadre-pc {
         <span class="pilule ok">+5 XP</span>
         <span class="pilule ok">+2 Couronnes</span>
         <span class="pilule">5ᵉ à trouver</span>
+      </div>
+      <!-- La camaraderie : la table des trouvés se révèle à qui trouve -->
+      <div class="table-trouves">
+        <p class="par">Tu rejoins la table des trouvés</p>
+        <div class="visages centre">
+          <span class="visage" title="Luna">L</span><span class="visage" title="Tom">T</span>
+          <span class="visage" title="Anna">A</span><span class="visage" title="Malo">M</span>
+          <span class="visage toi" title="Toi">U</span>
+        </div>
+        <p class="salut">
+          <button class="lien-tendre" onclick="leverChopeTous(this)">
+            <img src="assets/coupe.svg" alt=""> Lever sa chope aux trouvés
+          </button>
+        </p>
       </div>
     </div>
 
@@ -1204,6 +1228,12 @@ rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'
     }
   }
   champ.addEventListener('keydown', e => { if (e.key === 'Enter') soumettre(); });
+
+  // Saluer la table des trouvés : un geste, pas une conversation
+  function leverChopeTous(btn) {
+    btn.innerHTML = '<img src="assets/coupe.svg" alt=""> Chope levée aux trouvés';
+    btn.style.color = 'var(--accent)';
+  }
 </script>
 </body>
 </html>
