@@ -177,7 +177,8 @@ body {
   display: flex; gap: 12px;
   overflow-x: auto;
   margin: 0 -20px; padding: 4px 20px 8px;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: 20px;
   scrollbar-width: none;
 }
 .fleuve::-webkit-scrollbar { display: none; }
@@ -570,7 +571,7 @@ body.mode-pc .cadre-pc {
   align-items: start;
   margin-top: 4px;
 }
-.havre-pc .fleuve { margin: 0; padding: 4px 0 8px; }
+.havre-pc .fleuve { margin: 0; padding: 4px 0 8px; scroll-padding-left: 0; }
 .havre-pc .histoire { flex: 0 0 300px; }
 
 /* ---------- La feuille de réponse à une énigme ---------- */
