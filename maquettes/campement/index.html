@@ -716,8 +716,7 @@ body.mode-pc .cadre-pc {
         <article class="histoire enigme">
           <div class="photo">
             <span class="format"><img src="assets/menu-enigmes.svg" alt="">Énigme</span>
-            <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
-            m'ont bâti une couronne, et le vent me prend ma voix. »</p>
+            <p class="question">« Ma tête est celle d’un sanglier, ma voix portait à trois lieues ; Rome l’a entendue avant de nous voir. »</p>
           </div>
           <div class="corps-histoire">
             <div class="titre">Posée par Tom</div>
@@ -883,21 +882,21 @@ body.mode-pc .cadre-pc {
         <div class="par">posée il y a 2 jours · résolue par 4 Porteurs</div>
       </div>
     </div>
-    <p class="enonce">« Je suis née de la mer et je meurs à la terre ; les hommes
-    m'ont bâti une couronne, et le vent me prend ma voix. Qui suis-je ? »</p>
+    <p class="enonce">« Ma tête est celle d’un sanglier, ma voix portait à trois lieues ; les Grecs l’ont entendue aux portes de Delphes, Rome l’a gravée sur sa colonne, et l’on m’a retrouvée couchée dans un sanctuaire du Limousin. Qui suis-je ? »</p>
 
     <!-- Le QCM : la forme reine de l'énigme — un envoi, un résultat -->
     <div class="qcm" id="qcm">
-      <button data-ok="non">Le vent du large</button>
-      <button data-ok="oui">La vague</button>
-      <button data-ok="non">Le coquillage</button>
+      <button data-ok="non">Le sistro</button>
+      <button data-ok="oui">Le carnyx</button>
+      <button data-ok="non">Le biniou</button>
     </div>
     <button class="envoyer-reponse" id="envoyer-reponse" disabled>Répondre</button>
     <p class="retour" id="retour"></p>
-    <div class="indice" id="indice">💡 Indice de Tom : <em>elle a une couronne d'écume.</em></div>
+    <div class="indice" id="indice">💡 Indice de Tom : <em>Rome l’a dessinée sur la colonne de Trajan — cherchez la tête.</em></div>
 
     <div class="metas">
-      <span class="pilule">Culture · Celte</span>
+      <span class="pilule">Culture · Celtes</span>
+      <span class="pilule">Lieu · Sanctuaire de Tintignac (19)</span>
       <span class="pilule ok">+5 XP · +2 Couronnes à la résolution</span>
     </div>
 
@@ -1036,8 +1035,7 @@ body.mode-pc .cadre-pc {
         <article class="histoire enigme">
           <div class="photo">
             <span class="format"><img src="assets/menu-enigmes.svg" alt="">Énigme</span>
-            <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
-            m'ont bâti une couronne, et le vent me prend ma voix. »</p>
+            <p class="question">« Ma tête est celle d’un sanglier, ma voix portait à trois lieues ; Rome l’a entendue avant de nous voir. »</p>
           </div>
           <div class="corps-histoire">
             <div class="titre">Posée par Tom</div>
@@ -1250,9 +1248,10 @@ rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'
       feuille.classList.add('a-trouve');
     } else {
       choisie.classList.add('ratee');
-      boutonsQcm.forEach(x => { if (x.dataset.ok === 'oui') x.classList.add('bonne'); });
+      const bonne = Array.from(boutonsQcm).find(x => x.dataset.ok === 'oui');
+      if (bonne) bonne.classList.add('bonne');
       retour.className = 'retour rate';
-      retour.innerHTML = 'Ce n\u2019était pas <strong>le vent du large</strong> — la réponse était <strong>la vague</strong>.';
+      retour.innerHTML = 'Ce n\u2019était pas ça — la réponse était <strong>' + (bonne ? bonne.textContent.trim() : '') + '</strong>.';
       feuille.classList.add('a-rate');
     }
   }
