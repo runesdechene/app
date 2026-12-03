@@ -172,7 +172,7 @@ body {
 .rubrique .trait { flex: 1; border-top: 1px solid var(--sable); }
 .sous-rubrique { font-size: 12px; color: var(--texte-doux); margin-bottom: 12px; }
 
-/* ---------- Les Découvertes : des histoires, pas des posts ---------- */
+/* ---------- Les Découvertes : quatre formats, un seul fleuve ---------- */
 .fleuve {
   display: flex; gap: 12px;
   overflow-x: auto;
@@ -195,6 +195,34 @@ body {
   position: relative;
 }
 .histoire.deux .photo { background-image: url('assets/immersif-gauche.webp'); }
+/* La carte Texte : pas de photo, un entête de parchemin */
+.histoire.texte .photo {
+  background: var(--pilule);
+  display: flex; align-items: center; justify-content: center;
+}
+.histoire.texte .photo img { height: 36px; opacity: .8; }
+/* La carte Énigme : la question se lit dès le fleuve */
+.histoire.enigme .photo {
+  background: var(--surface);
+  height: auto; padding: 16px 14px 6px;
+}
+.histoire.enigme .question {
+  font-family: var(--font-inscription);
+  font-size: 14.5px; line-height: 1.5; color: var(--encre);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* Le format, posé sur la photo ou l'entête */
+.format {
+  position: absolute; top: 10px; right: 10px;
+  display: inline-flex; align-items: center; gap: 5px;
+  background: color-mix(in srgb, var(--nuit) 72%, transparent);
+  color: var(--feuille);
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: var(--r-rond);
+  padding: 4px 9px;
+}
+.format img { height: 11px; width: 11px; filter: brightness(0) invert(1); }
+.histoire.enigme .format { position: absolute; top: 12px; right: 12px; }
 .histoire .photo .qui {
   position: absolute; left: 10px; top: 10px;
   display: flex; align-items: center; gap: 7px;
@@ -235,7 +263,24 @@ body {
 .bouton-chope img { height: 13px; width: 13px; }
 .bouton-chope.levée { background: var(--accent); color: var(--sur-accent); border-color: var(--accent); }
 .bouton-chope.levée img { filter: brightness(0) invert(1); }
+.bouton-chope.fort { color: var(--accent); border-color: var(--accent-clair); }
 .compte-chope { font-size: 11.5px; color: var(--texte-pale); }
+
+/* Lever sa chope — le créateur, avec ses quatre formats */
+.lever-chope {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 2px 0 6px;
+}
+.lever-chope .creer {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-titre); font-size: 14px; letter-spacing: 0.04em;
+  color: var(--sur-accent); background: var(--accent);
+  border: none; border-radius: var(--r-rond);
+  padding: 9px 16px; cursor: pointer;
+}
+.lever-chope .creer img { height: 13px; width: 13px; filter: brightness(0) invert(1); }
+.lever-chope .formats { font-size: 11px; color: var(--texte-pale); letter-spacing: 0.03em; }
+.lever-chope .formats strong { color: var(--brun); font-weight: 700; }
 
 /* ---------- La parole de la marque : le sondage ---------- */
 .bloc {
@@ -565,14 +610,38 @@ body.mode-pc .cadre-pc {
 
     <div class="corps">
 
-      <!-- LES DÉCOUVERTES — des histoires qu'on se passe, pas des posts -->
+      <!-- LES DÉCOUVERTES — un seul fleuve, quatre formats : Texte · Photo · Énigme · Souvenir -->
       <h2 class="rubrique">Les découvertes <span class="trait"></span></h2>
       <p class="sous-rubrique">Leves ta chope, raconte — l'Histoire, le patrimoine, ce qui t'a fait sortir.</p>
 
+      <div class="lever-chope">
+        <button class="creer"><img src="assets/plus.svg" alt=""> Lève ta chope</button>
+        <span class="formats"><strong>Texte</strong> · <strong>Photo</strong> · <strong>Énigme</strong> · <strong>Souvenir</strong></span>
+      </div>
+
       <div class="fleuve">
-        <article class="histoire">
+        <!-- Format Énigme -->
+        <article class="histoire enigme">
           <div class="photo">
-            <span class="qui"><span class="v">U</span> Uriel</span>
+            <span class="format"><img src="assets/menu-enigmes.svg" alt="">Énigme</span>
+            <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
+            m'ont bâti une couronne, et le vent me prend ma voix. »</p>
+          </div>
+          <div class="corps-histoire">
+            <div class="titre">Posée par Tom</div>
+            <p class="extrait">23 réponses chuchotées · 4 ont trouvé</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope fort" onclick="leverChope(this)">Répondre chuchoté</button>
+              <span class="compte-chope">31 chopes</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Format Texte -->
+        <article class="histoire texte">
+          <div class="photo">
+            <span class="format"><img src="assets/plume.svg" alt="">Texte</span>
+            <img src="assets/plume.svg" alt="">
           </div>
           <div class="corps-histoire">
             <div class="titre">Pline est mort en courant vers le Vésuve</div>
@@ -587,9 +656,11 @@ body.mode-pc .cadre-pc {
           </div>
         </article>
 
+        <!-- Format Photo -->
         <article class="histoire deux">
           <div class="photo">
             <span class="qui"><span class="v">L</span> Luna</span>
+            <span class="format"><img src="assets/appareil-photo.svg" alt="">Photo</span>
           </div>
           <div class="corps-histoire">
             <div class="titre">Le four à chaux de Roquefortière</div>
@@ -600,6 +671,25 @@ body.mode-pc .cadre-pc {
                 <img src="assets/coupe.svg" alt=""> Lever ma chope
               </button>
               <span class="compte-chope">17</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Format Souvenir -->
+        <article class="histoire">
+          <div class="photo">
+            <span class="qui"><span class="v">L</span> Luna</span>
+            <span class="format"><img src="assets/drapeau.svg" alt="">Souvenir</span>
+          </div>
+          <div class="corps-histoire">
+            <div class="titre">Le Mont-Saint-Michel, juin dernier</div>
+            <p class="extrait">Revu aujourd'hui dans mes visites : la grève au petit matin,
+            avant les foules. Qui y retourne avec moi cette année ?</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope" onclick="leverChope(this)">
+                <img src="assets/coupe.svg" alt=""> Lever ma chope
+              </button>
+              <span class="compte-chope">26</span>
             </div>
           </div>
         </article>
@@ -620,26 +710,6 @@ body.mode-pc .cadre-pc {
         </div>
         <p class="resultat">Votre voix est posée — le score se lèvera au feu, le 20.</p>
       </section>
-
-      <!-- LES ÉNIGMES DE LA COMMUNAUTÉ -->
-      <h2 class="rubrique">Les énigmes du feu <span class="trait"></span></h2>
-      <p class="sous-rubrique">Posée par un Porteur, résolue par le campement.</p>
-
-      <section class="enigme">
-        <div class="haut">
-          <img src="assets/menu-enigmes.svg" alt="">
-          <span class="par">Posée par <strong style="color:var(--brun)">Tom</strong> · il y a 2 jours</span>
-        </div>
-        <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
-        m'ont bâti une couronne, et le vent me prend ma voix. Qui suis-je ? »</p>
-        <div class="bas">
-          <span class="compte-chope">23 réponses chuchotées · 4 ont trouvé</span>
-          <button class="lien-tendre"><img src="assets/plus.svg" alt=""> Répondre</button>
-        </div>
-      </section>
-      <div style="text-align:center;margin-top:10px;">
-        <button class="lien-tendre"><img src="assets/plus.svg" alt=""> Poser ton énigme au feu</button>
-      </div>
 
       <!-- LES RENDEZ-VOUS : le micro-événement et l'événement de la marque -->
       <h2 class="rubrique">Les rendez-vous <span class="trait"></span></h2>
@@ -799,9 +869,33 @@ body.mode-pc .cadre-pc {
 
     <div class="corps-pc">
       <h2 class="rubrique">Les découvertes <span class="trait"></span></h2>
+      <div class="lever-chope" style="margin:0 0 10px;">
+        <button class="creer"><img src="assets/plus.svg" alt=""> Lève ta chope</button>
+        <span class="formats"><strong>Texte</strong> · <strong>Photo</strong> · <strong>Énigme</strong> · <strong>Souvenir</strong></span>
+      </div>
       <div class="fleuve">
-        <article class="histoire">
-          <div class="photo"><span class="qui"><span class="v">U</span> Uriel</span></div>
+        <!-- Format Énigme -->
+        <article class="histoire enigme">
+          <div class="photo">
+            <span class="format"><img src="assets/menu-enigmes.svg" alt="">Énigme</span>
+            <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
+            m'ont bâti une couronne, et le vent me prend ma voix. »</p>
+          </div>
+          <div class="corps-histoire">
+            <div class="titre">Posée par Tom</div>
+            <p class="extrait">23 réponses chuchotées · 4 ont trouvé</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope fort" onclick="leverChope(this)">Répondre chuchoté</button>
+              <span class="compte-chope">31 chopes</span>
+            </div>
+          </div>
+        </article>
+        <!-- Format Texte -->
+        <article class="histoire texte">
+          <div class="photo">
+            <span class="format"><img src="assets/plume.svg" alt="">Texte</span>
+            <img src="assets/plume.svg" alt="">
+          </div>
           <div class="corps-histoire">
             <div class="titre">Pline est mort en courant vers le Vésuve</div>
             <p class="extrait">La première encyclopédie du monde romain, et son auteur qui
@@ -814,8 +908,12 @@ body.mode-pc .cadre-pc {
             </div>
           </div>
         </article>
+        <!-- Format Photo -->
         <article class="histoire deux">
-          <div class="photo"><span class="qui"><span class="v">L</span> Luna</span></div>
+          <div class="photo">
+            <span class="qui"><span class="v">L</span> Luna</span>
+            <span class="format"><img src="assets/appareil-photo.svg" alt="">Photo</span>
+          </div>
           <div class="corps-histoire">
             <div class="titre">Le four à chaux de Roquefortière</div>
             <p class="extrait">Personne ne le regarde, et il a chauffé cent ans.
@@ -825,6 +923,24 @@ body.mode-pc .cadre-pc {
                 <img src="assets/coupe.svg" alt=""> Lever ma chope
               </button>
               <span class="compte-chope">17</span>
+            </div>
+          </div>
+        </article>
+        <!-- Format Souvenir -->
+        <article class="histoire">
+          <div class="photo">
+            <span class="qui"><span class="v">L</span> Luna</span>
+            <span class="format"><img src="assets/drapeau.svg" alt="">Souvenir</span>
+          </div>
+          <div class="corps-histoire">
+            <div class="titre">Le Mont-Saint-Michel, juin dernier</div>
+            <p class="extrait">Revu aujourd'hui dans mes visites : la grève au petit matin,
+            avant les foules.</p>
+            <div class="chope-ligne">
+              <button class="bouton-chope" onclick="leverChope(this)">
+                <img src="assets/coupe.svg" alt=""> Lever ma chope
+              </button>
+              <span class="compte-chope">26</span>
             </div>
           </div>
         </article>
@@ -853,20 +969,6 @@ body.mode-pc .cadre-pc {
             <p class="engagement">Le code part <em>jeudi au feu</em>, ici d'abord —
             -20 % sur tout le catalogue, jusqu'à dimanche minuit.</p>
             <div class="meta-rdv"><span class="pilule marque">Réservé aux Porteurs</span></div>
-          </section>
-
-          <h2 class="rubrique">Les énigmes du feu <span class="trait"></span></h2>
-          <section class="enigme">
-            <div class="haut">
-              <img src="assets/menu-enigmes.svg" alt="">
-              <span class="par">Posée par <strong style="color:var(--brun)">Tom</strong> · il y a 2 jours</span>
-            </div>
-            <p class="question">« Je suis née de la mer et je meurs à la terre ; les hommes
-            m'ont bâti une couronne, et le vent me prend ma voix. Qui suis-je ? »</p>
-            <div class="bas">
-              <span class="compte-chope">23 réponses chuchotées · 4 ont trouvé</span>
-              <button class="lien-tendre"><img src="assets/plus.svg" alt=""> Répondre</button>
-            </div>
           </section>
         </div>
 
