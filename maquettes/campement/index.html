@@ -607,20 +607,30 @@ body.mode-pc .cadre-pc {
   padding: 16px;
   margin-bottom: 14px;
 }
-.feuille .saisie-reponse { display: flex; gap: 8px; }
-.feuille .saisie-reponse input {
-  flex: 1; font-family: var(--font-corps); font-size: 15px; color: var(--texte);
-  background: var(--surface); border: 1px solid var(--sable);
-  border-radius: var(--r-rond); padding: 12px 16px; outline: none;
+.feuille .qcm { display: grid; gap: 8px; }
+.feuille .qcm button {
+  text-align: left;
+  font-family: var(--font-corps); font-size: 14.5px; color: var(--texte);
+  background: var(--feuille);
+  border: 1px solid var(--sable); border-radius: var(--r-petit);
+  padding: 12px 16px; cursor: pointer;
+  transition: border-color var(--douce), background var(--douce);
 }
-.feuille .saisie-reponse input:focus { border-color: var(--ocre); }
-.feuille .saisie-reponse button {
-  font-family: var(--font-titre); font-size: 15px; letter-spacing: 0.04em;
+.feuille .qcm button.choisie { border-color: var(--accent); background: #f9ece7; }
+.feuille .qcm button.bonne { border-color: var(--succes); background: #e3f2e4; font-weight: 700; }
+.feuille .qcm button.ratee { border-color: var(--accent-clair); background: #f9ece7; }
+.feuille .qcm button:disabled { cursor: default; opacity: .85; }
+.feuille .envoyer-reponse {
+  width: 100%;
+  font-family: var(--font-titre); font-size: 1.125rem; letter-spacing: 0.05em;
   color: var(--sur-accent); background: var(--accent);
-  border: none; border-radius: var(--r-rond); padding: 0 18px; cursor: pointer;
+  border: none; border-radius: var(--r-petit); padding: 13px; cursor: pointer;
+  margin-top: 4px;
 }
-.feuille .retour { min-height: 20px; margin-top: 10px; font-size: 13px; font-weight: 700; }
+.feuille .envoyer-reponse:disabled { background: var(--sable); color: var(--texte-pale); cursor: default; }
+.feuille .retour { min-height: 20px; margin-top: 12px; font-size: 13px; font-weight: 700; }
 .feuille .retour.rate { color: var(--texte-doux); font-weight: 400; }
+.feuille .retour.rate strong { color: var(--encre); }
 .feuille .indice {
   display: none; margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--brun);
   background: var(--pilule); border-radius: var(--r-petit); padding: 10px 12px;
@@ -632,10 +642,15 @@ body.mode-pc .cadre-pc {
   margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--sable);
 }
 .feuille .footer-feuille .lien-tendre { color: var(--brun); }
-/* L'état trouvé : la récompense remplace la saisie */
+/* Les deux issues : trouvé (la table) ou raté (la réponse révélée, la table voilée) */
 .feuille .trouve-bloc { display: none; text-align: center; padding: 8px 0 4px; }
-.feuille.a-trouve .saisie-reponse, .feuille.a-trouve .retour, .feuille.a-trouve .indice { display: none; }
+.feuille .rate-bloc { display: none; text-align: center; padding: 12px 8px 4px; }
+.feuille .rate-bloc .par { font-size: 12.5px; line-height: 1.5; color: var(--texte-doux); }
+.feuille.a-trouve .qcm, .feuille.a-trouve .envoyer-reponse, .feuille.a-trouve .retour,
+.feuille.a-trouve .indice, .feuille.a-trouve .rate-bloc { display: none; }
 .feuille.a-trouve .trouve-bloc { display: block; }
+.feuille.a-rate .envoyer-reponse, .feuille.a-rate .indice, .feuille.a-rate .trouve-bloc { display: none; }
+.feuille.a-rate .rate-bloc { display: block; }
 .feuille .trouve-bloc .fete { font-size: 2.5rem; line-height: 1; }
 .feuille .trouve-bloc .bravo { font-family: var(--font-titre); font-size: 1.75rem; letter-spacing: 0.04em; color: var(--encre); margin-top: 6px; }
 .feuille .trouve-bloc .gain { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
@@ -871,10 +886,13 @@ body.mode-pc .cadre-pc {
     <p class="enonce">« Je suis née de la mer et je meurs à la terre ; les hommes
     m'ont bâti une couronne, et le vent me prend ma voix. Qui suis-je ? »</p>
 
-    <div class="saisie-reponse">
-      <input id="champ-reponse" type="text" placeholder="Ta réponse…" autocomplete="off">
-      <button onclick="soumettre()">Répondre</button>
+    <!-- Le QCM : la forme reine de l'énigme — un envoi, un résultat -->
+    <div class="qcm" id="qcm">
+      <button data-ok="non">Le vent du large</button>
+      <button data-ok="oui">La vague</button>
+      <button data-ok="non">Le coquillage</button>
     </div>
+    <button class="envoyer-reponse" id="envoyer-reponse" disabled>Répondre</button>
     <p class="retour" id="retour"></p>
     <div class="indice" id="indice">💡 Indice de Tom : <em>elle a une couronne d'écume.</em></div>
 
@@ -905,6 +923,12 @@ body.mode-pc .cadre-pc {
           </button>
         </p>
       </div>
+    </div>
+
+    <!-- L'état raté : un envoi, le résultat — la réponse est révélée, la table reste voilée -->
+    <div class="rate-bloc" id="rate-bloc">
+      <p class="par">La table des trouvés se lève à qui trouve — tu sauras laquelle
+      c'était la prochaine fois, l'œil aguerri.</p>
     </div>
 
     <div class="footer-feuille">
@@ -1191,43 +1215,48 @@ rendez-vous : micro d'un Porteur et événement officiel. Icônes réelles de l'
     compte.textContent = compte.textContent.replace(/^(\d+)/, m => String(Number(m) + 1));
   }
 
-  // ─── La feuille de réponse : soumission, validation, essais, indice, récompense ───
-  // En vrai : les réponses acceptées sont posées par l'auteur à la création
-  // (avec leurs variantes), la validation est automatique et instantanée.
-  let essais = 0;
+  // ─── La feuille de réponse : un envoi, un résultat — souvent en QCM ───
+  // En vrai : les choix (ou la réponse et ses variantes pour le texte) sont posés
+  // par l'auteur à la création ; un seul envoi, verdict immédiat, pas de retour.
   const feuille = document.getElementById('feuille-reponse');
-  const champ = document.getElementById('champ-reponse');
   const retour = document.getElementById('retour');
+  const boutonsQcm = document.querySelectorAll('#qcm button');
+  const envoyer = document.getElementById('envoyer-reponse');
+  let choisie = null;
 
-  function ouvrirFeuille() { tel.classList.add('repond'); setTimeout(() => champ.focus(), 420); }
+  function ouvrirFeuille() { tel.classList.add('repond'); }
   function fermerFeuille() { tel.classList.remove('repond'); }
   // Le bouton « Répondre chuchoté » de la carte Énigme ouvre la feuille
   document.querySelectorAll('.bouton-chope.fort').forEach(b => {
     b.onclick = (e) => { e.stopPropagation(); ouvrirFeuille(); };
   });
 
-  function normalise(s) {
-    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-            .replace(/^(la |le |les |l'|un |une |du |de la )/, '').trim();
-  }
+  boutonsQcm.forEach(b => {
+    b.onclick = () => {
+      if (feuille.classList.contains('a-trouve') || feuille.classList.contains('a-rate')) return;
+      boutonsQcm.forEach(x => x.classList.remove('choisie'));
+      b.classList.add('choisie');
+      choisie = b;
+      envoyer.disabled = false;
+    };
+  });
+
   function soumettre() {
-    if (feuille.classList.contains('a-trouve')) return;
-    const valeur = normalise(champ.value || '');
-    if (!valeur) return;
-    essais++;
-    if (valeur.includes('vague')) {
+    if (!choisie) return;
+    envoyer.disabled = true;
+    boutonsQcm.forEach(x => { x.disabled = true; x.classList.remove('choisie'); });
+    if (choisie.dataset.ok === 'oui') {
+      choisie.classList.add('bonne');
       feuille.classList.add('a-trouve');
-      retour.textContent = '';
     } else {
-      feuille.classList.remove('a-trouve');
+      choisie.classList.add('ratee');
+      boutonsQcm.forEach(x => { if (x.dataset.ok === 'oui') x.classList.add('bonne'); });
       retour.className = 'retour rate';
-      retour.textContent = essais === 1
-        ? 'Ce n\u2019est pas ça — réessaie.'
-        : 'Toujours pas. Tom peut te chuchoter un indice.';
-      if (essais >= 2) feuille.classList.add('peut-indice');
+      retour.innerHTML = 'Ce n\u2019était pas <strong>le vent du large</strong> — la réponse était <strong>la vague</strong>.';
+      feuille.classList.add('a-rate');
     }
   }
-  champ.addEventListener('keydown', e => { if (e.key === 'Enter') soumettre(); });
+  envoyer.onclick = soumettre;
 
   // Saluer la table des trouvés : un geste, pas une conversation
   function leverChopeTous(btn) {
