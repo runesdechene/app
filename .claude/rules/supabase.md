@@ -209,6 +209,12 @@ Le catalogue des Fragments est `title_fragments`. Côté Shopify, la clé d'un F
 `system.handle` du métaobjet Illustration (type `illustrations`, au pluriel) — jamais le tag
 produit `fragment:*`, dont la casse varie (migs 251-253).
 
+**Un nouveau Fragment n'est pas débloqué par l'achat tant qu'il n'a pas sa correspondance** (payé
+du 14/11 au 08/12/2026) : la synchro Shopify crée la ligne de `title_fragments`, mais le webhook
+de commande ne lit que `shopify_unlocks`. Loki n'en avait pas : 5 commandes en `no_match`, tous ses
+Porteurs ajoutés à la main. À la sortie d'un Fragment : Hub → Boutique, ajouter `fragment:<tag>`.
+Contrôle : `purchase_log` où `status = 'no_match'` doit rester vide de tags `fragment:`.
+
 ## Toute fonction SECURITY DEFINER qui reçoit `p_user_id` vérifie l'appelant
 
 **Le piège** (audit du 27/09/2026, migs 346-348) : 41 fonctions `SECURITY DEFINER` agissaient
