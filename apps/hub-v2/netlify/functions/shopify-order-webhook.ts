@@ -244,10 +244,12 @@ export default async function handler(request: Request) {
     // 5. Pour chaque tag, chercher dans shopify_unlocks et débloquer les fragments
     let fragmentsUnlocked = 0
     let fragmentsSkipped = 0
+    const tagsReconnus = new Set<string>()
     if (productTags.length > 0) {
       const unlocks = await supabaseGet(`shopify_unlocks?shopify_tag=in.(${productTags.map(t => `"${t}"`).join(',')})&select=shopify_tag,unlock_ref_id`)
 
       if (Array.isArray(unlocks)) {
+        for (const unlock of unlocks) tagsReconnus.add(unlock.shopify_tag)
         for (const unlock of unlocks) {
           // Vérifier si le fragment n'est pas déjà attribué
           const existing = await supabaseGet(`user_fragments?user_id=eq.${userId}&fragment_id=eq.${unlock.unlock_ref_id}&select=fragment_id&limit=1`)
@@ -294,6 +296,18 @@ export default async function handler(request: Request) {
         user_id: existingUser ? existingUser.id : userId,
         status: productTags.length === 0 ? 'no_tags' : 'no_match',
       })
+    } else {
+      // Un Fragment sans correspondance se trace même quand d'autres de la commande sont reconnus (Loki, #2014).
+      for (const tag of productTags.filter(t => t.startsWith('fragment:') && !tagsReconnus.has(t))) {
+        await supabasePost('purchase_log', {
+          email: email.toLowerCase(),
+          shopify_order_id: orderId,
+          client_depuis: clientDepuis,
+          shopify_tag: `tags_found:${tag}|no_unlock_match`,
+          user_id: existingUser ? existingUser.id : userId,
+          status: 'no_match',
+        })
+      }
     }
 
     return json({
