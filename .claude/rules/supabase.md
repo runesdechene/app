@@ -211,9 +211,11 @@ produit `fragment:*`, dont la casse varie (migs 251-253).
 
 **Un nouveau Fragment n'est pas débloqué par l'achat tant qu'il n'a pas sa correspondance** (payé
 du 14/11 au 08/12/2026) : la synchro Shopify crée la ligne de `title_fragments`, mais le webhook
-de commande ne lit que `shopify_unlocks`. Loki n'en avait pas : 5 commandes en `no_match`, tous ses
-Porteurs ajoutés à la main. À la sortie d'un Fragment : Hub → Boutique, ajouter `fragment:<tag>`.
-Contrôle : `purchase_log` où `status = 'no_match'` doit rester vide de tags `fragment:`.
+de commande ne lit que `shopify_unlocks`. Loki n'en avait pas : tous ses Porteurs ajoutés à la
+main. À la sortie d'un Fragment : Hub → Boutique, ajouter `fragment:<tag>`.
+**`purchase_log` ne suffit pas à retrouver les oubliés** : le webhook n'écrit `no_match` que si
+*aucun* Fragment de la commande n'est reconnu. Une commande Loki + Hoplite ne laisse qu'Hoplite, Loki
+disparaît sans trace (Sköll, #2014). Pour savoir qui a acheté un motif : chercher dans Shopify.
 
 ## Toute fonction SECURITY DEFINER qui reçoit `p_user_id` vérifie l'appelant
 
