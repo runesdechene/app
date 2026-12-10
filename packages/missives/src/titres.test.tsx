@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PALETTES } from './couleurs';
 import { EXEMPLES } from './exemples';
+import { tailleDuTitre } from './briques/EnTete';
 import { Fragment } from './modeles/Fragment';
 import { rendre } from './rendre';
 
@@ -26,6 +27,15 @@ describe('les titres en Bebas', () => {
     // Les titres sans image restent du texte, et rien n'est marqué dans l'e-mail.
     expect(html).toContain('GARDIENNE DES CARREFOURS');
     expect(html).not.toContain('data-titre');
+  });
+});
+
+describe('la taille du grand titre', () => {
+  it('un mot garde le maximum du modèle, une phrase rapetisse pour tenir sur deux lignes', () => {
+    expect(tailleDuTitre('LOKI', 176)).toBe(176);
+    expect(tailleDuTitre('HÉCATE', 176)).toBe(176);
+    expect(tailleDuTitre('AVANT LA NUIT LA PLUS LONGUE', 176)).toBe(82);
+    expect(tailleDuTitre('', 176)).toBe(176);
   });
 });
 

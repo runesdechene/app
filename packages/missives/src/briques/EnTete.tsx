@@ -9,12 +9,23 @@ type Props = {
   enTete: { gauche: string; droite: string };
   titre: string;
   sousTitre: string;
-  /** Le corps du grand titre : un seul mot se lit en très grand, une phrase plus petit. */
+  /** Le corps maximal du grand titre : un seul mot le garde, une phrase rapetisse (voir tailleDuTitre). */
   taille: number;
 };
 
-export function EnTete({ enTete, titre, sousTitre, taille }: Props) {
+// 600 px de lettre moins 40 px de marge de chaque côté ; une capitale Bebas Neue, espacement compris, fait ~0,45 em.
+const LARGEUR = 520;
+const CHASSE = 0.45;
+
+/** Le plus long mot tient sur une ligne, le titre entier sur deux au plus ; jamais au-dessus du maximum du modèle. */
+export function tailleDuTitre(titre: string, maximum: number): number {
+  const plusLongMot = Math.max(0, ...titre.split(/\s+/).map((mot) => mot.length));
+  return Math.floor(Math.min(maximum, LARGEUR / (CHASSE * plusLongMot), (2 * LARGEUR) / (CHASSE * titre.trim().length)));
+}
+
+export function EnTete({ enTete, titre, sousTitre, taille: maximum }: Props) {
   const { couleurs: c, adresse } = useEncre();
+  const taille = tailleDuTitre(titre, maximum);
   return (
     <>
       <Section style={{ padding: '0 48px' }}>
