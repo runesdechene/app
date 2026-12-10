@@ -1,6 +1,6 @@
 // Ce que toutes les briques partagent : les couleurs, le destinataire, le mode édition du Hub, les polices.
 
-import { Img, Text } from '@react-email/components';
+import { Img, Link, Text } from '@react-email/components';
 import { createContext, Fragment, useContext, type CSSProperties, type ReactNode } from 'react';
 import type { CouleursDeduites } from '../couleurs';
 import type { Destinataire, Edition, TitreEnImage } from '../types';
@@ -62,12 +62,27 @@ export function Zone({ nom, valeur, avant = '' }: { nom: string; valeur: string;
   );
 }
 
+// [texte](https://…) : http et https seulement, rien d'autre ne devient un lien.
+const LIEN = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/;
+
+/** Une ligne coupée en morceaux : du texte, ou un lien écrit [texte](https://…). */
+export function decouperLiens(ligne: string): { texte: string; lien?: string }[] {
+  const morceaux = ligne.split(new RegExp(LIEN, 'g'));
+  // split rend texte, texte du lien, adresse, texte, … : un morceau sur trois est du texte simple.
+  return morceaux.flatMap((m, i) => {
+    if (i % 3 === 0) return m ? [{ texte: m }] : [];
+    if (i % 3 === 1) return [{ texte: m, lien: morceaux[i + 1] }];
+    return [];
+  });
+}
+
 /**
  * Un texte de plusieurs lignes : chaque saut de ligne tapé dans le Hub donne un <br />, une ligne vide donne un
- * blanc. Pas de « white-space: pre-line » dans l’e-mail : Outlook l’ignore.
+ * blanc. Pas de « white-space: pre-line » dans l’e-mail : Outlook l’ignore. Un [texte](https://…) devient un lien ;
+ * l'éditeur le laisse tel qu'on l'a tapé.
  */
 export function Paragraphes({ nom, valeur, style }: { nom: string; valeur: string; style: CSSProperties }) {
-  const { edition } = useEncre();
+  const { couleurs: c, edition } = useEncre();
   if (edition) {
     return (
       <Text style={{ ...style, whiteSpace: 'pre-line' }}>
@@ -80,7 +95,15 @@ export function Paragraphes({ nom, valeur, style }: { nom: string; valeur: strin
       {valeur.trimEnd().split('\n').map((ligne, i) => (
         <Fragment key={i}>
           {i > 0 && <br />}
-          <Zone nom={nom} valeur={ligne} />
+          {decouperLiens(ligne).map(({ texte, lien }, j) =>
+            lien ? (
+              <Link key={j} href={lien} style={{ color: c.titres, textDecoration: 'underline' }}>
+                <Zone nom={nom} valeur={texte} />
+              </Link>
+            ) : (
+              <Zone key={j} nom={nom} valeur={texte} />
+            ),
+          )}
         </Fragment>
       ))}
     </Text>

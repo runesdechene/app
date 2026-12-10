@@ -120,6 +120,17 @@ describe('ce qu’on écrit arrive tel quel', () => {
   });
 });
 
+describe('un lien écrit dans le corps', () => {
+  it('[texte](https://…) devient un lien ; la version texte garde l’adresse', async () => {
+    const corps = 'Tu le découvriras [ici](https://runesdechene.com/products/polo), {prénom}.\n[javascript](javascript:alert(1)) reste du texte.';
+    const { html, texte } = await rendre(envoi({ modele: 'fragment', contenu: { ...EXEMPLES.fragment, corps } }), destinataire);
+    expect(html).toMatch(/<a[^>]*href="https:\/\/runesdechene.com\/products\/polo"[^>]*>ici<\/a>/);
+    expect(html).not.toContain('href="javascript');
+    expect(texte).toContain('runesdechene.com/products/polo');
+    expect(texte).toContain('elpie.');
+  });
+});
+
 describe('un lien dont on efface le texte', () => {
   it('ne part pas, même invisible', async () => {
     const contenu = { ...EXEMPLES.fragment, histoire: { texte: ' ', lien: 'https://exemple.fr/histoire' } };
