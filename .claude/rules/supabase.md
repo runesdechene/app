@@ -42,7 +42,7 @@ Quand j'écris une nouvelle migration dans `supabase/migrations/`, je l'applique
 
 **How to apply:**
 
-1. Le repo doit être déjà identifié (voir `reference_machines.md`). Sur FONDATION : `C:/Users/uriel/Desktop/DEVS/app (Runes de Chêne)/`.
+1. Le repo doit être déjà identifié (voir `reference_machines.md`). Le dépôt vit dans `Desktop/Devs/Runes de Chêne/App - Runes de Chêne/`.
 2. Commande qui marche : `cd "<repo>" && pnpm dlx supabase db push`
    - `npx supabase db push` peut échouer avec `ERR_INVALID_URL` (cache npm corrompu sur FONDATION fin avril 2026) — préférer `pnpm dlx`.
    - `supabase` n'est pas installé globalement ni en deps locales — `pnpm dlx` télécharge à la volée (cohérent avec CLAUDE.md monorepo "npx seulement pour supabase", interprété comme "via dlx/npx, pas en dep locale").

@@ -109,7 +109,7 @@ Toujours utiliser le chemin absolu pour `--dir` dans `netlify deploy`.
 
 **How to apply:** Quand on déploie avec `netlify deploy --prod`, toujours écrire le chemin complet :
 ```
-npx netlify-cli deploy --prod --no-build --dir="C:/Users/uriel/Desktop/DEVS/app (Runes de Chêne)/apps/seo-pages/dist" --site=<site-id>
+npx netlify-cli deploy --prod --no-build --dir="$(git rev-parse --show-toplevel)/apps/seo-pages/dist" --site=<site-id>
 ```
 Ne JAMAIS écrire `--dir=dist` seul.
 
@@ -216,7 +216,7 @@ chemin, mais pnpm écrit les liens de `node_modules` avec cette casse. Vite et V
 deux React : dans le Hub, 241 tests échouent sur « Unable to find an element », alors que le build
 et le lint passent.
 
-**How to apply :** toujours lancer `pnpm install` depuis `C:\Users\uriel\Desktop\DEVs\app (Runes de Chêne)`.
+**How to apply :** toujours lancer `pnpm install` depuis la racine du dépôt, ouverte avec la casse exacte du disque.
 Pour vérifier : `(Get-Item apps\hub-v2\node_modules\react).Target` doit montrer cette casse. Sinon,
 relancer `pnpm install --frozen-lockfile --force` depuis ce chemin.
 

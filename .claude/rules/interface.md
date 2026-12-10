@@ -174,7 +174,7 @@ Quand Uriel demande une maquette UX, choisir entre deux workflows officiels selo
 
 ```bash
 "C:/Users/uriel/.claude/plugins/cache/claude-plugins-official/superpowers/5.1.0/skills/brainstorming/scripts/start-server.sh" \
-  --project-dir "C:/Users/uriel/Desktop/DEVS/app (Runes de Chêne)"
+  --project-dir "$(git rev-parse --show-toplevel)"
 ```
 
 Sur Windows : **`run_in_background: true` obligatoire** sur le tool Bash, sinon le serveur bloque la conversation. Le script auto-détecte Windows et passe en foreground mode.
