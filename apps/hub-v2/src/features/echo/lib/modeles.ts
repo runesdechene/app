@@ -20,6 +20,7 @@ export const THEMES: { cle: Theme; nom: string }[] = [
   { cle: 'printemps', nom: 'Printemps' },
   { cle: 'ete', nom: 'Été' },
   { cle: 'automne', nom: 'Automne' },
+  { cle: 'decembre', nom: 'Spécial Décembre' },
 ]
 
 /** L'adresse de l'éditeur pour une lettre neuve de ce modèle et de ce thème. */

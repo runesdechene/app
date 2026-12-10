@@ -18,12 +18,14 @@ export type CouleursDeduites = Couleurs & {
 export const PALETTE_MARQUE: Couleurs = { fond: '#3f3024', titres: '#c49a5a', rupture: '#a94842' };
 
 // Hiver et automne viennent des maquettes (Missive d'hiver, Carnet de route) ; printemps et été sont à régler par Uriel.
-export const PALETTES: Record<'marque' | 'hiver' | 'printemps' | 'ete' | 'automne', Couleurs> = {
+// Décembre : la nuit de Yule, or de chandelle et vert sapin, une nuit plus profonde autour au lieu du vélin (10/12/2026).
+export const PALETTES: Record<'marque' | 'hiver' | 'printemps' | 'ete' | 'automne' | 'decembre', Couleurs> = {
   marque: PALETTE_MARQUE,
   hiver: { fond: '#1f2827', titres: '#d6bd8c', rupture: '#2a4845' },
   printemps: { fond: '#2c3a2a', titres: '#e2c98f', rupture: '#4f6136' },
   ete: { fond: '#3a2a1c', titres: '#e8b765', rupture: '#8c3b1f' },
   automne: { fond: '#1e231b', titres: '#d8bc8a', rupture: '#8a4528' },
+  decembre: { fond: '#121a26', titres: '#e4cf9a', rupture: '#1f3b34', autour: '#0b1018' },
 };
 
 const CREME = '#f5ead6';

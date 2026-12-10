@@ -40,7 +40,7 @@ const MODELES: OptionDeChoix<Modele>[] = [
 ]
 
 const NOMS_DES_PALETTES: Record<keyof typeof PALETTES, string> = {
-  marque: 'Marque', hiver: 'Hiver', printemps: 'Printemps', ete: 'Été', automne: 'Automne',
+  marque: 'Marque', hiver: 'Hiver', printemps: 'Printemps', ete: 'Été', automne: 'Automne', decembre: 'Spécial Décembre',
 }
 
 const COULEURS: { cle: keyof Couleurs; nom: string; role: string }[] = [
