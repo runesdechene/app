@@ -26,6 +26,8 @@ const ESSAI = process.argv.includes('--dry-run')
 const aujourdhui = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })
 const nettoyer = (t) => t.replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, ' ').trim()
 const extension = (url) => /\.([A-Za-z0-9]+)$/.exec(url.split(/[?#]/)[0])?.[1]?.toLowerCase() ?? 'webp'
+// Le nom vient du formulaire public et le rapport est lu par le XO : une ligne, sans Markdown, 40 caractères au plus.
+const nomSur = (t) => nettoyer(t).replace(/[`*_[\]#>~]/g, '').slice(0, 40)
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`
 const dire = ([un, plusieurs, n]) => `${n} ${n > 1 ? plusieurs : un}`
 
@@ -52,7 +54,7 @@ async function telecharger(contributions) {
       if (deja.has(image.id)) continue
       if (!ESSAI) {
         const reponse = await fetch(image.image_url)
-        if (!reponse.ok) { echecs.push(`${c.submitter_name} (${reponse.status})`); continue }
+        if (!reponse.ok) { echecs.push(`${nomSur(c.submitter_name)} (${reponse.status})`); continue }
         fs.mkdirSync(DOSSIER, { recursive: true })
         let fichier = path.join(DOSSIER, nomDeFichier(c, rang, image.image_url))
         // Deux envois le même jour sous le même nom : le second garde le début de son identifiant.
@@ -60,7 +62,7 @@ async function telecharger(contributions) {
         fs.writeFileSync(fichier, Buffer.from(await reponse.arrayBuffer()))
         fs.appendFileSync(TRACE, `${image.id}\n`) // après l'écriture : un passage interrompu reprend la photo
       }
-      arrivees.set(c.submitter_name, (arrivees.get(c.submitter_name) ?? 0) + 1)
+      arrivees.set(nomSur(c.submitter_name), (arrivees.get(nomSur(c.submitter_name)) ?? 0) + 1)
     }
   }
   const total = [...arrivees.values()].reduce((a, b) => a + b, 0)
