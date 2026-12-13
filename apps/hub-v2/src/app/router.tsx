@@ -11,6 +11,7 @@ import {
   EcrireMissive,
   Envois,
   HebergeeRoute,
+  Listes,
   MessagesAutomatiques,
   Nouvelle,
   Reponses,
@@ -43,7 +44,7 @@ import { Enigmes } from '@/features/jeu/components/Enigmes'
 import { EnigmesSignalees } from '@/features/jeu/components/EnigmesSignalees'
 import { Blog } from '@/features/joueurs/components/Blog'
 import { QuiSontIls } from '@/features/qui-sont-ils/components/QuiSontIls'
-import { ListesDuHub } from '@/features/ambassadeurs/components/ListesDuHub'
+import { PageAmbassadeurs } from '@/features/ambassadeurs/components/Ambassadeurs'
 import { TiroirArticle } from '@/features/joueurs/components/TiroirArticle'
 import { Notifications } from '@/features/joueurs/components/Notifications'
 import { MisesAJour } from '@/features/joueurs/components/MisesAJour'
@@ -91,6 +92,7 @@ export const routes: RouteObject[] = [
       { path: 'communaute/compagnies', Component: Compagnies, children: [{ path: ':id', Component: TiroirCompagnie }] },
       { path: 'communaute/lieux', Component: Lieux, children: [{ path: ':id', Component: TiroirLieu }] },
       { path: 'communaute/signalements', Component: Signalements },
+      { path: 'communaute/ambassadeurs', Component: PageAmbassadeurs },
       { path: 'jeu/enigmes', Component: Enigmes, children: [{ path: 'nouvelle', Component: TiroirEnigme }, { path: ':id', Component: TiroirEnigme }] },
       { path: 'jeu/cultures', Component: Cultures, children: [{ path: ':id', Component: TiroirCulture }] },
       { path: 'jeu/natures', Component: Natures, children: [{ path: 'nouvelle', Component: TiroirNature }, { path: ':id', Component: TiroirNature }] },
@@ -133,7 +135,7 @@ export const routes: RouteObject[] = [
           { path: 'lettres', Component: Envois },
           { path: 'ecrire', Component: EcrireMissive },
           { path: 'ecrire/:id', Component: EcrireMissive },
-          { path: 'listes', Component: ListesDuHub },
+          { path: 'listes', Component: Listes },
           { path: 'qui-sont-ils', Component: QuiSontIls },
         ],
       },

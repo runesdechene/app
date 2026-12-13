@@ -18,6 +18,7 @@ export const MENU: Domaine[] = [
       { libelle: 'Compagnies', chemin: '/communaute/compagnies' },
       { libelle: 'Lieux à modérer', chemin: '/communaute/lieux', file: 'lieux' },
       { libelle: 'Signalements', chemin: '/communaute/signalements', file: 'signalementsLieu' },
+      { libelle: 'Ambassadeurs', chemin: '/communaute/ambassadeurs' },
     ],
   },
   {

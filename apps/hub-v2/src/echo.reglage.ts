@@ -116,7 +116,7 @@ export const REGLAGE: Reglage = {
     { cle: 'prospects', nom: 'Prospects', regle: 'Inscrits, aucun Fragment' },
     { cle: 'porteurs', nom: 'Porteurs', regle: 'Au moins un Fragment' },
     { cle: 'meilleurs', nom: 'Meilleurs clients', regle: '5 Fragments ou plus' },
-    { cle: 'ambassadeurs', nom: 'Ambassadeurs et égéries', regle: 'Choisis par toi', aLaMain: true },
+    { cle: 'ambassadeurs', nom: 'Ambassadeurs et égéries', regle: 'Choisis par toi', reglage: '/communaute/ambassadeurs' },
   ],
   parcours: [
     {

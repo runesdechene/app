@@ -1,4 +1,9 @@
-/* Les ambassadeurs et égéries, sous « Les listes » d’Écho : les jetons sont ceux du cadre d’Écho. */
+/* La page des ambassadeurs et égéries. */
+/* La page des ambassadeurs et égéries (Communauté). */
+  display: grid;
+  gap: var(--space-6);
+}
+
 .calme {
   padding: var(--space-3) var(--space-4);
   color: var(--color-texte-doux);

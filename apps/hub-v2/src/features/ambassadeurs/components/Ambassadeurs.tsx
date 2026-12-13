@@ -1,14 +1,14 @@
 /**
- * QUOI     — « Les listes » d'Écho dans le Hub, avec dessous les ambassadeurs et égéries, la seule liste du Hub
- *            qui se choisit : on cherche un compte, on lui donne un rôle, on le retire.
- * POURQUOI — Écho lit les listes du projet sans les changer ; ce bloc-ci est au Hub, il écrit dans ses tables.
+ * QUOI     — « Ambassadeurs et égéries », la seule liste du Hub qui se choisit : on cherche un compte, on lui
+ *            donne un rôle, on le retire.
+ * POURQUOI — Écho lit les listes du projet sans les changer ; sa carte « Ambassadeurs » mène ici (echo.reglage.ts).
  */
-import { Listes } from '@runesdechene/echo'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Balise } from '@/shared/ui/Balise'
 import { Bloc } from '@/shared/ui/Bloc'
 import { Bouton } from '@/shared/ui/Bouton'
+import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { ChampDeRecherche } from '@/shared/ui/ChampDeRecherche'
 import { TitreDeSection } from '@/shared/ui/TitreDeSection'
 import { chercherComptes, ROLES, type Ambassadeur } from '../api/ambassadeurs'
@@ -76,10 +76,11 @@ export function Ambassadeurs() {
   )
 }
 
-export function ListesDuHub() {
+export function PageAmbassadeurs() {
   return (
-    <Listes phrase="Elles se tiennent seules, d’après la fiche de chacun. Sauf les Ambassadeurs : c’est toi qui les choisis.">
+    <div className={styles.ecran}>
+      <EnTeteDePage surtitre="Communauté" titre="Les ambassadeurs" phrase="C’est toi qui les choisis ; Écho leur écrit par la liste « Ambassadeurs et égéries »." />
       <Ambassadeurs />
-    </Listes>
+    </div>
   )
 }
