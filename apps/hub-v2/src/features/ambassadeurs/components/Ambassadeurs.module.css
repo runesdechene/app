@@ -1,0 +1,67 @@
+/* Les ambassadeurs et égéries, sous « Les listes » d’Écho : les jetons sont ceux du cadre d’Écho. */
+.calme {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-texte-doux);
+}
+
+.calme a {
+  color: var(--color-accent);
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.entete > :first-child {
+  flex: 1;
+}
+
+.recherche {
+  width: min(300px, 100%);
+}
+
+.personnes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.personne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.portrait {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-rond);
+  background: var(--color-pastille);
+  object-fit: cover;
+}
+
+.qui {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--color-encre);
+  font-size: var(--sous-titre-size);
+}
+
+.qui strong {
+  font-weight: var(--weight-semi);
+}
+
+.detail {
+  color: var(--color-texte-doux);
+  font-size: var(--legende-size);
+}
+

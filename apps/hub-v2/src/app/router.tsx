@@ -11,7 +11,6 @@ import {
   EcrireMissive,
   Envois,
   HebergeeRoute,
-  Listes,
   MessagesAutomatiques,
   Nouvelle,
   Reponses,
@@ -44,6 +43,7 @@ import { Enigmes } from '@/features/jeu/components/Enigmes'
 import { EnigmesSignalees } from '@/features/jeu/components/EnigmesSignalees'
 import { Blog } from '@/features/joueurs/components/Blog'
 import { QuiSontIls } from '@/features/qui-sont-ils/components/QuiSontIls'
+import { ListesDuHub } from '@/features/ambassadeurs/components/ListesDuHub'
 import { TiroirArticle } from '@/features/joueurs/components/TiroirArticle'
 import { Notifications } from '@/features/joueurs/components/Notifications'
 import { MisesAJour } from '@/features/joueurs/components/MisesAJour'
@@ -133,7 +133,7 @@ export const routes: RouteObject[] = [
           { path: 'lettres', Component: Envois },
           { path: 'ecrire', Component: EcrireMissive },
           { path: 'ecrire/:id', Component: EcrireMissive },
-          { path: 'listes', Component: Listes },
+          { path: 'listes', Component: ListesDuHub },
           { path: 'qui-sont-ils', Component: QuiSontIls },
         ],
       },
