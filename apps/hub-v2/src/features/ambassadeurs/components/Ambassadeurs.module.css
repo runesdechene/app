@@ -1,4 +1,5 @@
 /* La page des ambassadeurs et égéries (Communauté). */
+.ecran {
   display: grid;
   gap: var(--space-6);
 }
