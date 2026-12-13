@@ -14,12 +14,12 @@
  */
 import { createClient } from '@supabase/supabase-js'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 
 // Le chemin réseau, pas `R:` : une tâche planifiée ne voit pas toujours les lecteurs mappés.
 const DOSSIER = '\\\\EGIDE\\Runes de Chêne\\VISUELS\\0. INBOX\\Communauté'
-const TRACE = path.join(os.homedir(), '.runes-photos-communaute.txt')
+// Dans le vault pour suivre Uriel de machine en machine (Obsidian Sync ne prend ni fichier caché ni .txt).
+const TRACE = 'C:\\Users\\uriel\\Desktop\\MON CERVEAU (SYNC)\\1. LE MÉTIER\\1. Runes de Chêne\\Rapports\\Photos du Hub déjà téléchargées.md'
 const RAPPORT = 'C:\\Users\\uriel\\Desktop\\MON CERVEAU (SYNC)\\1. LE MÉTIER\\1. Runes de Chêne\\Rapports\\Le Hub.md'
 const ESSAI = process.argv.includes('--dry-run')
 
@@ -27,7 +27,7 @@ const aujourdhui = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Pa
 const nettoyer = (t) => t.replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, ' ').trim()
 const extension = (url) => /\.([A-Za-z0-9]+)$/.exec(url.split(/[?#]/)[0])?.[1]?.toLowerCase() ?? 'webp'
 // Le nom vient du formulaire public et le rapport est lu par le XO : une ligne, sans Markdown, 40 caractères au plus.
-const nomSur = (t) => nettoyer(t).replace(/[`*_[\]#>~]/g, '').slice(0, 40)
+const nomSur = (t) => nettoyer(t.replace(/[`*_[\]#>~]/g, '')).slice(0, 40)
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`
 const dire = ([un, plusieurs, n]) => `${n} ${n > 1 ? plusieurs : un}`
 
@@ -45,7 +45,7 @@ function ecrireRapport(lignes) {
 }
 
 async function telecharger(contributions) {
-  const deja = new Set(fs.existsSync(TRACE) ? fs.readFileSync(TRACE, 'utf8').split(/\r?\n/).filter(Boolean) : [])
+  const deja = new Set(fs.existsSync(TRACE) ? fs.readFileSync(TRACE, 'utf8').split(/\r?\n/).filter((l) => /^[0-9a-f-]{36}$/.test(l)) : [])
   const arrivees = new Map() // nom → nombre de photos
   const echecs = []
   for (const c of contributions) {
