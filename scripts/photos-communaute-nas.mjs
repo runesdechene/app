@@ -1,11 +1,11 @@
 /**
  * QUOI     — chaque matin (tâche Windows « Runes de Chêne — photos de la communauté », 8 h 30), en lecture seule :
  *            1. télécharge sur le NAS les photos des contributions **validées** (`status = approved`) pas encore
- *               prises, classées par envoi : `VISUELS\0. INBOX\Communauté\2026-02 Pierre - envoi Hub\` ;
+ *               prises, à plat dans `VISUELS\0. INBOX\Communauté\`, renommées avec leur date ;
  *            2. écrit le rapport du Hub que le point du matin de 9 h reprend : ce qui est nouveau depuis
  *               24 h, ce qui attend (les pastilles du menu), et les photos arrivées sur le NAS.
  * POURQUOI — Uriel range ses visuels sur le NAS (Savoir-faire « Ranger les photos de com », 13/12/2026) :
- *            un envoi = une séance, déplaçable telle quelle dans `1. SELECTION`. La trace des photos prises vit
+ *            les photos arrivent à plat, datées (Uriel, 13/12/2026 : pas de dossier par envoi). La trace des photos prises vit
  *            hors du NAS : Uriel vide l'INBOX en triant, et un dossier vidé ne doit pas tout faire retélécharger.
  *            Les comptes reprennent les filtres de hub_ouverture (mig 528) et _hub_pouls (mig 515) : la clé
  *            service_role ne peut pas les appeler (réservées à l'équipe connectée, grant retiré mig 529).
@@ -28,9 +28,6 @@ const nettoyer = (t) => t.replace(/[<>:"/\\|?*]/g, '').replace(/\s+/g, ' ').trim
 const extension = (url) => /\.([A-Za-z0-9]+)$/.exec(url.split(/[?#]/)[0])?.[1]?.toLowerCase() ?? 'webp'
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`
 const dire = ([un, plusieurs, n]) => `${n} ${n > 1 ? plusieurs : un}`
-
-/** Le dossier de l'envoi, nommé comme une séance : « 2026-02 Pierre - envoi Hub ». */
-const dossierDe = (c) => `${(c.created_at ?? '').slice(0, 7)} ${nettoyer(c.submitter_name)} - envoi Hub`
 
 /** « 2026-02-11 Pierre - pierot - 1.webp » : la date, puis le nom de téléchargement du Hub. */
 function nomDeFichier(c, rang, url) {
@@ -56,9 +53,8 @@ async function telecharger(contributions) {
       if (!ESSAI) {
         const reponse = await fetch(image.image_url)
         if (!reponse.ok) { echecs.push(`${c.submitter_name} (${reponse.status})`); continue }
-        const dossier = path.join(DOSSIER, dossierDe(c))
-        fs.mkdirSync(dossier, { recursive: true })
-        let fichier = path.join(dossier, nomDeFichier(c, rang, image.image_url))
+        fs.mkdirSync(DOSSIER, { recursive: true })
+        let fichier = path.join(DOSSIER, nomDeFichier(c, rang, image.image_url))
         // Deux envois le même jour sous le même nom : le second garde le début de son identifiant.
         if (fs.existsSync(fichier)) fichier = fichier.replace(/(\.\w+)$/, ` (${image.id.slice(0, 8)})$1`)
         fs.writeFileSync(fichier, Buffer.from(await reponse.arrayBuffer()))
