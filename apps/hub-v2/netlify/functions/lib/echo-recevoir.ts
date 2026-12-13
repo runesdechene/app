@@ -47,12 +47,16 @@ async function trouverFiche(adresse: string): Promise<Fiche | null> {
   return fiche ?? null
 }
 
-/** La lettre la plus récente envoyée à cette personne avant sa réponse : celle à laquelle elle répond, sans doute. */
-async function derniereLettre(userId: string, avant: string): Promise<number | null> {
-  const [envoi] = await lireLignes<{ missive_id: number }>(
-    `missive_envois?select=missive_id&user_id=eq.${encodeURIComponent(userId)}&envoye_le=lte.${encodeURIComponent(avant)}&order=envoye_le.desc&limit=1`,
+/**
+ * La lettre la plus récente envoyée à cette personne avant sa réponse, si l'objet de la réponse la cite : un essai ou un
+ * message écrit à part n'est pas rattaché à une lettre qu'il ne cite pas (essai du 13/12/2026).
+ */
+async function derniereLettre(userId: string, avant: string, objet: string): Promise<number | null> {
+  const [envoi] = await lireLignes<{ missive_id: number; missives: { objet: string | null } | null }>(
+    `missive_envois?select=missive_id,missives(objet)&user_id=eq.${encodeURIComponent(userId)}&envoye_le=lte.${encodeURIComponent(avant)}&order=envoye_le.desc&limit=1`,
   )
-  return envoi?.missive_id ?? null
+  const lettre = envoi?.missives?.objet
+  return envoi && lettre && objet.toLowerCase().includes(lettre.toLowerCase()) ? envoi.missive_id : null
 }
 
 async function aDejaRepondu(userId: string): Promise<boolean> {
@@ -114,7 +118,7 @@ export async function recevoir(evenement: Recu): Promise<Response> {
     body: JSON.stringify({
       resend_id: d.email_id,
       user_id: fiche?.id ?? null,
-      missive_id: fiche ? await derniereLettre(fiche.id, evenement.created_at) : null,
+      missive_id: fiche ? await derniereLettre(fiche.id, evenement.created_at, objet) : null,
       de: adresse,
       nom: nomDe(d.from),
       objet,

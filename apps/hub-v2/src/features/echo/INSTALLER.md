@@ -34,7 +34,7 @@
 1. **Base** : appliquer les migrations des Missives puis `601` à `605` (Écho)
    (`pnpm dlx supabase db push --linked --yes`), puis `pnpm --filter hub-v2 gen:types`.
 2. **Resend** : une clé d'envoi (`RESEND_API_KEY`), **et une seconde clé « Full access » pour lire les e-mails reçus (`RESEND_RECEPTION_KEY`) : la clé d'envoi seule reçoit l'événement mais ne peut pas lire le message (erreur 401)**, le domaine d'envoi vérifié, le webhook (`RESEND_WEBHOOK_SECRET`)
-   abonné aux événements `email.sent`, `email.bounced`, `email.complained` **et `email.received`** (réception activée
+   abonné aux événements `email.bounced`, `email.complained`, `email.opened`, `email.clicked` **et `email.received`** (réception activée
    sur le domaine). Sans `email.received`, l'écran Réponses reste vide.
 3. **Secrets Netlify** : `RESEND_API_KEY`, `RESEND_RECEPTION_KEY`, `RESEND_WEBHOOK_SECRET`, `MISSIVES_JETON_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`,
    `VITE_SUPABASE_URL` ; `SHOPIFY_ACCESS_TOKEN` seulement si le projet a une boutique Shopify.

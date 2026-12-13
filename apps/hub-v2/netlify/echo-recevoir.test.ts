@@ -32,7 +32,7 @@ function simuler(monde: Monde = {}) {
     appels.push({ url, methode: init?.method ?? 'GET', corps: brut ? (JSON.parse(brut) as Record<string, unknown>) : null, entetes: (init?.headers ?? {}) as Record<string, string> })
     if (url.includes('api.resend.com/emails/receiving/')) return Promise.resolve(resend === 200 ? Response.json(contenu) : new Response('{}', { status: resend }))
     if (url.includes('email_address=ilike')) return Promise.resolve(Response.json(fichePrise ? [fichePrise] : []))
-    if (url.includes('missive_envois?select=missive_id')) return Promise.resolve(Response.json([{ missive_id: 54 }]))
+    if (url.includes('missive_envois?select=missive_id')) return Promise.resolve(Response.json([{ missive_id: 54, missives: { objet: 'Loki' } }]))
     if (url.includes('echo_reponses?select=id')) return Promise.resolve(Response.json(dejaRepondu ? [{ id: 'x' }] : []))
     if (url.includes('echo_reponses?on_conflict')) {
       if (insertion === 'refus') return Promise.resolve(new Response('{}', { status: 500 }))
@@ -101,6 +101,12 @@ describe('un e-mail reçu', () => {
     await recevoir({})
     const lecture = appels.find((a) => a.url.includes('/emails/receiving/rc_1'))
     expect(lecture?.entetes).toMatchObject({ Authorization: 'Bearer re_cle' })
+  })
+
+  test('une réponse qui ne cite pas la dernière lettre (un essai) n’y est pas rattachée', async () => {
+    const appels = simuler()
+    await recevoir({ subject: 'Re: Un essai d’Écho' })
+    expect(rangee(appels)).toMatchObject({ user_id: 'u1', missive_id: null })
   })
 
   test('une personne inconnue est rangée aussi, sans fiche et sans message automatique', async () => {
