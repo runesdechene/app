@@ -3,7 +3,7 @@
  * ATTENTION — `fetch` est simulé : la base et Resend ne sont pas touchés.
  */
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { signer } from './functions/lib/jeton'
+import { signer } from '@runesdechene/echo/serveur'
 
 type Fonction = (request: Request) => Promise<Response>
 type Appel = { url: string; methode: string; corps: unknown }

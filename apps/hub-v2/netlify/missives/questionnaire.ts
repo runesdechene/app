@@ -4,13 +4,12 @@
 //   POST { jeton, reponses, compte } → les réponses s'écrivent (mig 555), pour la personne du lien seulement ;
 //                            `compte` coché, son compte Explore s'ouvre à l'adresse de sa fiche.
 //   POST { email }           → sans lien : si une fiche porte l'adresse, elle reçoit son lien par e-mail.
-// Rien ne s'écrit sans lien signé (usage « questionnaire », lib/jeton.ts) : personne ne remplit la fiche d'un
+// Rien ne s'écrit sans lien signé (usage « questionnaire », le jeton d’Écho) : personne ne remplit la fiche d'un
 // autre. Une adresse inconnue reçoit la même réponse qu'une connue : la page ne dit pas qui a un compte.
 
-import { validerReponses } from '@runes/missives'
-import { signer, verifier } from '../functions/lib/jeton'
-import { EXPEDITEUR, HUB, REPONSES } from '../functions/lib/missive'
-import { envoyerLot } from '../functions/lib/resend'
+import { envoyerLot, signer, verifier } from '@runesdechene/echo/serveur'
+import { REGLAGE } from '../../src/echo.reglage'
+import { validerReponses } from '../../src/shared/lib/questionnaire'
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL!
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -68,15 +67,15 @@ async function envoyerLeLien(email: string): Promise<void> {
   const cle = process.env.RESEND_API_KEY
   if (!cle) throw new Error('RESEND_API_KEY manquant')
 
-  const lien = `${HUB}/qui-es-tu?j=${encodeURIComponent(signer(fiche.id, 'questionnaire'))}`
+  const lien = `${REGLAGE.site}/qui-es-tu?j=${encodeURIComponent(signer(fiche.id, 'questionnaire'))}`
   const salut = prenom(fiche.first_name) ?? 'Explorateur'
   await envoyerLot([{
     cle: `questionnaire-${fiche.id}-${String(Math.floor(Date.now() / DIX_MINUTES))}`,
     message: {
-      from: EXPEDITEUR,
+      from: REGLAGE.expediteur,
       // L'adresse de la fiche, jamais celle tapée : le lien ne va qu'à son propriétaire.
       to: [fiche.email_address],
-      reply_to: REPONSES,
+      reply_to: REGLAGE.reponses,
       subject: 'Ton lien pour te présenter',
       text: `Salut ${salut},\n\nVoici ton lien pour répondre aux sept questions : ${lien}\n\nSi tu n'as rien demandé, ignore ce message.\n\nUriel`,
       html: `<p>Salut ${salut},</p><p><a href="${lien}">Réponds aux sept questions</a> : deux minutes, et les prochains Fragments te ressembleront.</p><p>Si tu n’as rien demandé, ignore ce message.</p><p>Uriel</p>`,

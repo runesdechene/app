@@ -5,15 +5,21 @@
  *            Les trois pages publiques (QR imprimés, spec §3) passent AVANT la porte : sœurs de
  *            `/`, chargées à la demande, elles n'appellent jamais `hub_est_admin`.
  */
+import {
+  Apercu,
+  CoquilleEcho,
+  EcrireMissive,
+  Envois,
+  HebergeeRoute,
+  Listes,
+  MessagesAutomatiques,
+  Nouvelle,
+  Reponses,
+  Signature,
+  type LienDuMenu,
+} from '@runesdechene/echo'
 import { createBrowserRouter, Navigate, redirect, type RouteObject } from 'react-router'
 import { Ouverture } from '@/features/accueil/components/Ouverture'
-import { Apercu } from '@/features/echo/components/Apercu'
-import { CoquilleEcho } from '@/features/echo/components/CoquilleEcho'
-import { HebergeeRoute } from '@/features/echo/components/Hebergee'
-import { MessagesAutomatiques } from '@/features/echo/components/MessagesAutomatiques'
-import { Signature } from '@/features/echo/components/Signature'
-import { Nouvelle } from '@/features/echo/components/Nouvelle'
-import { Reponses } from '@/features/echo/components/Reponses'
 import { AssocierUnFragment } from '@/features/communaute/components/AssocierUnFragment'
 import { Compagnies } from '@/features/communaute/components/Compagnies'
 import { Comptes } from '@/features/communaute/components/Comptes'
@@ -37,10 +43,7 @@ import { Energie } from '@/features/jeu/components/Energie'
 import { Enigmes } from '@/features/jeu/components/Enigmes'
 import { EnigmesSignalees } from '@/features/jeu/components/EnigmesSignalees'
 import { Blog } from '@/features/joueurs/components/Blog'
-import { EcrireMissive } from '@/features/missives/components/Ecrire'
-import { Envois } from '@/features/missives/components/Envois'
-import { Listes } from '@/features/missives/components/Listes'
-import { QuiSontIls } from '@/features/missives/components/QuiSontIls'
+import { QuiSontIls } from '@/features/qui-sont-ils/components/QuiSontIls'
 import { TiroirArticle } from '@/features/joueurs/components/TiroirArticle'
 import { Notifications } from '@/features/joueurs/components/Notifications'
 import { MisesAJour } from '@/features/joueurs/components/MisesAJour'
@@ -53,6 +56,13 @@ import { TiroirTitre } from '@/features/jeu/components/TiroirTitre'
 import { Reglages } from '@/features/reglages/components/Reglages'
 import { Coquille } from './coquille/Coquille'
 import { PorteDEntree } from './entree/PorteDEntree'
+
+const QUI_SONT_ILS: LienDuMenu = {
+  libelle: 'Qui sont-ils ?',
+  chemin: '/echo/qui-sont-ils',
+  prefixes: ['/echo/qui-sont-ils'],
+  dessin: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3',
+}
 
 export const routes: RouteObject[] = [
   // `lazy` en fonction, pas en objet : la forme objet ne charge qu'une fois par définition de
@@ -101,18 +111,19 @@ export const routes: RouteObject[] = [
       { path: 'reglages', Component: Reglages },
     ],
   },
-  // Écho a son propre cadre et sa propre apparence (features/echo) : sœur de la coquille, derrière la même porte.
+  // Écho (@runesdechene/echo, branché dans main.tsx) a son propre cadre et sa propre apparence : sœur de la coquille,
+  // derrière la même porte. « Qui sont-ils ? », écran du Hub, se range dans son menu.
   {
     path: 'echo',
     element: (
       <PorteDEntree>
-        <CoquilleEcho />
+        <CoquilleEcho retour="Retour au Hub" liensEnPlus={[QUI_SONT_ILS]} />
       </PorteDEntree>
     ),
     children: [
       { index: true, Component: Apercu },
       { path: 'reponses', Component: Reponses },
-      // Les écrans du Hub accueillis tels quels (leurs jetons sont redéfinis dans features/echo/tokens.css).
+      // Les écrans accueillis dans le cadre d’Écho (leurs jetons sont redéfinis par le tokens.css d’Écho).
       {
         Component: HebergeeRoute,
         children: [

@@ -4,3 +4,6 @@
 netlify/functions/missives-envoyer.mjs
 netlify/functions/missives-essai.mjs
 netlify/functions/questionnaire.mjs
+netlify/functions/missives-desabonnement.mjs
+netlify/functions/resend-webhook.mjs
+netlify/functions/echo-repondre.mjs

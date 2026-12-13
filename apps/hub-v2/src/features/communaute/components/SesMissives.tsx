@@ -3,7 +3,7 @@
  *            et par où ; ses listes ; sa suite en cours ; ses réponses au questionnaire ; ses derniers envois.
  * POURQUOI — voir d'un coup d'œil ce qu'il reçoit et ce qu'il a dit de lui. Un seul geste : le nommer ambassadeur.
  */
-import { QUESTIONS } from '@runes/missives'
+import { QUESTIONS } from '@/shared/lib/questionnaire'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { dateCourte } from '@/shared/lib/dates'
 import { Balise } from '@/shared/ui/Balise'

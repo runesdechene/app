@@ -3,7 +3,7 @@
 > 13/12/2026. Écho sort du Hub vers sa version maîtresse, le dépôt privé `runesdechene/echo`. Chaque projet
 > l'installe à une version donnée et se met à jour en une commande, migrations comprises. Le Hub est le premier
 > client ; rien ne change pour lui en production. Ogham viendra ensuite (hors de ce chantier).
-> Point de départ : `apps/hub-v2/src/features/echo/INSTALLER.md`. **Statut : à valider par Uriel.**
+> Point de départ : `apps/hub-v2/src/features/echo/INSTALLER.md`. **Statut : validée par Uriel le 13/12/2026 ; extraite le même jour (v1.0.2, la commande est `runes-echo` : `pnpm echo` lance celle du shell sous Windows).**
 
 ## 1. Le constat qui décide de tout
 
@@ -148,7 +148,7 @@ Le dépôt est privé : la machine qui construit doit pouvoir le lire. Le Hub se
 **Une commande**, depuis l'appli du projet :
 
 ```
-pnpm echo mettre-a-jour 1.1.0
+pnpm runes-echo mettre-a-jour 1.1.0
 ```
 
 1. pose `github:runesdechene/echo#v1.1.0` dans `package.json` et installe ;
@@ -158,7 +158,7 @@ pnpm echo mettre-a-jour 1.1.0
    pas) ;
 4. rappelle ce qui reste à la main, lu dans `CHANGELOG.md` : `gen:types`, build, déploiement.
 
-`pnpm echo installer 1.0.0` fait la même chose la première fois, et pose en plus `echo.reglage.ts`,
+`pnpm runes-echo installer 1.0.0` fait la même chose la première fois, et pose en plus `echo.reglage.ts`,
 `branchement.sql` (numéroté avant le socle, à remplir avant le `db push`) et les fichiers des fonctions Netlify.
 
 Règles de version : un numéro par version validée, tag `vX.Y.Z` sur `main`. Une migration publiée ne se modifie
@@ -166,7 +166,7 @@ plus. Elles ne font qu'ajouter ; ce qui doit disparaître attend une version maj
 
 **Modifier Écho** : on travaille dans le clone `runesdechene/echo`, branché sur le Hub le temps du travail
 (`pnpm link ../../../echo` depuis `apps/hub-v2`) ; on vérifie dans le Hub ; on pousse, on pose le tag, et le Hub
-revient au paquet par `pnpm echo mettre-a-jour`.
+revient au paquet par `pnpm runes-echo mettre-a-jour`.
 
 ## 6. Le Hub, premier client — le chemin (étape 2)
 

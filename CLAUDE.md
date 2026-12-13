@@ -12,6 +12,7 @@
 | -------------------------------------------------------- | --------------------------------------------------------------- |
 | Explore, l'appli (`app.runesdechene.com`, depuis la bascule du 07/10) | `apps/web-v2/` — carnet : `docs/v2/`                |
 | Back-office (`hub.runesdechene.com`, depuis le 16/10)    | `apps/hub-v2/`                                                  |
+| Écho, le module e-mail du Hub (paquet `@runesdechene/echo`) | dépôt `../echo/` ; réglage `apps/hub-v2/src/echo.reglage.ts`     |
 | Pages SEO (`/lieu/*`)                                    | `apps/seo-pages/`                                               |
 | Base, migrations, RPC, edge functions                    | `supabase/`                                                     |
 | Conception V2 — **fait foi**, points ouverts en bas      | `docs/superpowers/specs/2026-08-18-app-v2-design.md`            |

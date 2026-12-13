@@ -7,7 +7,7 @@
  *            l'adresse (?q=3), comme l'étape de /soumettre-contenu : le retour du navigateur revient d'une
  *            question. Sans lien, la page demande l'e-mail et envoie le lien, rien d'autre.
  */
-import { ATTENTE_MAX, LIBRE_MAX, QUESTIONS, type Question, type Reponses } from '@runes/missives'
+import { ATTENTE_MAX, LIBRE_MAX, QUESTIONS, type Question, type Reponses } from '@/shared/lib/questionnaire'
 import { useEffect, useState, type ReactNode, type SubmitEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import cadeau from '@/assets/flyer/cadeau.webp'

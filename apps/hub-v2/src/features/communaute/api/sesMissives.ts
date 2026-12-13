@@ -2,7 +2,7 @@
  * QUOI     — « Ses missives » sur la fiche d'un compte (mig 555, hub_ses_missives) : son accord aux nouvelles, ses
  *            listes, sa suite, ses réponses au questionnaire, ses derniers envois ; et le nommer ambassadeur.
  */
-import type { Reponses } from '@runes/missives'
+import type { Reponses } from '@/shared/lib/questionnaire'
 import { supabase } from '@/shared/supabase/client'
 
 export type SesMissives = {

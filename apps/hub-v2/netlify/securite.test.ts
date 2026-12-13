@@ -20,6 +20,8 @@ function simulerReseau(role: 'admin' | 'player', sessionValide = true) {
       return Promise.resolve(sessionValide ? Response.json({ id: 'u1' }) : new Response('{}', { status: 401 }))
     }
     if (url.includes('/rest/v1/users?select=role')) return Promise.resolve(Response.json([{ role }]))
+    // La garde d'Écho demande à _is_admin(), avec le jeton de la personne.
+    if (url.includes('/rest/v1/rpc/_is_admin')) return Promise.resolve(Response.json(role === 'admin'))
     return Promise.resolve(new Response('{}', { status: 500 }))
   })
   vi.stubGlobal('fetch', f)
@@ -593,7 +595,7 @@ describe('flyer-create-account : la case des nouvelles', () => {
   })
 })
 
-// L'essai vit dans netlify/missives (empaqueté au build, voir le README des fonctions).
+// L'essai est celui d'Écho (@runesdechene/echo), branché sur le Hub dans netlify/missives (empaqueté au build).
 async function chargerEssai(): Promise<Fonction> {
   vi.resetModules()
   return ((await import('./missives/missives-essai.ts')) as { default: Fonction }).default
@@ -616,19 +618,19 @@ describe('missives-essai : la Missive part tout de suite, à une adresse choisie
   ])('%s', async (_, demande, attendu) => {
     vi.stubEnv('RESEND_API_KEY', 're_cle')
     vi.stubEnv('MISSIVES_JETON_SECRET', 'cle-des-jetons')
-    const { EXEMPLES } = await import('@runes/missives')
+    const { REGLAGE } = await import('../src/echo.reglage')
     const envois: { to: string[]; subject: string }[] = []
     vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
       if (url.includes('/auth/v1/user')) return Promise.resolve(Response.json({ id: 'u0' }))
-      if (url.includes('/rest/v1/users?select=role')) return Promise.resolve(Response.json([{ role: 'admin' }]))
-      if (url.includes('/rest/v1/users?select=email_address')) {
-        return Promise.resolve(Response.json([{ email_address: 'uriel@exemple.fr', first_name: 'Uriel' }]))
+      if (url.includes('/rest/v1/rpc/_is_admin')) return Promise.resolve(Response.json(true))
+      if (url.includes('/rest/v1/echo_personnes?select=email,prenom')) {
+        return Promise.resolve(Response.json([{ email: 'uriel@exemple.fr', prenom: 'Uriel' }]))
       }
-      if (url.includes('/rest/v1/users?select=id,first_name')) return Promise.resolve(Response.json([]))
+      if (url.includes('/rest/v1/echo_personnes?select=id,prenom')) return Promise.resolve(Response.json([]))
       if (url.includes('/rest/v1/missives?')) {
         return Promise.resolve(Response.json([{
           id: 7, modele: 'carnet', objet: 'Sur la route', apercu: 'Le camion repart',
-          couleurs: { fond: '#1e231b', titres: '#d8bc8a', rupture: '#8a4528' }, contenu: EXEMPLES.carnet,
+          couleurs: { fond: '#1e231b', titres: '#d8bc8a', rupture: '#8a4528' }, contenu: REGLAGE.exemples.carnet,
         }]))
       }
       if (url === 'https://api.resend.com/emails/batch') {

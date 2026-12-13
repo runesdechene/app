@@ -1,0 +1,195 @@
+/*
+ * QUOI     — « Qui sont-ils ? » (maquette 771:2639) : quatre questions en deux colonnes (une au téléphone),
+ *            une barre à l’encre par réponse sur une piste de sable.
+ */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-6);
+}
+
+.question {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.question p {
+  margin: 0;
+}
+
+.barres {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 1fr) 3ch;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-encre);
+  font-size: var(--legende-size);
+}
+
+.libelle {
+  color: var(--color-texte-doux);
+}
+
+.piste {
+  height: 8px;
+  border-radius: var(--radius-rond);
+  background: var(--color-sable);
+}
+
+.barre {
+  display: block;
+  width: var(--part);
+  height: 100%;
+  min-width: 4px;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+}
+
+.nombre {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Les chiffres d'en-tête : deux cartes, comme celles des listes. */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Les anniversaires : avatar, prénom, la date et ce qu'il reste. */
+.rangs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rang {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  color: var(--color-encre);
+}
+
+.rang + .rang {
+  border-top: 1px solid var(--color-sable);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-rond);
+  background: var(--color-pastille);
+  font-family: var(--page-titre-police, var(--font-titre));
+  font-weight: var(--page-titre-poids, var(--weight-normal));
+}
+
+.nom {
+  font-weight: var(--weight-semi);
+}
+
+.quand {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ce qu’ils ont précisé, sous les réponses. */
+.calme {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-texte-doux);
+}
+
+/* Ce que l’écran empruntait aux écrans des Missives, partis dans Écho. */
+.erreur {
+  margin: 0;
+  color: var(--color-accent);
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--bloc-rayon, var(--radius-carte));
+  background: var(--color-bloc);
+  box-shadow: var(--bloc-ombre, none);
+}
+
+.liste h2 {
+  margin: 0;
+  font-family: var(--page-titre-police, var(--font-titre));
+  font-size: var(--titre-carte-size);
+  font-weight: var(--page-titre-poids, var(--weight-normal));
+}
+
+.chiffre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.chiffre strong {
+  font-family: var(--page-titre-police, var(--font-titre));
+  font-size: var(--chiffre-size, var(--titre-ecran-size));
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--page-titre-poids, var(--weight-normal));
+  letter-spacing: var(--page-titre-serre, normal);
+  line-height: 1;
+}
+
+.qui {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--color-encre);
+  font-size: var(--sous-titre-size);
+}
+
+.qui strong {
+  font-weight: var(--weight-semi);
+}
+
+.detail {
+  color: var(--color-texte-doux);
+  font-size: var(--legende-size);
+}
+
+@keyframes entree {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecran {
+    animation: none;
+  }
+}

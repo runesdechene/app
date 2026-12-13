@@ -226,9 +226,10 @@ relancer `pnpm install --frozen-lockfile --force` depuis ce chemin.
 échouait sur « Failed to wait for function to become active 500 ». Dans le zip : `node_modules/@runes/missives`,
 puis `node_modules/react`, de simples liens pnpm de quelques octets — le code n'était pas dedans.
 
-**How to apply :** une fonction qui a besoin d'un paquet du dépôt (ou de ses dépendances) se met dans
-`apps/hub-v2/netlify/missives/` et `pnpm build` l'empaquette en un `.mjs` complet dans `netlify/functions`
-(script `build:fonctions`). Vérifier avant de déployer : `netlify functions:build --src netlify/functions
+**How to apply :** une fonction qui a besoin d'un paquet du dépôt ou d'un paquet installé depuis GitHub (Écho,
+`@runesdechene/echo`, depuis le 13/12/2026), ou de ses dépendances, se met dans `apps/hub-v2/netlify/missives/`,
+s'ajoute à la liste de `build:fonctions`, et `pnpm build` l'empaquette en un `.mjs` complet dans `netlify/functions`
+(le `.mjs` va dans le `.gitignore`). Vérifier avant de déployer : `netlify functions:build --src netlify/functions
 --functions <dossier>` puis lister le zip : aucun `node_modules/` dedans.
 
 ## Une fonction Netlify qui écrit des milliers de lignes écrit par lots, jamais ligne par ligne
