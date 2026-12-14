@@ -2,6 +2,11 @@
  * QUOI     — « Qui sont-ils ? » (maquette 771:2639) : quatre questions en deux colonnes (une au téléphone),
  *            une barre à l’encre par réponse sur une piste de sable.
  */
+.ecran {
+  display: grid;
+  gap: var(--space-6);
+}
+
 .grille {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
