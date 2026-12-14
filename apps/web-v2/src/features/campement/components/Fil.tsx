@@ -5,6 +5,7 @@
  * POURQUOI — la page « Le camp » viendra au bout du fil (tranche 2) ; d'ici là, la fin du fil
  *            mène aux deux gestes qui restent.
  */
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
 import type { Recit as LeRecit } from '../api/lireCampement'
@@ -23,13 +24,21 @@ export function Fil({
   onLever: (id: string) => void
   onRetirer: (id: string) => void
 }) {
+  const defile = useRef<HTMLDivElement>(null)
+  // Un nouveau récit en tête (le sien, au retour de « Partager ») : le fil revient en haut.
+  // Sans ça, le navigateur reste accroché à l'écran où on s'était arrêté.
+  const premier = recits[0]?.id
+  useEffect(() => {
+    defile.current?.scrollTo({ top: 0 })
+  }, [premier])
+
   return (
     <section className={styles.fil}>
       <Link to={PARTAGER} className={styles.partager}>
         <span className={styles.icone} style={{ '--icone': `url("${ajouter}")` }} />
         Partager
       </Link>
-      <div className={styles.defile}>
+      <div ref={defile} className={styles.defile}>
         {recits.map((r) => (
           <Recit
             key={r.id}
