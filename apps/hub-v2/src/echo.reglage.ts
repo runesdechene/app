@@ -3,7 +3,7 @@
  * POURQUOI — Écho est un paquet (@runesdechene/echo) ; ce qui est à Runes de Chêne vit ici, posé au démarrage
  *            (brancherEcho dans main.tsx, brancherServeur dans netlify/missives/echo-brancher.ts).
  */
-import type { ContenuCarnet, ContenuFragment, ContenuMissive, ContenuSimple, Couleurs, Reglage } from '@runesdechene/echo/lettres'
+import type { ContenuAnniversaire, ContenuCarnet, ContenuFragment, ContenuMissive, ContenuSimple, Couleurs, Reglage } from '@runesdechene/echo/lettres'
 // Les textes et photos des lettres d’exemple : ce que montre une lettre neuve avant qu’on l’écrive.
 
 const ADRESSE = 'https://hub.runesdechene.com/missives'
@@ -88,6 +88,24 @@ const lettre: ContenuSimple = {
 }
 
 
+// L'anniversaire : prêt à partir. Le prénom est gravé tout seul ; « {Code Anniversaire} » est remplacé à l'envoi par le code de chacun.
+const anniversaire: ContenuAnniversaire = {
+  seuil: 'JOUR DE FÊTE',
+  accroche: 'CE JOUR EST LE TIEN',
+  legende: 'TON NOM, DANS LA LANGUE DES PIERRES',
+  corps:
+    '{prénom},\n\nIl paraît qu’à chaque anniversaire, les anciens gravaient une marque de plus sur leur bâton de marche. Une encoche par hiver traversé.\n\nJe n’ai pas de bâton à t’offrir. Mais j’ai taillé une pierre, juste pour toi. Elle porte une inscription que personne d’autre n’a.\n\nElle t’attend en dessous.',
+  cadeau: {
+    rubrique: 'TON PRÉSENT',
+    titre: '15\u00a0%',
+    sousTitre: 'SUR TA COMMANDE',
+    code: '{Code Anniversaire}',
+    detail: 'Un seul usage, trente jours.\nÀ entrer au moment de payer.',
+    appel: { texte: 'PRENDRE LE CHEMIN DE LA BOUTIQUE', lien: 'https://runesdechene.com' },
+  },
+  salut: 'Que cette année te mène loin.',
+}
+
 const PALETTES = {
   marque: { fond: '#3f3024', titres: '#c49a5a', rupture: '#a94842' },
   hiver: { fond: '#1f2827', titres: '#d6bd8c', rupture: '#2a4845' },
@@ -170,9 +188,13 @@ export const REGLAGE: Reglage = {
       choix: { rang: 1, libelle: 'Missive — les nouvelles', groupe: 'Lettres', detail: 'Le mot du mois et ses nouvelles', vignette: PALETTES.hiver },
     },
     {
+      cle: 'anniversaire', nom: 'Anniversaire', detail: 'Une lettre de fête et son présent : un code unique pour chacun.', avecThemes: true,
+      choix: { rang: 5, libelle: 'Anniversaire — un présent', groupe: 'Lettres', detail: 'Une lettre de fête et son code cadeau', vignette: PALETTES.decembre },
+    },
+    {
       cle: 'carnet', nom: 'Carnet de route', detail: 'Le stand et ses prochaines haltes.', avecThemes: true,
       choix: { rang: 3, libelle: 'Carnet de route', groupe: 'Lettres', detail: 'Le stand et ses prochaines haltes', vignette: PALETTES.automne },
     },
   ],
-  exemples: { missive, fragment, carnet, lettre },
+  exemples: { missive, fragment, carnet, lettre, anniversaire },
 }
