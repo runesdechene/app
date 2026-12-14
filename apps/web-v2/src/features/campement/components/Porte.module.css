@@ -54,14 +54,6 @@
   animation: monter calc((4 + mod(var(--rang), 4)) * 1s) ease-out calc(var(--rang) * 0.7s) infinite;
 }
 
-.braise:nth-child(odd) {
-  --derive: calc((10 + var(--rang) * 2) * 1px);
-}
-
-.braise:nth-child(even) {
-  --derive: calc((10 + var(--rang) * 2) * -1px);
-}
-
 @keyframes monter {
   15% {
     opacity: 1;
@@ -69,7 +61,9 @@
 
   100% {
     opacity: 0;
-    translate: var(--derive) -260px;
+
+    /* une braise sur deux dérive à gauche, l'autre à droite */
+    translate: calc((mod(var(--rang), 2) * 2 - 1) * (10 + var(--rang) * 2) * 1px) -260px;
   }
 }
 
