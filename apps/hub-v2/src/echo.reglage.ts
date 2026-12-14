@@ -137,7 +137,7 @@ export const REGLAGE: Reglage = {
     { cle: 'ambassadeurs', nom: 'Ambassadeurs et égéries', regle: 'Choisis par toi', reglage: '/communaute/ambassadeurs' },
   ],
   // « {Code Anniversaire} » : le code d'anniversaire de chacun (codes_anniversaire, echo_valeurs, mig 610-611).
-  valeurs: [{ cle: 'Code Anniversaire', detail: 'son code d’anniversaire : 15 % sur la commande, un usage, 15 jours' }],
+  valeurs: [{ cle: 'Code Anniversaire', detail: 'son code d’anniversaire : 15 % sur la commande, un usage, 15 jours', exemple: 'ANNIV-ESSAI' }],
   parcours: [
     {
       cle: 'bienvenue',
