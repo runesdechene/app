@@ -37,8 +37,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/da
       '@runesdechene/echo':
-        specifier: github:runesdechene/echo#v1.7.0
-        version: git+https://github.com/runesdechene/echo.git#e22fe4884b0918f9d60aaa221e10cc227f8d0b62(@supabase/supabase-js@2.117.2)(@tanstack/react-query@5.104.0(react@19.3.0))(html-to-image@1.11.13)(react-dom@19.3.0(react@19.3.0))(react-router@8.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+        specifier: github:runesdechene/echo#v1.7.1
+        version: git+https://github.com/runesdechene/echo.git#ac09df65c3e23760241a13cc70f498d0ae104ac8(@supabase/supabase-js@2.117.2)(@tanstack/react-query@5.104.0(react@19.3.0))(html-to-image@1.11.13)(react-dom@19.3.0(react@19.3.0))(react-router@8.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@supabase/supabase-js':
         specifier: 2.117.2
         version: 2.117.2
@@ -1996,9 +1996,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@runesdechene/echo@git+https://github.com/runesdechene/echo.git#e22fe4884b0918f9d60aaa221e10cc227f8d0b62':
-    resolution: {commit: e22fe4884b0918f9d60aaa221e10cc227f8d0b62, repo: https://github.com/runesdechene/echo.git, type: git}
-    version: 1.7.0
+  '@runesdechene/echo@git+https://github.com/runesdechene/echo.git#ac09df65c3e23760241a13cc70f498d0ae104ac8':
+    resolution: {commit: ac09df65c3e23760241a13cc70f498d0ae104ac8, repo: https://github.com/runesdechene/echo.git, type: git}
+    version: 1.7.1
     hasBin: true
     peerDependencies:
       '@supabase/supabase-js': ^2.117.2
@@ -5876,7 +5876,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.57.1':
     optional: true
 
-  '@runesdechene/echo@git+https://github.com/runesdechene/echo.git#e22fe4884b0918f9d60aaa221e10cc227f8d0b62(@supabase/supabase-js@2.117.2)(@tanstack/react-query@5.104.0(react@19.3.0))(html-to-image@1.11.13)(react-dom@19.3.0(react@19.3.0))(react-router@8.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@runesdechene/echo@git+https://github.com/runesdechene/echo.git#ac09df65c3e23760241a13cc70f498d0ae104ac8(@supabase/supabase-js@2.117.2)(@tanstack/react-query@5.104.0(react@19.3.0))(html-to-image@1.11.13)(react-dom@19.3.0(react@19.3.0))(react-router@8.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@fontsource/bricolage-grotesque': 5.3.0
       '@fontsource/instrument-sans': 5.3.0
