@@ -12,30 +12,30 @@ const missive: ContenuMissive = {
   enTete: { gauche: 'MISSIVE N° 12', droite: 'DÉCEMBRE' },
   titre: 'L’HIVER SE PRÉPARE À L’ATELIER',
   sousTitre: 'LES NOUVELLES DU MOIS',
-  photo: { url: `${ADRESSE}/exemples/stand.jpg`, legende: '{LA LÉGENDE DE LA PHOTO}', inclinaison: -2 },
+  photo: { url: `${ADRESSE}/exemples/stand.jpg`, legende: '[LA LÉGENDE DE LA PHOTO]', inclinaison: -2 },
   ouverture: 'Salut {prénom}, les festivals se terminent et l’atelier se remplit. Voici ce qui s’y prépare.',
   corps:
-    '{Ton mot du mois : ce que tu as vécu, ce qui t’a marqué, où en est la marque. Deux paragraphes courts, comme une lettre à un ami.}',
+    '[Ton mot du mois : ce que tu as vécu, ce qui t’a marqué, où en est la marque. Deux paragraphes courts, comme une lettre à un ami.]',
   rubriqueNouvelles: 'EN BREF',
   nouvelles: [
     {
       titre: 'UN FRAGMENT EST À L’ENCRE',
-      texte: 'Le prochain Fragment est en train d’être dessiné. {Un indice, sans rien dévoiler.}',
+      texte: 'Le prochain Fragment est en train d’être dessiné. [Un indice, sans rien dévoiler.]',
       appel: { texte: 'EN SAVOIR PLUS', lien: 'https://runesdechene.com' },
     },
     {
       titre: 'NOS DERNIÈRES HALTES DE L’ANNÉE',
-      texte: 'Deux marchés de Noël avant la pause : {ville} et {ville}.',
+      texte: 'Deux marchés de Noël avant la pause : [ville] et [ville].',
       appel: { texte: 'TOUTES NOS DATES', lien: 'https://runesdechene.com' },
     },
     {
       titre: 'SUR LA CARTE',
-      texte: '{Une nouvelle de l’appli : un lieu remarquable ajouté par un Explorateur, une fonction nouvelle.}',
+      texte: '[Une nouvelle de l’appli : un lieu remarquable ajouté par un Explorateur, une fonction nouvelle.]',
       appel: { texte: 'OUVRIR LA CARTE', lien: 'https://app.runesdechene.com' },
     },
   ],
   rupture: {
-    titre: 'POUR NOËL, COMMANDE AVANT LE {DATE}',
+    titre: 'POUR NOËL, COMMANDE AVANT LE [DATE]',
     texte:
       'Chaque pièce est imprimée à la demande dans notre atelier. Passé cette date, on ne peut plus te promettre le pied du sapin.',
     appel: { texte: 'CHOISIR UN CADEAU', lien: 'https://runesdechene.com' },
@@ -59,22 +59,22 @@ const carnet: ContenuCarnet = {
   enTete: { gauche: 'CARNET DE ROUTE', droite: 'NOVEMBRE' },
   titre: 'SUR LA ROUTE',
   sousTitre: 'NOUVELLES DU STAND NOMADE',
-  photo: { url: `${ADRESSE}/exemples/stand-route.jpg`, legende: 'LE STAND AU {FESTIVAL}, {VILLE}', inclinaison: 2 },
+  photo: { url: `${ADRESSE}/exemples/stand-route.jpg`, legende: 'LE STAND AU [FESTIVAL], [VILLE]', inclinaison: 2 },
   ouverture: 'Le camion a repris la route. Voici ce qu’on a vu, ceux qu’on a croisés, et où nous trouver d’ici l’hiver.',
   corps:
-    '{Le récit du mois : une rencontre au stand, un lieu traversé, un moment qu’on garde. Deux ou trois paragraphes courts, dans ta voix.}',
+    '[Le récit du mois : une rencontre au stand, un lieu traversé, un moment qu’on garde. Deux ou trois paragraphes courts, dans ta voix.]',
   tirages: {
     gauche: `${ADRESSE}/exemples/uriel-comptoir.jpg`,
     droite: `${ADRESSE}/exemples/stand.jpg`,
-    legende: 'À GAUCHE, URIEL DERRIÈRE LE COMPTOIR · À DROITE, {UN MOMENT}',
+    legende: 'À GAUCHE, URIEL DERRIÈRE LE COMPTOIR · À DROITE, [UN MOMENT]',
   },
   rupture: {
     titre: 'NOS PROCHAINES HALTES',
     texte: 'Viens nous voir : on aime mettre un visage sur les noms.',
     haltes: [
-      { date: '8–9 NOV.', lieu: '{Festival} · {Ville}', lien: 'https://runesdechene.com' },
-      { date: '22–23 NOV.', lieu: '{Festival} · {Ville}', lien: 'https://runesdechene.com' },
-      { date: '13–14 DÉC.', lieu: '{Marché de Noël} · {Ville}', lien: 'https://runesdechene.com' },
+      { date: '8–9 NOV.', lieu: '[Festival] · [Ville]', lien: 'https://runesdechene.com' },
+      { date: '22–23 NOV.', lieu: '[Festival] · [Ville]', lien: 'https://runesdechene.com' },
+      { date: '13–14 DÉC.', lieu: '[Marché de Noël] · [Ville]', lien: 'https://runesdechene.com' },
     ],
     appel: { texte: 'TOUTES NOS DATES', lien: 'https://runesdechene.com' },
   },
@@ -82,7 +82,7 @@ const carnet: ContenuCarnet = {
 }
 
 const lettre: ContenuSimple = {
-  corps: 'Salut {prénom},\n\n{Ton message, comme à quelqu’un que tu connais. Deux ou trois paragraphes courts.}',
+  corps: 'Salut {prénom},\n\n[Ton message, comme à quelqu’un que tu connais. Deux ou trois paragraphes courts.]',
   appel: { texte: 'Viens voir', lien: 'https://runesdechene.com' },
   salut: 'À bientôt,\nUriel',
 }
@@ -119,7 +119,7 @@ export const REGLAGE: Reglage = {
     { cle: 'ambassadeurs', nom: 'Ambassadeurs et égéries', regle: 'Choisis par toi', reglage: '/communaute/ambassadeurs' },
   ],
   // « {Code Anniversaire} » : le code d'anniversaire de chacun (codes_anniversaire, echo_valeurs, mig 610-611).
-  valeurs: ['Code Anniversaire'],
+  valeurs: [{ cle: 'Code Anniversaire', detail: 'son code d’anniversaire : 15 % sur la commande, un usage, 30 jours' }],
   parcours: [
     {
       cle: 'bienvenue',
