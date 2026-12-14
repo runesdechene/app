@@ -21,7 +21,9 @@ export type Recit = {
 }
 
 export type Campement =
-  { porteur: true; recits: Recit[] } | { porteur: false; porteurs: number; avatars: string[] }
+  | { porteur: true; recits: Recit[] }
+  | { porteur: false; porteurs: number; avatars: string[] }
+  | { bientot: true; porteur: false } // fermé à tous sauf l'équipe (mig 615)
 
 const lireRecit = (v: unknown): Recit => {
   const r = objet(v)
@@ -44,6 +46,7 @@ const lireRecit = (v: unknown): Recit => {
 
 export function lireCampement(v: unknown): Campement {
   const c = objet(v)
+  if (c.bientot === true) return { bientot: true, porteur: false }
   if (booleen(c.porteur)) return { porteur: true, recits: liste(lireRecit)(c.recits) }
   return { porteur: false, porteurs: nombre(c.porteurs), avatars: liste(chaine)(c.avatars) }
 }

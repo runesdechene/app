@@ -5,3 +5,10 @@
   color: var(--color-texte-doux);
   text-align: center;
 }
+
+/* En attendant l'ouverture (mig 615) : un titre et une phrase. */
+.bientot {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}

@@ -4,6 +4,7 @@
  * POURQUOI — la base dit qui est Porteur et rend, selon, le fil ou de quoi dessiner la porte :
  *            un seul appel, aucune décision côté appli.
  */
+import { Text } from '@/shared/ui/Text'
 import { useCampement, useGestesDuRecit } from '../hooks/useCampement'
 import { Fil } from './Fil'
 import { Porte } from './Porte'
@@ -15,6 +16,14 @@ export function CampementScreen() {
 
   if (erreur) return <p className={styles.erreur}>Le camp ne répond pas. Réessaie plus tard.</p>
   if (!campement) return null
+  if ('bientot' in campement) {
+    return (
+      <section className={styles.bientot}>
+        <Text variant="titre-ecran">Le Campement</Text>
+        <Text variant="corps">Le coin du feu des Porteurs ouvre bientôt.</Text>
+      </section>
+    )
+  }
   if (!campement.porteur) {
     return <Porte porteurs={campement.porteurs} avatars={campement.avatars} />
   }
