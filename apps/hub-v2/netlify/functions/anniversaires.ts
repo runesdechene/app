@@ -1,6 +1,6 @@
 // Chaque matin (6 h UTC), les anniversaires du jour : un code Shopify unique par personne (15 % sur la commande,
 // un seul usage, 30 jours), noté dans le Hub, puis la personne entre dans la suite « Anniversaire » d'Écho, qui
-// pose le code dans l'e-mail (« {code} », echo_valeurs). Seuls ceux que la suite prendrait reçoivent un code
+// pose le code dans l'e-mail (« {Code Anniversaire} », echo_valeurs). Seuls ceux que la suite prendrait reçoivent un code
 // (anniversaires_a_coder, mig 610) : suite allumée, accord aux nouvelles, pas encore de code cette année.
 
 import crypto from 'crypto'
