@@ -1,0 +1,14 @@
+# Maquettes — elles portent la DA d'Explore
+
+> Payé le 14/12/2026 : la première maquette du Campement épuré avait un style « zen »
+> inventé ; Uriel ne reconnaissait plus Explore.
+
+Toute maquette (Claude Design, artifact, HTML) part de la DA réelle, jamais d'un style inventé,
+même quand Uriel demande « plus épuré » ou « plus moderne » : on épure **avec** ses pièces.
+
+- Couleurs, polices, rayons, ombres : `packages/da/tokens.css` (Bebas Neue, Cabin,
+  Cabin Condensed, IM Fell English).
+- Fond parchemin, icônes, lisière de la barre, photos des portes : `apps/web-v2/src/assets/ui/`,
+  envoyés tels quels sur la maquette (icônes en masque, teinte `--color-encre`).
+- Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
+  et la vraie barre (`app/shell/TabBar.module.css`).
