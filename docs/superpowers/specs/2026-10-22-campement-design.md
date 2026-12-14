@@ -1,136 +1,130 @@
 # Le Campement — conception
 
-> Brainstorming avec Uriel, 22/10/2026. Remplace §9 de `2026-08-18-app-v2-design.md` (qui y renvoie)
-> pour la place, l'accès et le contenu ; en garde les règles du vote, l'archive et la porte.
+> Brainstorming avec Uriel, 22/10/2026, **refondu le 14/12/2026** (le fil de récits, la page du camp,
+> la porte, le PC, les énigmes des Porteurs). Remplace §9 de `2026-08-18-app-v2-design.md` pour la
+> place, l'accès et le contenu ; en garde les règles du vote, l'archive et la porte.
+> Maquette : artifact « Le Campement — le fil épuré » (téléphone, PC, page d'ajout, porte).
 > Décisions courtes : `_État.md` d'Explore dans le vault. *[mon choix]* = décision de Claude, à relire.
 
 ## 1. Intention
 
-Explore est le cadeau qui convertit ; **le Campement fidélise**. C'est la taverne, le coin du feu
-des Porteurs : on s'y retrouve, on y partage ce qu'on découvre, on y décide avec la marque, on s'y
-donne rendez-vous. La marque y vend **la confrérie secrète**, la communauté.
+Explore est le cadeau qui convertit ; **le Campement fidélise**. C'est le coin du feu des Porteurs :
+on y partage ce qu'on découvre, on y décide avec la marque, on s'y donne rendez-vous. Le ton : **des
+explorateurs érudits**. Le périmètre : l'Histoire, l'aventure, la nature, le patrimoine, la musique
+quand elle porte cet esprit.
 
-Le ton : **des explorateurs érudits**. Le périmètre : l'Histoire, l'esprit d'aventure, la nature,
-le patrimoine, la musique quand elle porte cet esprit — ce qui fait s'évader du monde moderne.
+**Anti-objectifs** : compliqué à comprendre ; un classement de personnes (pas de « plus fêtés de la
+semaine ») ; un réseau social de plus ; un vote que la marque n'honore pas ; un salon vocal en direct
+(trop peu de monde pour l'instant).
 
-**Objectifs** : que les Porteurs reviennent sans qu'on les relance ; que la marque ait un lieu
-pour parler à ses clients (vote, vente privée) ; qu'un Porteur nomade ou sédentaire puisse
-retrouver les autres en vrai.
+## 2. Accès et porte
 
-**Non-objectifs** : la version « compte client » sur la boutique (plus tard) ; le jeu (batailles
-d'Âmes, après) ; un outil d'événements complet (le rendez-vous reste léger).
-
-**Anti-objectifs** : compliqué à comprendre — Uriel : « très simple, on vend un produit » ; un
-classement de personnes ; un réseau social de plus (politique, polémique, bruit moderne) ; un vote
-que la marque n'honore pas.
-
-## 2. Accès
-
-- **Tout le Campement est réservé aux Porteurs** (≥ 1 Fragment), coin du feu compris (Uriel,
-  22/10 — remplace « on ouvre ce qui grandit » du 19/08). Le canal général de Messages reste ouvert.
-- Porteur = une ligne dans `user_fragments` (portail `purchase_log` → `user_fragments`, §4 de la
-  spec V2, rien à construire). Accès à vie.
-- **La porte** (sans Fragment) : l'onglet est visible, cadenassé. Le toucher montre ce qui se
-  passe derrière sans le donner — le nombre de Porteurs, le sujet du vote en cours et ses voix,
-  les derniers sujets du coin du feu, à demi voilés ; **jamais les motifs candidats**. Puis
-  « Rejoins la Confrérie » → la boutique. *[mon choix : le contenu exact de l'aperçu]*
+- **Tout le Campement est réservé aux Porteurs** (≥ 1 Fragment, `user_fragments`, à vie), coin du feu
+  compris. Le canal général de Messages reste ouvert à tous.
+- **La porte** (sans Fragment), validée le 14/12 : la photo « feu de camp, vertical, Anna » en pleine
+  page sous un voile, des braises qui montent. En haut « Une place t'attend auprès du feu », « Ton
+  premier Fragment t'ouvre le camp, pour toujours », les avatars **floutés** du coin du feu et leur
+  nombre. En bas trois gains (partager ses découvertes, voter le prochain Fragment, Couronnes et ventes
+  privées), **Rejoindre la Confrérie** (→ boutique) et **J'ai déjà un Fragment** (→ scan). Aucun nom,
+  aucun récit, jamais les motifs candidats d'un vote.
 
 ## 3. Place dans l'appli
 
-- **Un onglet**, pas un interrupteur (écarté : personne ne pense à le toucher).
-  Barre : **Explore · Carte · Campement · Messages · Compte**. `/campement` ouvre l'onglet.
-- **Les Compagnies quittent la barre** : sur téléphone, elles passent dans le menu dépliant du
-  Compte (`MenuDuProfil`) (Uriel, 22/10). *[mon choix : pareil sur PC]*
-- L'appli s'ouvre sur Explore sans Fragment, sur le Campement dès qu'on en a un (08/10).
-- **Téléphone** : un écran, comme les autres onglets.
-- **PC** : l'onglet Campement prend **la place de la carte** (la coquille garde aujourd'hui la
-  carte toujours visible, `app/shell/Shell.tsx`). La colonne de gauche montre **Messages**, ouvert
-  sur le canal des Porteurs, ou **le Codex** à sa place. Tout autre onglet ramène la carte.
+- **Téléphone** : la porte « Le Campement » de l'entrée (02/12) ouvre le Campement ; il garde son
+  adresse `/campement`. La barre du bas reste celle d'aujourd'hui.
+- **PC** : le Campement **prend la place de la carte** (le sélecteur Carte / Campement de la barre,
+  `SelecteurDeMode`). La bande marron du camp reste en haut, le reste sur fond clair. **La discussion
+  reste dans le tiroir Messages**, qui gagne un **canal « Campement »**, choisi d'office quand on arrive
+  au camp. Pas de seconde discussion dans le camp.
 
-## 4. L'écran du Campement
+## 4. Le récit
 
-De haut en bas :
+Le cœur du Campement. Un Porteur partage une découverte ; les autres la lisent comme une story.
 
-1. **La parole de la marque** — un seul emplacement, une chose à la fois, seulement quand il y en
-   a une : un **vote**, une **vente privée** ou une annonce.
-2. **Le coin du feu** — un fil, trois sortes de lignes :
-   - **la découverte** (§5) ;
-   - **le rendez-vous** (§6) ;
-   - **l'activité** : un Porteur rejoint la Confrérie ou achète un nouveau Fragment, réussit
-     quelque chose (énigme, titre…). *[mon choix : la liste exacte, prise parmi les événements
-     déjà produits pour l'Accueil]*
-3. **L'entrée du Codex** (téléphone ; sur PC il est dans la colonne de gauche).
+- **Il se compose** : un **support** (texte, photos, voix ; vidéo plus tard), et s'il veut, **par-dessus,
+  un sondage ou une énigme** (un texte seul peut porter un sondage ou une énigme seule).
+- **Ce que ça lui fait** : une émotion, avec son émoji, sur une ligne qui défile (émerveillé, intrigué,
+  ému, fier, songeur, amusé, en colère, dégoûté : les émotions sombres ont leur place), et une phrase,
+  « ce que ça t'évoque ».
+- **Sur la Carte, s'il veut** : nulle part, **un lieu** (le récit n'apparaît qu'à qui découvre ce lieu)
+  ou **une zone** (un cercle : il apparaît sur la Carte pour tout le monde).
+- **Il vit 7 jours** dans le fil, puis rejoint **Tous les récits**, l'archive, où il se relit.
+- **La chope sert seulement à féliciter** (double toucher ou bouton) : un compteur, l'auteur prévenu,
+  pas de liste de noms. *[mon choix : sur le modèle de `saluts`]*
+- **Le tour de table** : la discussion sous un récit. *[mon choix : un fil par récit, sur le modèle de
+  `mission_messages`]*
+- Le bouton : **« Partager une découverte »** ; dans la page d'ajout, **« Partager mon récit »**.
 
-**Un seul geste partout : lever sa chope** — comme le salut de l'Accueil : un compteur, l'auteur
-prévenu, pas de liste de noms. *[mon choix]* Il s'applique sur une découverte, un rendez-vous, une activité.
-*[mon choix : pas de second geste ; « saluer » et sa feuille restent à l'Accueil Explore]*
+## 5. Le fil, puis la page du camp
 
-## 5. La découverte — « lever sa chope »
+- **Le Campement s'ouvre sur les récits**, un par écran, plein écran, qu'on fait défiler vers le bas.
+  Sur PC, un récit s'ouvre **en grand à la place du camp** (au format téléphone, ses gestes à côté,
+  flèches précédent / suivant, « Retour au camp »).
+- **Au bout des récits jamais vus, la page « Le camp »** (pas de scène dessinée : Uriel la dessinera
+  plus tard) :
+  1. en tête marron, sur l'image du porte-étendard : **le coin du feu**, ceux qui sont en ligne, ceux
+     passés ce soir, ceux qui ont raconté cette semaine (anneau or) ;
+  2. **ton mot au camp** : un texte ou un vocal, un par personne, qui dure **24 h ou jusqu'au suivant** ;
+  3. sur parchemin : **les récits de la semaine**, trois chiffres (récits, chopes levées, nouveaux
+     Porteurs), **les sondages** en cartes horizontales, **les hauts faits** (un Fragment, une énigme
+     percée, un 50ᵉ lieu…), et « Partager une découverte ».
 
-Comme on lève son verre pour raconter quelque chose à la table. Exemple d'Uriel : un livre sur
-Pline l'Ancien qu'il veut partager à toute la communauté.
+## 6. L'énigme d'un Porteur
 
-- **Le contenu est un fond de story** : du texte, une photo, un audio, une vidéo — et toute
-  combinaison (une photo et un audio, avec du texte).
-- La mise en scène dit le toast, pas le post : « Uriel lève sa chope : … », gravure de chope.
-- **Le tour de table** : la discussion sous la découverte, où chacun donne son avis. *[mon choix :
-  son propre fil par découverte, sur le modèle de `mission_messages` ; distinct du canal des
-  Porteurs de Messages, qui est à créer dans `chat_messages`]*
-- **La découverte reste** : « story » est le format, pas l'éphémère. Photo, vidéo, audio se
-  prennent ou se choisissent avec les outils du téléphone ; limites de durée et de poids au
-  builder. *[mon choix]*
-- Tout Porteur en poste ; le geste doit être aussi léger qu'une story.
+On **agrandit le jeu d'énigmes existant**, on ne le remplace pas (Uriel, 14/12 ; spec
+`2026-10-07-v2-enigmes-design.md`).
 
-## 6. Le rendez-vous
+- **Même table `enigmas`** (question, choix, bonne réponse, « Le savais-tu ? »), **même geste pour
+  percer** (`percer_enigme`), mêmes points et titres de connaissance.
+- **Reliée à une zone** : un éveil posé dans son cercle, visible de tous, comme celles de la marque.
+- **Reliée à un lieu** : visible seulement après la découverte du lieu (neuf : brancher la découverte).
+- **Sans lieu** : elle vit au Campement, on y répond dans le récit.
+- **À ajouter** : l'auteur (un Porteur), le lien au récit, l'ancrage à un lieu, les Couronnes de
+  l'auteur et de qui trouve, le **filtre léger du Hub** avant qu'elle apparaisse sur la Carte.
+- Les énigmes de la marque restent comme elles sont, rares et soignées.
 
-Exemple d'Uriel : nomade, il passe dans une région et veut y retrouver ses fans et ses amis.
+## 7. Le sondage
 
-- Tout Porteur peut en lancer un : un **lieu de la Carte**, des dates, « J'y serai ».
-- *[mon choix]* C'est l'**appel de type rendez-vous** déjà prévu (§6 de la spec V2) : table
-  `missions` (+ `kind`, lien vers un lieu), son salon `mission_messages`. Lancé par un Porteur.
-- **Seule la marque peut le rendre public** ; un rendez-vous lancé par un Porteur reste entre
-  Porteurs (Uriel, 22/10). Public : un non-Porteur le voit **seulement sur la Carte**, jamais au
-  Campement.
-- Prévenir d'abord les Porteurs de la zone : voir §10.
+- **Un Porteur** peut poser un sondage sur son récit (une question, des choix). Le score se découvre
+  après avoir voté.
+- **Le vote de la marque** reste à part, marqué « Officiel » : seule la marque en lance (le prochain
+  Fragment, les festivals). L'e-mail l'annonce, on vote au Campement. Règles de §9 de la spec V2 : un
+  choix entre des candidats, un Porteur une voix, totaux publics, voix anonymes, l'engagement de la
+  marque écrit, **l'archive** des décisions et des refus motivés. Le Hub crée le vote et écrit la décision.
 
-## 7. Le vote
+## 8. Le rendez-vous
 
-Seule la marque en lance. Exemple : les motifs du prochain Fragment mythologique ; aussi les
-prochains festivals. **L'e-mail l'annonce, on vote au Campement.** Règles reprises de §9 de la
-spec V2 : un choix entre des candidats, jamais une question ouverte ; un Porteur, une voix ; totaux
-publics, voix anonymes ; le score se découvre après avoir voté ; l'engagement de la marque écrit
-dans l'écran ; **l'archive** garde les décisions et les refus motivés.
-**Les initiatives à seuil** (§9 de la V2) ne montent pas au lancement : l'archive ne garde que
-les votes. *[mon choix]*
-**Le Hub** a ses écrans dès la première version : créer un vote (candidats, échéance, texte
-d'engagement), publier une annonce ou une vente privée, écrire la décision. *[mon choix]*
-À voir en base : `territory_name_proposals` / `territory_name_votes` (gelées, mig 274).
+*[mon choix, à confirmer]* Un récit comme un autre, avec **« J'y serai »** et un lieu, des dates.
+C'est l'appel de type rendez-vous déjà prévu (`missions` + `kind`). Seule la marque peut le rendre
+public ; un rendez-vous de Porteur reste entre Porteurs.
 
-## 8. Ce qui appartient au Porteur
+## 9. Ce qui appartient au Porteur
 
-- **Le Codex** : la décision du 22/10 remplace « le Codex a quitté Explore, il vit dans la
-  boutique » (28/09, cité dans `features/compte`). **Lot à part, après le cœur du Campement.**
-  *[mon choix : l'ordre]* Contenu : §8 de la spec V2 (registre de ce que tu as, rangées à trous). Une zone entière,
-  **pas dans le Compte**, déjà plein.
-- **Les Couronnes** et **le code de parrainage** : au Compte. Barème du 28/09 (`_État.md`).
-  Tables V1 `user_crowns` gardées avec leurs soldes (`docs/v2/purge-back.md`) ; les gains V1
-  sont coupés.
-- **Les ventes privées** : annoncées dans la parole de la marque.
+**Le Codex** (lot à part), **les Couronnes** et **le code de parrainage** au Compte (barème du 28/09,
+`user_crowns` gardé), **les ventes privées** annoncées par la marque au camp.
 
-## 9. Ce qui existe déjà
+## 10. Ce qui existe déjà
 
-Portail Porteur (`user_fragments`) · Messages et ses canaux (`chat_messages`, `ChoixCanal`) ·
-appels et salons (`missions`, `mission_messages`) · récit et voix off d'un Fragment
-(`features/fragments`, `LecteurAudio`) · `saluts` (le geste de l'Accueil, modèle possible pour la
-chope) · `user_crowns`. Le builder part de là avant de créer.
+`user_fragments` · Messages et ses canaux (`chat_messages`, `ChoixCanal`) · `missions`,
+`mission_messages` · `LecteurAudio` · `saluts` · `user_crowns` · le jeu d'énigmes (`enigmas`,
+`enigmes_eveillees`, `percer_enigme`, migrations 440-450) · la découverte des lieux (`places_discovered`) ·
+la coquille PC (`Shell`, `SelecteurDeMode`, le tiroir). Le builder part de là avant de créer.
 
-## 10. Ouvert
+## 11. Ordre de construction
 
-- **Le Codex sur téléphone** : où est son entrée exacte (à trancher en maquette).
-- **Les ventes privées** : le mécanisme côté Shopify (code, lien réservé, fenêtre).
-- **Les Couronnes à la caisse** : comment 100 Couronnes deviennent 5 € sur la boutique.
-- **« Les Porteurs de la zone »** : d'où vient la région d'un Porteur (donnée sensible).
-- **Modération** d'un fil réservé : qui retire quoi (l'équipe, comme pour Messages ?).
-- **Le coin en haut à droite** est chargé (scan, « + », cloche) : rien n'y est ajouté, à vérifier
-  en maquette.
-- La maquette Figma, téléphone et PC, avant tout code.
+1. **La porte et les récits** : la porte ; partager un récit (texte, photos, voix, émotion) ; le fil de
+   7 jours et la chope ; Tous les récits.
+2. **La page du camp** : le coin du feu, le mot de 24 h, les hauts faits, les chiffres.
+3. **Par-dessus** : le sondage, puis l'énigme sur le jeu existant, avec lieu ou zone.
+4. **Le PC** : le camp à la place de la carte, le canal Campement, le récit en grand.
+
+Chaque tranche se maquette déjà ; chacune se livre et sert seule.
+
+## 12. Ouvert
+
+- **Le stockage des récits** : photos et voix (bucket, poids, durée) ; la vidéo plus tard.
+- **La modération** : qui retire un récit ou un mot (l'équipe, comme pour Messages ?).
+- **Le rendez-vous** (§8) à confirmer.
+- **L'icône d'applaudissement** des hauts faits : dessinée pour la maquette, à refaire proprement.
+- **L'image de fond du camp** et la photo de la porte, optimisées dans `assets/ui`.
+- **Les ventes privées** côté Shopify ; **les Couronnes à la caisse**.
