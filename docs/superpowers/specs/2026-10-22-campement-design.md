@@ -94,7 +94,7 @@ On **agrandit le jeu d'énigmes existant**, on ne le remplace pas (Uriel, 14/12 
 
 ## 8. Le rendez-vous
 
-*[mon choix, à confirmer]* Un récit comme un autre, avec **« J'y serai »** et un lieu, des dates.
+Un récit comme un autre, avec **« J'y serai »** et un lieu, des dates (Uriel, 14/12).
 C'est l'appel de type rendez-vous déjà prévu (`missions` + `kind`). Seule la marque peut le rendre
 public ; un rendez-vous de Porteur reste entre Porteurs.
 
@@ -124,7 +124,6 @@ Chaque tranche se maquette déjà ; chacune se livre et sert seule.
 
 - **Le stockage des récits** : photos et voix (bucket, poids, durée) ; la vidéo plus tard.
 - **La modération** : qui retire un récit ou un mot (l'équipe, comme pour Messages ?).
-- **Le rendez-vous** (§8) à confirmer.
 - **L'icône d'applaudissement** des hauts faits : dessinée pour la maquette, à refaire proprement.
 - **L'image de fond du camp** et la photo de la porte, optimisées dans `assets/ui`.
 - **Les ventes privées** côté Shopify ; **les Couronnes à la caisse**.
