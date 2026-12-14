@@ -88,22 +88,22 @@ const lettre: ContenuSimple = {
 }
 
 
-// L'anniversaire : prêt à partir. Le prénom est gravé tout seul ; « {Code Anniversaire} » est remplacé à l'envoi par le code de chacun.
+// L'anniversaire : prêt à partir. « {Code Anniversaire} » est remplacé à l'envoi par le code de chacun.
 const anniversaire: ContenuAnniversaire = {
-  seuil: 'JOUR DE FÊTE',
-  accroche: 'CE JOUR EST LE TIEN',
-  legende: 'TON NOM, DANS LA LANGUE DES PIERRES',
+  enTete: { gauche: 'UNE LETTRE POUR TOI', droite: 'JOUR DE FÊTE' },
+  titre: 'JOYEUX ANNIVERSAIRE',
+  sousTitre: '{prénom}',
+  photo: { url: `${ADRESSE}/anniversaire-banniere.webp`, legende: 'UNE ANNÉE DE PLUS SUR LE CHEMIN', inclinaison: 0 },
+  ouverture: '{prénom}, aujourd’hui, c’est ton jour. Joyeux anniversaire, de la part de toute l’équipe.',
   corps:
-    '{prénom},\n\nIl paraît qu’à chaque anniversaire, les anciens gravaient une marque de plus sur leur bâton de marche. Une encoche par hiver traversé.\n\nJe n’ai pas de bâton à t’offrir. Mais j’ai taillé une pierre, juste pour toi. Elle porte une inscription que personne d’autre n’a.\n\nElle t’attend en dessous.',
+    'Prends le temps, aujourd’hui, de regarder le chemin parcouru, et celui qui t’attend. Profite de cette journée, elle est à toi.\n\nEt pour l’occasion, on t’offre un petit quelque chose.',
   cadeau: {
-    rubrique: 'TON PRÉSENT',
-    titre: '15\u00a0%',
-    sousTitre: 'SUR TA COMMANDE',
+    titre: '15\u00a0% SUR TA COMMANDE',
+    texte: 'Valable une fois, sur tout le site, pendant trente jours. Ton code, à entrer au moment de payer :',
     code: '{Code Anniversaire}',
-    detail: 'Un seul usage, trente jours.\nÀ entrer au moment de payer.',
-    appel: { texte: 'PRENDRE LE CHEMIN DE LA BOUTIQUE', lien: 'https://runesdechene.com' },
+    appel: { texte: 'CHOISIR MON PRÉSENT', lien: 'https://runesdechene.com' },
   },
-  salut: 'Que cette année te mène loin.',
+  salut: 'Belle année à toi, et à très vite sur les chemins.',
 }
 
 const PALETTES = {
