@@ -99,7 +99,7 @@ const anniversaire: ContenuAnniversaire = {
     'Prends le temps, aujourd’hui, de regarder le chemin parcouru, et celui qui t’attend. Profite de cette journée, elle est à toi.\n\nEt pour l’occasion, on t’offre un petit quelque chose.',
   cadeau: {
     titre: '15\u00a0% SUR TA COMMANDE',
-    texte: 'Valable une fois, sur tout le site, pendant trente jours. Ton code, à entrer au moment de payer :',
+    texte: 'Valable une fois, sur tout le site, pendant quinze jours. Ton code, à entrer au moment de payer :',
     code: '{Code Anniversaire}',
     appel: { texte: 'CHOISIR MON PRÉSENT', lien: 'https://runesdechene.com' },
   },
@@ -137,7 +137,7 @@ export const REGLAGE: Reglage = {
     { cle: 'ambassadeurs', nom: 'Ambassadeurs et égéries', regle: 'Choisis par toi', reglage: '/communaute/ambassadeurs' },
   ],
   // « {Code Anniversaire} » : le code d'anniversaire de chacun (codes_anniversaire, echo_valeurs, mig 610-611).
-  valeurs: [{ cle: 'Code Anniversaire', detail: 'son code d’anniversaire : 15 % sur la commande, un usage, 30 jours' }],
+  valeurs: [{ cle: 'Code Anniversaire', detail: 'son code d’anniversaire : 15 % sur la commande, un usage, 15 jours' }],
   parcours: [
     {
       cle: 'bienvenue',
@@ -167,7 +167,7 @@ export const REGLAGE: Reglage = {
     {
       cle: 'anniversaire',
       debut: 'C’est son anniversaire',
-      detail: 'Le jour donné au questionnaire, au stand ou dans l’appli. Chaque année, avec un code unique de 15 % valable 30 jours : écris « {Code Anniversaire} » dans l’e-mail.',
+      detail: 'Le jour donné au questionnaire, au stand ou dans l’appli. Chaque année, avec un code unique de 15 % valable 15 jours : écris « {Code Anniversaire} » dans l’e-mail.',
       depuis: 'le matin de son anniversaire',
       qui: 'Ceux qui ont donné leur anniversaire et leur accord aux nouvelles.',
       sort: 'S’il se désabonne. Il revient l’année suivante.',

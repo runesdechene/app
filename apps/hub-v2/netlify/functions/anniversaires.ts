@@ -1,5 +1,5 @@
 // Chaque matin (6 h UTC), les anniversaires du jour : un code Shopify unique par personne (15 % sur la commande,
-// un seul usage, 30 jours), noté dans le Hub, puis la personne entre dans la suite « Anniversaire » d'Écho, qui
+// un seul usage, 15 jours), noté dans le Hub, puis la personne entre dans la suite « Anniversaire » d'Écho, qui
 // pose le code dans l'e-mail (« {Code Anniversaire} », echo_valeurs). Seuls ceux que la suite prendrait reçoivent un code
 // (anniversaires_a_coder, mig 610) : suite allumée, accord aux nouvelles, pas encore de code cette année.
 
@@ -9,7 +9,7 @@ import { supabase } from './lib/rest'
 const BOUTIQUE = 'runes-de-chene.myshopify.com'
 // Sans 0/O ni 1/I/L : un code se recopie sans se tromper.
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-const JOURS = 30
+const JOURS = 15 // court, pour donner envie de s'en servir vite (Uriel, 14/12/2026)
 const CREER = `mutation($d: DiscountCodeBasicInput!) {
   discountCodeBasicCreate(basicCodeDiscount: $d) { codeDiscountNode { id } userErrors { message } }
 }`
