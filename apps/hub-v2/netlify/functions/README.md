@@ -23,6 +23,7 @@ sauf `flyer-create-account`, appelée sans session par `/flyercadeau` (`src/publ
 | `echo-repondre` | « Répondre » dans Écho : la réponse part à la personne, dans son fil · écran Réponses | admin (`_is_admin()`) |
 | `resend-webhook` | ouvertures, clics, rebonds et plaintes des Missives (`missive_envois`) ; un rebond ou une plainte retire l'accord · Resend | signature Svix, `RESEND_WEBHOOK_SECRET` |
 | `flyer-create-account` | un e-mail contre le code promo `FLYER_PROMO_CODE` : client Shopify (boutique fixe) et compte de l'appli · page `/flyercadeau` | publique : 15 demandes par heure et par IP (`flyer_signup_log`), sinon 429 ; aucune erreur ne renvoie l'e-mail ni le texte de Shopify ou de Supabase |
+| `anniversaires` | chaque matin (6 h UTC) : un code Shopify unique par anniversaire du jour (15 % sur la commande, un usage, 30 jours), noté (`codes_anniversaire`) puis la personne entre dans la suite « Anniversaire » d'Écho, qui pose le code (« {code} ») · planifiée | planifiée par Netlify, pas d'URL publique |
 | `metriques` | CA et nombre de commandes payées de la boutique sur `?debut=&fin=` (AAAA-MM-JJ), lecture seule · tableau de bord Obsidian (plugin Accueil, connecteur « Requête JSON ») | en-tête `Authorization: Bearer` = `METRIQUES_JETON` (Netlify seulement) ; sans cette variable, tout est refusé |
 
 Variables d'environnement lues (sans aucune valeur ici) : `VITE_SUPABASE_URL`,

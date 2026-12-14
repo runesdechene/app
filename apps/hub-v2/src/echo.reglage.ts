@@ -118,6 +118,8 @@ export const REGLAGE: Reglage = {
     { cle: 'meilleurs', nom: 'Meilleurs clients', regle: '5 Fragments ou plus' },
     { cle: 'ambassadeurs', nom: 'Ambassadeurs et égéries', regle: 'Choisis par toi', reglage: '/communaute/ambassadeurs' },
   ],
+  // « {code} » : le code d'anniversaire de chacun (codes_anniversaire, echo_valeurs, mig 610).
+  valeurs: ['code'],
   parcours: [
     {
       cle: 'bienvenue',
@@ -147,7 +149,7 @@ export const REGLAGE: Reglage = {
     {
       cle: 'anniversaire',
       debut: 'C’est son anniversaire',
-      detail: 'Le jour donné au questionnaire, au stand ou dans l’appli. Chaque année.',
+      detail: 'Le jour donné au questionnaire, au stand ou dans l’appli. Chaque année, avec un code unique de 15 % valable 30 jours : écris « {code} » dans l’e-mail.',
       depuis: 'le matin de son anniversaire',
       qui: 'Ceux qui ont donné leur anniversaire et leur accord aux nouvelles.',
       sort: 'S’il se désabonne. Il revient l’année suivante.',
