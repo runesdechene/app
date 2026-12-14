@@ -13,6 +13,11 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
 - **Peu d'infos** (Uriel, 14/12 : « tu es trop bavard, ça fatigue l'esprit ») : un écran dit une
   chose, une phrase plutôt que trois, pas de liste de promesses ni de chiffres en plus. Pareil
   pour les réponses à Uriel : courtes.
+- **Éditorial, pas logiciel** (Uriel, 14/12) : une porte, une entrée, une page qui doit donner
+  envie se compose comme une couverture de magazine. Une vraie photo de la marque en pleine page
+  sous un voile, un grand titre, un peu de mouvement (braises). Pas des blocs empilés comme un
+  formulaire. Partir des pages qui existent déjà (l'entrée de l'appli, ses photos) avant d'en
+  inventer. Alléger, c'est retirer le bruit, pas ce qui fait envie (aperçus, gains).
 - **Jamais d'italique** (Uriel, 14/12), ni en Cabin ni en IM Fell : citations et récits restent droits.
 - Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
   et la vraie barre (`app/shell/TabBar.module.css`).
