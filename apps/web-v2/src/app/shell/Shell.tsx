@@ -63,6 +63,7 @@ import { useOuvrir } from '../navigation/useOuvrir'
 import { TABS, type TabId } from '../navigation/tabs'
 import { InvitationInstaller } from '../InvitationInstaller'
 import { InvitationNotifications } from '../InvitationNotifications'
+import { useMoi } from '@/shared/hooks/useMoi'
 import { TabBar } from './TabBar'
 import styles from './Shell.module.css'
 
@@ -166,6 +167,7 @@ export function Shell() {
   // Au téléphone, l'app s'ouvre sur l'Accueil : la carte se prépare derrière.
   usePreparerLaCarte()
   const nonLues = useNonLues()
+  const admin = useMoi()?.admin === true
   const { actif: active, detail, feuille, tiroir } = disposition(pathname)
   const overlayOpen = detail || feuille
   // L'adresse sur laquelle on a replié le tiroir : ailleurs, il est déplié.
@@ -213,9 +215,9 @@ export function Shell() {
     scrollers.current[tab]?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // Sur PC, la carte est toujours là : pas d'entrée à choisir, et le Campement n'a pas d'écran
-  // (son segment du sélecteur est fermé) : /accueil et /campement mènent à la carte.
-  if (surOrdinateur && (active === 'accueil' || active === 'campement'))
+  // Sur PC, la carte est toujours là : pas d'entrée à choisir, et le Campement n'est ouvert qu'aux
+  // admins (dans le tiroir, en attendant sa version PC) : sinon /accueil et /campement mènent à la carte.
+  if (surOrdinateur && (active === 'accueil' || (active === 'campement' && !admin)))
     return <Navigate to="/carte" replace />
 
   return (

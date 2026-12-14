@@ -65,11 +65,14 @@ vi.mock('@/features/titres/api/mesTitres', () => ({
 // Téléphone par défaut ; un test passe sur PC avec `ecran.pc = true`.
 const ecran = vi.hoisted(() => ({ pc: false }))
 vi.mock('@/shared/hooks/useSurOrdinateur', () => ({ useSurOrdinateur: () => ecran.pc }))
+const moi = vi.hoisted(() => ({ fetchMoi: vi.fn() }))
+vi.mock('@/shared/supabase/moi', () => moi)
 const son = vi.hoisted(() => ({ debloquerSon: vi.fn(), sonDebloque: () => false, biper: vi.fn() }))
 vi.mock('@/shared/lib/son', () => son)
 
 beforeEach(() => {
   ecran.pc = false
+  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false })
   murmures.fetchFils.mockResolvedValue([])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 0, mentions: 0 })
 })
@@ -422,6 +425,19 @@ test('sur PC, /campement mène à la carte : le Campement n’a pas d’écran (
   const router = renderAt('/campement')
   await screen.findByRole('group', { name: 'Mode' })
   expect(router.state.location.pathname).toBe('/carte')
+})
+
+test('sur PC, un admin ouvre le Campement dans le tiroir (Uriel, 15/12)', async () => {
+  ecran.pc = true
+  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: true })
+  const router = renderAt('/codex')
+  const campement = await screen.findByRole('button', { name: 'Campement' })
+  await vi.waitFor(() => {
+    expect(campement).toBeEnabled()
+  })
+  await userEvent.click(campement)
+  expect(router.state.location.pathname).toBe('/campement')
+  expect(campement).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('sur PC, /accueil mène à la carte, sans entrée (Uriel, 02/12)', async () => {
