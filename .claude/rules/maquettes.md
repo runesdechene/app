@@ -10,6 +10,9 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   Cabin Condensed, IM Fell English).
 - Fond parchemin, icônes, lisière de la barre, photos des portes : `apps/web-v2/src/assets/ui/`,
   envoyés tels quels sur la maquette (icônes en masque, teinte `--color-encre`).
+- **Peu d'infos** (Uriel, 14/12 : « tu es trop bavard, ça fatigue l'esprit ») : un écran dit une
+  chose, une phrase plutôt que trois, pas de liste de promesses ni de chiffres en plus. Pareil
+  pour les réponses à Uriel : courtes.
 - **Jamais d'italique** (Uriel, 14/12), ni en Cabin ni en IM Fell : citations et récits restent droits.
 - Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
   et la vraie barre (`app/shell/TabBar.module.css`).
