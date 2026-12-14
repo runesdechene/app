@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({
   effacerMot: vi.fn(),
 }))
 vi.mock('../api/lieu', () => api)
+vi.mock('@/shared/supabase/moi', () => ({ fetchMoi: api.fetchMoi }))
 
 const FICHE = {
   id: 'a',

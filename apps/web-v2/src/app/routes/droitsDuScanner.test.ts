@@ -5,7 +5,7 @@ import { expect, test, vi } from 'vitest'
 
 const moi = vi.hoisted(() => ({ fetchMoi: vi.fn<() => Promise<{ id: string; admin: boolean }>>() }))
 const scan = vi.hoisted(() => ({ peutApprendreVue: vi.fn<() => Promise<boolean>>() }))
-vi.mock('@/features/lieu/api/lieu', () => moi)
+vi.mock('@/shared/supabase/moi', () => moi)
 vi.mock('@/features/scan/api/scan', () => scan)
 
 import { lireApprendre } from './droitsDuScanner'

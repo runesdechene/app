@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   signalerLieu: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../api/lieu', () => api)
+vi.mock('@/shared/supabase/moi', () => ({ fetchMoi: api.fetchMoi }))
 
 import { FeuilleCoeurs } from './FeuilleCoeurs'
 import { FeuilleHistoire } from './FeuilleHistoire'
