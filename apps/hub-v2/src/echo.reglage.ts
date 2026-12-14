@@ -144,6 +144,14 @@ export const REGLAGE: Reglage = {
       qui: 'Tout compte créé au stand, sauf s’il s’est désabonné.',
       sort: 'S’il se désabonne. Il n’entre jamais en même temps dans la Bienvenue.',
     },
+    {
+      cle: 'anniversaire',
+      debut: 'C’est son anniversaire',
+      detail: 'Le jour donné au questionnaire, au stand ou dans l’appli. Chaque année.',
+      depuis: 'le matin de son anniversaire',
+      qui: 'Ceux qui ont donné leur anniversaire et leur accord aux nouvelles.',
+      sort: 'S’il se désabonne. Il revient l’année suivante.',
+    },
   ],
   palettes: (Object.keys(PALETTES) as (keyof typeof PALETTES)[]).map((cle) => ({ cle, nom: NOMS[cle], couleurs: PALETTES[cle] })),
   modeles: [

@@ -22,7 +22,7 @@
     "@fontsource/inter": "5.3.0",
     "@mediapipe/tasks-vision": "1.1.0",
     "@runes/da": "workspace:*",
-    "@runesdechene/echo": "github:runesdechene/echo#v1.1.0",
+    "@runesdechene/echo": "github:runesdechene/echo#v1.2.0",
     "@supabase/supabase-js": "2.117.2",
     "@tanstack/react-query": "5.104.0",
     "dompurify": "3.4.8",
