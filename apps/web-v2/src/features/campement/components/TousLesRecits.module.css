@@ -1,0 +1,37 @@
+/*
+ * QUOI     — l'archive : le même défilement que le fil, un récit par écran ; « Plus anciens » au bout.
+ */
+.defile {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  background: var(--color-nuit);
+}
+
+.fin {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  scroll-snap-align: end;
+}
+
+.suite {
+  min-height: var(--cible-tactile);
+  padding: 0 var(--space-6);
+  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 28%, transparent);
+  border-radius: var(--radius-rond);
+  background: none;
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.vide {
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--color-texte-doux);
+  text-align: center;
+}

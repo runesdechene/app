@@ -1,0 +1,252 @@
+/*
+ * QUOI     — un récit en plein écran (maquette du fil, 14/12) : le fond, le voile du bas pour
+ *            lire, la légende en bas à gauche, les gestes en bas à droite.
+ */
+.recit {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--color-nuit);
+  color: var(--color-sur-accent);
+  user-select: none;
+}
+
+/* Plusieurs photos se font défiler de côté. */
+.photos {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.photo {
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
+
+.parchemin {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: var(--space-6) 36px 220px;
+  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+    no-repeat;
+  color: var(--color-encre);
+}
+
+.texte {
+  margin: 0;
+  font-family: var(--font-inscription);
+  font-size: var(--inscription-size);
+  line-height: var(--vitrine-leading);
+  white-space: pre-line;
+}
+
+.nuit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 200px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    var(--color-voile-bord) 0%,
+    var(--color-carte-encre) 45%,
+    var(--color-nuit) 100%
+  );
+}
+
+.ondes,
+.ecouter {
+  grid-area: 1 / 1;
+}
+
+.ondes {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 90px;
+  opacity: 0.5;
+}
+
+.onde {
+  width: 4px;
+  height: var(--mesure);
+  border-radius: 2px;
+  background: var(--color-braise);
+  scale: 1 0.3;
+}
+
+.parle .onde {
+  animation: onde 1.1s ease-in-out calc(var(--rang) * 0.12s) infinite;
+}
+
+@keyframes onde {
+  50% {
+    scale: 1 1;
+  }
+}
+
+.ecouter {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.voile {
+  position: absolute;
+  inset: auto 0 0;
+  height: 400px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-nuit) 94%, transparent) 72%
+  );
+  pointer-events: none;
+}
+
+.gestes {
+  position: absolute;
+  right: 10px;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.geste {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  background: none;
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.geste:disabled {
+  cursor: default;
+}
+
+.rond {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
+  transition: background var(--duree-douce) var(--courbe-douce);
+}
+
+.rond::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: 13px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.leve {
+  background: var(--color-accent);
+}
+
+.legende {
+  position: absolute;
+  left: var(--space-4);
+  right: 84px;
+  bottom: 36px;
+}
+
+.qui {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--sous-titre-size);
+}
+
+.emotion {
+  color: color-mix(in srgb, var(--color-sur-accent) 75%, transparent);
+}
+
+.titre {
+  margin: var(--space-3) 0 6px;
+  font-family: var(--font-titre);
+  font-size: var(--recit-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--titre-leading);
+}
+
+.evocation {
+  margin: 0;
+  font-family: var(--font-inscription);
+  font-size: var(--corps-size);
+  line-height: var(--corps-leading);
+  color: color-mix(in srgb, var(--color-sur-accent) 90%, transparent);
+}
+
+.meta {
+  margin: 10px 0 0;
+  font-family: var(--font-condensee);
+  font-size: var(--pilule-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--pilule-tracking);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-sur-accent) 65%, transparent);
+}
+
+/* La chope qui trinque, au double toucher. */
+.trinque {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 110px;
+  height: 110px;
+  background: var(--color-braise);
+  mask: var(--icone) center / contain no-repeat;
+  filter: drop-shadow(0 0 18px var(--color-braise));
+  opacity: 0;
+  pointer-events: none;
+  animation: trinque var(--duree-envol) var(--courbe-douce) forwards;
+}
+
+@keyframes trinque {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4) rotate(-12deg);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15) rotate(8deg);
+  }
+
+  60% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -90%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parle .onde,
+  .trinque {
+    animation: none;
+  }
+}

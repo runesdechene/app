@@ -29,6 +29,7 @@ import {
   RouteEnigmesCulture,
 } from './routes/carte'
 import { RouteCarnet, RouteLieu, RouteModifierLieu } from './routes/lieu'
+import { RoutePartager, RouteTousLesRecits } from './routes/campement'
 import { RouteCompagnie, RouteFonder, RouteGerer } from './routes/compagnies'
 import { RouteMurmure } from './routes/messages'
 import {
@@ -111,6 +112,8 @@ export const routes: RouteObject[] = [
               { path: 'compagnie/:id/gerer', Component: RouteGerer },
               { path: 'classement', Component: RouteClassement },
               { path: 'chemins', Component: RouteChemins },
+              { path: 'partager', Component: RoutePartager },
+              { path: 'recits', Component: RouteTousLesRecits },
             ],
           },
           { path: '*', element: <Navigate to="/accueil" replace /> },

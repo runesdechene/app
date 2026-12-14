@@ -102,6 +102,11 @@
   --color-confetti-or: #d4a84c;
   --color-confetti-vert: #738c66;
 
+  /* Le Campement (maquette du 14/12) : la nuit du camp et ses braises */
+  --color-nuit: #1c1510;
+  --color-braise: #f2b35a;
+  --color-braise-pale: #f2c98a;
+
   /* Le Registre (Figma 45:278) : le canal « Bugs & suggestions » a sa couleur */
   --color-canal-bugs: #c4baeb;
   --color-canal-bugs-texte: #4f45a8;
@@ -146,7 +151,9 @@
   --anecdote-revelee-size: 1.0625rem; /* l'anecdote qu'on vient de gagner, Cabin : 17 px (Figma 924:2959) */
   --anecdote-revelee-leading: 1.45;
   --bio-leading: 1.29;
-  --inscription-size: 1.875rem; /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
+  --inscription-size: 1.875rem;
+  --recit-titre-size: 1.875rem; /* le titre d'un récit du Campement (14/12) */
+  --geste-feu-size: 1.3125rem; /* les gros gestes rouges du camp : Rejoindre, Partager une découverte */ /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
   --inscription-tracking: 0.02em;
   --pilule-size: 0.6875rem; /* le nom sur une pilule de revendication : 11 px (Figma 229:188) */
   --pilule-tracking: 0.08em;

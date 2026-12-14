@@ -1,0 +1,103 @@
+/*
+ * QUOI     — le fil : un défilement vertical qui s'arrête à chaque récit (`scroll-snap`), le
+ *            bouton « Partager » posé en verre fumé, et la fin du fil sur la nuit du camp.
+ */
+.fil {
+  position: relative;
+  height: 100%;
+  background: var(--color-nuit);
+}
+
+.defile {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.defile::-webkit-scrollbar {
+  display: none;
+}
+
+/* Le verre fumé, sans halo ni braise (Uriel, 14/12). */
+.partager {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--space-4));
+  right: var(--space-4);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 28%, transparent);
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-nuit) 30%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  text-decoration: none;
+}
+
+.icone {
+  width: 15px;
+  height: 15px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.fin {
+  height: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-nuit) 55%, transparent),
+      var(--color-nuit) 80%
+    ),
+    url('../../../assets/ui/entree-campement.webp') center 30% / cover no-repeat;
+  color: var(--color-sur-accent);
+  text-align: center;
+}
+
+.phrase {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-titre);
+  font-size: var(--titre-ecran-size);
+  line-height: var(--titre-leading);
+}
+
+.decouverte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 320px);
+  min-height: 50px;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-titre);
+  font-size: var(--geste-feu-size);
+  letter-spacing: var(--bandeau-titre-tracking);
+  text-decoration: none;
+}
+
+.tous {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible-tactile);
+  color: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  text-decoration: none;
+}
