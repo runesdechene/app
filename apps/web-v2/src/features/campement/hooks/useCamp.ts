@@ -1,8 +1,9 @@
 /**
  * QUOI     — la page « Le camp » et ses gestes : poser ou retirer son mot, lever sa chope pour un
  *            haut fait, réagir au mot d'un autre ou lui répondre en murmure.
- * POURQUOI — le camp se relit toutes les cinq secondes tant qu'il est ouvert : chaque lecture compte
- *            comme un passage au coin du feu, et on voit qui arrive. La chope compte tout de suite
+ * POURQUOI — le camp est en direct (`useCampement` l'écoute) ; il se relit aussi chaque minute, pour
+ *            ceux qui passent hors ligne, ce que la base ne signale pas. Chaque lecture compte
+ *            comme un passage au coin du feu. La chope compte tout de suite
  *            (on trinque autant qu'on veut) ; la base relue ensuite fait foi.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -21,7 +22,7 @@ import { campementKey } from './useCampement'
 export const campKey = [...campementKey, 'camp'] as const
 
 export function useCamp() {
-  const camp = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 5_000 })
+  const camp = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 60_000 })
   return { camp: camp.data, erreur: camp.isError }
 }
 

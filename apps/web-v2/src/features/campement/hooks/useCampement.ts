@@ -4,13 +4,30 @@
  * POURQUOI — la chope compte tout de suite dans le fil (on trinque autant qu'on veut) ; la base
  *            relue ensuite fait foi, pour le fil comme pour l'archive (`campementKey` les couvre).
  */
+import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchCampement, leverChope, repondreEnigme, retirer, voter } from '../api/campement'
+import {
+  ecouterCampement,
+  fetchCampement,
+  leverChope,
+  repondreEnigme,
+  retirer,
+  voter,
+} from '../api/campement'
 import type { Campement, Recit } from '../api/lireCampement'
 
 export const campementKey = ['campement'] as const
 
+// En direct : tout changement au Campement relit le fil et le camp (`campKey` est sous `campementKey`).
 export function useCampement() {
+  const queryClient = useQueryClient()
+  useEffect(
+    () =>
+      ecouterCampement(() => {
+        void queryClient.invalidateQueries({ queryKey: campementKey })
+      }),
+    [queryClient],
+  )
   const campement = useQuery({ queryKey: campementKey, queryFn: () => fetchCampement() })
   return { campement: campement.data, erreur: campement.isError }
 }

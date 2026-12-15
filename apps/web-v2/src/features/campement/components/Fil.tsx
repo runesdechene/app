@@ -31,7 +31,7 @@ export function Fil({ recits }: { recits: LeRecit[] }) {
 
   return (
     <section className={styles.fil}>
-      <EnTete className={styles.tete} partager="Partager" />
+      <EnTete className={styles.tete} partager="Découverte" />
       <div
         ref={defile}
         className={styles.defile}
