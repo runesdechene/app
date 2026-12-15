@@ -1,5 +1,5 @@
 /**
- * QUOI     — la page « Le camp » se lit entière (coin du feu, mot, chiffres, hauts faits), fermée
+ * QUOI     — la page « Le camp » se lit entière (coin du feu, mot et ses réactions, chiffres, hauts faits), fermée
  *            elle dit « bientôt », et un haut fait mal formé est refusé.
  */
 import { expect, test } from 'vitest'
@@ -18,6 +18,9 @@ const CAMP = {
       recit_titre: 'Le four à chaux',
       mot: 'Je lis la Guerre des Gaules',
       mot_voix: null,
+      reactions: [
+        { qui: 'u3', nom: 'Tom', avatar: null, emotion: 'emerveille', note: 'César !', moi: false },
+      ],
     },
   ],
   au_coin: 14,
@@ -42,7 +45,15 @@ const CAMP = {
 test('le camp se lit entier', () => {
   expect(lireCamp(CAMP)).toMatchObject({
     bientot: false,
-    coin: [{ nom: 'Luna', enLigne: true, recit: 'r1', mot: 'Je lis la Guerre des Gaules' }],
+    coin: [
+      {
+        nom: 'Luna',
+        enLigne: true,
+        recit: 'r1',
+        mot: 'Je lis la Guerre des Gaules',
+        reactions: [{ nom: 'Tom', emotion: 'emerveille', note: 'César !', moi: false }],
+      },
+    ],
     auCoin: 14,
     monMot: { texte: null, voix: 'https://x/v.webm' },
     chiffres: { recits: 23, chopes: 412, nouveaux: 3 },

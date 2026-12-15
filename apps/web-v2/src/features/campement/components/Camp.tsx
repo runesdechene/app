@@ -51,6 +51,7 @@ export function Camp({
             <CoinDuFeu
               coin={ouvert.coin}
               auCoin={ouvert.auCoin}
+              moi={moi}
               onRevoir={(id) => {
                 onRevoir(recits.findIndex((r) => r.id === id))
               }}

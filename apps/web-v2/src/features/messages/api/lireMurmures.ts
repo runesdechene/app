@@ -1,7 +1,8 @@
 /**
  * QUOI     — la forme des Murmures lus depuis la migration 372 : la liste des correspondants,
  *            une conversation, l'en-tête d'un correspondant. Un murmure retiré n'a plus
- *            de texte (`null`), un murmure modifié le dit (migration 502).
+ *            de texte (`null`), un murmure modifié le dit (migration 502). Un murmure né d'un mot du
+ *            camp le cite (`cite`, migration 622).
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
@@ -19,6 +20,7 @@ export type Murmure = {
   quand: string
   deMoi: boolean
   luLe: string | null
+  cite: { texte: string | null; voix: string | null } | null
 }
 export type Correspondant = Personne & { derniereConnexion: string | null; region: string | null }
 
@@ -46,8 +48,14 @@ export const lireConversation = liste((v): Murmure => {
     quand: chaine(m.quand),
     deMoi: booleen(m.deMoi),
     luLe: ouNull(chaine)(m.luLe),
+    cite: m.cite == null ? null : lireCite(m.cite),
   }
 })
+
+function lireCite(v: unknown) {
+  const c = objet(v)
+  return { texte: ouNull(chaine)(c.texte), voix: ouNull(chaine)(c.voix) }
+}
 
 export function lireCorrespondant(json: unknown): Correspondant | null {
   if (json === null) return null
