@@ -6,13 +6,10 @@
  *            comme un passage au coin du feu. La chope compte tout de suite
  *            (on trinque autant qu'on veut) ; la base relue ensuite fait foi.
  */
-import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   fetchCamp,
-  fetchTchatNonLus,
   leverChopeFait,
-  marquerTchatLu,
   poserMot,
   reagirAuMot,
   repondreAuMot,
@@ -27,22 +24,6 @@ export const campKey = [...campementKey, 'camp'] as const
 export function useCamp() {
   const camp = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 60_000 })
   return { camp: camp.data, erreur: camp.isError }
-}
-
-// Le tchat du feu, sous la clé du Campement : le signal du camp relit aussi ce qu'il a de nouveau.
-const tchatKey = [...campementKey, 'tchat'] as const
-
-export function useTchatNonLus() {
-  return useQuery({ queryKey: tchatKey, queryFn: fetchTchatNonLus }).data
-}
-
-// Le tchat ouvert est lu : à l'ouverture, puis à chaque message qui arrive tant qu'il reste ouvert.
-export function useTchatLu() {
-  const queryClient = useQueryClient()
-  const nouveaux = useTchatNonLus()?.messages
-  useEffect(() => {
-    void marquerTchatLu().then(() => queryClient.invalidateQueries({ queryKey: tchatKey }))
-  }, [nouveaux, queryClient])
 }
 
 export function useGestesDuCamp() {

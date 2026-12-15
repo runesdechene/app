@@ -5,7 +5,6 @@ Supabase (ESLint le refuse) : les données arrivent par `../hooks/`, qui passe p
 
 - `MessagesScreen` — les deux onglets : La communauté, Les Murmures.
 - `Registre` — les canaux à cocher, les messages, la barre pour écrire.
-- `TchatDuCamp` — le canal du Campement seul, ouvert dans le camp (le tchat du feu, mig 626).
 - `LigneMessage` — un message du Registre, ses « @Nom », ses cœurs (un par personne ; double toucher, survol sur PC ; qui a aimé).
 - `LignePassage` — dans le Registre, qui a rejoint EXPLORE (les arrivées d'affilée en une ligne) et la bienvenue.
 - `ListeMurmures` — les correspondants, le sceau sur ce qui n'est pas lu.

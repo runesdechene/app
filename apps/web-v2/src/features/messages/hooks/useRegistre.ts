@@ -32,8 +32,7 @@ const nonLusKey = ['registre', 'nonLus'] as const
 const passagesKey = ['registre', 'passages'] as const
 
 // `canaux` : le général, les bugs et mes Compagnies (mig 422) ; en changer relit le fil.
-// `marquerLu` : le tchat du camp a son propre « lu » (mig 627), il n'éteint pas le point des Messages.
-export function useRegistre(canaux: readonly Canal[], marquerLu = true) {
+export function useRegistre(canaux: readonly Canal[]) {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: [...filKey, ...canaux], queryFn: () => fetchRegistre(canaux) })
   const passages = useQuery({
@@ -55,9 +54,9 @@ export function useRegistre(canaux: readonly Canal[], marquerLu = true) {
   // Ce qu'on voit est lu : à chaque liste reçue, le marqueur avance et le point s'éteint.
   const dernier = query.data?.at(-1)?.id
   useEffect(() => {
-    if (dernier === undefined || !marquerLu) return
+    if (dernier === undefined) return
     void marquerRegistreLu().then(() => queryClient.invalidateQueries({ queryKey: nonLusKey }))
-  }, [dernier, marquerLu, queryClient])
+  }, [dernier, queryClient])
 
   const envoi = useMutation({
     mutationFn: (m: { canal: Canal; texte: string; mentions: string[] }) =>

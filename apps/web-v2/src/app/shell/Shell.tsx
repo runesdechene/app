@@ -32,7 +32,8 @@ import { useMonIdentifiant } from '@/features/compte/hooks/useMonIdentifiant'
 import { JaugeEnergie } from '@/features/energie/components/JaugeEnergie'
 import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
-import { TchatDuCamp } from '@/features/messages/components/TchatDuCamp'
+import { Registre } from '@/features/messages/components/Registre'
+import { useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
@@ -78,9 +79,10 @@ const SCREENS: Record<TabId, () => ReactNode> = {
   compte: CompteScreen,
 }
 
-// Le Campement et son tchat du feu : le tchat vit dans la zone Messages (le canal du camp).
+// Le Campement et le Registre à côté : un seul tchat dans l'appli, celui de la zone Messages.
 function CampementAvecSonTchat() {
-  return <CampementScreen tchat={<TchatDuCamp />} />
+  const nonLus = useRegistreNonLus()
+  return <CampementScreen tchat={<Registre />} nonLus={nonLus} />
 }
 
 // La carte et son moteur (MapLibre, le plus gros morceau de l'app) ne se chargent qu'à l'ouverture

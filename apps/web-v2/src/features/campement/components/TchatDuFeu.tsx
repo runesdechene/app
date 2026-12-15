@@ -1,23 +1,22 @@
 /**
  * QUOI     — le tchat du feu ouvert dans le camp (maquette du 15/12, « façon Discord ») : rien ne passe
  *            par-dessus, le camp se resserre en une bande de portraits à gauche et le tchat prend le
- *            reste. Toucher la bande (le rond du tchat, un portrait) ramène au camp, comme glisser vers
+ *            reste : le Registre, le même que dans les Messages, sur le canal du Campement. Toucher la bande (le rond du tchat, un portrait) ramène au camp, comme glisser vers
  *            la droite ; le tchat repart comme il est venu, puis l'adresse change.
- * POURQUOI — c'est une adresse (`?tchat`) : le retour du navigateur ramène au camp. Le tchat
- *            lui-même vient de la zone Messages (`tchat`, posé par la coquille) : on parle sur le canal
- *            du Campement, le même qu'au Registre.
+ * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12) : on le retrouve depuis le camp sans changer
+ *            d'onglet. C'est une adresse (`?tchat`) : le retour du navigateur ramène au camp. Le
+ *            Registre vient de la zone Messages (`tchat`, posé par la coquille).
  */
 import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import messages from '@/assets/ui/onglet-messages.svg'
 import { Avatar } from '@/shared/ui/Avatar'
 import { useBalayer } from '../hooks/useBalayer'
-import { useCamp, useTchatLu } from '../hooks/useCamp'
+import { useCamp } from '../hooks/useCamp'
 import styles from './TchatDuFeu.module.css'
 
 export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
   const { camp } = useCamp()
-  useTchatLu()
   const [, setAdresse] = useSearchParams()
   // Fermer : le tchat glisse d'abord vers la droite, l'adresse change à la fin du mouvement.
   const [ferme, setFerme] = useState(false)
@@ -43,7 +42,7 @@ export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
         <button
           type="button"
           className={styles.rond}
-          aria-label="Fermer le tchat du feu"
+          aria-label="Fermer le Registre"
           style={{ '--icone': `url("${messages}")` }}
         />
         <span className={styles.filet} />
@@ -59,9 +58,9 @@ export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
         </ul>
       </nav>
 
-      <section className={styles.fenetre} aria-label="Le tchat du feu">
+      <section className={styles.fenetre} aria-label="Le Registre">
         <header className={styles.haut}>
-          <h2 className={styles.titre}>Le tchat du feu</h2>
+          <h2 className={styles.titre}>Le Registre</h2>
           {ouvert && (
             <p className={styles.compte}>
               {ouvert.auCoin} au coin du feu · {enLigne} en ligne
