@@ -1,0 +1,80 @@
+/*
+ * QUOI     — le vocal d'un mot : le bouton rouge du lecteur des récits, une courbe de fines barres
+ *            (leur hauteur suit `--mesure`, de 0 à 1) qui s'allument à l'écoute, la durée.
+ */
+.motVoix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-sur-accent);
+}
+
+.lire {
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: scale var(--duree-douce) var(--courbe-douce);
+}
+
+.lire:active {
+  scale: 0.94;
+}
+
+.lire img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.courbe {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 160px;
+  height: 24px;
+}
+
+.barre {
+  flex: 1;
+  height: calc(var(--mesure) * 100%);
+  border-radius: 1px;
+  background: color-mix(in srgb, currentcolor 35%, transparent);
+  transition: background var(--duree-douce) var(--courbe-douce);
+}
+
+.barre[data-ecoute] {
+  background: currentcolor;
+}
+
+.duree {
+  flex: none;
+  font-size: var(--legende-size);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentcolor 70%, transparent);
+}
+
+/* Dans la feuille du mot, sur le parchemin. */
+.motVoix[data-clair] {
+  color: var(--color-encre);
+}
+
+.motVoix[data-clair] .lire img {
+  width: 44px;
+  height: 44px;
+}
+
+.motVoix[data-clair] .courbe {
+  max-width: none;
+  height: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lire,
+  .barre {
+    transition: none;
+  }
+}
