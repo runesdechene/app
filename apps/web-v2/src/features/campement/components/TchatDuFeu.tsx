@@ -38,7 +38,7 @@ export function TchatDuFeu({ tchat }: { tchat: (ouvertSur: string) => ReactNode 
   const fermer = () => {
     setFerme(true)
   }
-  const balayer = useBalayer('droite', fermer)
+  const balayer = useBalayer({ droite: fermer })
   // Le panneau s'ouvre d'abord, la conversation se dessine pendant qu'il glisse : React Router
   // change l'adresse en transition, et attendait le Registre entier avant de montrer quoi que ce
   // soit (une seconde au téléphone, Uriel 15/12).
