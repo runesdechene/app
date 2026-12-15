@@ -6096,6 +6096,25 @@ export type Database = {
         }
         Relationships: []
       }
+      tchat_du_camp_lu: {
+        Row: {
+          lu_jusqua: number
+          maj: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lu_jusqua: number
+          maj?: string
+          user_id: string
+        }
+        Update: {
+          lu_jusqua?: number
+          maj?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       territoires_historiques: {
         Row: {
           departement: string
@@ -9665,6 +9684,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      marquer_tchat_du_camp_lu: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       mes_canaux: { Args: Record<PropertyKey, never>; Returns: Json }
       mes_conditions: { Args: Record<PropertyKey, never>; Returns: string }
       mes_donnees: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -10272,6 +10295,7 @@ export type Database = {
         Args: { p_illustrations: Json }
         Returns: number
       }
+      tchat_du_camp_non_lus: { Args: Record<PropertyKey, never>; Returns: Json }
       territoire_en: { Args: { p_lat: number; p_lng: number }; Returns: Json }
       territory_radius_km: { Args: { p_score: number }; Returns: number }
       text_soundex: { Args: { "": string }; Returns: string }

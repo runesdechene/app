@@ -12,11 +12,12 @@ import { useSearchParams } from 'react-router'
 import messages from '@/assets/ui/onglet-messages.svg'
 import { Avatar } from '@/shared/ui/Avatar'
 import { useBalayer } from '../hooks/useBalayer'
-import { useCamp } from '../hooks/useCamp'
+import { useCamp, useTchatLu } from '../hooks/useCamp'
 import styles from './TchatDuFeu.module.css'
 
 export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
   const { camp } = useCamp()
+  useTchatLu()
   const [, setAdresse] = useSearchParams()
   // Fermer : le tchat glisse d'abord vers la droite, l'adresse change à la fin du mouvement.
   const [ferme, setFerme] = useState(false)

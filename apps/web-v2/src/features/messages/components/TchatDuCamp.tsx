@@ -22,7 +22,7 @@ const CANAUX = [CANAL]
 
 export function TchatDuCamp() {
   const { messages, erreur, ecrire, aimer, aimeEnCours, echecEnvoi, modifier, retirer } =
-    useRegistre(CANAUX)
+    useRegistre(CANAUX, false)
   const coller = useColleEnBas()
   const champ = useRef<HTMLInputElement>(null)
   const [texte, setTexte] = useState('')

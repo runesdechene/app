@@ -51,14 +51,18 @@
   pointer-events: auto;
 }
 
-/* La bulle du tchat : le même verre, collée au bord droit de l'écran, arrondie côté fil. */
+/*
+ * La bulle du tchat : le même verre, collée à « Découverte » et au bord droit de l'écran. Côté bord,
+ * deux coins arrondis à l'envers la fondent dans l'écran, comme une goutte qui en sort.
+ */
 .tchat {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 52px;
+  width: 50px;
   min-height: 40px;
-  margin-right: -12px; /* la marge de l'en-tête : la bulle touche le bord */
-  padding: 0 var(--space-2) 0 0;
+  margin: 0 -12px 0 -6px; /* la marge de l'en-tête : la bulle touche le bord */
+  padding: 0 var(--space-1) 0 0;
   border: none;
   border-radius: var(--radius-rond) 0 0 var(--radius-rond);
   background: color-mix(in srgb, var(--color-sur-accent) 20%, transparent);
@@ -67,12 +71,45 @@
   pointer-events: auto;
 }
 
-.tchat::before {
+.tchat::before,
+.tchat::after {
   content: '';
+  position: absolute;
+  right: 0;
+  width: 14px; /* le rayon des coins à l'envers */
+  height: 14px;
+}
+
+.tchat::before {
+  bottom: 100%;
+  background: radial-gradient(
+    circle at 0 0,
+    transparent 14px,
+    color-mix(in srgb, var(--color-sur-accent) 20%, transparent) 14.5px
+  );
+}
+
+.tchat::after {
+  top: 100%;
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent 14px,
+    color-mix(in srgb, var(--color-sur-accent) 20%, transparent) 14.5px
+  );
+}
+
+.iconeTchat {
   width: 20px;
   height: 20px;
   background: currentcolor;
   mask: var(--icone) center / contain no-repeat;
+}
+
+.nonLus {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  display: flex;
 }
 
 .icone {

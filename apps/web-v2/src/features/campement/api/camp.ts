@@ -1,7 +1,7 @@
 /**
  * QUOI     — la page « Le camp » et Supabase (migration 616) : la lire, passer au coin du feu, poser
  *            ou retirer son mot, lever sa chope pour un haut fait ; réagir au mot d'un autre ou lui
- *            répondre en murmure (migration 622).
+ *            répondre en murmure (migration 622) ; ce que le tchat du feu a de nouveau (migration 627).
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()` et vérifie qu'on
  *            est Porteur ; la voix du mot va au même endroit que celle d'un récit.
  */
@@ -45,6 +45,23 @@ export async function reagirAuMot(r: { auteur: string; emotion: string | null; n
 
 export async function repondreAuMot(r: { auteur: string; texte: string }) {
   const { error } = await supabase.rpc('repondre_au_mot', { p_auteur: r.auteur, p_texte: r.texte })
+  if (error) throw error
+}
+
+const RIEN = { messages: 0, mentions: 0 }
+
+// Le tchat du feu depuis mon dernier passage : les messages des autres, et ceux qui me mentionnent.
+// Hors du camp, la base ne rend rien.
+export async function fetchTchatNonLus() {
+  const { data, error } = await supabase.rpc('tchat_du_camp_non_lus')
+  if (error) throw error
+  if (data === null) return RIEN
+  const n = objet(data)
+  return { messages: nombre(n.messages), mentions: nombre(n.mentions) }
+}
+
+export async function marquerTchatLu() {
+  const { error } = await supabase.rpc('marquer_tchat_du_camp_lu')
   if (error) throw error
 }
 
