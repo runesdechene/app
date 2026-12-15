@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { ajouterMention, decouper, insererMention, mentionEnCours } from './mentions'
+import { decouper, insererMention, mentionEnCours } from './mentions'
 
 test('une mention en cours : un @ en début ou après une espace, jusqu’au curseur', () => {
   expect(mentionEnCours('Salut @Gau', 10)).toEqual({ debut: 6, recherche: 'Gau' })
@@ -30,10 +30,4 @@ test('un message se découpe : le texte, et les personnes mentionnées', () => {
     { texte: ' tu as vu ?' },
   ])
   expect(decouper('Sans mention', [])).toEqual([{ texte: 'Sans mention' }])
-})
-
-test('un portrait touché ajoute « @Nom » au bout, sans doubler l’espace', () => {
-  expect(ajouterMention('', 'Luna')).toEqual({ texte: '@Luna ', curseur: 6 })
-  expect(ajouterMention('Salut', 'Luna')).toEqual({ texte: 'Salut @Luna ', curseur: 12 })
-  expect(ajouterMention('@Tom ', 'Luna')).toEqual({ texte: '@Tom @Luna ', curseur: 11 })
 })

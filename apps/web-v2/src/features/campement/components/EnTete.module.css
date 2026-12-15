@@ -51,6 +51,30 @@
   pointer-events: auto;
 }
 
+/* La bulle du tchat : le même verre, collée au bord droit de l'écran, arrondie côté fil. */
+.tchat {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 40px;
+  margin-right: -12px; /* la marge de l'en-tête : la bulle touche le bord */
+  padding: 0 var(--space-2) 0 0;
+  border: none;
+  border-radius: var(--radius-rond) 0 0 var(--radius-rond);
+  background: color-mix(in srgb, var(--color-sur-accent) 20%, transparent);
+  color: var(--color-sur-accent);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.tchat::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
 .icone {
   width: 13px;
   height: 13px;

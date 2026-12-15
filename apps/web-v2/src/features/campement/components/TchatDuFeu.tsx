@@ -1,9 +1,8 @@
 /**
  * QUOI     — le tchat du feu ouvert dans le camp (maquette du 15/12, « façon Discord ») : rien ne passe
  *            par-dessus, le camp se resserre en une bande de portraits à gauche et le tchat prend le
- *            reste. Le rond du tchat, en haut de la bande, le referme ; un portrait touché est
- *            mentionné dans le message. Glisser vers la droite le referme aussi ; il repart comme il est
- *            venu, puis l'adresse change.
+ *            reste. Toucher la bande (le rond du tchat, un portrait) ramène au camp, comme glisser vers
+ *            la droite ; le tchat repart comme il est venu, puis l'adresse change.
  * POURQUOI — c'est une adresse (`?tchat`) : le retour du navigateur ramène au camp. Le tchat
  *            lui-même vient de la zone Messages (`tchat`, posé par la coquille) : on parle sur le canal
  *            du Campement, le même qu'au Registre.
@@ -16,13 +15,9 @@ import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
 import styles from './TchatDuFeu.module.css'
 
-export type AMentionner = { id: string; nom: string }
-
-export function TchatDuFeu({ tchat }: { tchat: (mention: AMentionner | null) => ReactNode }) {
+export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
   const { camp } = useCamp()
   const [, setAdresse] = useSearchParams()
-  // Un nouvel objet à chaque toucher : toucher deux fois le même portrait le mentionne deux fois.
-  const [mention, setMention] = useState<AMentionner | null>(null)
   // Fermer : le tchat glisse d'abord vers la droite, l'adresse change à la fin du mouvement.
   const [ferme, setFerme] = useState(false)
   const fermer = () => {
@@ -42,30 +37,22 @@ export function TchatDuFeu({ tchat }: { tchat: (mention: AMentionner | null) => 
         if (ferme && e.target === e.currentTarget) setAdresse({}, { replace: true })
       }}
     >
-      <nav className={styles.bande} aria-label="Au coin du feu">
+      {/* La bande est un bout du camp : la toucher n'importe où y ramène (Uriel, 15/12). */}
+      <nav className={styles.bande} aria-label="Au coin du feu" onClick={fermer}>
         <button
           type="button"
           className={styles.rond}
           aria-label="Fermer le tchat du feu"
           style={{ '--icone': `url("${messages}")` }}
-          onClick={fermer}
         />
         <span className={styles.filet} />
         <ul className={styles.portraits}>
           {ouvert?.coin.map((p) => (
             <li key={p.id}>
-              <button
-                type="button"
-                className={styles.portrait}
-                data-loin={!p.enLigne || undefined}
-                aria-label={`Mentionner ${p.nom}`}
-                onClick={() => {
-                  setMention({ id: p.id, nom: p.nom })
-                }}
-              >
+              <span className={styles.portrait} data-loin={!p.enLigne || undefined}>
                 <Avatar url={p.avatar} nom={p.nom} taille="petit" />
                 {p.enLigne && <span className={styles.enLigne} aria-label="en ligne" />}
-              </button>
+              </span>
             </li>
           ))}
         </ul>
@@ -80,7 +67,7 @@ export function TchatDuFeu({ tchat }: { tchat: (mention: AMentionner | null) => 
             </p>
           )}
         </header>
-        {tchat(mention)}
+        {tchat}
       </section>
     </div>
   )

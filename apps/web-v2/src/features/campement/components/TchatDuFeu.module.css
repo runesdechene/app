@@ -30,6 +30,7 @@
   padding: calc(env(safe-area-inset-top) + 56px) 0 var(--space-4);
   overflow-y: auto;
   scrollbar-width: none;
+  cursor: pointer;
 }
 
 .bande::-webkit-scrollbar {
@@ -91,19 +92,12 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  transition: scale var(--duree-elan) var(--courbe-elan);
 }
 
 /* Au camp, l'avatar sans anneau rose ni ombre (comme au coin du feu). */
 .portrait > :first-child {
   border: none;
   box-shadow: none;
-}
-
-.portrait:active {
-  scale: 0.92;
 }
 
 .portrait[data-loin] {
@@ -194,9 +188,5 @@
   /* Sans mouvement, la fermeture reste un instant : sa fin change l'adresse. */
   .tchat[data-ferme] {
     animation: disparait 1ms forwards;
-  }
-
-  .portrait {
-    transition: none;
   }
 }

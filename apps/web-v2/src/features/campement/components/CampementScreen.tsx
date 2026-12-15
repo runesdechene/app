@@ -16,10 +16,10 @@ import { CampSurPC } from './CampSurPC'
 import { Conteur } from './Conteur'
 import { Fil } from './Fil'
 import { Porte } from './Porte'
-import { TchatDuFeu, type AMentionner } from './TchatDuFeu'
+import { TchatDuFeu } from './TchatDuFeu'
 import styles from './CampementScreen.module.css'
 
-export function CampementScreen({ tchat }: { tchat: (mention: AMentionner | null) => ReactNode }) {
+export function CampementScreen({ tchat }: { tchat: ReactNode }) {
   const { campement, erreur } = useCampement()
   const surOrdinateur = useSurOrdinateur()
   const [adresse] = useSearchParams()

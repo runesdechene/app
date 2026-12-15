@@ -80,7 +80,7 @@ const SCREENS: Record<TabId, () => ReactNode> = {
 
 // Le Campement et son tchat du feu : le tchat vit dans la zone Messages (le canal du camp).
 function CampementAvecSonTchat() {
-  return <CampementScreen tchat={(mention) => <TchatDuCamp mention={mention} />} />
+  return <CampementScreen tchat={<TchatDuCamp />} />
 }
 
 // La carte et son moteur (MapLibre, le plus gros morceau de l'app) ne se chargent qu'à l'ouverture

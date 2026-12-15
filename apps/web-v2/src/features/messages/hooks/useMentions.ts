@@ -9,7 +9,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState, type KeyboardEvent } from 'react'
 import type { Mention } from '../api/lireRegistre'
 import { chercherExplorateurs } from '../api/registre'
-import { ajouterMention, insererMention, mentionEnCours } from '../lib/mentions'
+import { insererMention, mentionEnCours } from '../lib/mentions'
 
 export function useMentions(texte: string, curseur: number) {
   const [choisies, setChoisies] = useState<Mention[]>([])
@@ -36,11 +36,8 @@ export function useMentions(texte: string, curseur: number) {
     setActif(0)
   }
 
-  const retenir = (p: Mention) => {
-    setChoisies((avant) => (avant.some((c) => c.id === p.id) ? avant : [...avant, p]))
-  }
   const choisir = (p: Mention) => {
-    retenir(p)
+    setChoisies((avant) => (avant.some((c) => c.id === p.id) ? avant : [...avant, p]))
     return insererMention(texte, curseur, p.nom)
   }
 
@@ -49,11 +46,6 @@ export function useMentions(texte: string, curseur: number) {
     actif: Math.min(actif, Math.max(suggestions.length - 1, 0)),
     // Choisir un Explorateur : le texte et le curseur, avec « @Nom » à la place de ce qui était tapé.
     choisir,
-    // Un portrait touché : « @Nom » au bout du message.
-    ajouter: (p: Mention) => {
-      retenir(p)
-      return ajouterMention(texte, p.nom)
-    },
     // Le clavier dans la liste : ↑ ↓ pour choisir, Entrée pour mentionner, Échap pour fermer.
     // Rend la personne choisie à Entrée (sinon rien) ; l'événement ne va pas plus loin.
     clavier: (e: KeyboardEvent): Mention | null => {

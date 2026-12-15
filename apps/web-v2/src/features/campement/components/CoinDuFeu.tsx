@@ -3,14 +3,11 @@
  *            dans la journée (plus pâles), ceux qui ont raconté cette semaine (anneau de braise : un
  *            toucher lit leurs récits à la suite, `?conteur=<id>`) ; sous chaque nom, son mot du
  *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
- *            feuille (maquette du 15/12). Au téléphone, en tête, le rond du tchat du feu (`?tchat`) ;
- *            sur ordinateur, le tchat est déjà à côté, dans les Messages.
+ *            feuille (maquette du 15/12).
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import messages from '@/assets/ui/onglet-messages.svg'
-import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { AuFeu } from '../api/lireCamp'
@@ -34,7 +31,6 @@ export function CoinDuFeu({
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [, setAdresse] = useSearchParams()
-  const surOrdinateur = useSurOrdinateur()
   const autres = auCoin - coin.length
   // Le camp est en direct : la feuille suit le camp, et se ferme si le mot est parti.
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
@@ -42,23 +38,6 @@ export function CoinDuFeu({
     <section aria-label="Au coin du feu">
       <p className={styles.surtitre}>Au coin du feu · {auCoin}</p>
       <ul className={styles.coin}>
-        {!surOrdinateur && (
-          <li>
-            <button
-              type="button"
-              className={styles.ouvrirTchat}
-              onClick={() => {
-                setAdresse({ tchat: 'feu' })
-              }}
-            >
-              <span className={styles.rondTchat} style={{ '--icone': `url("${messages}")` }} />
-              <span className={styles.nomEtMot}>
-                <strong>Le tchat du feu</strong>
-                <span className={styles.statut}>parler à tout le camp</span>
-              </span>
-            </button>
-          </li>
-        )}
         {coin.map((p) => {
           const ouvrir = () => {
             setOuvert(p.id)

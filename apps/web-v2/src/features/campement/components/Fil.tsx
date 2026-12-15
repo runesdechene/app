@@ -1,8 +1,8 @@
 /**
  * QUOI     — le fil du Campement : les récits de la semaine, un par écran, qu'on fait défiler vers
  *            le bas ; en haut, « Le Campement », qui est au coin du feu, et « Partager » sur un
- *            voile ; au bout, la page « Le camp » (tranche 2). Glisser vers la gauche ouvre le tchat
- *            du feu (`?tchat`).
+ *            voile ; au bout, la page « Le camp » (tranche 2). La bulle à droite de l'en-tête, ou
+ *            glisser vers la gauche, ouvre le tchat du feu (`?tchat`).
  * POURQUOI — on lit d'abord ce que les autres ont découvert, puis on retrouve le camp, qui se lit
  *            comme une page : le fil y cesse de s'arrêter à chaque écran (`defileLibre`).
  */
@@ -36,7 +36,13 @@ export function Fil({ recits }: { recits: LeRecit[] }) {
 
   return (
     <section className={styles.fil} {...balayer}>
-      <EnTete className={styles.tete} partager="Découverte" />
+      <EnTete
+        className={styles.tete}
+        partager="Découverte"
+        onTchat={() => {
+          setAdresse({ tchat: 'feu' })
+        }}
+      />
       <div
         ref={defile}
         className={styles.defile}

@@ -4,12 +4,9 @@
  *            nom, cœurs, « @Nom »), la barre pour écrire en bas.
  * POURQUOI — le même canal que la gélule « Campement » du Registre : on parle au même feu, du camp
  *            comme des Messages. En direct par le signal du camp (migration 626).
- * ATTENTION — `mention` : un portrait touché dans la bande. Chaque toucher en donne un nouvel objet,
- *            qui ajoute « @Nom » au bout du message.
  */
 import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import type { Mention } from '../api/lireRegistre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useMentions } from '../hooks/useMentions'
 import { useRegistre } from '../hooks/useRegistre'
@@ -23,7 +20,7 @@ import styles from './Registre.module.css'
 const CANAL = 'campement'
 const CANAUX = [CANAL]
 
-export function TchatDuCamp({ mention }: { mention: Mention | null }) {
+export function TchatDuCamp() {
   const { messages, erreur, ecrire, aimer, aimeEnCours, echecEnvoi, modifier, retirer } =
     useRegistre(CANAUX)
   const coller = useColleEnBas()
@@ -38,17 +35,6 @@ export function TchatDuCamp({ mention }: { mention: Mention | null }) {
       setCurseur(apres.curseur)
     })
     champ.current?.setSelectionRange(apres.curseur, apres.curseur)
-  }
-
-  // Un portrait touché dans la bande : sa mention s'ajoute au message.
-  const [mentionVue, setMentionVue] = useState(mention)
-  if (mention !== mentionVue) {
-    setMentionVue(mention)
-    if (mention) {
-      const apres = mentions.ajouter(mention)
-      setTexte(apres.texte)
-      setCurseur(apres.curseur)
-    }
   }
 
   const fil = messages ?? []

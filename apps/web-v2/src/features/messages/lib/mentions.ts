@@ -32,13 +32,6 @@ export function insererMention(texte: string, curseur: number, nom: string) {
   }
 }
 
-// Un portrait touché (le tchat du camp) : « @Nom » au bout du texte, séparé de ce qui précède.
-export function ajouterMention(texte: string, nom: string) {
-  const espace = texte === '' || texte.endsWith(' ') ? '' : ' '
-  const apres = `${texte}${espace}@${nom} `
-  return { texte: apres, curseur: apres.length }
-}
-
 // Découpe un message : le texte, et les « @Nom » des personnes mentionnées.
 export function decouper(texte: string, mentions: Mention[]): Morceau[] {
   if (mentions.length === 0) return [{ texte }]

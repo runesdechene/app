@@ -134,46 +134,6 @@
   line-height: var(--dense-leading);
 }
 
-/* Le rond du tchat du feu, en tête du coin (maquette du 15/12) : il ouvre le tchat à côté. */
-.ouvrirTchat {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  padding: 0;
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: var(--sous-titre-size);
-  line-height: var(--dense-leading);
-  text-align: left;
-  cursor: pointer;
-}
-
-.rondTchat {
-  position: relative;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  margin: 2px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: var(--color-sur-accent);
-  transition: border-radius var(--duree-douce) var(--courbe-douce);
-}
-
-.rondTchat::before {
-  content: '';
-  position: absolute;
-  inset: 10px;
-  background: currentcolor;
-  mask: var(--icone) center / contain no-repeat;
-}
-
-.ouvrirTchat:active .rondTchat {
-  border-radius: 14px;
-}
-
 /* Le nom et son mot, centrés sur le portrait (44 px avec son anneau). */
 .nomEtMot {
   display: grid;
