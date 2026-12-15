@@ -5783,6 +5783,33 @@ export type Database = {
           },
         ]
       }
+      sondages: {
+        Row: {
+          choix: string[]
+          question: string
+          recit: string
+        }
+        ComputedFields: never
+        Insert: {
+          choix: string[]
+          question: string
+          recit: string
+        }
+        Update: {
+          choix?: string[]
+          question?: string
+          recit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sondages_recit_fkey"
+            columns: ["recit"]
+            isOneToOne: true
+            referencedRelation: "recits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suite_etapes: {
         Row: {
           id: number
@@ -6892,6 +6919,50 @@ export type Database = {
           vetement?: string
         }
         Relationships: []
+      }
+      votes: {
+        Row: {
+          choix: number
+          created_at: string
+          recit: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choix: number
+          created_at?: string
+          recit: string
+          user_id: string
+        }
+        Update: {
+          choix?: number
+          created_at?: string
+          recit?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_recit_fkey"
+            columns: ["recit"]
+            isOneToOne: false
+            referencedRelation: "sondages"
+            referencedColumns: ["recit"]
+          },
+          {
+            foreignKeyName: "votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       voyage_flags: {
         Row: {
@@ -9615,9 +9686,11 @@ export type Database = {
       ouvrir_enigme: { Args: { p_eveil: number }; Returns: Json }
       partager_recit: {
         Args: {
+          p_choix?: string[]
           p_emotion?: string
           p_evocation?: string
           p_photos?: string[]
+          p_question?: string
           p_texte?: string
           p_titre: string
           p_voix?: string
@@ -10252,6 +10325,7 @@ export type Database = {
         }
         Returns: Json
       }
+      voter: { Args: { p_choix: number; p_recit: string }; Returns: Json }
       withdraw_from_voyage: {
         Args: { p_user_id: string; p_voyage_id: string }
         Returns: Json
