@@ -221,7 +221,7 @@
   }
 
   .marque,
-  .portrait {
+  .portrait > :first-child {
     transition: none;
   }
 
