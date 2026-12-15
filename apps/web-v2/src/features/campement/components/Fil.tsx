@@ -15,10 +15,12 @@ import styles from './Fil.module.css'
 export function Fil({
   recits,
   onLever,
+  onVoter,
   onRetirer,
 }: {
   recits: LeRecit[]
   onLever: (id: string) => void
+  onVoter: (id: string, choix: number) => void
   onRetirer: (id: string) => void
 }) {
   const defile = useRef<HTMLDivElement>(null)
@@ -45,6 +47,9 @@ export function Fil({
             recit={r}
             onLever={() => {
               onLever(r.id)
+            }}
+            onVoter={(choix) => {
+              onVoter(r.id, choix)
             }}
             onRetirer={() => {
               onRetirer(r.id)

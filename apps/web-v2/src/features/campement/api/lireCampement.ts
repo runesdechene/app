@@ -18,6 +18,25 @@ export type Recit = {
   chopes: number
   leve: boolean
   moi: boolean
+  sondage: Sondage | null
+}
+
+// Les voix ne viennent qu'après avoir voté (ou à l'auteur) : sinon `null` (mig 617).
+export type Sondage = {
+  question: string
+  choix: string[]
+  monVote: number | null
+  voix: number[] | null
+}
+
+const lireSondage = (v: unknown): Sondage => {
+  const s = objet(v)
+  return {
+    question: chaine(s.question),
+    choix: liste(chaine)(s.choix),
+    monVote: ouNull(nombre)(s.mon_vote),
+    voix: ouNull(liste(nombre))(s.voix),
+  }
 }
 
 export type Campement =
@@ -41,6 +60,7 @@ const lireRecit = (v: unknown): Recit => {
     chopes: nombre(r.chopes),
     leve: booleen(r.leve),
     moi: booleen(r.moi),
+    sondage: ouNull(lireSondage)(r.sondage),
   }
 }
 

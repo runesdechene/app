@@ -18,6 +18,7 @@ const RECIT = {
   chopes: 17,
   leve: false,
   moi: false,
+  sondage: null,
 }
 
 test('un Porteur lit ses récits', () => {
@@ -39,4 +40,14 @@ test('fermé, le camp dit « bientôt »', () => {
 
 test('un récit sans titre est refusé', () => {
   expect(() => lireCampement({ porteur: true, recits: [{ ...RECIT, titre: null }] })).toThrow()
+})
+
+test('un sondage se lit, ses voix cachées tant qu’on n’a pas voté', () => {
+  const sondage = { question: 'Carnac ?', choix: ['Oui', 'Non'], mon_vote: null, voix: null }
+  const c = lireCampement({ porteur: true, recits: [{ ...RECIT, sondage }] })
+  expect(c).toMatchObject({
+    recits: [
+      { sondage: { question: 'Carnac ?', choix: ['Oui', 'Non'], monVote: null, voix: null } },
+    ],
+  })
 })

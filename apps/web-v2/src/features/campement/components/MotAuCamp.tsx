@@ -27,7 +27,14 @@ export function MotAuCamp({ monMot, moi }: { monMot: MonMot; moi: AuFeu | undefi
   }, [micro.voix, mutate])
 
   const envoyer = () => {
-    poser.mutate({ texte, voix: null }, { onSuccess: () => { setTexte(''); } })
+    poser.mutate(
+      { texte, voix: null },
+      {
+        onSuccess: () => {
+          setTexte('')
+        },
+      },
+    )
   }
 
   return (

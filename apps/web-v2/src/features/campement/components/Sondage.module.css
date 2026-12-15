@@ -1,0 +1,46 @@
+/*
+ * QUOI     — le sondage d'un récit, sur le voile de nuit : une pilule par choix, que sa part
+ *            remplit une fois qu'on a voté.
+ */
+.sondage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.question {
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--titre-detail-size);
+}
+
+.choix {
+  min-height: var(--cible-tactile);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-rond);
+  background:
+    linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-sur-accent) 28%, transparent) var(--part),
+        transparent var(--part)
+      )
+      no-repeat,
+    color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-semi);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duree-douce) var(--courbe-douce);
+}
+
+.mien {
+  box-shadow: inset 0 0 0 2px var(--color-braise);
+}

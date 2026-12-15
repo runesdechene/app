@@ -1,8 +1,8 @@
 /**
  * QUOI     — partager une découverte (maquette de la page d'ajout, 14/12) : 1. ce qu'on a découvert
  *            (un texte, des photos ou sa voix) et son titre ; 2. ce que ça nous fait (une émotion,
- *            ce que ça évoque) ; puis « Partager mon récit ».
- * POURQUOI — le sondage, l'énigme et la Carte viendront par-dessus (tranche 3). La vidéo, plus tard.
+ *            ce que ça évoque) ; 3. par-dessus, s'il veut, un sondage ; puis « Partager mon récit ».
+ * POURQUOI — l'énigme et la Carte viendront par-dessus (tranche 3). La vidéo, plus tard.
  */
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -17,6 +17,7 @@ import styles from './Partager.module.css'
 type Format = 'Texte' | 'Photos' | 'Voix'
 const FORMATS: Format[] = ['Texte', 'Photos', 'Voix']
 const PHOTOS_MAX = 4
+const CHOIX_MAX = 4 // deux à quatre choix (mig 617)
 
 export function Partager() {
   const navigate = useNavigate()
@@ -28,6 +29,9 @@ export function Partager() {
   const [photos, setPhotos] = useState<{ fichier: File; apercu: string }[]>([])
   const [emotion, setEmotion] = useState<CleEmotion | null>(null)
   const [evocation, setEvocation] = useState('')
+  const [sondage, setSondage] = useState(false)
+  const [question, setQuestion] = useState('')
+  const [choix, setChoix] = useState(['', ''])
   // Une adresse par enregistrement, pas une par rendu : sinon le lecteur recharge à chaque lettre.
   const ecoute = useMemo(() => micro.voix && URL.createObjectURL(micro.voix), [micro.voix])
 
@@ -40,6 +44,7 @@ export function Partager() {
         voix: format === 'Voix' ? micro.voix : null,
         emotion,
         evocation,
+        sondage: sondage ? { question, choix: choix.filter((c) => c.trim() !== '') } : null,
       }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: campementKey })
@@ -53,7 +58,10 @@ export function Partager() {
       : format === 'Photos'
         ? photos.length > 0
         : !!micro.voix
-  const pret = titre.trim() !== '' && support && !envoi.isPending
+  // Un sondage commencé se finit : une question et deux choix au moins.
+  const sondagePret =
+    !sondage || (question.trim() !== '' && choix.filter((c) => c.trim() !== '').length >= 2)
+  const pret = titre.trim() !== '' && support && sondagePret && !envoi.isPending
 
   return (
     <div className={styles.page}>
@@ -190,6 +198,67 @@ export function Partager() {
             setEvocation(e.target.value)
           }}
         />
+
+        <h2 className={styles.etape}>
+          <span className={styles.cire}>3</span>Par-dessus, si tu veux
+        </h2>
+        <div className={styles.formats}>
+          {[false, true].map((avec) => (
+            <button
+              key={String(avec)}
+              type="button"
+              className={[styles.format, avec === sondage && styles.choisi]
+                .filter(Boolean)
+                .join(' ')}
+              aria-pressed={avec === sondage}
+              onClick={() => {
+                setSondage(avec)
+              }}
+            >
+              {avec ? 'Un sondage' : 'Rien'}
+            </button>
+          ))}
+        </div>
+        {sondage && (
+          <div className={styles.sondage}>
+            <input
+              className={styles.titre}
+              aria-label="Ta question"
+              placeholder="Ta question"
+              maxLength={120}
+              value={question}
+              onChange={(e) => {
+                setQuestion(e.target.value)
+              }}
+            />
+            {choix.map((c, i) => (
+              <input
+                // Les choix ne se retirent pas : leur rang suffit comme clé.
+                key={i}
+                className={styles.choix}
+                aria-label={`Choix ${String(i + 1)}`}
+                placeholder={`Choix ${String(i + 1)}`}
+                maxLength={80}
+                value={c}
+                onChange={(e) => {
+                  setChoix((d) => d.map((x, j) => (j === i ? e.target.value : x)))
+                }}
+              />
+            ))}
+            {choix.length < CHOIX_MAX && (
+              <button
+                type="button"
+                className={styles.unDePlus}
+                onClick={() => {
+                  setChoix((d) => [...d, ''])
+                }}
+              >
+                + Un choix de plus
+              </button>
+            )}
+          </div>
+        )}
+
         {envoi.isError && (
           <p className={styles.erreur} role="alert">
             Ton récit n’est pas parti. Réessaie dans un instant.

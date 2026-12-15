@@ -4,7 +4,7 @@
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()`, vérifie qu'on
  *            est Porteur et que les fichiers sont bien dans son dossier.
  */
-import { chaine, nombre, objet } from '@/shared/lib/lire'
+import { chaine, liste, nombre, objet } from '@/shared/lib/lire'
 import { preparerPhoto } from '@/shared/lib/photo'
 import { supabase } from '@/shared/supabase/client'
 import { envoyerPhotos } from '@/shared/supabase/photos'
@@ -27,6 +27,7 @@ export type RecitAPartager = {
   voix: Blob | null
   emotion: CleEmotion | null
   evocation: string
+  sondage: { question: string; choix: string[] } | null
 }
 
 // La voix (d'un récit, ou d'un mot au camp) va dans mon dossier du seau (`<moi>/recits/`), seul endroit que la base accepte.
@@ -53,6 +54,7 @@ export async function partager(r: RecitAPartager): Promise<string> {
     ...(voix && { p_voix: voix }),
     ...(r.emotion && { p_emotion: r.emotion }),
     p_evocation: r.evocation,
+    ...(r.sondage && { p_question: r.sondage.question, p_choix: r.sondage.choix }),
   })
   if (error) throw error
   return chaine(data)
@@ -62,6 +64,12 @@ export async function leverChope(id: string) {
   const { data, error } = await supabase.rpc('lever_chope', { p_recit: id })
   if (error) throw error
   return nombre(objet(data).chopes)
+}
+
+export async function voter(id: string, choix: number) {
+  const { data, error } = await supabase.rpc('voter', { p_recit: id, p_choix: choix })
+  if (error) throw error
+  return liste(nombre)(objet(data).voix)
 }
 
 export async function retirer(id: string) {

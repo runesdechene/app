@@ -2,7 +2,8 @@
 
 La zone des Porteurs (spec `docs/superpowers/specs/2026-10-22-campement-design.md`). Tranche 1 :
 la porte et les récits (migrations 613-615). Tranche 2 : la page « Le camp », au bout du fil
-(migration 616).
+(migration 616). Tranche 3 : une seule entrée (`_au_camp`) et le sondage d'un récit
+(migration 617).
 
 - `api/` — `campement()` (le fil, l'archive, ou la porte), `partager_recit`, `lever_chope`,
   `retirer_recit` ; `lireCampement` prouve la forme reçue. `camp.ts` : `le_camp()`, `passer_au_feu`,

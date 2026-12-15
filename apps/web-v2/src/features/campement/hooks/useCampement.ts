@@ -1,11 +1,11 @@
 /**
  * QUOI     — le fil du Campement (les récits des 7 derniers jours, ou la porte), et les gestes sur
- *            un récit : lever sa chope, le retirer (le sien).
+ *            un récit : lever sa chope, voter à son sondage, le retirer (le sien).
  * POURQUOI — la chope compte tout de suite dans le fil (on trinque autant qu'on veut) ; la base
  *            relue ensuite fait foi, pour le fil comme pour l'archive (`campementKey` les couvre).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchCampement, leverChope, retirer } from '../api/campement'
+import { fetchCampement, leverChope, retirer, voter } from '../api/campement'
 import type { Campement } from '../api/lireCampement'
 
 export const campementKey = ['campement'] as const
@@ -35,9 +35,16 @@ export function useGestesDuRecit() {
     onSettled: relire,
   })
   const enlever = useMutation({ mutationFn: retirer, onSuccess: relire })
+  const vote = useMutation({
+    mutationFn: ({ id, choix }: { id: string; choix: number }) => voter(id, choix),
+    onSettled: relire,
+  })
   return {
     lever: (id: string) => {
       trinquer.mutate(id)
+    },
+    voter: (id: string, choix: number) => {
+      vote.mutate({ id, choix })
     },
     retirer: (id: string) => {
       enlever.mutate(id)

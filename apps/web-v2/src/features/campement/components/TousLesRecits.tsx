@@ -11,7 +11,7 @@ import styles from './TousLesRecits.module.css'
 
 export function TousLesRecits() {
   const { recits, erreur, encore, suite } = useTousLesRecits()
-  const { lever, retirer } = useGestesDuRecit()
+  const { lever, voter, retirer } = useGestesDuRecit()
 
   if (erreur) return <p className={styles.vide}>L’archive ne répond pas. Réessaie plus tard.</p>
   if (!recits) return null
@@ -27,6 +27,9 @@ export function TousLesRecits() {
           recit={r}
           onLever={() => {
             lever(r.id)
+          }}
+          onVoter={(choix) => {
+            voter(r.id, choix)
           }}
           onRetirer={() => {
             retirer(r.id)

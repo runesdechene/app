@@ -1,7 +1,7 @@
 /**
  * QUOI     — un récit en plein écran (maquette du fil, 14/12) : son fond (les photos, la voix, ou
  *            le texte sur parchemin), puis en bas qui, ce que ça lui fait, le titre, ce que ça lui
- *            évoque ; à droite la chope, et pour son auteur « Retirer ».
+ *            évoque, et son sondage s'il en pose un ; à droite la chope, et pour son auteur « Retirer ».
  * POURQUOI — le double toucher lève sa chope, comme on trinque ; la chope trinque à l'écran.
  */
 import { useState } from 'react'
@@ -14,6 +14,7 @@ import { aLaTaille } from '@/shared/lib/image'
 import { ilYA } from '@/shared/lib/ilYA'
 import type { Recit as LeRecit } from '../api/lireCampement'
 import { emotionDe } from '../lib/emotions'
+import { Sondage } from './Sondage'
 import { Voix } from './Voix'
 import styles from './Recit.module.css'
 
@@ -27,10 +28,12 @@ function format(r: LeRecit) {
 export function Recit({
   recit: r,
   onLever,
+  onVoter,
   onRetirer,
 }: {
   recit: LeRecit
   onLever: () => void
+  onVoter: (choix: number) => void
   onRetirer: () => void
 }) {
   const [trinque, setTrinque] = useState(0)
@@ -99,6 +102,7 @@ export function Recit({
         </p>
         <h2 className={styles.titre}>{r.titre}</h2>
         {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
+        {r.sondage && <Sondage sondage={r.sondage} onVoter={onVoter} />}
         <p className={styles.meta}>
           {format(r)} · {ilYA(r.quand)}
         </p>

@@ -241,6 +241,38 @@
   white-space: nowrap;
 }
 
+/* Le sondage : la question en titre, un choix par pilule. */
+.sondage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.choix {
+  min-height: var(--cible-tactile);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-rond);
+  background: var(--color-pastille);
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  outline: none;
+}
+
+.unDePlus {
+  min-height: 40px;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  text-align: left;
+  cursor: pointer;
+}
+
 .erreur {
   margin: var(--space-4) 0 0;
   color: var(--color-accent);
