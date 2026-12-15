@@ -69,32 +69,34 @@ export function Camp({
           </div>
           {recits.length > 0 ? (
             <ul className={styles.ronds}>
-              {recits.map((r, rang) => (
-                <li key={r.id}>
-                  <button
-                    type="button"
-                    className={styles.rondRecit}
-                    aria-label={`Revoir le récit de ${r.auteur.nom} : ${r.titre}`}
-                    onClick={() => {
-                      onRevoir(rang)
-                    }}
-                  >
-                    <span
-                      className={styles.vignette}
-                      data-genre={r.photos[0] ? 'photo' : r.voix ? 'voix' : 'texte'}
-                      style={
-                        r.photos[0] ? { '--photo': `url("${aLaTaille(r.photos[0], 240)}")` } : {}
-                      }
+              {recits.map((r, rang) => {
+                // Sans photo ni vidéo, le rond montre qui raconte (Uriel, 16/12).
+                const image = r.photos[0] ?? (r.video ? null : r.auteur.avatar)
+                return (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      className={styles.rondRecit}
+                      aria-label={`Revoir le récit de ${r.auteur.nom} : ${r.titre}`}
+                      onClick={() => {
+                        onRevoir(rang)
+                      }}
                     >
-                      <span className={styles.titreRecit}>{r.titre}</span>
-                    </span>
-                    <span className={styles.auteurRond}>
-                      {r.auteur.nom}
-                      <span className={styles.reste}>encore {resteJours(r.quand)} j</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+                      <span
+                        className={styles.vignette}
+                        data-genre={image ? 'photo' : r.voix ? 'voix' : 'texte'}
+                        style={image ? { '--photo': `url("${aLaTaille(image, 240)}")` } : {}}
+                      >
+                        <span className={styles.titreRecit}>{r.titre}</span>
+                      </span>
+                      <span className={styles.auteurRond}>
+                        {r.auteur.nom}
+                        <span className={styles.reste}>encore {resteJours(r.quand)} j</span>
+                      </span>
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           ) : (
             <p className={styles.vide}>Personne n’a encore raconté cette semaine.</p>
