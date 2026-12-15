@@ -1,7 +1,7 @@
 /**
  * QUOI     — la page « Le camp » et ses gestes : poser ou retirer son mot, lever sa chope pour un
  *            haut fait, réagir au mot d'un autre ou lui répondre en murmure.
- * POURQUOI — le camp se relit toutes les deux minutes tant qu'il est ouvert : chaque lecture compte
+ * POURQUOI — le camp se relit toutes les cinq secondes tant qu'il est ouvert : chaque lecture compte
  *            comme un passage au coin du feu, et on voit qui arrive. La chope compte tout de suite
  *            (on trinque autant qu'on veut) ; la base relue ensuite fait foi.
  */
@@ -21,7 +21,7 @@ import { campementKey } from './useCampement'
 export const campKey = [...campementKey, 'camp'] as const
 
 export function useCamp() {
-  const camp = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 120_000 })
+  const camp = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 5_000 })
   return { camp: camp.data, erreur: camp.isError }
 }
 

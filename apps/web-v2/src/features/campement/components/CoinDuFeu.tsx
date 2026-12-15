@@ -31,7 +31,7 @@ export function CoinDuFeu({
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const autres = auCoin - coin.length
-  // Relu toutes les deux minutes : la feuille suit le camp, et se ferme si le mot est parti.
+  // Relu toutes les cinq secondes : la feuille suit le camp, et se ferme si le mot est parti.
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
   return (
     <section aria-label="Au coin du feu">
