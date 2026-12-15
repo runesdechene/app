@@ -4,7 +4,8 @@
  *            de la bande, le rond du Registre (le même que dans les Messages, sur le canal du
  *            Campement), puis celui des Murmures (la liste des conversations) ; dessous, les portraits
  *            du coin du feu : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
- *            qui est ouvert. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
+ *            qui est ouvert. Un Murmure non lu met sa pastille rouge sur le portrait de qui l'a écrit, ou
+ *            sur le rond des Murmures s'il n'est pas au coin du feu. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
  * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12), et l'instinct d'un Discord : la bande choisit
  *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=feu` le Registre,
  *            `?tchat=murmures` leur liste, `?tchat=<id>` une conversation) : le retour du navigateur ramène au camp. Le contenu
@@ -17,6 +18,7 @@ import murmure from '@/assets/ui/murmure.svg'
 import messages from '@/assets/ui/onglet-messages.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { Avatar } from '@/shared/ui/Avatar'
+import { Pastille } from '@/shared/ui/Pastille'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
 import styles from './TchatDuFeu.module.css'
@@ -24,7 +26,13 @@ import styles from './TchatDuFeu.module.css'
 export const REGISTRE = 'feu'
 export const MURMURES = 'murmures'
 
-export function TchatDuFeu({ tchat }: { tchat: (ouvertSur: string) => ReactNode }) {
+export function TchatDuFeu({
+  tchat,
+  murmures,
+}: {
+  tchat: (ouvertSur: string) => ReactNode
+  murmures: Record<string, number>
+}) {
   const { camp } = useCamp()
   const moi = useMoi()?.id
   const [adresse, setAdresse] = useSearchParams()
@@ -48,6 +56,10 @@ export function TchatDuFeu({ tchat }: { tchat: (ouvertSur: string) => ReactNode 
   const correspondant = ouvert?.coin.find((p) => p.id === avec)
   // Des Murmures avec quelqu'un qui n'est pas au coin du feu : ouverts depuis la liste, elle garde le trait.
   const dansLesMurmures = ouvertSur === MURMURES || (avec !== null && !correspondant)
+  const auCoin = new Set(ouvert?.coin.map((p) => p.id))
+  const horsDuCoin = Object.entries(murmures)
+    .filter(([id]) => !auCoin.has(id))
+    .reduce((total, [, n]) => total + n, 0)
 
   // Le trait de braise se pose sur ce qui est ouvert : sa place se mesure, il y glisse.
   const bande = useRef<HTMLElement>(null)
@@ -95,14 +107,18 @@ export function TchatDuFeu({ tchat }: { tchat: (ouvertSur: string) => ReactNode 
         />
         <button
           type="button"
-          className={styles.rond}
+          className={styles.rondSombre}
           aria-label="Les murmures"
           aria-current={dansLesMurmures}
           onClick={() => {
             ouvrir(MURMURES)
           }}
           style={{ '--icone': `url("${murmure}")` }}
-        />
+        >
+          <span className={styles.pastille}>
+            <Pastille count={horsDuCoin} />
+          </span>
+        </button>
         <span className={styles.filet} />
         <ul className={styles.portraits}>
           {ouvert?.coin.map((p) => (
@@ -124,6 +140,9 @@ export function TchatDuFeu({ tchat }: { tchat: (ouvertSur: string) => ReactNode 
                 >
                   <Avatar url={p.avatar} nom={p.nom} taille="petit" />
                   {p.enLigne && <span className={styles.enLigne} aria-label="en ligne" />}
+                  <span className={styles.pastille}>
+                    <Pastille count={murmures[p.id] ?? 0} />
+                  </span>
                 </button>
               )}
             </li>

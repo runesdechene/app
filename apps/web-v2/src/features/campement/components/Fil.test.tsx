@@ -34,7 +34,10 @@ function Adresse() {
 test('le camp seul ; un récit touché s’ouvre par son adresse', async () => {
   render(
     <MemoryRouter initialEntries={['/campement']}>
-      <Fil recits={[recit('r1'), recit('r2')]} nonLus={{ messages: 0, mentions: 0 }} />
+      <Fil
+        recits={[recit('r1'), recit('r2')]}
+        nonLus={{ messages: 0, mentions: 0, murmures: {} }}
+      />
       <Adresse />
     </MemoryRouter>,
   )
