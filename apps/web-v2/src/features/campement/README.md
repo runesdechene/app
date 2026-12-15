@@ -3,7 +3,8 @@
 La zone des Porteurs (spec `docs/superpowers/specs/2026-10-22-campement-design.md`). Tranche 1 :
 la porte et les récits (migrations 613-615). Tranche 2 : la page « Le camp », au bout du fil
 (migration 616). Tranche 3 : une seule entrée (`_au_camp`) et le sondage d'un récit
-(migration 617).
+(migration 617), l'énigme (618), la vidéo et « Sur la Carte » (619). Tranche 4 : l'ordinateur, le
+camp à la place de la carte et le récit en grand.
 
 - `api/` — `campement()` (le fil, l'archive, ou la porte), `partager_recit`, `lever_chope`,
   `retirer_recit` ; `lireCampement` prouve la forme reçue. `camp.ts` : `le_camp()`, `passer_au_feu`,
@@ -11,6 +12,7 @@ la porte et les récits (migrations 613-615). Tranche 2 : la page « Le camp »,
 - `hooks/` — le fil et les gestes sur un récit (`useCampement`), l'archive par pages
   (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et ses gestes (`useCamp`).
 - `lib/emotions.ts` — les huit émotions d'un récit.
-- `components/` — `CampementScreen` (porte ou fil), `Porte`, `Fil`, `Recit` (plein écran, et
-  `Voix`), `Partager` (la page d'ajout), `TousLesRecits` ; `Camp` (la page du camp) avec
-  `CoinDuFeu`, `MotAuCamp` et `HautsFaits`.
+- `components/` — `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur),
+  `EnTete`, `Porte`, `Fil`, `Recit` (plein écran, et `Voix`), `Partager` (la page d'ajout),
+  `TousLesRecits` ; `Camp` (la page du camp) avec `CoinDuFeu`, `MotAuCamp`, `SondagesDuCamp` et
+  `HautsFaits`.

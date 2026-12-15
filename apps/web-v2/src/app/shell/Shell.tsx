@@ -185,7 +185,11 @@ export function Shell() {
   const [visites, setVisites] = useState<ReadonlySet<TabId>>(() => new Set(active ? [active] : []))
   if (active !== null && !visites.has(active)) setVisites(new Set([...visites, active]))
   const surOrdinateur = useSurOrdinateur()
-  const monte = (id: TabId) => visites.has(id) || (id === 'carte' && surOrdinateur)
+  // Sur PC, le Campement prend la place de la carte, et le tiroir montre les Messages à côté
+  // (maquette PC, 14/12).
+  const campSurPC = surOrdinateur && active === 'campement'
+  const visible = (id: TabId) => id === active || id === 'carte' || (campSurPC && id === 'messages')
+  const monte = (id: TabId) => visites.has(id) || (surOrdinateur && visible(id))
   const scrollers = useRef<Partial<Record<TabId, HTMLElement | null>>>({})
   const boutonNotifications = useRef<HTMLButtonElement>(null)
   const overlayWasOpen = useRef(false)
@@ -216,7 +220,7 @@ export function Shell() {
   }
 
   // Sur PC, la carte est toujours là : pas d'entrée à choisir, et le Campement n'est ouvert qu'aux
-  // admins (dans le tiroir, en attendant sa version PC) : sinon /accueil et /campement mènent à la carte.
+  // admins pendant l'essai : sinon /accueil et /campement mènent à la carte.
   if (surOrdinateur && (active === 'accueil' || (active === 'campement' && !admin)))
     return <Navigate to="/carte" replace />
 
@@ -350,7 +354,7 @@ export function Shell() {
               <section
                 key={id}
                 aria-label={label}
-                hidden={id !== active && id !== 'carte'}
+                hidden={!visible(id)}
                 data-ecran={id}
                 data-derriere={id === 'carte' && active !== 'carte' ? '' : undefined}
                 className={styles.screen}

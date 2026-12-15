@@ -503,6 +503,103 @@
   mask: var(--icone) center / contain no-repeat;
 }
 
+/* Le titre d'un récit ne se lit que sur sa carte, sur ordinateur. */
+.titreRecit {
+  display: none;
+}
+
+/* Sur ordinateur (maquette PC, 14/12), le camp prend la place de la carte : en haut la bande
+   marron, le coin du feu sur trois colonnes ; dessous, au clair, les récits en cartes, puis les
+   sondages et les hauts faits côte à côte. */
+@container app (width >= 1024px) {
+  .tete {
+    padding: 34px 48px 30px 56px;
+    border-radius: 0 0 26px 26px;
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-nuit) 82%, transparent) 0%,
+        color-mix(in srgb, var(--color-nuit) 55%, transparent) 45%,
+        color-mix(in srgb, var(--color-nuit) 20%, transparent) 100%
+      ),
+      linear-gradient(
+        180deg,
+        transparent 40%,
+        color-mix(in srgb, var(--color-nuit) 70%, transparent)
+      ),
+      url('../../../assets/ui/porte-campement.webp') center 30% / cover no-repeat,
+      var(--color-nuit);
+  }
+
+  .coin {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    gap: 6px 22px;
+  }
+
+  .parchemin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 40px;
+    padding: 30px 48px 40px 56px;
+  }
+
+  .parchemin > section:first-child,
+  .chiffres,
+  .partager {
+    grid-column: 1 / -1;
+  }
+
+  .ronds {
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .ronds > li {
+    flex: 1;
+    min-width: 0;
+    max-width: 240px;
+  }
+
+  .rondRecit {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .vignette {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 220px;
+    padding: var(--space-3);
+    border: none;
+    border-radius: var(--radius-carte);
+    box-shadow: none;
+  }
+
+  .titreRecit {
+    display: block;
+    font-family: var(--font-titre);
+    font-size: var(--titre-carte-size);
+    line-height: var(--titre-leading);
+    text-align: left;
+    color: var(--color-sur-accent);
+  }
+
+  .vignette[data-genre='texte'] {
+    border: 1px solid var(--color-sable);
+  }
+
+  .vignette[data-genre='texte'] .titreRecit {
+    color: var(--color-texte);
+  }
+
+  .auteurRond {
+    text-align: left;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .micro[aria-pressed='true'] {
     animation: none;

@@ -3,8 +3,10 @@
  *            du feu et ma place ; sur parchemin, les récits de la semaine, trois chiffres, les
  *            sondages, les hauts faits, « Partager une découverte » et « Tous les récits ».
  * POURQUOI — la vie du camp après les récits jamais vus.
- * ATTENTION — `onRevoir` remonte le fil jusqu'à un récit (son rang dans `recits`).
+ * ATTENTION — `onRevoir` remonte le fil jusqu'à un récit (son rang dans `recits`). Sur ordinateur, le
+ *            camp prend la place de la carte : `entete` porte alors le titre dans la bande marron.
  */
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
 import coupe from '@/assets/ui/coupe.svg'
@@ -26,7 +28,15 @@ export const TOUS_LES_RECITS = '/campement/recits'
 
 const JOUR = 24 * 60 * 60 * 1000
 
-export function Camp({ recits, onRevoir }: { recits: Recit[]; onRevoir: (rang: number) => void }) {
+export function Camp({
+  recits,
+  onRevoir,
+  entete,
+}: {
+  recits: Recit[]
+  onRevoir: (rang: number) => void
+  entete?: ReactNode
+}) {
   const { camp } = useCamp()
   const { lever } = useGestesDuCamp()
   const moi = useMoi()?.id
@@ -35,6 +45,7 @@ export function Camp({ recits, onRevoir }: { recits: Recit[]; onRevoir: (rang: n
   return (
     <article className={styles.camp} aria-label="Le camp">
       <div className={styles.tete}>
+        {entete}
         {ouvert ? (
           <>
             <CoinDuFeu
@@ -78,9 +89,11 @@ export function Camp({ recits, onRevoir }: { recits: Recit[]; onRevoir: (rang: n
                       className={styles.vignette}
                       data-genre={r.photos[0] ? 'photo' : r.voix ? 'voix' : 'texte'}
                       style={
-                        r.photos[0] ? { '--photo': `url("${aLaTaille(r.photos[0], 66)}")` } : {}
+                        r.photos[0] ? { '--photo': `url("${aLaTaille(r.photos[0], 240)}")` } : {}
                       }
-                    />
+                    >
+                      <span className={styles.titreRecit}>{r.titre}</span>
+                    </span>
                     <span className={styles.auteurRond}>
                       {r.auteur.nom}
                       <span className={styles.reste}>encore {resteJours(r.quand)} j</span>

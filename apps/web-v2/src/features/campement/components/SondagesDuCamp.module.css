@@ -177,3 +177,18 @@
   font-size: var(--legende-size);
   color: var(--color-texte-doux);
 }
+
+/* Sur ordinateur, ils ont la place : les uns sous les autres, toute la largeur de leur colonne. */
+@container app (width >= 1024px) {
+  .cartes {
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .carte {
+    width: 100%;
+    min-height: 0;
+  }
+}

@@ -153,6 +153,7 @@
   --bio-leading: 1.29;
   --inscription-size: 1.875rem;
   --recit-titre-size: 1.875rem; /* le titre d'un récit du Campement (14/12) */
+  --camp-titre-pc-size: 3.25rem; /* « Le Campement » sur ordinateur : Bebas 52 px (maquette PC, 14/12) */
   --geste-feu-size: 1.3125rem; /* les gros gestes rouges du camp : Rejoindre, Partager une découverte */ /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
   --inscription-tracking: 0.02em;
   --pilule-size: 0.6875rem; /* le nom sur une pilule de revendication : 11 px (Figma 229:188) */
