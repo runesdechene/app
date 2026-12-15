@@ -3,8 +3,8 @@
  *            par-dessus, le camp se resserre en une bande à gauche et le tchat prend le reste. En haut
  *            de la bande, le rond du Registre (le même que dans les Messages, sur le canal du
  *            Campement) ; dessous, les portraits du coin du feu : en toucher un ouvre ses Murmures à la
- *            place du Registre. Un trait de braise glisse jusqu'à ce qui est ouvert. La flèche du haut,
- *            ou glisser vers la droite, ramène au camp ; le tchat repart comme il est venu.
+ *            place du Registre. Un trait de braise glisse jusqu'à ce qui est ouvert. La flèche en haut de la
+ *            bande, ou glisser vers la droite, ramène au camp ; le tchat repart comme il est venu.
  * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12), et l'instinct d'un Discord : la bande choisit
  *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=feu` pour le Registre,
  *            `?tchat=<id>` pour des Murmures) : le retour du navigateur ramène au camp. Le contenu
@@ -12,7 +12,7 @@
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
-import flecheRetour from '@/assets/ui/fleche-retour.svg'
+import flecheRetour from '@/assets/ui/fleche-retour-claire.svg'
 import messages from '@/assets/ui/onglet-messages.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -43,12 +43,11 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
 
   // Le trait de braise se pose sur ce qui est ouvert : sa place se mesure, il y glisse.
   const bande = useRef<HTMLElement>(null)
-  const [marque, setMarque] = useState({ haut: 0, hauteur: 0 })
+  // Rien avant la première mesure : il apparaît à sa place au lieu de glisser depuis le haut.
+  const [marque, setMarque] = useState<{ haut: number; hauteur: number } | null>(null)
   useLayoutEffect(() => {
     const actif = bande.current?.querySelector<HTMLElement>('[aria-current="true"]')
-    setMarque(
-      actif ? { haut: actif.offsetTop, hauteur: actif.offsetHeight } : { haut: 0, hauteur: 0 },
-    )
+    setMarque(actif ? { haut: actif.offsetTop, hauteur: actif.offsetHeight } : null)
   }, [ouvertSur, ouvert])
 
   return (
@@ -62,10 +61,20 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
       }}
     >
       <nav ref={bande} className={styles.bande} aria-label="Au coin du feu">
-        <span
-          className={styles.marque}
-          style={{ '--y': `${String(marque.haut)}px`, '--mesure': `${String(marque.hauteur)}px` }}
-        />
+        <button
+          type="button"
+          className={styles.retour}
+          aria-label="Retour au campement"
+          onClick={fermer}
+        >
+          <img src={flecheRetour} alt="" width={24} height={24} />
+        </button>
+        {marque && (
+          <span
+            className={styles.marque}
+            style={{ '--y': `${String(marque.haut)}px`, '--mesure': `${String(marque.hauteur)}px` }}
+          />
+        )}
         <button
           type="button"
           className={styles.rond}
@@ -106,26 +115,16 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
 
       <section className={styles.fenetre} aria-label={avec ? 'Murmures' : 'Le Registre'}>
         <header className={styles.haut}>
-          <button
-            type="button"
-            className={styles.retour}
-            aria-label="Retour au campement"
-            onClick={fermer}
-          >
-            <img src={flecheRetour} alt="" width={24} height={24} />
-          </button>
-          <div>
-            <h2 className={styles.titre}>
-              {avec ? (correspondant?.nom ?? 'Murmures') : 'Le Registre'}
-            </h2>
-            {avec
-              ? correspondant?.enLigne && <p className={styles.compte}>en ligne</p>
-              : ouvert && (
-                  <p className={styles.compte}>
-                    {ouvert.auCoin} au coin du feu · {enLigne} en ligne
-                  </p>
-                )}
-          </div>
+          <h2 className={styles.titre}>
+            {avec ? (correspondant?.nom ?? 'Murmures') : 'Le Registre'}
+          </h2>
+          {avec
+            ? correspondant?.enLigne && <p className={styles.compte}>en ligne</p>
+            : ouvert && (
+                <p className={styles.compte}>
+                  {ouvert.auCoin} au coin du feu · {enLigne} en ligne
+                </p>
+              )}
         </header>
         {tchat(avec)}
       </section>

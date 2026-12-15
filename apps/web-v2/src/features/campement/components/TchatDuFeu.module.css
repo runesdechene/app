@@ -27,7 +27,7 @@
   align-items: center;
   gap: 10px; /* maquette */
   width: 72px;
-  padding: calc(env(safe-area-inset-top) + 56px) 0 var(--space-4);
+  padding: calc(env(safe-area-inset-top) + 2px) 0 var(--space-4); /* la flèche (44) au-dessus : le rond reste à hauteur du titre */
   position: relative; /* le repère du trait de braise, qui défile avec la bande */
   overflow-y: auto;
   scrollbar-width: none;
@@ -73,7 +73,6 @@
   background: currentcolor;
   mask: var(--icone) center / contain no-repeat;
 }
-
 
 .filet {
   flex: none;
@@ -136,10 +135,7 @@
 }
 
 .haut {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: calc(env(safe-area-inset-top) + 52px) var(--space-4) 12px var(--space-1);
+  padding: calc(env(safe-area-inset-top) + 52px) var(--space-4) 12px;
   border-bottom: 1px solid var(--color-sable);
 }
 
