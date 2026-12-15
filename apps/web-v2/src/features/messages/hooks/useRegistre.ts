@@ -13,6 +13,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
+import { useMoi } from '@/shared/hooks/useMoi'
 import type { Canal } from '../api/lireRegistre'
 import {
   ecouterRegistre,
@@ -97,12 +98,14 @@ const RIEN = { messages: 0, mentions: 0 }
 // de moi (la pastille rouge, comme un Murmure). Un nouveau message relance le compte.
 export function useRegistreNonLus() {
   const queryClient = useQueryClient()
+  // Le camp a son propre signal (mig 626) : sans lui, la bulle du camp ne s'allumait pas (15/12).
+  const avecLeCamp = useMoi()?.essaiDuCamp === true
   useEffect(
     () =>
       ecouterRegistre(() => {
         void queryClient.invalidateQueries({ queryKey: nonLusKey })
-      }),
-    [queryClient],
+      }, avecLeCamp),
+    [avecLeCamp, queryClient],
   )
   return useQuery({ queryKey: nonLusKey, queryFn: fetchRegistreNonLus }).data ?? RIEN
 }
