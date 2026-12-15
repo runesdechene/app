@@ -10,7 +10,7 @@
  *            `?tchat=<id>` pour des Murmures) : le retour du navigateur ramène au camp. Le contenu
  *            vient de la zone Messages (`tchat`, posé par la coquille).
  */
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useDeferredValue, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import flecheRetour from '@/assets/ui/fleche-retour-claire.svg'
 import messages from '@/assets/ui/onglet-messages.svg'
@@ -37,6 +37,10 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
     setFerme(true)
   }
   const balayer = useBalayer('droite', fermer)
+  // Le panneau s'ouvre d'abord, la conversation se dessine pendant qu'il glisse : React Router
+  // change l'adresse en transition, et attendait le Registre entier avant de montrer quoi que ce
+  // soit (une seconde au téléphone, Uriel 15/12).
+  const dessine = useDeferredValue(true, false)
   const ouvert = camp && !camp.bientot ? camp : null
   const enLigne = ouvert?.coin.filter((p) => p.enLigne).length ?? 0
   const correspondant = ouvert?.coin.find((p) => p.id === avec)
@@ -126,7 +130,7 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
                 </p>
               )}
         </header>
-        {tchat(avec)}
+        {dessine && tchat(avec)}
       </section>
     </div>
   )
