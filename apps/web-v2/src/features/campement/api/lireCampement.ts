@@ -8,7 +8,7 @@ import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire
 export type Recit = {
   id: string
   quand: string
-  auteur: { id: string; nom: string; avatar: string | null }
+  auteur: { id: string; nom: string; avatar: string | null; equipe: boolean }
   titre: string
   texte: string | null
   photos: string[]
@@ -19,6 +19,7 @@ export type Recit = {
   leve: boolean
   moi: boolean
   sondage: Sondage | null
+  enigme: Enigme | null
 }
 
 // Les voix ne viennent qu'après avoir voté (ou à l'auteur) : sinon `null` (mig 617).
@@ -26,7 +27,28 @@ export type Sondage = {
   question: string
   choix: string[]
   monVote: number | null
+  votants: number
   voix: number[] | null
+}
+
+// La bonne réponse n'arrive qu'après avoir répondu (ou à l'auteur) : sinon `null` (mig 618).
+export type Enigme = {
+  question: string
+  choix: string[]
+  maReponse: string | null
+  reponse: string | null
+  trouvee: number
+}
+
+const lireEnigme = (v: unknown): Enigme => {
+  const e = objet(v)
+  return {
+    question: chaine(e.question),
+    choix: liste(chaine)(e.choix),
+    maReponse: ouNull(chaine)(e.ma_reponse),
+    reponse: ouNull(chaine)(e.reponse),
+    trouvee: nombre(e.trouvee),
+  }
 }
 
 const lireSondage = (v: unknown): Sondage => {
@@ -35,6 +57,7 @@ const lireSondage = (v: unknown): Sondage => {
     question: chaine(s.question),
     choix: liste(chaine)(s.choix),
     monVote: ouNull(nombre)(s.mon_vote),
+    votants: nombre(s.votants),
     voix: ouNull(liste(nombre))(s.voix),
   }
 }
@@ -50,7 +73,12 @@ const lireRecit = (v: unknown): Recit => {
   return {
     id: chaine(r.id),
     quand: chaine(r.quand),
-    auteur: { id: chaine(a.id), nom: chaine(a.nom), avatar: ouNull(chaine)(a.avatar) },
+    auteur: {
+      id: chaine(a.id),
+      nom: chaine(a.nom),
+      avatar: ouNull(chaine)(a.avatar),
+      equipe: booleen(a.equipe),
+    },
     titre: chaine(r.titre),
     texte: ouNull(chaine)(r.texte),
     photos: liste(chaine)(r.photos),
@@ -61,6 +89,7 @@ const lireRecit = (v: unknown): Recit => {
     leve: booleen(r.leve),
     moi: booleen(r.moi),
     sondage: ouNull(lireSondage)(r.sondage),
+    enigme: ouNull(lireEnigme)(r.enigme),
   }
 }
 

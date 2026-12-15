@@ -12,17 +12,7 @@ import { Camp, PARTAGER } from './Camp'
 import { Recit } from './Recit'
 import styles from './Fil.module.css'
 
-export function Fil({
-  recits,
-  onLever,
-  onVoter,
-  onRetirer,
-}: {
-  recits: LeRecit[]
-  onLever: (id: string) => void
-  onVoter: (id: string, choix: number) => void
-  onRetirer: (id: string) => void
-}) {
+export function Fil({ recits }: { recits: LeRecit[] }) {
   const defile = useRef<HTMLDivElement>(null)
   // Un nouveau récit en tête (le sien, au retour de « Partager ») : le fil revient en haut.
   // Sans ça, le navigateur reste accroché à l'écran où on s'était arrêté.
@@ -42,19 +32,7 @@ export function Fil({
       </header>
       <div ref={defile} className={styles.defile}>
         {recits.map((r) => (
-          <Recit
-            key={r.id}
-            recit={r}
-            onLever={() => {
-              onLever(r.id)
-            }}
-            onVoter={(choix) => {
-              onVoter(r.id, choix)
-            }}
-            onRetirer={() => {
-              onRetirer(r.id)
-            }}
-          />
+          <Recit key={r.id} recit={r} />
         ))}
         <Camp
           recits={recits}

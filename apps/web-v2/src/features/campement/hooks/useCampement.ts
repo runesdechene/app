@@ -1,12 +1,12 @@
 /**
  * QUOI     — le fil du Campement (les récits des 7 derniers jours, ou la porte), et les gestes sur
- *            un récit : lever sa chope, voter à son sondage, le retirer (le sien).
+ *            un récit : lever sa chope, voter à son sondage, répondre à son énigme, le retirer.
  * POURQUOI — la chope compte tout de suite dans le fil (on trinque autant qu'on veut) ; la base
  *            relue ensuite fait foi, pour le fil comme pour l'archive (`campementKey` les couvre).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchCampement, leverChope, retirer, voter } from '../api/campement'
-import type { Campement } from '../api/lireCampement'
+import { fetchCampement, leverChope, repondreEnigme, retirer, voter } from '../api/campement'
+import type { Campement, Recit } from '../api/lireCampement'
 
 export const campementKey = ['campement'] as const
 
@@ -15,39 +15,46 @@ export function useCampement() {
   return { campement: campement.data, erreur: campement.isError }
 }
 
-export function useGestesDuRecit() {
+// Les gestes sur un récit : chaque récit prend les siens, le fil comme l'archive.
+export function useGestesDuRecit(id: string) {
   const queryClient = useQueryClient()
   const relire = () => void queryClient.invalidateQueries({ queryKey: campementKey })
+  const changer = (f: (r: Recit) => Recit) => {
+    queryClient.setQueryData<Campement>(campementKey, (c) =>
+      c && 'recits' in c ? { ...c, recits: c.recits.map((r) => (r.id === id ? f(r) : r)) } : c,
+    )
+  }
   const trinquer = useMutation({
-    mutationFn: leverChope,
-    onMutate: (id) => {
-      queryClient.setQueryData<Campement>(campementKey, (c) =>
-        c?.porteur
-          ? {
-              ...c,
-              recits: c.recits.map((r) =>
-                r.id === id ? { ...r, chopes: r.chopes + 1, leve: true } : r,
-              ),
-            }
-          : c,
+    mutationFn: () => leverChope(id),
+    onMutate: () => {
+      changer((r) => ({ ...r, chopes: r.chopes + 1, leve: true }))
+    },
+    onSettled: relire,
+  })
+  const vote = useMutation({ mutationFn: (choix: number) => voter(id, choix), onSettled: relire })
+  // Le verdict tout de suite, avant que le fil relu ne le confirme.
+  const reponse = useMutation({
+    mutationFn: (donnee: string) => repondreEnigme(id, donnee),
+    onSuccess: (v, donnee) => {
+      changer((r) =>
+        r.enigme ? { ...r, enigme: { ...r.enigme, maReponse: donnee, reponse: v.reponse } } : r,
       )
     },
     onSettled: relire,
   })
-  const enlever = useMutation({ mutationFn: retirer, onSuccess: relire })
-  const vote = useMutation({
-    mutationFn: ({ id, choix }: { id: string; choix: number }) => voter(id, choix),
-    onSettled: relire,
-  })
+  const enlever = useMutation({ mutationFn: () => retirer(id), onSuccess: relire })
   return {
-    lever: (id: string) => {
-      trinquer.mutate(id)
+    lever: () => {
+      trinquer.mutate()
     },
-    voter: (id: string, choix: number) => {
-      vote.mutate({ id, choix })
+    voter: (choix: number) => {
+      vote.mutate(choix)
     },
-    retirer: (id: string) => {
-      enlever.mutate(id)
+    repondre: (donnee: string) => {
+      reponse.mutate(donnee)
+    },
+    retirer: () => {
+      enlever.mutate()
     },
   }
 }

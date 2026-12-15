@@ -261,6 +261,46 @@
   outline: none;
 }
 
+.ligneChoix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ligneChoix .choix {
+  flex: 1;
+  min-width: 0;
+}
+
+/* La bonne réponse d'une énigme : la pilule passe au brun du camp. */
+.bonne {
+  background: var(--color-carte-encre);
+  color: var(--color-sur-accent);
+}
+
+.coche {
+  flex: none;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  color: var(--color-texte-doux);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.cochee {
+  color: var(--color-accent);
+}
+
+.aide {
+  margin: 2px 0 0;
+  font-size: var(--legende-size);
+  color: var(--color-texte-doux);
+}
+
 .unDePlus {
   min-height: 40px;
   border: none;

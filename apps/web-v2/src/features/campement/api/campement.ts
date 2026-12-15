@@ -4,7 +4,7 @@
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()`, vérifie qu'on
  *            est Porteur et que les fichiers sont bien dans son dossier.
  */
-import { chaine, liste, nombre, objet } from '@/shared/lib/lire'
+import { booleen, chaine, liste, nombre, objet } from '@/shared/lib/lire'
 import { preparerPhoto } from '@/shared/lib/photo'
 import { supabase } from '@/shared/supabase/client'
 import { envoyerPhotos } from '@/shared/supabase/photos'
@@ -27,7 +27,11 @@ export type RecitAPartager = {
   voix: Blob | null
   emotion: CleEmotion | null
   evocation: string
-  sondage: { question: string; choix: string[] } | null
+  // Par-dessus, un sondage ou une énigme (la bonne réponse : son rang, de 1 à n).
+  couche:
+    | { sondage: { question: string; choix: string[] } }
+    | { enigme: { question: string; reponses: string[]; bonne: number } }
+    | null
 }
 
 // La voix (d'un récit, ou d'un mot au camp) va dans mon dossier du seau (`<moi>/recits/`), seul endroit que la base accepte.
@@ -54,7 +58,14 @@ export async function partager(r: RecitAPartager): Promise<string> {
     ...(voix && { p_voix: voix }),
     ...(r.emotion && { p_emotion: r.emotion }),
     p_evocation: r.evocation,
-    ...(r.sondage && { p_question: r.sondage.question, p_choix: r.sondage.choix }),
+    ...(r.couche &&
+      ('sondage' in r.couche
+        ? { p_question: r.couche.sondage.question, p_choix: r.couche.sondage.choix }
+        : {
+            p_enigme: r.couche.enigme.question,
+            p_reponses: r.couche.enigme.reponses,
+            p_bonne: r.couche.enigme.bonne,
+          })),
   })
   if (error) throw error
   return chaine(data)
@@ -70,6 +81,16 @@ export async function voter(id: string, choix: number) {
   const { data, error } = await supabase.rpc('voter', { p_recit: id, p_choix: choix })
   if (error) throw error
   return liste(nombre)(objet(data).voix)
+}
+
+export async function repondreEnigme(id: string, reponse: string) {
+  const { data, error } = await supabase.rpc('repondre_enigme_du_recit', {
+    p_recit: id,
+    p_reponse: reponse,
+  })
+  if (error) throw error
+  const v = objet(data)
+  return { juste: booleen(v.juste), reponse: chaine(v.reponse), xp: nombre(v.xp) }
 }
 
 export async function retirer(id: string) {

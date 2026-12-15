@@ -5,14 +5,13 @@
  *            un seul appel, aucune décision côté appli.
  */
 import { Text } from '@/shared/ui/Text'
-import { useCampement, useGestesDuRecit } from '../hooks/useCampement'
+import { useCampement } from '../hooks/useCampement'
 import { Fil } from './Fil'
 import { Porte } from './Porte'
 import styles from './CampementScreen.module.css'
 
 export function CampementScreen() {
   const { campement, erreur } = useCampement()
-  const { lever, voter, retirer } = useGestesDuRecit()
 
   if (erreur) return <p className={styles.erreur}>Le camp ne répond pas. Réessaie plus tard.</p>
   if (!campement) return null
@@ -27,5 +26,5 @@ export function CampementScreen() {
   if (!campement.porteur) {
     return <Porte porteurs={campement.porteurs} avatars={campement.avatars} />
   }
-  return <Fil recits={campement.recits} onLever={lever} onVoter={voter} onRetirer={retirer} />
+  return <Fil recits={campement.recits} />
 }

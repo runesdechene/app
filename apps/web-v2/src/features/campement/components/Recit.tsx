@@ -1,7 +1,8 @@
 /**
  * QUOI     — un récit en plein écran (maquette du fil, 14/12) : son fond (les photos, la voix, ou
  *            le texte sur parchemin), puis en bas qui, ce que ça lui fait, le titre, ce que ça lui
- *            évoque, et son sondage s'il en pose un ; à droite la chope, et pour son auteur « Retirer ».
+ *            évoque, et au-dessus son sondage ou son énigme ; à droite la chope, et pour son
+ *            auteur « Retirer ».
  * POURQUOI — le double toucher lève sa chope, comme on trinque ; la chope trinque à l'écran.
  */
 import { useState } from 'react'
@@ -14,9 +15,19 @@ import { aLaTaille } from '@/shared/lib/image'
 import { ilYA } from '@/shared/lib/ilYA'
 import type { Recit as LeRecit } from '../api/lireCampement'
 import { emotionDe } from '../lib/emotions'
+import { useGestesDuRecit } from '../hooks/useCampement'
+import { jusquA } from '../lib/sondage'
+import { Enigme } from './Enigme'
 import { Sondage } from './Sondage'
 import { Voix } from './Voix'
 import styles from './Recit.module.css'
+
+// La ligne du bas : ce qui se pose par-dessus d'abord, sinon le format et l'âge du récit.
+function meta(r: LeRecit) {
+  if (r.sondage) return `Sondage · ${jusquA(r.quand)}`
+  if (r.enigme) return `Énigme · ${ilYA(r.quand)}`
+  return `${format(r)} · ${ilYA(r.quand)}`
+}
 
 function format(r: LeRecit) {
   if (r.photos.length > 1) return `${String(r.photos.length)} photos`
@@ -25,28 +36,24 @@ function format(r: LeRecit) {
   return 'Texte'
 }
 
-export function Recit({
-  recit: r,
-  onLever,
-  onVoter,
-  onRetirer,
-}: {
-  recit: LeRecit
-  onLever: () => void
-  onVoter: (choix: number) => void
-  onRetirer: () => void
-}) {
+export function Recit({ recit: r }: { recit: LeRecit }) {
+  const gestes = useGestesDuRecit(r.id)
   const [trinque, setTrinque] = useState(0)
   const [retirer, setRetirer] = useState(false)
   const emotion = emotionDe(r.emotion)
   const lever = () => {
     if (r.moi) return
-    onLever()
+    gestes.lever()
     setTrinque((n) => n + 1)
   }
 
   return (
-    <article className={styles.recit} onDoubleClick={lever}>
+    <article
+      className={[styles.recit, (r.sondage ?? r.enigme) && styles.couvert]
+        .filter(Boolean)
+        .join(' ')}
+      onDoubleClick={lever}
+    >
       {r.photos.length > 0 ? (
         <div className={styles.photos}>
           {r.photos.map((p) => (
@@ -91,6 +98,8 @@ export function Recit({
       </div>
 
       <div className={styles.legende}>
+        {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
+        {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
         <p className={styles.qui}>
           <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
           <span>
@@ -102,10 +111,7 @@ export function Recit({
         </p>
         <h2 className={styles.titre}>{r.titre}</h2>
         {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
-        {r.sondage && <Sondage sondage={r.sondage} onVoter={onVoter} />}
-        <p className={styles.meta}>
-          {format(r)} · {ilYA(r.quand)}
-        </p>
+        <p className={styles.meta}>{meta(r)}</p>
       </div>
 
       {trinque > 0 && (
@@ -125,7 +131,7 @@ export function Recit({
             setRetirer(false)
           }}
         >
-          <Button onClick={onRetirer}>Retirer</Button>
+          <Button onClick={gestes.retirer}>Retirer</Button>
           <Button
             kind="discret"
             onClick={() => {

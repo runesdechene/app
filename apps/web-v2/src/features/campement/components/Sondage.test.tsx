@@ -11,14 +11,18 @@ const SONDAGE = { question: 'Prochaine veillée ?', choix: ['Carnac', 'Bibracte'
 
 test('avant de voter, on touche un choix', async () => {
   const onVoter = vi.fn()
-  render(<Sondage sondage={{ ...SONDAGE, monVote: null, voix: null }} onVoter={onVoter} />)
+  render(
+    <Sondage sondage={{ ...SONDAGE, monVote: null, votants: 0, voix: null }} onVoter={onVoter} />,
+  )
   expect(screen.queryByText(/%/)).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: /Bibracte/ }))
   expect(onVoter).toHaveBeenCalledWith(2)
 })
 
 test('après, les parts se voient et mon vote est marqué', () => {
-  render(<Sondage sondage={{ ...SONDAGE, monVote: 1, voix: [3, 1] }} onVoter={vi.fn()} />)
+  render(
+    <Sondage sondage={{ ...SONDAGE, monVote: 1, votants: 4, voix: [3, 1] }} onVoter={vi.fn()} />,
+  )
   expect(screen.getByRole('button', { name: /Carnac/ })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByText('75 %')).toBeInTheDocument()
   expect(screen.getByText('25 %')).toBeInTheDocument()

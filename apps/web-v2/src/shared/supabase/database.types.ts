@@ -1781,6 +1781,7 @@ export type Database = {
           lore_text: string
           place_tag: string | null
           question: string
+          recit: string | null
           theme: string | null
           type: string
         }
@@ -1799,6 +1800,7 @@ export type Database = {
           lore_text: string
           place_tag?: string | null
           question: string
+          recit?: string | null
           theme?: string | null
           type: string
         }
@@ -1816,6 +1818,7 @@ export type Database = {
           lore_text?: string
           place_tag?: string | null
           question?: string
+          recit?: string | null
           theme?: string | null
           type?: string
         }
@@ -1825,6 +1828,13 @@ export type Database = {
             columns: ["fragment_id"]
             isOneToOne: false
             referencedRelation: "title_fragments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enigmas_recit_fkey"
+            columns: ["recit"]
+            isOneToOne: true
+            referencedRelation: "recits"
             referencedColumns: ["id"]
           },
           {
@@ -7851,6 +7861,7 @@ export type Database = {
           lore_text: string
           place_tag: string | null
           question: string
+          recit: string | null
           theme: string | null
           type: string
         }[]
@@ -9686,11 +9697,14 @@ export type Database = {
       ouvrir_enigme: { Args: { p_eveil: number }; Returns: Json }
       partager_recit: {
         Args: {
+          p_bonne?: number
           p_choix?: string[]
           p_emotion?: string
+          p_enigme?: string
           p_evocation?: string
           p_photos?: string[]
           p_question?: string
+          p_reponses?: string[]
           p_texte?: string
           p_titre: string
           p_voix?: string
@@ -9899,6 +9913,10 @@ export type Database = {
       repondre_demande: {
         Args: { p_id: string; p_oui: boolean; p_user: string }
         Returns: undefined
+      }
+      repondre_enigme_du_recit: {
+        Args: { p_recit: string; p_reponse: string }
+        Returns: Json
       }
       request_join_voyage: {
         Args: { p_message?: string; p_user_id: string; p_voyage_id: string }

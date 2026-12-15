@@ -1,46 +1,91 @@
 /*
- * QUOI     — le sondage d'un récit, sur le voile de nuit : une pilule par choix, que sa part
- *            remplit une fois qu'on a voté.
+ * QUOI     — ce qui se pose sur un récit (maquette du fil, 14/12), au-dessus de sa légende : le
+ *            sondage (une barre par choix, que sa part remplit une fois qu'on a voté) et l'énigme
+ *            (on touche une réponse ; la bonne passe au vert, la mienne au rouge si elle est fausse).
  */
-.sondage {
+.couche {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.choix {
+  position: relative;
+  overflow: hidden;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 2px solid color-mix(in srgb, var(--color-sur-accent) 40%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-sur-accent) 12%, transparent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  font-weight: var(--weight-gras);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--duree-douce) var(--courbe-douce),
+    border-color var(--duree-douce) var(--courbe-douce);
+}
+
+.choix:disabled {
+  cursor: default;
+}
+
+/* La part d'un choix, qui se remplit après le vote. */
+.barre {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--part);
+  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  transition: width 0.8s var(--courbe-douce);
+}
+
+.nom,
+.part {
+  position: relative;
+}
+
+.part {
+  font-size: var(--flux-size);
+}
+
+.mien {
+  border-color: var(--color-accent-clair);
+}
+
+/* L'énigme : son badge, puis le verdict. */
+.badge {
+  align-self: flex-start;
+  padding: var(--space-1) 10px;
+  border-radius: var(--radius-rond);
+  background: var(--color-carte-encre);
+  color: var(--color-braise-pale);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--bandeau-titre-tracking);
+  text-transform: uppercase;
+}
+
+.juste {
+  border-color: var(--color-vert);
+  background: color-mix(in srgb, var(--color-succes) 70%, transparent);
+}
+
+.fausse {
+  border-color: var(--color-accent-clair);
+  background: color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
 .question {
   margin: 0;
   font-family: var(--font-titre);
   font-size: var(--titre-detail-size);
-}
-
-.choix {
-  min-height: var(--cible-tactile);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  border: none;
-  border-radius: var(--radius-rond);
-  background:
-    linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-sur-accent) 28%, transparent) var(--part),
-        transparent var(--part)
-      )
-      no-repeat,
-    color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
-  color: var(--color-sur-accent);
-  font-family: var(--font-corps);
-  font-size: var(--sous-titre-size);
-  font-weight: var(--weight-semi);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--duree-douce) var(--courbe-douce);
-}
-
-.mien {
-  box-shadow: inset 0 0 0 2px var(--color-braise);
+  line-height: var(--titre-leading);
 }

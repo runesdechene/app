@@ -114,6 +114,15 @@
   pointer-events: none;
 }
 
+/* Un sondage ou une énigme monte au-dessus de la légende : le voile monte avec, le texte aussi. */
+.couvert .voile {
+  height: 640px;
+}
+
+.couvert .parchemin {
+  padding-bottom: 480px;
+}
+
 .gestes {
   position: absolute;
   right: 10px;

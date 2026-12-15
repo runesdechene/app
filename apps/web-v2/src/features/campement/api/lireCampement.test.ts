@@ -8,7 +8,7 @@ import { lireCampement } from './lireCampement'
 const RECIT = {
   id: 'r1',
   quand: '2026-12-14T20:00:00Z',
-  auteur: { id: 'u1', nom: 'Luna', avatar: null },
+  auteur: { id: 'u1', nom: 'Luna', avatar: null, equipe: false },
   titre: 'Le four à chaux de Roquefortière',
   texte: null,
   photos: ['https://x/storage/v1/object/public/place-images/places/u1/a.webp'],
@@ -19,6 +19,7 @@ const RECIT = {
   leve: false,
   moi: false,
   sondage: null,
+  enigme: null,
 }
 
 test('un Porteur lit ses récits', () => {
@@ -43,11 +44,29 @@ test('un récit sans titre est refusé', () => {
 })
 
 test('un sondage se lit, ses voix cachées tant qu’on n’a pas voté', () => {
-  const sondage = { question: 'Carnac ?', choix: ['Oui', 'Non'], mon_vote: null, voix: null }
+  const sondage = {
+    question: 'Carnac ?',
+    choix: ['Oui', 'Non'],
+    mon_vote: null,
+    votants: 3,
+    voix: null,
+  }
   const c = lireCampement({ porteur: true, recits: [{ ...RECIT, sondage }] })
   expect(c).toMatchObject({
     recits: [
       { sondage: { question: 'Carnac ?', choix: ['Oui', 'Non'], monVote: null, voix: null } },
     ],
   })
+})
+
+test('une énigme se lit, sa réponse cachée tant qu’on n’a pas répondu', () => {
+  const enigme = {
+    question: 'Le carnyx ?',
+    choix: ['A', 'B'],
+    ma_reponse: null,
+    reponse: null,
+    trouvee: 2,
+  }
+  const c = lireCampement({ porteur: true, recits: [{ ...RECIT, enigme }] })
+  expect(c).toMatchObject({ recits: [{ enigme: { maReponse: null, reponse: null, trouvee: 2 } }] })
 })
