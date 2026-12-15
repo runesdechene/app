@@ -31,6 +31,22 @@
   background: var(--color-braise);
 }
 
+/* La page qui se lit seule : la braise remplit son trait, puis la page tourne. */
+.trait[data-encours] {
+  background:
+    linear-gradient(var(--color-braise), var(--color-braise)) left / 0 100% no-repeat,
+    color-mix(in srgb, var(--color-encre) 18%, transparent);
+  animation: remplir var(--duree) linear forwards;
+}
+
+@keyframes remplir {
+  to {
+    background-size:
+      100% 100%,
+      auto;
+  }
+}
+
 .qui {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 108px);
@@ -79,32 +95,6 @@
   font-weight: var(--weight-gras);
   letter-spacing: var(--pilule-tracking);
   color: var(--color-texte-doux);
-}
-
-.avant,
-.apres {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 150px);
-  bottom: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.avant {
-  left: 0;
-  width: 30%;
-}
-
-.avant:disabled {
-  cursor: default;
-}
-
-.apres {
-  right: 0;
-  width: 70%;
 }
 
 .indice {

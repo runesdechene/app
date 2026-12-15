@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { enPages } from './pages'
+import { enPages, lecture } from './pages'
 
 test('un texte court tient sur une page', () => {
   expect(enPages('Une phrase. Une autre.')).toEqual(['Une phrase. Une autre.'])
@@ -21,4 +21,9 @@ test('une phrase trop longue se coupe entre deux mots', () => {
 test('rien ne se perd, les sauts de ligne compris', () => {
   const texte = 'Première idée.\n\nSeconde idée, plus longue que la première. Fin.'
   expect(enPages(texte, 20).join(' ').replace(/\s+/g, ' ')).toBe(texte.replace(/\s+/g, ' '))
+})
+
+test('une page se lit à son rythme, jamais en moins de 5 secondes', () => {
+  expect(lecture('Court.')).toBe(5000)
+  expect(lecture('x'.repeat(200))).toBe(12000)
 })

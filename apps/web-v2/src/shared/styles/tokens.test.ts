@@ -38,6 +38,7 @@ const PASSED_INLINE = new Set([
   '--n', // la frise des époques : le nombre d'époques, la plage choisie (de, a)
   '--de',
   '--a',
+  '--duree', // une page qui se lit seule : le temps de remplir son trait
   '--taille', // la taille d'un tampon photo, posée par la rangée qui le contient
   '--tire', // la visionneuse : la photo tirée vers le bas, et le recul qui en suit
   '--recul',

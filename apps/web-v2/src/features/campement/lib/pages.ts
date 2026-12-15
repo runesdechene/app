@@ -7,6 +7,9 @@
  */
 export const PAGE = 200 // signes par page, en grand sur un téléphone
 
+// Le temps de lire un texte à voix basse (~16 signes par seconde), jamais moins de 5 secondes.
+export const lecture = (texte: string) => Math.max(5000, texte.length * 60)
+
 const phrases = new Intl.Segmenter('fr', { granularity: 'sentence' })
 
 export function enPages(texte: string, taille = PAGE): string[] {

@@ -13,14 +13,12 @@
   user-select: none;
 }
 
-/* Plusieurs photos se font défiler de côté. */
+/* Plusieurs photos, en rang : la photo en cours (`--rang`) glisse à l'écran. */
 .photos {
   position: absolute;
   inset: 0;
   display: flex;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  overflow: hidden;
 }
 
 .photo {
@@ -28,7 +26,32 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  scroll-snap-align: start;
+  translate: calc(var(--rang, 0) * -100%) 0;
+  transition: translate var(--duree-douce) var(--courbe-douce);
+}
+
+/* Toucher pour passer, comme une story : un tiers à gauche revient, le reste avance. Posées sous
+   la légende et les gestes, qui gardent leurs touchers. */
+.avant,
+.apres {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avant {
+  left: 0;
+  width: 30%;
+}
+
+.apres {
+  right: 0;
+  width: 70%;
 }
 
 .parchemin {
@@ -255,6 +278,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .photo {
+    transition: none;
+  }
+
   .parle .onde,
   .trinque {
     animation: none;

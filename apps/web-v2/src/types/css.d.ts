@@ -38,5 +38,6 @@ declare module 'react' {
     '--de'?: string
     '--a'?: string
     '--icone'?: string // l'icône d'une culture, en masque peint à sa couleur
+    '--duree'?: string // le temps d'une page qui se lit seule (le trait se remplit)
   }
 }

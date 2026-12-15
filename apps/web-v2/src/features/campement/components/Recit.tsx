@@ -3,7 +3,11 @@
  *            le texte sur parchemin), puis en bas qui, ce que ça lui fait, le titre, ce que ça lui
  *            évoque, et au-dessus son sondage ou son énigme ; à droite la chope, et pour son
  *            auteur « Retirer ».
- * POURQUOI — le double toucher lève sa chope, comme on trinque ; la chope trinque à l'écran.
+ * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, puis la fin. Toucher
+ *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
+ *            `onPrecedent` (le récit d'à côté). Dans la lecture d'un conteur, un minuteur avance
+ *            seul ; un sondage, une énigme, une voix ou une vidéo l'arrête : on y répond, on l'écoute.
+ *            La chope se lève de son bouton.
  */
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -17,8 +21,10 @@ import { aLaTaille } from '@/shared/lib/image'
 import { ilYA } from '@/shared/lib/ilYA'
 import type { Recit as LeRecit } from '../api/lireCampement'
 import { emotionDe } from '../lib/emotions'
+import { useBalayer } from '../hooks/useBalayer'
 import { useGestesDuRecit } from '../hooks/useCampement'
-import { enPages } from '../lib/pages'
+import { useMinuteur } from '../hooks/useMinuteur'
+import { enPages, lecture } from '../lib/pages'
 import { jusquA } from '../lib/sondage'
 import { Enigme } from './Enigme'
 import { Pages } from './Pages'
@@ -46,15 +52,41 @@ function format(r: LeRecit) {
   return 'Texte'
 }
 
-export function Recit({ recit: r }: { recit: LeRecit }) {
+const PHOTO = 5000 // une photo, ou un récit sans rien à lire, reste ce temps à l'écran
+
+export function Recit({
+  recit: r,
+  minuteur = false,
+  onSuivant,
+  onPrecedent,
+}: {
+  recit: LeRecit
+  minuteur?: boolean
+  onSuivant?: () => void
+  onPrecedent?: () => void
+}) {
   const gestes = useGestesDuRecit(r.id)
   const [trinque, setTrinque] = useState(0)
   const [retirer, setRetirer] = useState(false)
   const emotion = emotionDe(r.emotion)
   // Un récit tout en texte, trop long pour un écran, se lit page par page ; le titre vient à la fin.
   const pages = seulementDuTexte(r) ? enPages(r.texte ?? '') : []
-  const [page, setPage] = useState(0)
-  const enLecture = pages.length > 1 && page < pages.length
+  // Les étapes : une par photo, ou une par page plus la fin (le titre) ; sinon le récit seul.
+  const etapes = r.photos.length > 1 ? r.photos.length : pages.length > 1 ? pages.length + 1 : 1
+  const [etape, setEtape] = useState(0)
+  const enLecture = pages.length > 1 && etape < pages.length
+  const avancer = () => {
+    if (etape < etapes - 1) setEtape(etape + 1)
+    else onSuivant?.()
+  }
+  const reculer = () => {
+    if (etape > 0) setEtape(etape - 1)
+    else onPrecedent?.()
+  }
+  const balayer = useBalayer({ gauche: avancer, droite: reculer })
+  const attend = Boolean(r.sondage ?? r.enigme ?? r.voix ?? r.video)
+  const duree = enLecture ? lecture(pages[etape] ?? '') : PHOTO
+  useMinuteur(minuteur && !attend ? String(etape) : null, duree, avancer)
   const lever = () => {
     if (r.moi) return
     gestes.lever()
@@ -66,10 +98,10 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
       className={[styles.recit, (r.sondage ?? r.enigme) && styles.couvert]
         .filter(Boolean)
         .join(' ')}
-      onDoubleClick={enLecture ? undefined : lever}
+      {...balayer}
     >
       {r.photos.length > 0 ? (
-        <div className={styles.photos}>
+        <div className={styles.photos} style={{ '--rang': String(etape) }}>
           {r.photos.map((p) => (
             <img key={p} src={aLaTaille(p, 400)} alt="" className={styles.photo} />
           ))}
@@ -83,18 +115,25 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
       ) : pages.length > 1 ? (
         <Pages
           pages={pages}
-          page={page}
+          page={etape}
+          duree={minuteur && enLecture ? duree : null}
           auteur={{
             nom: r.auteur.nom,
             avatar: r.auteur.avatar,
             emotion: emotion && `${emotion.emoji} ${emotion.nom}`,
           }}
-          onTourner={setPage}
         />
       ) : (
         <div className={styles.parchemin}>
           <p className={styles.texte}>{r.texte}</p>
         </div>
+      )}
+      {/* Toucher à gauche revient, à droite avance ; la vidéo garde son toucher (le son). */}
+      {!r.video && (
+        <>
+          <button type="button" className={styles.avant} aria-label="Précédent" onClick={reculer} />
+          <button type="button" className={styles.apres} aria-label="Suivant" onClick={avancer} />
+        </>
       )}
       {/* Pendant la lecture, rien par-dessus la page : le titre et les gestes viennent à la fin. */}
       {!enLecture && (

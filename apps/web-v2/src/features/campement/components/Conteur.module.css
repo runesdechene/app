@@ -73,17 +73,6 @@
   mask: var(--icone) center / contain no-repeat;
 }
 
-.defile {
-  height: 100%;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-}
-
-.defile::-webkit-scrollbar {
-  display: none;
-}
-
 @keyframes arrive {
   from {
     opacity: 0;
