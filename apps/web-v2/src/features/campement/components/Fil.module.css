@@ -1,6 +1,6 @@
 /*
- * QUOI     — le fil : un défilement vertical qui s'arrête à chaque récit (`scroll-snap`), le
- *            titre et « Partager » sur le voile du haut (maquette du fil, 14/12).
+ * QUOI     — le camp au téléphone : la page qui défile, le titre et « Partager » sur le voile
+ *            du haut (maquette du fil, 14/12).
  */
 .fil {
   position: relative;
@@ -11,13 +11,7 @@
 .defile {
   height: 100%;
   overflow-y: auto;
-  position: relative; /* la mesure du camp (`offsetTop`) part du haut du fil */
-  scroll-snap-type: y mandatory;
   scrollbar-width: none;
-}
-
-.defile[data-libre] {
-  scroll-snap-type: none;
 }
 
 .defile::-webkit-scrollbar {

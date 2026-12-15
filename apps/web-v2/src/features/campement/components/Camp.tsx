@@ -1,9 +1,9 @@
 /**
- * QUOI     — la page « Le camp », au bout du fil (maquette du camp, 14/12) : en tête marron, le coin
+ * QUOI     — la page « Le camp » (maquette du camp, 14/12) : en tête marron, le coin
  *            du feu et ma place ; sur parchemin, les récits de la semaine, trois chiffres, les
  *            sondages, les hauts faits, « Partager une découverte » et « Tous les récits ».
- * POURQUOI — la vie du camp après les récits jamais vus.
- * ATTENTION — `onRevoir` remonte le fil jusqu'à un récit (son rang dans `recits`). Sur ordinateur, le
+ * POURQUOI — la vie du camp, d'où l'on ouvre les récits.
+ * ATTENTION — `onRevoir` ouvre un récit (son rang dans `recits`). Sur ordinateur, le
  *            camp prend la place de la carte : `entete` porte alors le titre dans la bande marron.
  */
 import type { ReactNode } from 'react'
@@ -135,7 +135,7 @@ function Chiffre({ icone, nombre, nom }: { icone: string; nombre: number; nom: s
   )
 }
 
-// Un récit vit 7 jours dans le fil : combien lui en reste-t-il ?
+// Un récit vit 7 jours au camp : combien lui en reste-t-il ?
 function resteJours(quand: string) {
   return Math.max(1, 7 - Math.floor((Date.now() - new Date(quand).getTime()) / JOUR))
 }

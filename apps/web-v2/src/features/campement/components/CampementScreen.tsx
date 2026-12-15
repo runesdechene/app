@@ -1,10 +1,10 @@
 /**
- * QUOI     — l'onglet Campement : la porte pour qui n'a pas de Fragment, le fil des récits pour
- *            les Porteurs (spec du Campement, tranche 1).
- * POURQUOI — la base dit qui est Porteur et rend, selon, le fil ou de quoi dessiner la porte :
- *            un seul appel, aucune décision côté appli. Sur ordinateur, le camp d'abord, à la place
- *            de la carte (maquette PC, 14/12). `?conteur=<id>` pose par-dessus les récits de la semaine
- *            d'un conteur, touché au coin du feu ; au téléphone, `?tchat` ouvre le Registre (ou des
+ * QUOI     — l'onglet Campement : la porte pour qui n'a pas de Fragment, le camp pour les
+ *            Porteurs (spec du Campement, tranche 1).
+ * POURQUOI — la base dit qui est Porteur et rend, selon, le camp ou de quoi dessiner la porte :
+ *            un seul appel, aucune décision côté appli. Sur ordinateur, le camp à la place de la carte
+ *            (maquette PC, 14/12). En plein écran : `?conteur=<id>`, les récits de la semaine d'un
+ *            conteur touché au coin du feu ; au téléphone, `?recit=<id>`, un récit choisi ; au téléphone, `?tchat` ouvre le Registre (ou des
  *            Murmures) à côté du camp. Le Registre et ses non-lus viennent de la zone Messages : la coquille les passe.
  */
 import type { ReactNode } from 'react'
@@ -48,6 +48,8 @@ export function CampementScreen({
   const conteur = campement.recits
     .filter((r) => r.auteur.id === adresse.get('conteur'))
     .sort((a, b) => a.quand.localeCompare(b.quand))
+  const choisi = surOrdinateur ? [] : campement.recits.filter((r) => r.id === adresse.get('recit'))
+  const lecture = conteur.length > 0 ? conteur : choisi
   return (
     <div className={styles.ecran}>
       {surOrdinateur ? (
@@ -55,7 +57,7 @@ export function CampementScreen({
       ) : (
         <Fil recits={campement.recits} nonLus={nonLus} />
       )}
-      {conteur.length > 0 && <Conteur recits={conteur} />}
+      {lecture[0] && <Conteur key={lecture[0].id} recits={lecture} />}
       {!surOrdinateur && adresse.has('tchat') && <TchatDuFeu tchat={tchat} />}
     </div>
   )

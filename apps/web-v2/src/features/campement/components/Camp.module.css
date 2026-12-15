@@ -6,7 +6,6 @@
  */
 .camp {
   min-height: 100%;
-  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
