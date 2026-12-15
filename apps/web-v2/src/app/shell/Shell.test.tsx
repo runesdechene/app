@@ -151,6 +151,14 @@ test('la barre : Accueil, Carte, Codex, Messages, Compte (Uriel, 05/11)', async 
   expect(libelles).toEqual(['Accueil', 'Carte', 'Codex', 'Messages', 'Compte'])
 })
 
+test('au téléphone, qui a droit au camp a Campement à la place de Messages (Uriel, 15/12)', async () => {
+  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
+  renderAt('/codex')
+  const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
+  await within(barre).findByRole('button', { name: 'Campement' })
+  expect(within(barre).queryByRole('button', { name: 'Messages' })).toBeNull()
+})
+
 test('l’onglet actif est annoncé', async () => {
   renderAt('/codex')
   expect(await screen.findByRole('button', { name: 'Codex' })).toHaveAttribute(
