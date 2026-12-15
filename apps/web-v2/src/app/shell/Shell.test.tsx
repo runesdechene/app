@@ -73,7 +73,7 @@ vi.mock('@/shared/lib/son', () => son)
 
 beforeEach(() => {
   ecran.pc = false
-  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false })
+  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false, essaiDuCamp: false })
   murmures.fetchFils.mockResolvedValue([])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 0, mentions: 0 })
 })
@@ -428,9 +428,9 @@ test('sur PC, /campement mène à la carte : le Campement n’a pas d’écran (
   expect(router.state.location.pathname).toBe('/carte')
 })
 
-test('sur PC, un admin ouvre le Campement dans le tiroir (Uriel, 15/12)', async () => {
+test('sur PC, une testeuse, sans être admin, ouvre le Campement dans le tiroir (Uriel, 15/12)', async () => {
   ecran.pc = true
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: true })
+  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
   const router = renderAt('/codex')
   const campement = await screen.findByRole('button', { name: 'Campement' })
   await vi.waitFor(() => {

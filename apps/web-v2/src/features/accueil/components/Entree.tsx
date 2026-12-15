@@ -4,7 +4,7 @@
  *            Codex — chacune sur sa photo, avec son icône, son titre et son sous-titre.
  * POURQUOI — la voie de la découverte, celle de la camaraderie, celle de la culture : l'appli
  *            s'ouvre sur ce choix à chaque fois. Le Campement n'est pas encore ouvert : sa porte reste
- *            fermée sous une gélule « Bientôt », sauf pour les admins qui l'essaient (Uriel, 15/12).
+ *            fermée sous une gélule « Bientôt », sauf pour l'équipe et ses testeurs qui l'essaient (Uriel, 15/12).
  * ATTENTION — les photos sont celles d'origine, dans `assets/ui/entree-*.webp` ; elles devront se
  *            changer depuis le Hub (voire varier). Le logo brun est recoloré depuis le blanc :
  *            une vraie version brune reste à produire.
@@ -59,7 +59,7 @@ const PORTES: readonly Porte[] = [
 ]
 
 export function Entree() {
-  const admin = useMoi()?.admin === true
+  const essai = useMoi()?.essaiDuCamp === true
   return (
     <div className={styles.entree}>
       <img className={styles.marque} src={logo} alt="Runes de Chêne, porter l’Histoire" />
@@ -67,7 +67,7 @@ export function Entree() {
       <ul className={styles.portes}>
         {PORTES.map((p, rang) => (
           <li key={p.titre} className={styles.rang} style={{ '--rang': String(rang) }}>
-            {!p.reserveAuxAdmins || admin ? (
+            {!p.reserveAuxAdmins || essai ? (
               <Link to={p.vers} className={styles.porte} style={{ '--photo': `url("${p.photo}")` }}>
                 <Contenu porte={p} />
               </Link>

@@ -3,7 +3,7 @@
  *            deux segments empilés (Uriel, 02/12).
  * POURQUOI — sur PC la carte est toujours là : pas d'écran d'accueil à choisir. Le Campement n'est
  *            pas encore ouvert : son segment est grisé, sans clic, et porte la gélule « Bientôt » —
- *            sauf pour les admins, qui l'ouvrent dans le tiroir (Uriel, 15/12).
+ *            sauf pour l'équipe et ses testeurs, qui l'ouvrent dans le tiroir (Uriel, 15/12).
  *            Chaque segment a la hauteur de son contenu : le Campement, avec sa gélule, est le plus haut.
  */
 import campementIcone from '@/assets/ui/onglet-campement.svg'
@@ -14,7 +14,7 @@ import { GeluleBientot } from '@/shared/ui/GeluleBientot'
 import styles from './SelecteurDeMode.module.css'
 
 export function SelecteurDeMode() {
-  const ouvert = useMoi()?.admin === true
+  const ouvert = useMoi()?.essaiDuCamp === true
   const surLeCampement = useLocation().pathname.startsWith('/campement')
   const navigate = useNavigate()
   return (

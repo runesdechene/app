@@ -167,7 +167,7 @@ export function Shell() {
   // Au téléphone, l'app s'ouvre sur l'Accueil : la carte se prépare derrière.
   usePreparerLaCarte()
   const nonLues = useNonLues()
-  const admin = useMoi()?.admin === true
+  const essai = useMoi()?.essaiDuCamp === true
   const { actif: active, detail, feuille, tiroir } = disposition(pathname)
   const overlayOpen = detail || feuille
   // L'adresse sur laquelle on a replié le tiroir : ailleurs, il est déplié.
@@ -220,8 +220,8 @@ export function Shell() {
   }
 
   // Sur PC, la carte est toujours là : pas d'entrée à choisir, et le Campement n'est ouvert qu'aux
-  // admins pendant l'essai : sinon /accueil et /campement mènent à la carte.
-  if (surOrdinateur && (active === 'accueil' || (active === 'campement' && !admin)))
+  // admins et à leurs testeurs pendant l'essai : sinon /accueil et /campement mènent à la carte.
+  if (surOrdinateur && (active === 'accueil' || (active === 'campement' && !essai)))
     return <Navigate to="/carte" replace />
 
   return (
