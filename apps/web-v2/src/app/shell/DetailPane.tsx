@@ -11,6 +11,7 @@
  *            la flèche claire se pose dessus, le titre n'est plus visible mais reste annoncé.
  *            `titreCache` : la même chose sur un fond clair (le récit d'un Fragment, maquette 99:145) —
  *            la flèche sombre, le nom écrit dans la page.
+ *            `monte` : le détail arrive d'en bas et y repart (la page d'ajout du Campement, 15/12).
  *            La flèche est toujours là, sur PC comme sur mobile (Uriel, 30/09).
  */
 import { useEffect, useRef, type ReactNode } from 'react'
@@ -27,6 +28,7 @@ export function DetailPane({
   avant,
   sousTitre,
   plume = false,
+  monte = false,
   onFermer,
   children,
 }: {
@@ -37,6 +39,7 @@ export function DetailPane({
   avant?: ReactNode | undefined
   sousTitre?: string | undefined
   plume?: boolean
+  monte?: boolean
   // Un écran qui a quelque chose à perdre ferme lui-même (« Abandonner tes changements ? »).
   onFermer?: () => void
   children: ReactNode
@@ -56,6 +59,7 @@ export function DetailPane({
         .join(' ')}
       aria-labelledby="detail-title"
       data-detail
+      data-monte={monte ? true : undefined}
     >
       <header className={styles.header}>
         <button type="button" className={styles.close} onClick={fermer} aria-label="Fermer">

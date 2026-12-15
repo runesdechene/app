@@ -227,6 +227,7 @@ export function Shell() {
         className={styles.shell}
         data-tiroir={tiroirVisible ? 'open' : undefined}
         data-accueil={active === 'accueil' ? true : undefined}
+        data-campement={active === 'campement' ? true : undefined}
       >
         {/* Desktop seulement (le CSS le cache sur mobile), comme la V1. */}
         <button

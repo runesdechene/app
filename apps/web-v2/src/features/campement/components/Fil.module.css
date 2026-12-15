@@ -1,6 +1,7 @@
 /*
  * QUOI     — le fil : un défilement vertical qui s'arrête à chaque récit (`scroll-snap`), le
- *            bouton « Partager » posé en verre fumé, et la fin du fil sur la nuit du camp.
+ *            titre et « Partager » sur le voile du haut (maquette du fil, 14/12), et la fin du fil
+ *            sur la photo de la porte.
  */
 .fil {
   position: relative;
@@ -19,31 +20,55 @@
   display: none;
 }
 
-/* Le verre fumé, sans halo ni braise (Uriel, 14/12). */
-.partager {
+/* Le haut du fil : un voile de nuit sous le titre et « Partager », pour les lire sur la photo. */
+.tete {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + var(--space-4));
-  right: var(--space-4);
+  inset: 0 0 auto;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) 12px var(--space-8) var(--space-4);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 85%, transparent),
+    transparent
+  );
+  color: var(--color-sur-accent);
+  pointer-events: none;
+}
+
+.titre {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--scan-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  letter-spacing: var(--titre-tracking);
+}
+
+/* Le verre clair de la maquette, sans halo ni braise (Uriel, 14/12). */
+.partager {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   min-height: 40px;
   padding: 0 var(--space-4);
-  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 28%, transparent);
   border-radius: var(--radius-rond);
-  background: color-mix(in srgb, var(--color-nuit) 30%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
+  backdrop-filter: blur(8px);
   color: var(--color-sur-accent);
-  font-family: var(--font-corps);
-  font-size: var(--sous-titre-size);
-  font-weight: var(--weight-gras);
+  font-family: var(--font-titre);
+  font-size: var(--rubrique-size);
+  letter-spacing: var(--bandeau-titre-tracking);
   text-decoration: none;
+  pointer-events: auto;
 }
 
 .icone {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   background: currentcolor;
   mask: var(--icone) center / contain no-repeat;
 }
@@ -57,13 +82,18 @@
   justify-content: center;
   gap: var(--space-3);
   padding: var(--space-8) var(--space-6);
+
+  /* La photo du feu et le voile de la porte : sombre en haut et en bas, clair au milieu. */
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-nuit) 55%, transparent),
-      var(--color-nuit) 80%
+      color-mix(in srgb, var(--color-nuit) 85%, transparent) 0%,
+      color-mix(in srgb, var(--color-nuit) 55%, transparent) 30%,
+      color-mix(in srgb, var(--color-nuit) 15%, transparent) 48%,
+      color-mix(in srgb, var(--color-nuit) 35%, transparent) 62%,
+      color-mix(in srgb, var(--color-nuit) 85%, transparent) 80%
     ),
-    url('../../../assets/ui/entree-campement.webp') center 30% / cover no-repeat;
+    url('../../../assets/ui/porte-campement.webp') 50% 40% / cover no-repeat;
   color: var(--color-sur-accent);
   text-align: center;
 }

@@ -1,6 +1,6 @@
 /**
  * QUOI     — le fil du Campement : les récits de la semaine, un par écran, qu'on fait défiler vers
- *            le bas ; « Partager » en haut ; au bout, « Tu as entendu tous les récits de ce soir »,
+ *            le bas ; en haut, « Le Campement » et « Partager » sur un voile ; au bout, « Tu as entendu tous les récits de ce soir »,
  *            « Partager une découverte » et « Tous les récits ».
  * POURQUOI — la page « Le camp » viendra au bout du fil (tranche 2) ; d'ici là, la fin du fil
  *            mène aux deux gestes qui restent.
@@ -34,10 +34,13 @@ export function Fil({
 
   return (
     <section className={styles.fil}>
-      <Link to={PARTAGER} className={styles.partager}>
-        <span className={styles.icone} style={{ '--icone': `url("${ajouter}")` }} />
-        Partager
-      </Link>
+      <header className={styles.tete}>
+        <h1 className={styles.titre}>Le Campement</h1>
+        <Link to={PARTAGER} className={styles.partager}>
+          <span className={styles.icone} style={{ '--icone': `url("${ajouter}")` }} />
+          Partager
+        </Link>
+      </header>
       <div ref={defile} className={styles.defile}>
         {recits.map((r) => (
           <Recit

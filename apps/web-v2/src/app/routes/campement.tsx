@@ -10,7 +10,7 @@ import { DetailPane } from '../shell/DetailPane'
 
 export function RoutePartager() {
   return (
-    <DetailPane title="Partager une découverte" surImage>
+    <DetailPane title="Partager une découverte" surImage monte>
       <Partager />
     </DetailPane>
   )
