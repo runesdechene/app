@@ -5,7 +5,7 @@
  * POURQUOI — on lit d'abord ce que les autres ont découvert, puis on retrouve le camp.
  */
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
 import type { Recit as LeRecit } from '../api/lireCampement'
 import { Camp, PARTAGER } from './Camp'
@@ -20,6 +20,12 @@ export function Fil({ recits }: { recits: LeRecit[] }) {
   useEffect(() => {
     defile.current?.scrollTo({ top: 0 })
   }, [premier])
+  // Venu de la Carte (/campement?recit=<id>) : le fil s'ouvre sur ce récit.
+  const [adresse] = useSearchParams()
+  const vise = recits.findIndex((r) => r.id === adresse.get('recit'))
+  useEffect(() => {
+    if (vise >= 0) defile.current?.children[vise]?.scrollIntoView()
+  }, [vise])
 
   return (
     <section className={styles.fil}>

@@ -5202,11 +5202,16 @@ export type Database = {
           emotion: string | null
           evocation: string | null
           id: string
+          lieu: string | null
           masque: boolean
           photos: string[]
           texte: string | null
           titre: string
+          video: string | null
           voix: string | null
+          zone_lat: number | null
+          zone_lng: number | null
+          zone_nom: string | null
         }
         ComputedFields: never
         Insert: {
@@ -5215,11 +5220,16 @@ export type Database = {
           emotion?: string | null
           evocation?: string | null
           id?: string
+          lieu?: string | null
           masque?: boolean
           photos?: string[]
           texte?: string | null
           titre: string
+          video?: string | null
           voix?: string | null
+          zone_lat?: number | null
+          zone_lng?: number | null
+          zone_nom?: string | null
         }
         Update: {
           auteur?: string
@@ -5227,11 +5237,16 @@ export type Database = {
           emotion?: string | null
           evocation?: string | null
           id?: string
+          lieu?: string | null
           masque?: boolean
           photos?: string[]
           texte?: string | null
           titre?: string
+          video?: string | null
           voix?: string | null
+          zone_lat?: number | null
+          zone_lng?: number | null
+          zone_nom?: string | null
         }
         Relationships: [
           {
@@ -5246,6 +5261,13 @@ export type Database = {
             columns: ["auteur"]
             isOneToOne: false
             referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recits_lieu_fkey"
+            columns: ["lieu"]
+            isOneToOne: false
+            referencedRelation: "places"
             referencedColumns: ["id"]
           },
         ]
@@ -9702,12 +9724,15 @@ export type Database = {
           p_emotion?: string
           p_enigme?: string
           p_evocation?: string
+          p_lieu?: string
           p_photos?: string[]
           p_question?: string
           p_reponses?: string[]
           p_texte?: string
           p_titre: string
+          p_video?: string
           p_voix?: string
+          p_zone?: boolean
         }
         Returns: string
       }
@@ -9845,6 +9870,7 @@ export type Database = {
         Returns: Json
       }
       recit_du_fragment: { Args: { p_id: number }; Returns: Json }
+      recits_sur_la_carte: { Args: Record<PropertyKey, never>; Returns: Json }
       register_push_subscription: {
         Args: {
           p_auth: string

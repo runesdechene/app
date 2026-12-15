@@ -6,8 +6,10 @@
  * POURQUOI — le double toucher lève sa chope, comme on trinque ; la chope trinque à l'écran.
  */
 import { useState } from 'react'
+import { Link } from 'react-router'
 import coupe from '@/assets/ui/coupe.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
+import lieuIcone from '@/assets/ui/lieu.svg'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Button } from '@/shared/ui/Button'
 import { Question } from '@/shared/ui/Question'
@@ -19,19 +21,22 @@ import { useGestesDuRecit } from '../hooks/useCampement'
 import { jusquA } from '../lib/sondage'
 import { Enigme } from './Enigme'
 import { Sondage } from './Sondage'
+import { Video } from './Video'
 import { Voix } from './Voix'
 import styles from './Recit.module.css'
 
-// La ligne du bas : ce qui se pose par-dessus d'abord, sinon le format et l'âge du récit.
+// La ligne du bas : ce qui se pose par-dessus (sinon le format), quand, et où.
 function meta(r: LeRecit) {
-  if (r.sondage) return `Sondage · ${jusquA(r.quand)}`
-  if (r.enigme) return `Énigme · ${ilYA(r.quand)}`
-  return `${format(r)} · ${ilYA(r.quand)}`
+  const quoi = r.sondage ? 'Sondage' : r.enigme ? 'Énigme' : format(r)
+  const quand = r.sondage ? jusquA(r.quand) : ilYA(r.quand)
+  const ou = r.lieu ? `relié à ${r.lieu.nom}` : r.zone?.nom
+  return [quoi, quand, ou].filter(Boolean).join(' · ')
 }
 
 function format(r: LeRecit) {
   if (r.photos.length > 1) return `${String(r.photos.length)} photos`
   if (r.photos.length === 1) return 'Photo'
+  if (r.video) return 'Vidéo'
   if (r.voix) return 'Voix'
   return 'Texte'
 }
@@ -60,6 +65,10 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
             <img key={p} src={aLaTaille(p, 400)} alt="" className={styles.photo} />
           ))}
         </div>
+      ) : r.video ? (
+        <div className={styles.photos}>
+          <Video src={r.video} />
+        </div>
       ) : r.voix ? (
         <Voix src={r.voix} />
       ) : (
@@ -83,6 +92,20 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
           />
           {r.chopes}
         </button>
+        {(r.lieu ?? r.zone) && (
+          <Link
+            to={
+              r.lieu
+                ? `/campement/lieu/${r.lieu.id}`
+                : `/carte?centre=${String(r.zone?.lat)},${String(r.zone?.lng)},11`
+            }
+            className={styles.geste}
+            aria-label="Voir sur la Carte"
+          >
+            <span className={styles.rond} style={{ '--icone': `url("${lieuIcone}")` }} />
+            Carte
+          </Link>
+        )}
         {r.moi && (
           <button
             type="button"

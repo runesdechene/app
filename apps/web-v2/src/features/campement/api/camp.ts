@@ -6,7 +6,7 @@
  */
 import { nombre, objet } from '@/shared/lib/lire'
 import { supabase } from '@/shared/supabase/client'
-import { envoyerVoix } from './campement'
+import { envoyerFichier } from './campement'
 import { lireCamp } from './lireCamp'
 
 // Lire le camp, c'est y passer : on apparaît au coin du feu avant de le regarder.
@@ -19,7 +19,7 @@ export async function fetchCamp() {
 }
 
 export async function poserMot(mot: { texte: string; voix: Blob | null }) {
-  const voix = mot.voix && (await envoyerVoix(mot.voix))
+  const voix = mot.voix && (await envoyerFichier(mot.voix))
   const { error } = await supabase.rpc('poser_mot', {
     ...(mot.texte.trim() && { p_texte: mot.texte }),
     ...(voix && { p_voix: voix }),

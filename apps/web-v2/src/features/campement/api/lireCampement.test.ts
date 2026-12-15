@@ -13,6 +13,7 @@ const RECIT = {
   texte: null,
   photos: ['https://x/storage/v1/object/public/place-images/places/u1/a.webp'],
   voix: null,
+  video: null,
   emotion: 'emerveille',
   evocation: 'Il a chauffé cent ans.',
   chopes: 17,
@@ -20,6 +21,8 @@ const RECIT = {
   moi: false,
   sondage: null,
   enigme: null,
+  lieu: null,
+  zone: null,
 }
 
 test('un Porteur lit ses récits', () => {

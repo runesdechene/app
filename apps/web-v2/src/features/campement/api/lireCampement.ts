@@ -13,6 +13,7 @@ export type Recit = {
   texte: string | null
   photos: string[]
   voix: string | null
+  video: string | null
   emotion: string | null
   evocation: string | null
   chopes: number
@@ -20,6 +21,9 @@ export type Recit = {
   moi: boolean
   sondage: Sondage | null
   enigme: Enigme | null
+  // Sur la Carte (mig 619) : le lieu, seulement pour qui l'a découvert ; la zone, pour tous.
+  lieu: { id: string; nom: string } | null
+  zone: { nom: string; lat: number; lng: number } | null
 }
 
 // Les voix ne viennent qu'après avoir voté (ou à l'auteur) : sinon `null` (mig 617).
@@ -67,6 +71,16 @@ export type Campement =
   | { porteur: false; porteurs: number; avatars: string[] }
   | { bientot: true; porteur: false } // fermé à tous sauf l'équipe (mig 615)
 
+const lireLieu = (v: unknown) => {
+  const l = objet(v)
+  return { id: chaine(l.id), nom: chaine(l.nom) }
+}
+
+const lireZone = (v: unknown) => {
+  const z = objet(v)
+  return { nom: chaine(z.nom), lat: nombre(z.lat), lng: nombre(z.lng) }
+}
+
 const lireRecit = (v: unknown): Recit => {
   const r = objet(v)
   const a = objet(r.auteur)
@@ -83,6 +97,7 @@ const lireRecit = (v: unknown): Recit => {
     texte: ouNull(chaine)(r.texte),
     photos: liste(chaine)(r.photos),
     voix: ouNull(chaine)(r.voix),
+    video: ouNull(chaine)(r.video),
     emotion: ouNull(chaine)(r.emotion),
     evocation: ouNull(chaine)(r.evocation),
     chopes: nombre(r.chopes),
@@ -90,6 +105,8 @@ const lireRecit = (v: unknown): Recit => {
     moi: booleen(r.moi),
     sondage: ouNull(lireSondage)(r.sondage),
     enigme: ouNull(lireEnigme)(r.enigme),
+    lieu: ouNull(lireLieu)(r.lieu),
+    zone: ouNull(lireZone)(r.zone),
   }
 }
 

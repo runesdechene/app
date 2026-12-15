@@ -3,22 +3,27 @@
  *            (un texte, des photos ou sa voix) et son titre ; 2. ce que ça nous fait (une émotion,
  *            ce que ça évoque) ; 3. par-dessus, s'il veut, un sondage ou une énigme (`Couche`) ;
  *            puis « Partager mon récit ».
- * POURQUOI — la vidéo, plus tard.
+ * POURQUOI — en bas, « Sur la Carte » (un lieu ou une zone) et l'aperçu tel que le camp l'entendra.
  */
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import ajouter from '@/assets/ui/ajouter.svg'
+import { useMoi } from '@/shared/hooks/useMoi'
 import { partager } from '../api/campement'
+import { useCamp } from '../hooks/useCamp'
 import { campementKey } from '../hooks/useCampement'
 import { useEnregistreur } from '../hooks/useEnregistreur'
 import { BROUILLON_VIDE, versCouche } from '../lib/couche'
 import { EMOTIONS, type CleEmotion } from '../lib/emotions'
+import { refusVideo, VIDEO_TYPES } from '../lib/video'
+import { Apercu } from './Apercu'
 import { Couche } from './Couche'
+import { SurLaCarte, type Ancrage } from './SurLaCarte'
 import styles from './Partager.module.css'
 
-type Format = 'Texte' | 'Photos' | 'Voix'
-const FORMATS: Format[] = ['Texte', 'Photos', 'Voix']
+type Format = 'Texte' | 'Photos' | 'Vidéo' | 'Voix'
+const FORMATS: Format[] = ['Texte', 'Photos', 'Vidéo', 'Voix']
 const PHOTOS_MAX = 4
 
 export function Partager() {
@@ -32,6 +37,13 @@ export function Partager() {
   const [emotion, setEmotion] = useState<CleEmotion | null>(null)
   const [evocation, setEvocation] = useState('')
   const [couche, setCouche] = useState(BROUILLON_VIDE)
+  const [video, setVideo] = useState<{ fichier: File; apercu: string } | null>(null)
+  const [refus, setRefus] = useState<string | null>(null)
+  const [ancrage, setAncrage] = useState<Ancrage>({ genre: 'Nulle part', lieu: null })
+  const { camp } = useCamp()
+  const moi = useMoi()?.id
+  const ouvert = camp && !camp.bientot ? camp : null
+  const moiAuFeu = ouvert?.coin.find((p) => p.id === moi)
   // Une adresse par enregistrement, pas une par rendu : sinon le lecteur recharge à chaque lettre.
   const ecoute = useMemo(() => micro.voix && URL.createObjectURL(micro.voix), [micro.voix])
 
@@ -42,6 +54,11 @@ export function Partager() {
         texte: format === 'Texte' ? texte : '',
         photos: format === 'Photos' ? photos.map((p) => p.fichier) : [],
         voix: format === 'Voix' ? micro.voix : null,
+        video: format === 'Vidéo' ? (video?.fichier ?? null) : null,
+        ancrage:
+          ancrage.genre === 'Nulle part' || !ancrage.lieu
+            ? null
+            : { lieu: ancrage.lieu.id, zone: ancrage.genre === 'Une zone' },
         emotion,
         evocation,
         couche: versCouche(couche) ?? null,
@@ -52,19 +69,28 @@ export function Partager() {
     },
   })
 
-  const support =
-    format === 'Texte'
-      ? texte.trim() !== ''
-      : format === 'Photos'
-        ? photos.length > 0
-        : !!micro.voix
+  const support = {
+    Texte: texte.trim() !== '',
+    Photos: photos.length > 0,
+    Vidéo: !!video,
+    Voix: !!micro.voix,
+  }[format]
+  // Un lieu choisi en « Un lieu » ou « Une zone » : sans lui, le geste attend.
+  const ancrePret = ancrage.genre === 'Nulle part' || !!ancrage.lieu
   const pret =
-    titre.trim() !== '' && support && versCouche(couche) !== undefined && !envoi.isPending
+    titre.trim() !== '' &&
+    support &&
+    ancrePret &&
+    versCouche(couche) !== undefined &&
+    !envoi.isPending
 
   return (
     <div className={styles.page}>
       <div className={styles.bandeau}>
-        <p className={styles.accueil}>Tu prends place au coin du feu.</p>
+        <p className={styles.accueil}>
+          Tu prends place au coin du feu.
+          {ouvert && ouvert.auCoin > 1 && ` ${String(ouvert.auCoin)} Porteurs t’écoutent.`}
+        </p>
       </div>
 
       <div className={styles.feuille}>
@@ -125,6 +151,35 @@ export function Partager() {
               </label>
             )}
           </div>
+        )}
+
+        {format === 'Vidéo' && (
+          <div className={styles.photos}>
+            {video && (
+              <video className={styles.photo} src={video.apercu} muted playsInline autoPlay loop />
+            )}
+            <label className={styles.ajouterPhoto} aria-label="Choisir une vidéo">
+              <span className={styles.icone} style={{ '--icone': `url("${ajouter}")` }} />
+              <input
+                type="file"
+                accept={VIDEO_TYPES.join(',')}
+                hidden
+                onChange={(e) => {
+                  const fichier = e.target.files?.[0]
+                  if (!fichier) return
+                  void refusVideo(fichier).then((raison) => {
+                    setRefus(raison)
+                    setVideo(raison ? null : { fichier, apercu: URL.createObjectURL(fichier) })
+                  })
+                }}
+              />
+            </label>
+          </div>
+        )}
+        {format === 'Vidéo' && (
+          <p className={styles.aide} role={refus ? 'alert' : undefined}>
+            {refus ?? 'Une minute au plus : au coin du feu, on écoute.'}
+          </p>
         )}
 
         {format === 'Voix' && (
@@ -198,6 +253,10 @@ export function Partager() {
         />
 
         <Couche brouillon={couche} onChange={setCouche} />
+
+        <SurLaCarte ancrage={ancrage} onChange={setAncrage} />
+
+        <Apercu moi={moiAuFeu} emotion={emotion} titre={titre} genre={couche.genre} />
 
         {envoi.isError && (
           <p className={styles.erreur} role="alert">
