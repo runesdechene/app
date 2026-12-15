@@ -1,5 +1,5 @@
 /*
- * QUOI     — la page « Le camp » (maquette du camp, 14/12) : une tête marron sur la photo du feu,
+ * QUOI     — la page « Le camp » (maquette du camp, 14/12) : une tête marron sur le porteur d’étendard,
  *            arrondie en bas (le coin du feu, ma place), puis le parchemin (les récits de la
  *            semaine, trois chiffres, les hauts faits, « Partager une découverte »).
  *            Les lignes des hauts faits reprennent « Sur les chemins », à même le parchemin.
@@ -27,7 +27,7 @@
       color-mix(in srgb, var(--color-nuit) 82%, transparent) 38%,
       var(--color-nuit) 62%
     ),
-    url('../../../assets/ui/porte-campement.webp') 50% 40% / cover no-repeat,
+    url('../../../assets/ui/camp-etendard.webp') 30% top / 160% auto no-repeat,
     var(--color-nuit);
   color: var(--color-sur-accent);
 }
@@ -538,7 +538,7 @@
         transparent 40%,
         color-mix(in srgb, var(--color-nuit) 70%, transparent)
       ),
-      url('../../../assets/ui/porte-campement.webp') center 30% / cover no-repeat,
+      url('../../../assets/ui/camp-etendard.webp') center 35% / cover no-repeat,
       var(--color-nuit);
   }
 

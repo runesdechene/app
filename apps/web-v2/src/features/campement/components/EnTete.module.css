@@ -40,8 +40,9 @@
   min-height: 40px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-rond);
-  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
-  backdrop-filter: blur(8px);
+
+  /* Une teinte, sans flou : le flou se recalculait à chaque image du défilement. */
+  background: color-mix(in srgb, var(--color-sur-accent) 20%, transparent);
   color: var(--color-sur-accent);
   font-family: var(--font-titre);
   font-size: var(--rubrique-size);

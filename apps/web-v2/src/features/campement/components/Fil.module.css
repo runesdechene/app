@@ -11,8 +11,13 @@
 .defile {
   height: 100%;
   overflow-y: auto;
+  position: relative; /* la mesure du camp (`offsetTop`) part du haut du fil */
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
+}
+
+.defile[data-libre] {
+  scroll-snap-type: none;
 }
 
 .defile::-webkit-scrollbar {

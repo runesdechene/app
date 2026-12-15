@@ -6,8 +6,8 @@
  * POURQUOI — Uriel, 15/12 : un camp se vit à plusieurs. Sur son propre mot, la feuille ne montre
  *            que les réactions.
  * ATTENTION — l'émotion part au toucher (la retoucher la retire), la feuille reste ouverte pour un
- *            petit mot ; le mot envoyé, elle se ferme. La base envoie le murmure de la première
- *            réaction, pas des suivantes.
+ *            petit mot ; le mot envoyé, elle se ferme. Une réaction n'envoie aucun murmure (mig 624) :
+ *            ce qui est devant le camp reste devant le camp.
  */
 import { useState } from 'react'
 import envoyer from '@/assets/ui/envoyer.svg'

@@ -2,11 +2,13 @@
  * QUOI     — le fil du Campement : les récits de la semaine, un par écran, qu'on fait défiler vers
  *            le bas ; en haut, « Le Campement », qui est au coin du feu, et « Partager » sur un
  *            voile ; au bout, la page « Le camp » (tranche 2).
- * POURQUOI — on lit d'abord ce que les autres ont découvert, puis on retrouve le camp.
+ * POURQUOI — on lit d'abord ce que les autres ont découvert, puis on retrouve le camp, qui se lit
+ *            comme une page : le fil y cesse de s'arrêter à chaque écran (`defileLibre`).
  */
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Recit as LeRecit } from '../api/lireCampement'
+import { defileLibre } from '../lib/defile'
 import { Camp } from './Camp'
 import { EnTete } from './EnTete'
 import { Recit } from './Recit'
@@ -30,7 +32,22 @@ export function Fil({ recits }: { recits: LeRecit[] }) {
   return (
     <section className={styles.fil}>
       <EnTete className={styles.tete} partager="Partager" />
-      <div ref={defile} className={styles.defile}>
+      <div
+        ref={defile}
+        className={styles.defile}
+        onScroll={(e) => {
+          const d = e.currentTarget
+          const camp = d.lastElementChild
+          if (!(camp instanceof HTMLElement)) return
+          const libre = defileLibre(
+            d.scrollTop,
+            camp.offsetTop,
+            d.clientHeight,
+            'libre' in d.dataset,
+          )
+          d.toggleAttribute('data-libre', libre)
+        }}
+      >
         {recits.map((r) => (
           <Recit key={r.id} recit={r} />
         ))}
