@@ -101,6 +101,13 @@
   min-height: 0;
 }
 
+/* Mobile, le Registre ouvert au camp : l'écran descend jusqu'en bas, sous la barre qui s'en va. */
+@container app (width < 1024px) {
+  .shell[data-tchat] .main {
+    grid-row: 2 / 4;
+  }
+}
+
 .screen {
   position: absolute;
   inset: 0;

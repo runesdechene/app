@@ -53,9 +53,11 @@ const ICONS: Record<Exclude<OngletDeLaBarre, 'compte'>, string> = {
 }
 
 export function TabBar({
+  cache,
   onScrollTop,
   onToucher,
 }: {
+  cache: boolean
   onScrollTop: (tab: TabId) => void
   onToucher: () => void
 }) {
@@ -86,7 +88,12 @@ export function TabBar({
   }
 
   return (
-    <nav className={styles.bar} aria-label="Navigation principale">
+    <nav
+      className={styles.bar}
+      aria-label="Navigation principale"
+      data-cache={cache ? true : undefined}
+      inert={cache}
+    >
       {surOrdinateur && <SelecteurDeMode />}
       {/* Les onglets et leur curseur : le curseur se place depuis le haut de CE bloc, pas de la
           barre — le sélecteur de mode, au-dessus, ne le décale pas. */}

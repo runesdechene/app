@@ -167,6 +167,7 @@ function CarteDeLaCoquille() {
 export function Shell() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
+  const [adresse] = useSearchParams()
   // Tant que l'app est ouverte : la position suivie, et partagée (carte des autres, compagnons).
   useSuivrePosition()
   useSignalerPresence()
@@ -178,6 +179,8 @@ export function Shell() {
   const essai = useMoi()?.essaiDuCamp === true
   const { actif: active, detail, feuille, tiroir } = disposition(pathname)
   const overlayOpen = detail || feuille
+  // Le Registre ouvert à côté du camp prend toute la hauteur : la barre descend (Uriel, 15/12).
+  const tchatOuvert = active === 'campement' && adresse.has('tchat')
   // L'adresse sur laquelle on a replié le tiroir : ailleurs, il est déplié.
   const [replieSur, setReplieSur] = useState<string | null>(null)
   const tiroirVisible = tiroir && replieSur !== pathname
@@ -240,6 +243,7 @@ export function Shell() {
         data-tiroir={tiroirVisible ? 'open' : undefined}
         data-accueil={active === 'accueil' ? true : undefined}
         data-campement={active === 'campement' ? true : undefined}
+        data-tchat={tchatOuvert ? true : undefined}
       >
         {/* Desktop seulement (le CSS le cache sur mobile), comme la V1. */}
         <button
@@ -385,6 +389,7 @@ export function Shell() {
         {/* L'Accueil est une entrée plein écran : ses portes mènent aux onglets, sans barre (Uriel, 02/12). */}
         {active !== 'accueil' && (
           <TabBar
+            cache={tchatOuvert}
             onScrollTop={scrollTop}
             onToucher={() => {
               setReplieSur(null)
