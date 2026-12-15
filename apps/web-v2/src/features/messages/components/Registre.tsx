@@ -21,18 +21,15 @@
  */
 import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import coche from '@/assets/ui/coche-canal.svg'
 import { useGlisser } from '@/shared/hooks/useGlisser'
-import { canauxKey } from '@/shared/lib/cles'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
-import { fetchCanalDuCamp } from '../api/registre'
-import { useCanaux, type CanalCompagnie } from '../hooks/useCanaux'
+import type { CanalCompagnie } from '../hooks/useCanaux'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useMentions } from '../hooks/useMentions'
-import { useRegistre } from '../hooks/useRegistre'
+import { CAMPEMENT, useCanauxDuRegistre, useRegistre } from '../hooks/useRegistre'
 import { entremeler } from '../lib/fil'
 import { aideDuChamp } from '../lib/aide'
 import { FILTRES_FIXES, garderFiltres, lireFiltres, type Filtre } from '../lib/filtres'
@@ -53,7 +50,6 @@ const NOMS_DES_FILTRES: Record<(typeof FILTRES_FIXES)[number], string> = {
 }
 const PREFIXE_BUGS = '[Bug & Suggestions]'
 // Le canal du Campement se présente comme une Compagnie, à l'encre de la carte (--color-carte-encre).
-const CAMPEMENT: CanalCompagnie = { id: 'campement', nom: 'Campement', couleur: '#3f3024' }
 
 // Le stockage de l'appareil, s'il est permis (il peut être refusé : navigation privée).
 function stockage() {
@@ -71,15 +67,13 @@ const STYLES_DES_FILTRES: Record<(typeof FILTRES_FIXES)[number], string | undefi
 }
 
 export function Registre() {
-  const { compagnies, pret } = useCanaux()
-  const camp = useQuery({ queryKey: [...canauxKey, 'campement'], queryFn: fetchCanalDuCamp })
+  const canaux = useCanauxDuRegistre()
   const [adresse] = useSearchParams()
   const auCamp = useLocation().pathname.startsWith('/campement')
   // Le fil attend mes canaux (deux lectures courtes) ; rejoindre ou quitter une Compagnie le
   // remonte : ses gélules et son choix repartent du choix gardé, sans effet qui recolle l'état. Un
   // nouveau « ?canal= », ou l'arrivée au camp, le remonte aussi : l'onglet reste monté.
-  if (!pret || camp.isPending) return <div className={styles.registre} aria-busy="true" />
-  const canaux = camp.data === true ? [CAMPEMENT, ...compagnies] : compagnies
+  if (canaux === null) return <div className={styles.registre} aria-busy="true" />
   const demande = adresse.get('canal') ?? (auCamp ? CAMPEMENT.id : '')
   const cle = `${canaux.map((c) => c.id).join()}|${demande}`
   return <Fil key={cle} compagnies={canaux} demande={demande} />

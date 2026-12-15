@@ -33,7 +33,7 @@ import { JaugeEnergie } from '@/features/energie/components/JaugeEnergie'
 import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
 import { Registre } from '@/features/messages/components/Registre'
-import { useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
+import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
@@ -82,6 +82,7 @@ const SCREENS: Record<TabId, () => ReactNode> = {
 // Le Campement et le Registre à côté : un seul tchat dans l'appli, celui de la zone Messages.
 function CampementAvecSonTchat() {
   const nonLus = useRegistreNonLus()
+  usePrechargerRegistre()
   return <CampementScreen tchat={<Registre />} nonLus={nonLus} />
 }
 
