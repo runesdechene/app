@@ -107,6 +107,7 @@ function Reactions({ au, aMoi, onOuvrir }: { au: AuFeu; aMoi: boolean; onOuvrir:
         <span key={r.qui} className={mot.pastille} data-moi={r.moi || undefined} title={r.nom}>
           <Avatar url={r.avatar} nom={r.nom} taille="mini" />
           {emotionDe(r.emotion)?.emoji}
+          {r.note && <span className={mot.note}>{r.note}</span>}
         </span>
       ))}
       {reste > 0 && <span className={mot.reste}>+{reste}</span>}

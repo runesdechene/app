@@ -1,6 +1,6 @@
 /**
  * QUOI     — la feuille d'un mot : une émotion part au toucher (la retoucher la retire), la note
- *            part avec elle, la réponse part en murmure ; sur son propre mot, pas de gestes.
+ *            part avec elle et ferme la feuille, la réponse part en murmure ; sur son propre mot, pas de gestes.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
@@ -34,10 +34,12 @@ const LUNA: AuFeu = {
   ],
 }
 
+const fermer = vi.fn()
+
 function ouvrir(au: AuFeu, aMoi = false) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ReagirAuMot au={au} aMoi={aMoi} onFermer={vi.fn()} />
+      <ReagirAuMot au={au} aMoi={aMoi} onFermer={fermer} />
     </QueryClientProvider>,
   )
 }
@@ -60,6 +62,9 @@ test('le mot, ce que le camp en dit, et une émotion qui part au toucher', async
     { auteur: 'luna', emotion: 'emu', note: 'Ave' },
     expect.anything(),
   )
+  await vi.waitFor(() => {
+    expect(fermer).toHaveBeenCalled()
+  })
   await userEvent.click(screen.getByRole('button', { name: 'ému' }))
   expect(api.reagirAuMot).toHaveBeenLastCalledWith(
     { auteur: 'luna', emotion: null, note: 'Ave' },

@@ -53,6 +53,16 @@
   background: color-mix(in srgb, var(--color-accent) 50%, transparent);
 }
 
+/* Le petit mot posé avec l'émotion : on voit qu'il y a un texte, la feuille le donne en entier. */
+.note {
+  max-width: 130px;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
+  font-size: var(--legende-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .reste {
   padding: 0 2px;
 }

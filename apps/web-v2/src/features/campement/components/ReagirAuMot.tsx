@@ -5,8 +5,9 @@
  *            seul, qui cite son mot.
  * POURQUOI — Uriel, 15/12 : un camp se vit à plusieurs. Sur son propre mot, la feuille ne montre
  *            que les réactions.
- * ATTENTION — l'émotion part au toucher (la retoucher la retire) ; la base envoie le murmure de
- *            la première réaction, pas des suivantes.
+ * ATTENTION — l'émotion part au toucher (la retoucher la retire), la feuille reste ouverte pour un
+ *            petit mot ; le mot envoyé, elle se ferme. La base envoie le murmure de la première
+ *            réaction, pas des suivantes.
  */
 import { useState } from 'react'
 import envoyer from '@/assets/ui/envoyer.svg'
@@ -66,7 +67,7 @@ export function ReagirAuMot({
               valeur={geste}
               onChange={setGeste}
             />
-            {geste === 'camp' ? <DevantLeCamp au={au} /> : <EnMurmure au={au} />}
+            {geste === 'camp' ? <DevantLeCamp au={au} onPose={onFermer} /> : <EnMurmure au={au} />}
           </>
         )}
       </div>
@@ -74,7 +75,7 @@ export function ReagirAuMot({
   )
 }
 
-function DevantLeCamp({ au }: { au: AuFeu }) {
+function DevantLeCamp({ au, onPose }: { au: AuFeu; onPose: () => void }) {
   const { reagir } = useGestesDuCamp()
   const mienne = au.reactions.find((r) => r.moi)
   const [emotion, setEmotion] = useState(mienne?.emotion ?? null)
@@ -108,7 +109,8 @@ function DevantLeCamp({ au }: { au: AuFeu }) {
         onChange={setNote}
         envoiPossible={emotion !== null}
         onEnvoyer={() => {
-          poser(emotion, note)
+          setEmotion(emotion)
+          reagir.mutate({ auteur: au.id, emotion, note }, { onSuccess: onPose })
         }}
       />
       {reagir.isError && (
