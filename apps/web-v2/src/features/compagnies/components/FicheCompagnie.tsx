@@ -7,7 +7,7 @@
  *            « Gérer » pour le Chef
  *            et les Officiers ; « Quitter » pour un membre.
  * POURQUOI — une Compagnie est une antenne locale qu'on rejoint d'un geste (publique) ou sur demande
- *            (privée) ; son canal vit dans La Communauté (« Ouvrir le canal » y coche sa gélule).
+ *            (privée).
  */
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -223,7 +223,7 @@ export function FicheCompagnie({ id }: { id: string }) {
   )
 }
 
-// Rejoindre (publique), Demander (privée), la demande qui attend, ou le canal pour un membre.
+// Rejoindre (publique), Demander (privée), ou la demande qui attend ; rien pour un membre.
 function BoutonDeLaFiche({
   fiche,
   enCours,
@@ -233,13 +233,7 @@ function BoutonDeLaFiche({
   enCours: boolean
   onRejoindre: () => void
 }) {
-  if (fiche.monRole !== null) {
-    return (
-      <Link className={styles.canal} to={`/messages?canal=${fiche.id}`}>
-        Ouvrir le canal
-      </Link>
-    )
-  }
+  if (fiche.monRole !== null) return null
   if (fiche.demandee) {
     return (
       <Button kind="secondaire" disabled>

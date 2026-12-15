@@ -60,19 +60,6 @@
   white-space: pre-line;
 }
 
-.canal {
-  display: grid;
-  place-items: center;
-  min-height: var(--cible-tactile);
-  border-radius: var(--radius);
-  background: var(--color-accent);
-  color: var(--color-fond);
-  font-family: var(--font-corps);
-  font-size: var(--bouton-size);
-  font-weight: var(--weight-gras);
-  text-decoration: none;
-}
-
 .section {
   margin: var(--space-4) 0 0;
   color: var(--color-encre);

@@ -16,7 +16,6 @@ import { useEffect } from 'react'
 import { canauxKey } from '@/shared/lib/cles'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { CANAUX_FIXES, type Canal } from '../api/lireRegistre'
-import { useCanaux, type CanalCompagnie } from './useCanaux'
 import {
   ecouterRegistre,
   ecrire,
@@ -113,14 +112,17 @@ export function useRegistreNonLus() {
   return useQuery({ queryKey: nonLusKey, queryFn: fetchRegistreNonLus }).data ?? RIEN
 }
 
+// Un canal en plus des fixes : le Campement, à l'encre de la carte.
+export type CanalCompagnie = { id: string; nom: string; couleur: string }
+
 export const CAMPEMENT: CanalCompagnie = { id: 'campement', nom: 'Campement', couleur: '#3f3024' }
 
 // Les canaux du Registre : mes Compagnies, et le Campement si j'y ai accès. `null` tant qu'on lit.
 export function useCanauxDuRegistre(): CanalCompagnie[] | null {
-  const { compagnies, pret } = useCanaux()
+  // Les Compagnies n'ont plus de canal (Uriel, 16/12) : seul le Campement s'ajoute, pour ceux du camp.
   const camp = useQuery({ queryKey: [...canauxKey, 'campement'], queryFn: fetchCanalDuCamp })
-  if (!pret || camp.isPending) return null
-  return camp.data === true ? [CAMPEMENT, ...compagnies] : compagnies
+  if (camp.isPending) return null
+  return camp.data === true ? [CAMPEMENT] : []
 }
 
 // Au camp, le Registre se lit d'avance : la bulle l'ouvre sans attendre ses trois lectures (15/12).

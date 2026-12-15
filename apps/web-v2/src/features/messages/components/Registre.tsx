@@ -11,25 +11,26 @@
  *            septembre ») : minuit coupe aussi un groupe. Entre les messages du canal général, les
  *            arrivées (migrations 408, 411) : qui a rejoint EXPLORE, d'affilée en une ligne. Chaque message se dessine par
  *            `LigneMessage`, avec ses cœurs (migration 410) ; le sien se modifie ou se retire (502).
- *            Chaque Compagnie dont je suis membre est un canal de plus (migration 422) : une gélule à
- *            sa couleur, ses messages à son encre, et « ＋ Compagnies » mène à la page des Compagnies.
  *            Les gélules tiennent sur une ligne qui défile, sans barre visible ; à la souris, on la
  *            tient et on la tire (Uriel, 05/10).
- *            `?canal=<id>` (« Ouvrir le canal » sur la fiche d'une Compagnie) coche et choisit ce canal.
- *            Ceux du camp ont aussi le canal du Campement (migration 620), en tête des Compagnies :
- *            arrivé au camp (sur PC, le tiroir des Messages est à côté), il est choisi d'office.
+ *            Ceux du camp ont aussi le canal du Campement (migration 620), une gélule de plus.
+ *            On écrit d'office à « Tout le monde » (Uriel, 16/12) ; `?canal=campement` choisit le camp.
  */
 import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import coche from '@/assets/ui/coche-canal.svg'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
-import type { CanalCompagnie } from '../hooks/useCanaux'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useMentions } from '../hooks/useMentions'
-import { CAMPEMENT, useCanauxDuRegistre, useRegistre } from '../hooks/useRegistre'
+import {
+  CAMPEMENT,
+  useCanauxDuRegistre,
+  useRegistre,
+  type CanalCompagnie,
+} from '../hooks/useRegistre'
 import { entremeler } from '../lib/fil'
 import { aideDuChamp } from '../lib/aide'
 import { FILTRES_FIXES, garderFiltres, lireFiltres, type Filtre } from '../lib/filtres'
@@ -44,7 +45,7 @@ import styles from './Registre.module.css'
 
 // Les gélules fixes ; « Activité » se lit, on n'y écrit pas.
 const NOMS_DES_FILTRES: Record<(typeof FILTRES_FIXES)[number], string> = {
-  general: 'Canal général',
+  general: 'Tout le monde',
   bugs: 'Bugs & suggestions',
   activite: 'Activité',
 }
@@ -69,12 +70,10 @@ const STYLES_DES_FILTRES: Record<(typeof FILTRES_FIXES)[number], string | undefi
 export function Registre() {
   const canaux = useCanauxDuRegistre()
   const [adresse] = useSearchParams()
-  const auCamp = useLocation().pathname.startsWith('/campement')
-  // Le fil attend mes canaux (deux lectures courtes) ; rejoindre ou quitter une Compagnie le
-  // remonte : ses gélules et son choix repartent du choix gardé, sans effet qui recolle l'état. Un
-  // nouveau « ?canal= », ou l'arrivée au camp, le remonte aussi : l'onglet reste monté.
+  // Le fil attend de savoir si j'ai le canal du camp ; un nouveau « ?canal= » le remonte : ses
+  // gélules et son choix repartent du choix gardé, sans effet qui recolle l'état (l'onglet reste monté).
   if (canaux === null) return <div className={styles.registre} aria-busy="true" />
-  const demande = adresse.get('canal') ?? (auCamp ? CAMPEMENT.id : '')
+  const demande = adresse.get('canal') ?? ''
   const cle = `${canaux.map((c) => c.id).join()}|${demande}`
   return <Fil key={cle} compagnies={canaux} demande={demande} />
 }
@@ -84,7 +83,7 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
   const connus = [...FILTRES_FIXES, ...ids]
   const { messages, passages, erreur, ecrire, aimer, aimeEnCours, echecEnvoi, modifier, retirer } =
     useRegistre([...CANAUX_FIXES, ...ids])
-  // « ?canal= » (« Ouvrir le canal » sur la fiche d'une Compagnie) : coché et choisi à l'arrivée.
+  // « ?canal= » : coché et choisi à l'arrivée.
   const glisser = useGlisser()
   const voulu = ids.find((id) => id === demande)
   const [coches, setCoches] = useState<Set<Filtre>>(() => {
@@ -95,7 +94,11 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
   const [canal, setCanal] = useState<Canal>(voulu ?? 'general')
   const compagnieDe = (c: Canal) => compagnies.find((x) => x.id === c)
   const nomDuCanal = (c: Canal) =>
-    c === 'general' ? 'Général' : c === 'bugs' ? 'Bugs & suggestions' : (compagnieDe(c)?.nom ?? c)
+    c === 'general'
+      ? 'Tout le monde'
+      : c === 'bugs'
+        ? 'Bugs & suggestions'
+        : (compagnieDe(c)?.nom ?? c)
   const ouverte = compagnieDe(canal)
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
   const coller = useColleEnBas()
@@ -161,9 +164,6 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
             {c.nom}
           </button>
         ))}
-        <Link className={styles.plusCompagnies} to="/compagnies">
-          ＋ Compagnies
-        </Link>
       </div>
 
       {erreur && <p className={styles.alerte}>Le Registre n’a pas pu être lu.</p>}

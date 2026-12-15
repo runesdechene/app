@@ -3,7 +3,7 @@
  *            sont cochés, et l'écriture dans le canal choisi.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -24,12 +24,6 @@ const api = vi.hoisted(() => ({
   fetchCanalDuCamp: vi.fn(() => Promise.resolve(false)),
 }))
 vi.mock('../api/registre', () => api)
-const canaux = vi.hoisted(() => ({
-  fetchCanaux: vi.fn(() =>
-    Promise.resolve([{ id: 'f-lys', nom: 'Le Lys de Fer', couleur: '#5f6f86' }]),
-  ),
-}))
-vi.mock('@/shared/supabase/canaux', () => canaux)
 
 const URIEL = { id: 'u1', nom: 'Uriel', avatar: null }
 const GAUTIER = { id: 'u2', nom: 'Gautier', avatar: null }
@@ -109,7 +103,7 @@ test('décocher un canal retire ses messages ; le préfixe « Bug & Suggestions 
   monter()
   const registre = await screen.findByRole('list', { name: 'Registre' })
   await within(registre).findByText(/Il y a du monde ici bas/)
-  await userEvent.click(screen.getByRole('button', { name: /Canal général/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Tout le monde' }))
   expect(within(registre).queryByText(/Il y a du monde ici bas/)).toBeNull()
   expect(within(registre).getByRole('listitem')).toHaveTextContent('[Bug & Suggestions]')
 })
@@ -117,7 +111,7 @@ test('décocher un canal retire ses messages ; le préfixe « Bug & Suggestions 
 test('on écrit dans le canal choisi ; le champ se vide', async () => {
   monter()
   await screen.findByRole('list', { name: 'Registre' })
-  const canal = screen.getByRole('button', { name: 'Canal : Général' })
+  const canal = screen.getByRole('button', { name: 'Canal : Tout le monde' })
   await userEvent.click(canal)
   await userEvent.click(screen.getByRole('option', { name: 'Bugs & suggestions' }))
   expect(screen.queryByRole('listbox')).toBeNull()
@@ -303,7 +297,7 @@ test('les arrivées s’écrivent dans le canal général, discrètes et sans po
   expect(within(arrivee).queryByRole('img')).toBeNull()
   // Les arrivées vivent dans « Activité » : le canal général décoché ne les retire pas,
   // « Activité » décochée, si.
-  await userEvent.click(screen.getByRole('button', { name: /Canal général/ }))
+  await userEvent.click(screen.getByRole('button', { name: 'Tout le monde' }))
   expect(within(registre).getByText(/a rejoint EXPLORE/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: /Activité/ }))
   expect(within(registre).queryByText(/a rejoint EXPLORE/)).toBeNull()
@@ -378,55 +372,17 @@ test('un canal décoché le reste à la prochaine ouverture ; « Activité » ne
   expect(screen.queryByRole('option', { name: /Activité/ })).toBeNull()
 })
 
-test('mes Compagnies sont des gélules à leur couleur, cochées d’office', async () => {
-  monter()
-  const g = await screen.findByRole('button', { name: 'Le Lys de Fer' })
-  expect(g).toHaveAttribute('aria-pressed', 'true')
-  expect(g.style.getPropertyValue('--couleur')).toBe('#5f6f86')
-  expect(screen.getByRole('link', { name: /Compagnies/ })).toHaveAttribute('href', '/compagnies')
-})
-
-test('écrire dans une Compagnie : le champ le dit, et le message part dans son canal', async () => {
-  monter()
-  await screen.findByRole('button', { name: 'Le Lys de Fer' })
-  await userEvent.click(screen.getByRole('button', { name: 'Canal : Général' }))
-  await userEvent.click(screen.getByRole('option', { name: 'Le Lys de Fer' }))
-  const champ = screen.getByRole('textbox', { name: 'Écrire au Lys de Fer' })
-  await userEvent.type(champ, 'On monte à Joux ?')
-  await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
-  expect(api.ecrire).toHaveBeenCalledWith('f-lys', 'On monte à Joux ?', [])
-})
-
-test('« Ouvrir le canal » d’une Compagnie : ?canal coche sa gélule et la choisit', async () => {
-  localStorage.setItem(
-    'explore-v2:registre:filtres',
-    JSON.stringify({ coches: ['general'], connus: ['general', 'bugs', 'activite', 'f-lys'] }),
-  )
-  monter('/messages?canal=f-lys')
-  expect(await screen.findByRole('textbox', { name: 'Écrire au Lys de Fer' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Le Lys de Fer' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-})
-
-test('?canal choisit le canal même quand La Communauté était déjà ouverte (l’écran reste monté)', async () => {
-  const router = createMemoryRouter([{ path: '*', element: <Registre /> }], {
-    initialEntries: ['/messages'],
-  })
-  render(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  )
-  await screen.findByRole('textbox', { name: 'Écrire quelque chose' })
-  await act(() => router.navigate('/messages?canal=f-lys'))
-  expect(await screen.findByRole('textbox', { name: 'Écrire au Lys de Fer' })).toBeInTheDocument()
-})
-
-test('arrivé au camp, qui y a sa place écrit d’office dans le canal du Campement', async () => {
+test('ni Compagnies ni « ＋ Compagnies » ; au camp aussi, on écrit d’office à tout le monde', async () => {
   api.fetchCanalDuCamp.mockResolvedValueOnce(true)
   monter('/campement')
+  expect(await screen.findByRole('button', { name: 'Campement' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Compagnies/ })).toBeNull()
+  expect(screen.getByRole('textbox', { name: 'Écrire quelque chose' })).toBeInTheDocument()
+})
+
+test('?canal=campement : qui y a sa place écrit au camp', async () => {
+  api.fetchCanalDuCamp.mockResolvedValueOnce(true)
+  monter('/campement?canal=campement')
   expect(await screen.findByRole('button', { name: 'Campement' })).toBeInTheDocument()
   const champ = screen.getByRole('textbox', { name: 'Écrire au camp' })
   await userEvent.type(champ, 'Bonsoir le camp{Enter}')

@@ -159,13 +159,9 @@ test('une demande déjà envoyée', async () => {
   expect(await screen.findByRole('button', { name: 'Demande envoyée' })).toBeDisabled()
 })
 
-test('un membre ouvre le canal et peut quitter ; un officier gère', async () => {
+test('un membre peut quitter ; un officier gère', async () => {
   monter({ ...FICHE, monRole: 'officier' })
-  expect(await screen.findByRole('link', { name: 'Ouvrir le canal' })).toHaveAttribute(
-    'href',
-    '/messages?canal=f-lys',
-  )
-  expect(screen.getByRole('link', { name: /Gérer la Compagnie/ })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: /Gérer la Compagnie/ })).toHaveAttribute(
     'href',
     '/messages/compagnie/f-lys/gerer',
   )
