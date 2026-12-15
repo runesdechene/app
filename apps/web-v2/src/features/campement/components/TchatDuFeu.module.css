@@ -112,16 +112,17 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
-  transition: opacity var(--duree-douce) var(--courbe-douce);
 }
 
 /* Au camp, l'avatar sans anneau rose ni ombre (comme au coin du feu). */
 .portrait > :first-child {
+  transition: opacity var(--duree-douce) var(--courbe-douce);
   border: none;
   box-shadow: none;
 }
 
-.portrait[data-loin] {
+/* Loin du feu : l'avatar pâlit, pas sa pastille. */
+.portrait[data-loin] > :first-child {
   opacity: 0.55;
 }
 
