@@ -24,8 +24,7 @@
   align-items: center;
   gap: var(--space-1);
   justify-self: start;
-  min-height: 32px;
-  margin-top: var(--space-1);
+  margin-top: 2px;
   padding: 0;
   border: none;
   background: none;
@@ -38,14 +37,20 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  height: 26px;
-  padding: 0 7px 0 2px;
+  height: 20px;
+  padding: 0 6px 0 2px;
   border: 1px solid transparent;
   border-radius: var(--radius-rond);
   background: color-mix(in srgb, var(--color-sur-accent) 12%, transparent);
-  font-size: var(--sous-titre-size);
+  font-size: var(--legende-size);
   line-height: 1;
   animation: pose var(--duree-elan) var(--courbe-elan);
+}
+
+/* L'avatar, plus petit que le « mini » des lieux : la rangée ne doit pas pousser le mot vers le haut. */
+.pastille > :first-child {
+  width: 16px;
+  height: 16px;
 }
 
 .pastille[data-moi] {
@@ -69,14 +74,14 @@
 
 /* Le « + » des autres : on peut toujours réagir. */
 .ajouter {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   box-sizing: border-box;
   border: 1px dashed color-mix(in srgb, var(--color-sur-accent) 40%, transparent);
   border-radius: 50%;
   background:
-    linear-gradient(currentcolor, currentcolor) center / 9px 1.5px no-repeat,
-    linear-gradient(currentcolor, currentcolor) center / 1.5px 9px no-repeat;
+    linear-gradient(currentcolor, currentcolor) center / 8px 1.5px no-repeat,
+    linear-gradient(currentcolor, currentcolor) center / 1.5px 8px no-repeat;
 }
 
 /* La feuille du mot. */
