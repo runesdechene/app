@@ -36,6 +36,7 @@ import { Conversation } from '@/features/messages/components/Conversation'
 import { ListeMurmures } from '@/features/messages/components/ListeMurmures'
 import { Registre } from '@/features/messages/components/Registre'
 import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
+import { useNonLus } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
 import { MURMURES, REGISTRE } from '@/features/campement/components/TchatDuFeu'
@@ -85,7 +86,9 @@ const SCREENS: Record<TabId, () => ReactNode> = {
 // Le Campement et le tchat à côté (le Registre, ou les Murmures d'un portrait) : un seul tchat dans
 // l'appli, celui de la zone Messages.
 function CampementAvecSonTchat() {
-  const nonLus = useRegistreNonLus()
+  const registre = useRegistreNonLus()
+  // La bulle compte en rouge, comme l'onglet, ce qui m'est adressé : mentions et Murmures (16/12).
+  const nonLus = { ...registre, mentions: registre.mentions + useNonLus() }
   usePrechargerRegistre()
   return (
     <CampementScreen

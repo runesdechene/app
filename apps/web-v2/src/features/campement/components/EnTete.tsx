@@ -42,7 +42,8 @@ export function EnTete({
   )
 }
 
-// Les non-lus du Registre, comptés par la zone Messages (la coquille les passe).
+// Les non-lus, comptés par la zone Messages (la coquille les passe) : `mentions`, ce qui m'est
+// adressé (mentions et Murmures) ; `messages`, ce que la communauté a dit.
 export type NonLus = { messages: number; mentions: number }
 
 function BulleDuTchat({ nonLus, ouvrir }: { nonLus: NonLus; ouvrir: () => void }) {
