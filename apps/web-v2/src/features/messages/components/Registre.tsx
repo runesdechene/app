@@ -16,14 +16,19 @@
  *            Les gélules tiennent sur une ligne qui défile, sans barre visible ; à la souris, on la
  *            tient et on la tire (Uriel, 05/10).
  *            `?canal=<id>` (« Ouvrir le canal » sur la fiche d'une Compagnie) coche et choisit ce canal.
+ *            Ceux du camp ont aussi le canal du Campement (migration 620), en tête des Compagnies :
+ *            arrivé au camp (sur PC, le tiroir des Messages est à côté), il est choisi d'office.
  */
 import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Link, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import coche from '@/assets/ui/coche-canal.svg'
 import { useGlisser } from '@/shared/hooks/useGlisser'
+import { canauxKey } from '@/shared/lib/cles'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
+import { fetchCanalDuCamp } from '../api/registre'
 import { useCanaux, type CanalCompagnie } from '../hooks/useCanaux'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useMentions } from '../hooks/useMentions'
@@ -47,6 +52,8 @@ const NOMS_DES_FILTRES: Record<(typeof FILTRES_FIXES)[number], string> = {
   activite: 'Activité',
 }
 const PREFIXE_BUGS = '[Bug & Suggestions]'
+// Le canal du Campement se présente comme une Compagnie, à l'encre de la carte (--color-carte-encre).
+const CAMPEMENT: CanalCompagnie = { id: 'campement', nom: 'Campement', couleur: '#3f3024' }
 
 // Le stockage de l'appareil, s'il est permis (il peut être refusé : navigation privée).
 function stockage() {
@@ -65,24 +72,27 @@ const STYLES_DES_FILTRES: Record<(typeof FILTRES_FIXES)[number], string | undefi
 
 export function Registre() {
   const { compagnies, pret } = useCanaux()
-  const [demande] = useSearchParams()
-  // Le fil attend mes Compagnies (une lecture courte) ; les rejoindre ou les quitter le remonte :
-  // ses gélules et son choix repartent du choix gardé, sans effet qui recolle l'état. Un nouveau
-  // « ?canal= » le remonte aussi : l'onglet reste monté, « Ouvrir le canal » arrive sur un fil ouvert.
-  if (!pret) return <div className={styles.registre} aria-busy="true" />
-  const cle = `${compagnies.map((c) => c.id).join()}|${demande.get('canal') ?? ''}`
-  return <Fil key={cle} compagnies={compagnies} />
+  const camp = useQuery({ queryKey: [...canauxKey, 'campement'], queryFn: fetchCanalDuCamp })
+  const [adresse] = useSearchParams()
+  const auCamp = useLocation().pathname.startsWith('/campement')
+  // Le fil attend mes canaux (deux lectures courtes) ; rejoindre ou quitter une Compagnie le
+  // remonte : ses gélules et son choix repartent du choix gardé, sans effet qui recolle l'état. Un
+  // nouveau « ?canal= », ou l'arrivée au camp, le remonte aussi : l'onglet reste monté.
+  if (!pret || camp.isPending) return <div className={styles.registre} aria-busy="true" />
+  const canaux = camp.data === true ? [CAMPEMENT, ...compagnies] : compagnies
+  const demande = adresse.get('canal') ?? (auCamp ? CAMPEMENT.id : '')
+  const cle = `${canaux.map((c) => c.id).join()}|${demande}`
+  return <Fil key={cle} compagnies={canaux} demande={demande} />
 }
 
-function Fil({ compagnies }: { compagnies: CanalCompagnie[] }) {
+function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: string }) {
   const ids = compagnies.map((c) => c.id)
   const connus = [...FILTRES_FIXES, ...ids]
   const { messages, passages, erreur, ecrire, aimer, aimeEnCours, echecEnvoi, modifier, retirer } =
     useRegistre([...CANAUX_FIXES, ...ids])
   // « ?canal= » (« Ouvrir le canal » sur la fiche d'une Compagnie) : coché et choisi à l'arrivée.
-  const [demande] = useSearchParams()
   const glisser = useGlisser()
-  const voulu = ids.find((id) => id === demande.get('canal'))
+  const voulu = ids.find((id) => id === demande)
   const [coches, setCoches] = useState<Set<Filtre>>(() => {
     const gardees = lireFiltres(stockage(), connus)
     if (voulu !== undefined) gardees.add(voulu)
@@ -204,7 +214,13 @@ function Fil({ compagnies }: { compagnies: CanalCompagnie[] }) {
       </ol>
 
       <BarreEcrire
-        invite={ouverte ? aideDuChamp(ouverte.nom) : 'Écrire quelque chose'}
+        invite={
+          canal === CAMPEMENT.id
+            ? 'Écrire au camp'
+            : ouverte
+              ? aideDuChamp(ouverte.nom)
+              : 'Écrire quelque chose'
+        }
         maximum={500}
         onEnvoyer={(t) =>
           ecrire(canal, t, mentions.mentionsDe(t)).then(() => {
@@ -256,5 +272,6 @@ function Fil({ compagnies }: { compagnies: CanalCompagnie[] }) {
 // Le préfixe d'un message : celui des bugs, ou le nom de sa Compagnie ; rien pour le général.
 function prefixeDe(m: Message): string | null {
   if (m.canal === 'bugs') return PREFIXE_BUGS
+  if (m.canal === CAMPEMENT.id) return `[${CAMPEMENT.nom}]`
   return m.canalNom === null ? null : `[${m.canalNom}]`
 }

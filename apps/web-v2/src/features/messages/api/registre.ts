@@ -21,6 +21,13 @@ export async function fetchRegistre(canaux: readonly Canal[]) {
 }
 
 // Les gens qui passent (migration 408) : les arrivées, et la dernière connexion de chacun.
+// 620 : le canal du Campement, pour ceux du camp (l'équipe pendant l'essai).
+export async function fetchCanalDuCamp() {
+  const { data, error } = await supabase.rpc('canal_du_camp')
+  if (error) throw error
+  return data
+}
+
 export async function fetchPassages() {
   const { data, error } = await supabase.rpc('passages_au_registre')
   if (error) throw error

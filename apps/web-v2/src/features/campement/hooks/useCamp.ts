@@ -1,0 +1,51 @@
+/**
+ * QUOI     — la page « Le camp » et ses gestes : poser ou retirer son mot, lever sa chope pour un
+ *            haut fait.
+ * POURQUOI — le camp se relit toutes les deux minutes tant qu'il est ouvert : chaque lecture compte
+ *            comme un passage au coin du feu, et on voit qui arrive. La chope compte tout de suite
+ *            (on trinque autant qu'on veut) ; la base relue ensuite fait foi.
+ */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { fetchCamp, leverChopeFait, poserMot, retirerMot } from '../api/camp'
+import type { Camp } from '../api/lireCamp'
+import { campementKey } from './useCampement'
+
+// Sous la clé du Campement : un récit partagé ou retiré fait relire le camp aussi.
+export const campKey = [...campementKey, 'camp'] as const
+
+export function useCamp() {
+  const camp = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 120_000 })
+  return { camp: camp.data, erreur: camp.isError }
+}
+
+export function useGestesDuCamp() {
+  const queryClient = useQueryClient()
+  const relire = () => void queryClient.invalidateQueries({ queryKey: campKey })
+  const trinquer = useMutation({
+    mutationFn: leverChopeFait,
+    onMutate: (fait) => {
+      queryClient.setQueryData<Camp>(campKey, (c) =>
+        c && !c.bientot
+          ? {
+              ...c,
+              hautsFaits: c.hautsFaits.map((h) =>
+                h.fait === fait ? { ...h, chopes: h.chopes + 1, leve: true } : h,
+              ),
+            }
+          : c,
+      )
+    },
+    onSettled: relire,
+  })
+  const poser = useMutation({ mutationFn: poserMot, onSuccess: relire })
+  const retirer = useMutation({ mutationFn: retirerMot, onSuccess: relire })
+  return {
+    lever: (fait: string) => {
+      trinquer.mutate(fait)
+    },
+    poser,
+    retirer: () => {
+      retirer.mutate()
+    },
+  }
+}

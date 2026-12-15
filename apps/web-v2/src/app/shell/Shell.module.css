@@ -79,6 +79,14 @@
   display: none;
 }
 
+/* Le Campement est plein écran, comme sa maquette : sur téléphone, ni logo, ni scanner, ni cloche. */
+@container app (width < 1024px) {
+  .shell[data-campement] .logo,
+  .shell[data-campement] .actions {
+    display: none;
+  }
+}
+
 /* La pastille des notifications non lues, à cheval sur le coin haut droit de la cloche. */
 .nonLues {
   position: absolute;
@@ -124,6 +132,18 @@
   position: fixed;
   inset: 0;
   z-index: 10;
+}
+
+/* Un détail qui monte (`monte`, la page d'ajout du Campement) arrive d'en bas ; replierDetail le
+   fait redescendre. */
+.shell > aside[data-monte] {
+  transition: translate var(--duree-douce) var(--courbe-douce);
+}
+
+@starting-style {
+  .shell > aside[data-monte] {
+    translate: 0 100%;
+  }
 }
 
 /* Container query, pas media query : la coquille suit la largeur de son cadre (#root dans
@@ -255,8 +275,20 @@
     transition: none;
   }
 
+  /* Le Campement prend la place de la carte (maquette PC, 14/12) : toute la largeur, par-dessus
+     elle et sous le tiroir des Messages ; il s'écarte du tiroir comme la carte écarte ses boutons. */
+  .screen[data-ecran='campement'] {
+    justify-self: stretch;
+    width: auto;
+    padding-left: var(--decalage-carte, 0);
+    border-radius: 0;
+    box-shadow: none;
+    transition: padding-left var(--duree-douce) var(--courbe-douce);
+  }
+
   @starting-style {
-    .screen[data-ecran='carte'] {
+    .screen[data-ecran='carte'],
+    .screen[data-ecran='campement'] {
       translate: none;
     }
   }
@@ -264,7 +296,7 @@
   /* Replié, le tiroir glisse sous la barre, puis devient invisible et hors d'atteinte au
      clavier — une fois qu'il a fini de glisser (le délai), pas avant. */
   .shell:not([data-tiroir]) > aside,
-  .shell:not([data-tiroir]) .screen:not([data-ecran='carte']) {
+  .shell:not([data-tiroir]) .screen:not([data-ecran='carte'], [data-ecran='campement']) {
     visibility: hidden;
     translate: -100% 0;
     transition:

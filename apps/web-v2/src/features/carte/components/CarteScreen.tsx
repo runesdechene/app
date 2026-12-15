@@ -22,7 +22,7 @@ import type { GeoJSONSource, Map as Carte } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useIsRestoring } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import filtre from '@/assets/ui/filtre.svg'
 import plus from '@/assets/ui/plus.svg'
 import position from '@/assets/ui/position.svg'
@@ -34,6 +34,8 @@ import type { Soi } from '../lib/marquesActifs'
 import { useCarteLieux } from '../hooks/useCarteLieux'
 import { useFiltresDeCarte } from '../hooks/useFiltresDeCarte'
 import { useMesPinsSurLaCarte } from '../hooks/useMesPinsSurLaCarte'
+import { useRecitsSurLaCarte } from '../hooks/useRecitsSurLaCarte'
+import { useVolDemande } from '../hooks/useVolDemande'
 import { useEnigmesSurLaCarte, type EnigmeTouchee } from '../hooks/useEnigmesSurLaCarte'
 import { FeuilleEnigme } from './FeuilleEnigme'
 import { useAPortee, type SurPlace } from '../hooks/useAPortee'
@@ -46,7 +48,6 @@ import { lireCouleurs } from '@/shared/lib/couleursCarte'
 import { poserMesPins, surUnPin, type PinsDeLaCarte } from '../lib/mesPins'
 import { poserEnigmes, surUneEnigme } from '../lib/enigmes'
 import { poserNouveaux } from '../lib/nouveaux'
-import { lireCentre } from '../lib/centre'
 import { retournerLeSceau } from '../lib/cire'
 import { dureeDouce } from '../lib/mouvement'
 import { reliefVoulu } from '../lib/relief'
@@ -132,10 +133,6 @@ function CarteVivante({
   const [lieuxPoses, setLieuxPoses] = useState(false)
   const style = useStyleDesMarques(!visiteur)
   const navigate = useNavigate()
-  // « Trouver sur la carte » (fiche d'un lieu) et « Les chercher sur la carte » (énigmes) arrivent par
-  // l'adresse : /carte?centre=lat,lng[,zoom].
-  const [recherche, setRecherche] = useSearchParams()
-  const centre = recherche.get('centre')
   const [vue, setVue] = useState<Vue | null>(null)
   const territoire = useTerritoire(visiteur ? null : vue)
   // Visiteur : le lieu dont l'aperçu est ouvert (/bienvenue/carte/lieu/<id>).
@@ -157,6 +154,7 @@ function CarteVivante({
   const [listeOuverte, setListeOuverte] = useState(false)
   useActifsSurLaCarte(visiteur ? null : carte, actifs, maPosition, soi, setExplorateurOuvert)
   useMesPinsSurLaCarte(visiteur ? null : carte, pins, tiroirMesure)
+  useRecitsSurLaCarte(visiteur ? null : carte)
   const [enigmeTouchee, setEnigmeTouchee] = useState<EnigmeTouchee | null>(null)
   useEnigmesSurLaCarte(
     visiteur ? null : carte,
@@ -245,13 +243,7 @@ function CarteVivante({
     }
   }, [carte])
 
-  // La carte vole jusqu'à l'endroit demandé, puis l'adresse redevient /carte (sans historique).
-  useEffect(() => {
-    if (!carte || !centre || !tiroirMesure) return
-    const vise = lireCentre(centre)
-    if (vise) carte.flyTo({ center: [vise.lng, vise.lat], zoom: vise.zoom })
-    setRecherche({}, { replace: true })
-  }, [carte, centre, tiroirMesure, setRecherche])
+  useVolDemande(carte, tiroirMesure)
 
   // Visiteur : la carte glisse jusqu'au lieu dont l'aperçu s'ouvre (sa position floutée).
   useEffect(() => {

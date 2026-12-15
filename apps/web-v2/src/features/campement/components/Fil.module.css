@@ -1,0 +1,38 @@
+/*
+ * QUOI     — le fil : un défilement vertical qui s'arrête à chaque récit (`scroll-snap`), le
+ *            titre et « Partager » sur le voile du haut (maquette du fil, 14/12).
+ */
+.fil {
+  position: relative;
+  height: 100%;
+  background: var(--color-nuit);
+}
+
+.defile {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.defile::-webkit-scrollbar {
+  display: none;
+}
+
+/* Le haut du fil : un voile de nuit sous le titre et « Partager », pour les lire sur la photo. */
+.tete {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) 12px var(--space-8) var(--space-4);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 85%, transparent),
+    transparent
+  );
+  color: var(--color-sur-accent);
+  pointer-events: none;
+}

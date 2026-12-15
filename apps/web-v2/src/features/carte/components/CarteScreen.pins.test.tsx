@@ -25,6 +25,7 @@ vi.mock('react-router', async (original) => ({
   useNavigate: () => navigations,
 }))
 vi.mock('../api/actifs', () => ({ fetchActifs: vi.fn(() => Promise.resolve([])) }))
+vi.mock('../api/recits', () => ({ fetchRecitsSurLaCarte: vi.fn(() => Promise.resolve([])) }))
 vi.mock('../lib/sceaux', async (original) => ({
   ...(await original<typeof import('../lib/sceaux')>()),
   ajouterMarques: vi.fn(() => Promise.resolve()),

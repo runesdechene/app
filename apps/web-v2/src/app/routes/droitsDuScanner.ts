@@ -5,7 +5,7 @@
  *            (`peut_apprendre_vue`, mig 585), qui refuse aussi l'ajout à qui n'y a pas droit.
  */
 import { useQuery } from '@tanstack/react-query'
-import { fetchMoi } from '@/features/lieu/api/lieu'
+import { fetchMoi } from '@/shared/supabase/moi'
 import { peutApprendreVue, type Apprendre } from '@/features/scan/api/scan'
 
 export async function lireApprendre(): Promise<Apprendre> {

@@ -7,7 +7,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { supprimerLieu } from '../api/lieu'
 import { ficheKey } from './useFiche'
-import { useMoi } from './useMoi'
+import { useMoi } from '@/shared/hooks/useMoi'
 
 export function useSupprimer(id: string, auteur: string | null) {
   const queryClient = useQueryClient()

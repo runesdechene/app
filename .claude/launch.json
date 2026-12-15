@@ -4,8 +4,22 @@
     {
       "name": "hub-v2",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "hub-v2", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "hub-v2",
+        "dev"
+      ],
       "port": 5175
+    },
+    {
+      "name": "web-v2",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "web-v2",
+        "dev"
+      ],
+      "port": 5174
     }
   ]
 }

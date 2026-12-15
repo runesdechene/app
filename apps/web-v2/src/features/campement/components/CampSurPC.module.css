@@ -1,0 +1,94 @@
+/*
+ * QUOI     — le Campement sur ordinateur : l'en-tête dans la bande marron du camp ; un récit ouvert,
+ *            au format du téléphone, au milieu de la nuit, ses flèches de part et d'autre.
+ */
+.entete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.scene {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  background: var(--color-nuit);
+  color: var(--color-sur-accent);
+}
+
+.story {
+  height: calc(100% - 2 * var(--space-8));
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  border-radius: var(--radius-feuille);
+}
+
+/* Le verre clair des boutons du fil. */
+.fleche,
+.retour {
+  border: none;
+  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
+  color: var(--color-sur-accent);
+  cursor: pointer;
+  transition: opacity var(--duree-douce) var(--courbe-douce);
+}
+
+.fleche {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.fleche::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.fleche[data-sens='avant']::after {
+  scale: -1 1;
+}
+
+.fleche:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.retour {
+  position: absolute;
+  top: var(--space-6);
+  left: var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-rond);
+  font-family: var(--font-titre);
+  font-size: var(--rubrique-size);
+  letter-spacing: var(--bandeau-titre-tracking);
+}
+
+.icone {
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.position {
+  position: absolute;
+  bottom: var(--space-3);
+  margin: 0;
+  font-size: var(--legende-size);
+  color: color-mix(in srgb, var(--color-sur-accent) 60%, transparent);
+}

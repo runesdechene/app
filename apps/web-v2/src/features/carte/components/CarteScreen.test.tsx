@@ -34,6 +34,7 @@ vi.mock('../api/carte', () => api)
 
 const actifs = vi.hoisted(() => ({ fetchActifs: vi.fn<() => Promise<unknown[]>>() }))
 vi.mock('../api/actifs', () => actifs)
+vi.mock('../api/recits', () => ({ fetchRecitsSurLaCarte: vi.fn(() => Promise.resolve([])) }))
 
 const marques = vi.hoisted(() => ({
   ajouterMarques: vi.fn<() => Promise<void>>(),

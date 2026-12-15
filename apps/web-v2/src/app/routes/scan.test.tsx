@@ -5,7 +5,7 @@ import { vi } from 'vitest'
 import { RouteScan } from './scan'
 
 const moi = vi.hoisted(() => ({ fetchMoi: vi.fn() }))
-vi.mock('@/features/lieu/api/lieu', () => moi)
+vi.mock('@/shared/supabase/moi', () => moi)
 vi.mock('@/features/vitrine/hooks/useVitrine', () => ({ useConnecte: () => true }))
 vi.mock('@/features/scan/components/ScanScreen', () => ({ ScanScreen: () => <p>Le scanner</p> }))
 

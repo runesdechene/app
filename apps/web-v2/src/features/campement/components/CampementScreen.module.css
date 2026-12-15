@@ -1,5 +1,13 @@
-/* QUOI — l'écran d'attente du Campement : un titre et une phrase, sur le parchemin de l'appli. */
-.ecran {
+/* QUOI — le Campement quand la base ne répond pas : une phrase, sur le parchemin de l'appli. */
+.erreur {
+  margin: 0;
+  padding: var(--space-6);
+  color: var(--color-texte-doux);
+  text-align: center;
+}
+
+/* En attendant l'ouverture (mig 615) : un titre et une phrase. */
+.bientot {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-6);

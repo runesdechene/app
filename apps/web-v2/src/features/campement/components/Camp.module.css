@@ -1,0 +1,607 @@
+/*
+ * QUOI     — la page « Le camp » (maquette du camp, 14/12) : une tête marron sur la photo du feu,
+ *            arrondie en bas (le coin du feu, ma place), puis le parchemin (les récits de la
+ *            semaine, trois chiffres, les hauts faits, « Partager une découverte »).
+ *            Les lignes des hauts faits reprennent « Sur les chemins », à même le parchemin.
+ */
+.camp {
+  min-height: 100%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+    no-repeat;
+  color: var(--color-texte);
+}
+
+/* La tête : sombre en haut sous le titre du fil, la nuit pleine en bas pour lire. */
+.tete {
+  display: grid;
+  gap: var(--space-4);
+  padding: calc(env(safe-area-inset-top) + 96px) 20px 26px;
+  border-radius: 0 0 var(--radius-feuille) var(--radius-feuille);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-nuit) 45%, transparent) 0%,
+      color-mix(in srgb, var(--color-nuit) 82%, transparent) 38%,
+      var(--color-nuit) 62%
+    ),
+    url('../../../assets/ui/porte-campement.webp') 50% 40% / cover no-repeat,
+    var(--color-nuit);
+  color: var(--color-sur-accent);
+}
+
+.surtitre {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--pilule-tracking);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-sur-accent) 70%, transparent);
+}
+
+.coin {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.present {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 46px;
+}
+
+.portrait {
+  position: relative;
+  flex: none;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.portrait:disabled {
+  cursor: default;
+}
+
+/* Un conteur de la semaine : l'anneau or, et un toucher remonte à son récit. */
+.portrait[data-conteur] {
+  border-color: var(--color-boutique-or);
+}
+
+.portrait[data-loin] {
+  opacity: 0.55;
+}
+
+.enLigne {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-nuit);
+  border-radius: 50%;
+  background: var(--color-succes);
+}
+
+.quoi {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sous-titre-size);
+  line-height: var(--dense-leading);
+}
+
+.statut {
+  overflow: hidden;
+  font-size: var(--legende-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--color-sur-accent) 72%, transparent);
+}
+
+.statut[data-loin] {
+  color: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+}
+
+.motVoix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--legende-size);
+  color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
+}
+
+.lire {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 18%, transparent);
+  color: var(--color-sur-accent);
+  cursor: pointer;
+}
+
+.lire::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: auto;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.autres {
+  margin: var(--space-2) 0 0;
+  font-size: var(--flux-size);
+  color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
+}
+
+/* Ma place : un cadre en pointillés, mon portrait, mon mot, le micro. */
+.monMot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
+  border-radius: var(--radius-carte);
+}
+
+.ecrire {
+  flex: 1;
+  min-width: 0;
+}
+
+.champ {
+  width: 100%;
+  min-height: 36px;
+  border: none;
+  background: none;
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  outline: none;
+}
+
+.champ::placeholder {
+  color: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
+}
+
+.monTexte {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--flux-size);
+  color: var(--color-sur-accent);
+}
+
+.lienClair {
+  min-height: 36px;
+  border: none;
+  background: none;
+  color: color-mix(in srgb, var(--color-sur-accent) 70%, transparent);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.micro {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-sur-accent);
+  cursor: pointer;
+  transition: background var(--duree-douce) var(--courbe-douce);
+}
+
+.micro::before {
+  content: '';
+  display: block;
+  width: 15px;
+  height: 15px;
+  margin: auto;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* En train d'enregistrer : le rouge qui respire, « touche pour envoyer ». */
+.micro[aria-pressed='true'] {
+  border: 2px solid var(--color-accent-clair);
+  background: var(--color-accent);
+  animation: respirer 1.2s ease-in-out infinite;
+}
+
+@keyframes respirer {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Le parchemin : les rubriques, comme celles de l'Accueil. minmax(0, 1fr) : le rail des
+   sondages défile dedans au lieu d'élargir la colonne. */
+.parchemin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: 20px var(--space-4) 110px;
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.rubrique {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--color-encre);
+  font-family: var(--font-titre);
+  font-size: var(--titre-carte-size);
+  font-weight: var(--weight-normal);
+  letter-spacing: var(--titre-tracking);
+}
+
+.rubrique::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--color-sable);
+}
+
+.rubriqueImage {
+  width: 24px;
+  height: 27px;
+  object-fit: contain;
+  opacity: 0.7;
+}
+
+.lien {
+  display: flex;
+  align-items: center;
+  min-height: var(--cible-tactile);
+  color: var(--color-accent);
+  font-size: var(--flux-size);
+  font-weight: var(--weight-gras);
+  text-decoration: none;
+}
+
+/* Les récits de la semaine : des ronds qu'on fait défiler de côté. */
+.ronds {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4) var(--space-1);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.rondRecit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 72px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.vignette {
+  width: 66px;
+  height: 66px;
+  border: 2px solid var(--color-boutique-or);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--color-fond);
+  background: var(--photo) center / cover no-repeat;
+}
+
+.vignette[data-genre='texte'] {
+  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') center / cover;
+}
+
+.vignette[data-genre='voix'] {
+  background: radial-gradient(circle, var(--color-voile-bord), var(--color-carte-encre));
+}
+
+.auteurRond {
+  display: grid;
+  font-size: var(--legende-size);
+  line-height: var(--dense-leading);
+  text-align: center;
+  color: var(--color-texte);
+}
+
+.reste {
+  color: var(--color-texte-doux);
+}
+
+.vide {
+  margin: 0;
+  font-size: var(--flux-size);
+  color: var(--color-texte-doux);
+}
+
+/* Cette semaine, en trois chiffres. */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chiffre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-carte);
+  background: var(--color-feuille);
+  font-size: var(--legende-size);
+  text-align: center;
+  color: var(--color-texte-doux);
+}
+
+.medaillon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 6px;
+  border: 1px solid var(--color-sable);
+  border-radius: 50%;
+  background: var(--color-pilule);
+}
+
+.medaillon::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 7px;
+  background: var(--color-accent);
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.nombre {
+  font-family: var(--font-titre);
+  font-size: var(--titre-ecran-size);
+  line-height: 1;
+  color: var(--color-encre);
+}
+
+/* Les hauts faits : comme « Sur les chemins », la chope en pastille. */
+.faits {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fait {
+  display: grid;
+  grid-template-columns: 16px auto 1fr auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.picto {
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  background: var(--color-ocre);
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.texteFait {
+  margin: 0;
+  font-size: var(--flux-size);
+  line-height: var(--dense-leading);
+  color: var(--color-texte-doux);
+}
+
+.quiFait {
+  color: var(--color-encre);
+}
+
+.sujet {
+  color: var(--color-ocre);
+  font-weight: var(--weight-semi);
+}
+
+.quand {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--legende-size);
+  font-weight: var(--weight-semi);
+  color: var(--color-texte-pale);
+}
+
+.chope {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 26px;
+  height: 22px;
+  margin-top: var(--space-1);
+  padding: 0 7px;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: var(--color-sable);
+  color: var(--color-texte-doux);
+  font-family: var(--font-corps);
+  font-size: var(--meta-size);
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+  transition:
+    background var(--duree-douce) var(--courbe-douce),
+    scale var(--duree-elan) var(--courbe-elan);
+}
+
+.chope[aria-pressed='true'] {
+  background: var(--color-accent-clair);
+  color: var(--color-accent);
+}
+
+.chope:active {
+  scale: 0.9;
+}
+
+.applaudir {
+  width: 14px;
+  height: 14px;
+  background: currentcolor;
+  mask: url('../../../assets/ui/applaudir.svg') center / contain no-repeat;
+}
+
+/* « Partager une découverte » : le rouge très doux du parchemin, sans halo. */
+.partager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 50px;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+  font-family: var(--font-titre);
+  font-size: var(--rangee-size);
+  letter-spacing: var(--bandeau-titre-tracking);
+  text-decoration: none;
+}
+
+.plus {
+  width: 14px;
+  height: 14px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* Le titre d'un récit ne se lit que sur sa carte, sur ordinateur. */
+.titreRecit {
+  display: none;
+}
+
+/* Sur ordinateur (maquette PC, 14/12), le camp prend la place de la carte : en haut la bande
+   marron, le coin du feu sur trois colonnes ; dessous, au clair, les récits en cartes, puis les
+   sondages et les hauts faits côte à côte. */
+@container app (width >= 1024px) {
+  .tete {
+    padding: 34px 48px 30px 56px;
+    border-radius: 0 0 26px 26px;
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--color-nuit) 82%, transparent) 0%,
+        color-mix(in srgb, var(--color-nuit) 55%, transparent) 45%,
+        color-mix(in srgb, var(--color-nuit) 20%, transparent) 100%
+      ),
+      linear-gradient(
+        180deg,
+        transparent 40%,
+        color-mix(in srgb, var(--color-nuit) 70%, transparent)
+      ),
+      url('../../../assets/ui/porte-campement.webp') center 30% / cover no-repeat,
+      var(--color-nuit);
+  }
+
+  .coin {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    gap: 6px 22px;
+  }
+
+  .parchemin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 40px;
+    padding: 30px 48px 40px 56px;
+  }
+
+  .parchemin > section:first-child,
+  .chiffres,
+  .partager {
+    grid-column: 1 / -1;
+  }
+
+  .ronds {
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .ronds > li {
+    flex: 1;
+    min-width: 0;
+    max-width: 240px;
+  }
+
+  .rondRecit {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .vignette {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 220px;
+    padding: var(--space-3);
+    border: none;
+    border-radius: var(--radius-carte);
+    box-shadow: none;
+  }
+
+  .titreRecit {
+    display: block;
+    font-family: var(--font-titre);
+    font-size: var(--titre-carte-size);
+    line-height: var(--titre-leading);
+    text-align: left;
+    color: var(--color-sur-accent);
+  }
+
+  .vignette[data-genre='texte'] {
+    border: 1px solid var(--color-sable);
+  }
+
+  .vignette[data-genre='texte'] .titreRecit {
+    color: var(--color-texte);
+  }
+
+  .auteurRond {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micro[aria-pressed='true'] {
+    animation: none;
+  }
+}

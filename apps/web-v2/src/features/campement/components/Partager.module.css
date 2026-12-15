@@ -1,0 +1,434 @@
+/*
+ * QUOI     — la page d'ajout (maquette du 14/12) : l'image du camp floutée en haut sous un voile,
+ *            une phrase ; puis la feuille de parchemin, ses deux étapes sans bordures, et le geste
+ *            collé en bas.
+ */
+.page {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fond);
+  color: var(--color-texte);
+}
+
+.bandeau {
+  position: relative;
+  height: 140px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding-top: env(safe-area-inset-top);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-nuit) 55%, transparent),
+      color-mix(in srgb, var(--color-nuit) 85%, transparent)
+    ),
+    url('../../../assets/ui/entree-campement.webp') center 30% / cover no-repeat;
+}
+
+.accueil {
+  margin: 0;
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-semi);
+  color: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
+}
+
+.feuille {
+  flex: 1;
+  margin-top: -48px;
+  padding: var(--space-6) 20px 110px;
+  border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
+  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+    no-repeat;
+  position: relative;
+}
+
+.etape {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: var(--space-6) 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--titre-detail-size);
+  font-weight: var(--weight-normal);
+  color: var(--color-encre);
+}
+
+.etape:first-child {
+  margin-top: 0;
+}
+
+.cire {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: url('../../../assets/ui/enigme-cire.png') center / contain no-repeat;
+  color: var(--color-sur-accent);
+  font-size: var(--flux-size);
+}
+
+.formats {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.format,
+.emotion {
+  border: none;
+  background: var(--color-pastille);
+  color: var(--color-texte);
+  cursor: pointer;
+  transition:
+    background var(--duree-douce) var(--courbe-douce),
+    color var(--duree-douce) var(--courbe-douce);
+}
+
+.format {
+  min-height: 36px;
+  border-radius: var(--radius);
+  font-family: var(--font-titre);
+  font-size: var(--rubrique-size);
+}
+
+.choisi {
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+}
+
+.champ,
+.titre {
+  width: 100%;
+  margin-top: var(--space-1);
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-desactive-bord);
+  background: transparent;
+  color: var(--color-encre);
+  outline: none;
+}
+
+.champ {
+  display: block;
+  margin-top: var(--space-3);
+  resize: none;
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--corps-leading);
+}
+
+.titre {
+  min-height: var(--cible-tactile);
+  font-family: var(--font-titre);
+  font-size: var(--geste-feu-size);
+}
+
+.libelle {
+  display: block;
+  margin-top: var(--space-3);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  color: var(--color-texte-doux);
+}
+
+.photos {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.photo {
+  width: 72px;
+  height: 96px;
+  flex: none;
+  border-radius: var(--radius);
+  object-fit: cover;
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--color-ombre) 30%, transparent);
+  rotate: -3deg;
+}
+
+.photo:nth-child(even) {
+  rotate: 2deg;
+}
+
+.ajouterPhoto {
+  flex: 1;
+  min-height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--color-pastille);
+  color: var(--color-brun);
+  cursor: pointer;
+}
+
+.icone {
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.voix {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3) 14px;
+  margin-top: var(--space-3);
+  padding: 14px;
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--color-pastille) 55%, transparent);
+}
+
+.micro {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  cursor: pointer;
+  transition: box-shadow var(--duree-douce) var(--courbe-douce);
+}
+
+.enregistre {
+  animation: battre 1.1s ease-in-out infinite;
+}
+
+@keyframes battre {
+  50% {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+}
+
+.aideVoix {
+  margin: 0;
+  font-size: var(--sous-titre-size);
+  color: var(--color-texte-doux);
+}
+
+.ecoute {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+/* Les émotions sur une ligne qui défile. */
+.emotions {
+  display: flex;
+  gap: var(--space-2);
+  margin: 10px -20px 0;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.emotion {
+  flex: none;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-rond);
+  font-family: var(--font-condensee);
+  font-size: var(--flux-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--bandeau-titre-tracking);
+  white-space: nowrap;
+}
+
+/* Le sondage : la question en titre, un choix par pilule. */
+.sondage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.choix {
+  min-height: var(--cible-tactile);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-rond);
+  background: var(--color-pastille);
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  outline: none;
+}
+
+.ligneChoix {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ligneChoix .choix {
+  flex: 1;
+  min-width: 0;
+}
+
+/* La bonne réponse d'une énigme : la pilule passe au brun du camp. */
+.bonne {
+  background: var(--color-carte-encre);
+  color: var(--color-sur-accent);
+}
+
+.coche {
+  flex: none;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--space-2);
+  border: none;
+  background: none;
+  color: var(--color-texte-doux);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.cochee {
+  color: var(--color-accent);
+}
+
+.aide {
+  margin: 2px 0 0;
+  font-size: var(--legende-size);
+  color: var(--color-texte-doux);
+}
+
+.unDePlus {
+  min-height: 40px;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* L'aperçu : comme le camp l'entendra, une bulle de parchemin sur le brun du feu. */
+.apercu {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-carte);
+  background: var(--color-carte-encre);
+}
+
+.bulle {
+  margin: 0;
+  padding: 10px var(--space-3);
+  border-radius: 3px var(--radius) var(--radius) var(--radius);
+  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+    no-repeat;
+  color: var(--color-encre);
+  font-size: var(--flux-size);
+  line-height: var(--corps-leading);
+}
+
+/* Sur la Carte : un encart sable, les trois ancrages en pilules. */
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-pastille) 55%, transparent);
+}
+
+.carteTitre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  color: var(--color-encre);
+}
+
+.carteTitre .icone {
+  color: var(--color-accent);
+}
+
+.ancrages {
+  display: flex;
+  gap: 6px;
+}
+
+.trouve {
+  min-height: var(--cible-tactile);
+  border: none;
+  background: none;
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-semi);
+  text-align: left;
+  cursor: pointer;
+}
+
+.region {
+  color: var(--color-texte-doux);
+  font-weight: var(--weight-normal);
+}
+
+.changer {
+  margin-left: var(--space-2);
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.erreur {
+  margin: var(--space-4) 0 0;
+  color: var(--color-accent);
+  font-size: var(--sous-titre-size);
+}
+
+.geste {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 20px 26px;
+  background: linear-gradient(180deg, transparent, var(--color-fond) 30%);
+}
+
+.partager {
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--bouton-tracking);
+  cursor: pointer;
+  transition: opacity var(--duree-douce) var(--courbe-douce);
+}
+
+.partager:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enregistre {
+    animation: none;
+  }
+}

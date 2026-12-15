@@ -6,6 +6,7 @@
   isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr); /* un carrousel du contenu n'élargit pas le cadre */
   align-content: start;
   min-height: 0;
   overflow-y: auto; /* un seul défilement : l'en-tête part avec le reste, rien ne coupe */
