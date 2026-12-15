@@ -18,8 +18,10 @@ import { ilYA } from '@/shared/lib/ilYA'
 import type { Recit as LeRecit } from '../api/lireCampement'
 import { emotionDe } from '../lib/emotions'
 import { useGestesDuRecit } from '../hooks/useCampement'
+import { enPages } from '../lib/pages'
 import { jusquA } from '../lib/sondage'
 import { Enigme } from './Enigme'
+import { Pages } from './Pages'
 import { Sondage } from './Sondage'
 import { Video } from './Video'
 import { Voix } from './Voix'
@@ -32,6 +34,9 @@ function meta(r: LeRecit) {
   const ou = r.lieu ? `relié à ${r.lieu.nom}` : r.zone?.nom
   return [quoi, quand, ou].filter(Boolean).join(' · ')
 }
+
+const seulementDuTexte = (r: LeRecit) =>
+  r.photos.length === 0 && !r.video && !r.voix && !r.sondage && !r.enigme && Boolean(r.texte)
 
 function format(r: LeRecit) {
   if (r.photos.length > 1) return `${String(r.photos.length)} photos`
@@ -46,6 +51,10 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
   const [trinque, setTrinque] = useState(0)
   const [retirer, setRetirer] = useState(false)
   const emotion = emotionDe(r.emotion)
+  // Un récit tout en texte, trop long pour un écran, se lit page par page ; le titre vient à la fin.
+  const pages = seulementDuTexte(r) ? enPages(r.texte ?? '') : []
+  const [page, setPage] = useState(0)
+  const enLecture = pages.length > 1 && page < pages.length
   const lever = () => {
     if (r.moi) return
     gestes.lever()
@@ -57,7 +66,7 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
       className={[styles.recit, (r.sondage ?? r.enigme) && styles.couvert]
         .filter(Boolean)
         .join(' ')}
-      onDoubleClick={lever}
+      onDoubleClick={enLecture ? undefined : lever}
     >
       {r.photos.length > 0 ? (
         <div className={styles.photos}>
@@ -71,71 +80,87 @@ export function Recit({ recit: r }: { recit: LeRecit }) {
         </div>
       ) : r.voix ? (
         <Voix src={r.voix} />
+      ) : pages.length > 1 ? (
+        <Pages
+          pages={pages}
+          page={page}
+          auteur={{
+            nom: r.auteur.nom,
+            avatar: r.auteur.avatar,
+            emotion: emotion && `${emotion.emoji} ${emotion.nom}`,
+          }}
+          onTourner={setPage}
+        />
       ) : (
         <div className={styles.parchemin}>
           <p className={styles.texte}>{r.texte}</p>
         </div>
       )}
-      <div className={styles.voile} />
+      {/* Pendant la lecture, rien par-dessus la page : le titre et les gestes viennent à la fin. */}
+      {!enLecture && (
+        <>
+          <div className={styles.voile} />
 
-      <div className={styles.gestes}>
-        <button
-          type="button"
-          className={styles.geste}
-          onClick={lever}
-          disabled={r.moi}
-          aria-label="Lever sa chope pour féliciter"
-        >
-          <span
-            className={[styles.rond, r.leve && styles.leve].filter(Boolean).join(' ')}
-            style={{ '--icone': `url("${coupe}")` }}
-          />
-          {r.chopes}
-        </button>
-        {(r.lieu ?? r.zone) && (
-          <Link
-            to={
-              r.lieu
-                ? `/campement/lieu/${r.lieu.id}`
-                : `/carte?centre=${String(r.zone?.lat)},${String(r.zone?.lng)},11`
-            }
-            className={styles.geste}
-            aria-label="Voir sur la Carte"
-          >
-            <span className={styles.rond} style={{ '--icone': `url("${lieuIcone}")` }} />
-            Carte
-          </Link>
-        )}
-        {r.moi && (
-          <button
-            type="button"
-            className={styles.geste}
-            onClick={() => {
-              setRetirer(true)
-            }}
-            aria-label="Retirer mon récit"
-          >
-            <span className={styles.rond} style={{ '--icone': `url("${corbeille}")` }} />
-          </button>
-        )}
-      </div>
-
-      <div className={styles.legende}>
-        {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
-        {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
-        <p className={styles.qui}>
-          <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
-          <span>
-            <strong>{r.auteur.nom}</strong>
-            {emotion && (
-              <span className={styles.emotion}> · {`${emotion.emoji} ${emotion.nom}`}</span>
+          <div className={styles.gestes}>
+            <button
+              type="button"
+              className={styles.geste}
+              onClick={lever}
+              disabled={r.moi}
+              aria-label="Lever sa chope pour féliciter"
+            >
+              <span
+                className={[styles.rond, r.leve && styles.leve].filter(Boolean).join(' ')}
+                style={{ '--icone': `url("${coupe}")` }}
+              />
+              {r.chopes}
+            </button>
+            {(r.lieu ?? r.zone) && (
+              <Link
+                to={
+                  r.lieu
+                    ? `/campement/lieu/${r.lieu.id}`
+                    : `/carte?centre=${String(r.zone?.lat)},${String(r.zone?.lng)},11`
+                }
+                className={styles.geste}
+                aria-label="Voir sur la Carte"
+              >
+                <span className={styles.rond} style={{ '--icone': `url("${lieuIcone}")` }} />
+                Carte
+              </Link>
             )}
-          </span>
-        </p>
-        <h2 className={styles.titre}>{r.titre}</h2>
-        {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
-        <p className={styles.meta}>{meta(r)}</p>
-      </div>
+            {r.moi && (
+              <button
+                type="button"
+                className={styles.geste}
+                onClick={() => {
+                  setRetirer(true)
+                }}
+                aria-label="Retirer mon récit"
+              >
+                <span className={styles.rond} style={{ '--icone': `url("${corbeille}")` }} />
+              </button>
+            )}
+          </div>
+
+          <div className={styles.legende}>
+            {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
+            {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
+            <p className={styles.qui}>
+              <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
+              <span>
+                <strong>{r.auteur.nom}</strong>
+                {emotion && (
+                  <span className={styles.emotion}> · {`${emotion.emoji} ${emotion.nom}`}</span>
+                )}
+              </span>
+            </p>
+            <h2 className={styles.titre}>{r.titre}</h2>
+            {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
+            <p className={styles.meta}>{meta(r)}</p>
+          </div>
+        </>
+      )}
 
       {trinque > 0 && (
         <span
