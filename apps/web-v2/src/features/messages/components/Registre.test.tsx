@@ -21,6 +21,7 @@ const api = vi.hoisted(() => ({
   aimerMessage: vi.fn(() => Promise.resolve()),
   modifierMessage: vi.fn(() => Promise.resolve()),
   retirerMessage: vi.fn(() => Promise.resolve()),
+  fetchCanalDuCamp: vi.fn(() => Promise.resolve(false)),
 }))
 vi.mock('../api/registre', () => api)
 const canaux = vi.hoisted(() => ({
@@ -421,4 +422,13 @@ test('?canal choisit le canal même quand La Communauté était déjà ouverte (
   await screen.findByRole('textbox', { name: 'Écrire quelque chose' })
   await act(() => router.navigate('/messages?canal=f-lys'))
   expect(await screen.findByRole('textbox', { name: 'Écrire au Lys de Fer' })).toBeInTheDocument()
+})
+
+test('arrivé au camp, qui y a sa place écrit d’office dans le canal du Campement', async () => {
+  api.fetchCanalDuCamp.mockResolvedValueOnce(true)
+  monter('/campement')
+  expect(await screen.findByRole('button', { name: 'Campement' })).toBeInTheDocument()
+  const champ = screen.getByRole('textbox', { name: 'Écrire au camp' })
+  await userEvent.type(champ, 'Bonsoir le camp{Enter}')
+  expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [])
 })

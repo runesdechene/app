@@ -52,6 +52,7 @@ const registre = vi.hoisted(() => ({
   fetchPassages: () => Promise.resolve([]),
   ecrire: () => Promise.resolve(),
   chercherExplorateurs: () => Promise.resolve([]),
+  fetchCanalDuCamp: () => Promise.resolve(false),
 }))
 vi.mock('@/features/messages/api/registre', () => registre)
 vi.mock('@/features/enigmes/api/mesEnigmes', () => ({

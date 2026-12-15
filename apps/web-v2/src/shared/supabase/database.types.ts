@@ -7755,6 +7755,7 @@ export type Database = {
         Returns: string[]
       }
       _au_camp: { Args: { p_moi: string }; Returns: boolean }
+      _au_canal_du_camp: { Args: { p_user: string }; Returns: boolean }
       _auteur_du_chemin: { Args: { p_evenement: string }; Returns: string }
       _barem: { Args: { p_default?: number; p_key: string }; Returns: number }
       _blob_dominant_faction: {
@@ -8384,6 +8385,7 @@ export type Database = {
         Args: { p_archive?: boolean; p_avant?: string }
         Returns: Json
       }
+      canal_du_camp: { Args: Record<PropertyKey, never>; Returns: boolean }
       cancel_voyage: {
         Args: { p_user_id: string; p_voyage_id: string }
         Returns: Json
