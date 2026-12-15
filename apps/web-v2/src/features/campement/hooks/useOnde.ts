@@ -6,7 +6,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { pics } from '../lib/onde'
 
-const BARRES = 28
+export const BARRES = 20 // maquette
 
 async function lireOnde(src: string) {
   const reponse = await fetch(src)

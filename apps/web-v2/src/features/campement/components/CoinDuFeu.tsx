@@ -58,16 +58,18 @@ export function CoinDuFeu({
                 {p.enLigne && <span className={styles.enLigne} aria-label="en ligne" />}
               </button>
               <div className={styles.quoi}>
-                <strong>{p.nom}</strong>
-                {p.motVoix ? (
-                  <MotVoix src={p.motVoix} nom={p.nom} />
-                ) : p.mot ? (
-                  <button type="button" className={mot.texte} onClick={ouvrir}>
-                    {p.mot}
-                  </button>
-                ) : (
-                  <Statut au={p} />
-                )}
+                <div className={styles.nomEtMot}>
+                  <strong>{p.nom}</strong>
+                  {p.motVoix ? (
+                    <MotVoix src={p.motVoix} nom={p.nom} />
+                  ) : p.mot ? (
+                    <button type="button" className={mot.texte} onClick={ouvrir}>
+                      {p.mot}
+                    </button>
+                  ) : (
+                    <Statut au={p} />
+                  )}
+                </div>
                 {(p.mot ?? p.motVoix) && <Reactions au={p} aMoi={p.id === moi} onOuvrir={ouvrir} />}
               </div>
             </li>

@@ -44,17 +44,17 @@
 
 .coin {
   display: grid;
+  gap: 10px; /* maquette */
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Le nom reste au niveau du portrait (maquette) : ce qui s'ajoute dessous ne le fait pas monter. */
+/* La rangée s'aligne en haut : les réactions s'ajoutent sous le nom sans le faire monter. */
 .present {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  min-height: 46px;
 }
 
 .portrait {
@@ -96,9 +96,16 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  padding-top: 2px;
   font-size: var(--sous-titre-size);
   line-height: var(--dense-leading);
+}
+
+/* Le nom et son mot, centrés sur le portrait (44 px avec son anneau). */
+.nomEtMot {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 44px;
 }
 
 .statut {

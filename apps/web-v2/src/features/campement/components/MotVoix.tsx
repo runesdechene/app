@@ -1,19 +1,18 @@
 /**
- * QUOI     — un mot du camp en vocal : le bouton lecture, la courbe du son qui s'allume à mesure
- *            qu'on l'écoute, et sa durée (le temps écoulé pendant l'écoute).
+ * QUOI     — un mot du camp en vocal (maquette « Réagir à un mot ») : un rond lecture, la courbe
+ *            du son qui s'allume à mesure qu'on l'écoute, et sa durée (le temps écoulé pendant
+ *            l'écoute).
  * POURQUOI — au coin du feu (sur la nuit) et dans la feuille du mot (sur le parchemin : `clair`).
  *            L'élément `<audio>` du navigateur joue ; la courbe et la durée viennent du fichier
  *            décodé (`useOnde`), la durée de `<audio>` en secours.
  */
 import { useRef, useState } from 'react'
-import lecture from '@/assets/ui/lecture.svg'
-import pause from '@/assets/ui/pause.svg'
-import { useOnde } from '../hooks/useOnde'
+import { BARRES, useOnde } from '../hooks/useOnde'
 import { minutes } from '../lib/onde'
 import styles from './MotVoix.module.css'
 
 // Tant que le son n'est pas décodé (ou si le navigateur ne sait pas le décoder), une courbe calme.
-const EN_ATTENDANT = Array.from({ length: 28 }, () => 0.3)
+const EN_ATTENDANT = Array.from({ length: BARRES }, () => 0.5)
 
 export function MotVoix({ src, nom, clair }: { src: string; nom: string; clair?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null)
@@ -52,6 +51,7 @@ export function MotVoix({ src, nom, clair }: { src: string; nom: string; clair?:
       <button
         type="button"
         className={styles.lire}
+        data-en-lecture={enLecture || undefined}
         aria-label={`${enLecture ? 'Arrêter' : 'Écouter'} le vocal de ${nom}`}
         onClick={() => {
           const a = audio.current
@@ -59,16 +59,14 @@ export function MotVoix({ src, nom, clair }: { src: string; nom: string; clair?:
           if (a.paused) void a.play()
           else a.pause()
         }}
-      >
-        <img src={enLecture ? pause : lecture} alt="" />
-      </button>
+      />
       <span className={styles.courbe} aria-hidden>
         {barres.map((h, i) => (
           <span
             key={i}
             className={styles.barre}
             data-ecoute={i / barres.length < avance || undefined}
-            style={{ '--mesure': String(Math.max(h, 0.12)) }}
+            style={{ '--mesure': String(Math.max(h, 0.3)) }}
           />
         ))}
       </span>
