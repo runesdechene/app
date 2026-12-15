@@ -1,12 +1,19 @@
 /**
  * QUOI     — la page « Le camp » et ses gestes : poser ou retirer son mot, lever sa chope pour un
- *            haut fait.
+ *            haut fait, réagir au mot d'un autre ou lui répondre en murmure.
  * POURQUOI — le camp se relit toutes les deux minutes tant qu'il est ouvert : chaque lecture compte
  *            comme un passage au coin du feu, et on voit qui arrive. La chope compte tout de suite
  *            (on trinque autant qu'on veut) ; la base relue ensuite fait foi.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { fetchCamp, leverChopeFait, poserMot, retirerMot } from '../api/camp'
+import {
+  fetchCamp,
+  leverChopeFait,
+  poserMot,
+  reagirAuMot,
+  repondreAuMot,
+  retirerMot,
+} from '../api/camp'
 import type { Camp } from '../api/lireCamp'
 import { campementKey } from './useCampement'
 
@@ -39,7 +46,11 @@ export function useGestesDuCamp() {
   })
   const poser = useMutation({ mutationFn: poserMot, onSuccess: relire })
   const retirer = useMutation({ mutationFn: retirerMot, onSuccess: relire })
+  const reagir = useMutation({ mutationFn: reagirAuMot, onSettled: relire })
+  const repondre = useMutation({ mutationFn: repondreAuMot })
   return {
+    reagir,
+    repondre,
     lever: (fait: string) => {
       trinquer.mutate(fait)
     },

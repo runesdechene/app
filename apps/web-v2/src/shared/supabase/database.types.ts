@@ -3521,6 +3521,7 @@ export type Database = {
       murmures: {
         Row: {
           a: string
+          cite: Json | null
           cree_le: string
           de: string
           id: number
@@ -3532,6 +3533,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           a: string
+          cite?: Json | null
           cree_le?: string
           de: string
           id?: number
@@ -3542,6 +3544,7 @@ export type Database = {
         }
         Update: {
           a?: string
+          cite?: Json | null
           cree_le?: string
           de?: string
           id?: number
@@ -5195,6 +5198,63 @@ export type Database = {
         }
         Relationships: []
       }
+      reactions_mots: {
+        Row: {
+          auteur: string
+          emotion: string
+          mot_le: string
+          note: string | null
+          quand: string
+          qui: string
+        }
+        ComputedFields: never
+        Insert: {
+          auteur: string
+          emotion: string
+          mot_le: string
+          note?: string | null
+          quand?: string
+          qui: string
+        }
+        Update: {
+          auteur?: string
+          emotion?: string
+          mot_le?: string
+          note?: string | null
+          quand?: string
+          qui?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reactions_mots_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_mots_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_mots_qui_fkey"
+            columns: ["qui"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_mots_qui_fkey"
+            columns: ["qui"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recits: {
         Row: {
           auteur: string
@@ -6157,6 +6217,37 @@ export type Database = {
           title?: string
         }
         Relationships: []
+      }
+      testeurs_du_camp: {
+        Row: {
+          ajoute_le: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          ajoute_le?: string
+          user_id: string
+        }
+        Update: {
+          ajoute_le?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "testeurs_du_camp_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "testeurs_du_camp_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       title_fragments: {
         Row: {
@@ -7854,6 +7945,7 @@ export type Database = {
         Args: { p_condition: Json; p_nom: string }
         Returns: undefined
       }
+      _emoji_de: { Args: { p_emotion: string }; Returns: string }
       _energie_max: { Args: { p_user: string }; Returns: number }
       _enigma_answer_matches: {
         Args: { p_correct: string; p_user: string }
@@ -7902,6 +7994,7 @@ export type Database = {
           le: string
         }[]
       }
+      _essai_du_camp: { Args: { p_user: string }; Returns: boolean }
       _est_porteur: { Args: { p_user: string }; Returns: boolean }
       _etat_du_lieu: {
         Args: { p_id: string }
@@ -8043,6 +8136,21 @@ export type Database = {
         }[]
       }
       _mot: { Args: { p_id: number }; Returns: Json }
+      _mot_a_viser: {
+        Args: { p_auteur: string }
+        Returns: {
+          auteur: string
+          created_at: string
+          texte: string | null
+          voix: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "mots_au_camp"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       _mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
       _nature_de: { Args: { p_id: string }; Returns: Json }
       _nom_titre: {
@@ -9863,6 +9971,10 @@ export type Database = {
         Args: { p_place_id: string; p_rating: number; p_user_id: string }
         Returns: Json
       }
+      reagir_au_mot: {
+        Args: { p_auteur: string; p_emotion?: string; p_note?: string }
+        Returns: undefined
+      }
       recalc_place_content_points: {
         Args: { p_place_id: string }
         Returns: undefined
@@ -9937,6 +10049,10 @@ export type Database = {
       rename_place: {
         Args: { p_place_id: string; p_title: string; p_user_id: string }
         Returns: Json
+      }
+      repondre_au_mot: {
+        Args: { p_auteur: string; p_texte: string }
+        Returns: undefined
       }
       repondre_demande: {
         Args: { p_id: string; p_oui: boolean; p_user: string }

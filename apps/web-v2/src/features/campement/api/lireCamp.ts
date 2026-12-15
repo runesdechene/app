@@ -1,6 +1,7 @@
 /**
  * QUOI     — la forme de la page « Le camp » lue depuis `le_camp()` (migration 616) : le coin du
- *            feu, mon mot, trois chiffres de la semaine, les hauts faits.
+ *            feu (et qui a réagi à chaque mot, migration 622), mon mot, trois chiffres de la semaine,
+ *            les hauts faits.
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
@@ -15,6 +16,17 @@ export type AuFeu = {
   recitTitre: string | null
   mot: string | null
   motVoix: string | null
+  reactions: ReactionAuMot[]
+}
+
+// Une réaction au mot du jour : une émotion, un petit mot si on veut, à la vue de tout le camp.
+export type ReactionAuMot = {
+  qui: string
+  nom: string
+  avatar: string | null
+  emotion: string
+  note: string | null
+  moi: boolean
 }
 
 export type HautFait = {
@@ -51,6 +63,19 @@ const lireAuFeu = (v: unknown): AuFeu => {
     recitTitre: ouNull(chaine)(c.recit_titre),
     mot: ouNull(chaine)(c.mot),
     motVoix: ouNull(chaine)(c.mot_voix),
+    reactions: liste(lireReaction)(c.reactions),
+  }
+}
+
+const lireReaction = (v: unknown): ReactionAuMot => {
+  const r = objet(v)
+  return {
+    qui: chaine(r.qui),
+    nom: chaine(r.nom),
+    avatar: ouNull(chaine)(r.avatar),
+    emotion: chaine(r.emotion),
+    note: ouNull(chaine)(r.note),
+    moi: booleen(r.moi),
   }
 }
 

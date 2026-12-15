@@ -3,6 +3,7 @@
  *            flottent sur le parchemin — les siens à gauche, les miens à droite ; le moment
  *            (« hier soir », « ce matin ») ne s'écrit qu'après une heure de silence ; un « lu » à
  *            peine visible sous mon dernier murmure. Vide : « Rien n'a encore été dit. »
+ *            Un murmure né d'un mot du camp le cite au-dessus de lui (migration 622).
  * POURQUOI — Uriel, 28/09 : du slow life sans cérémonie — on écrit aussi vite qu'un chat, sans
  *            « en train d'écrire » ni « en ligne ». La barre est celle du Registre.
  *            Mon murmure s'ouvre d'un appui long (ou d'un clic droit) : le modifier dans ses 15
@@ -88,6 +89,12 @@ function Ligne({
       {momentAvant && (
         <p className={styles.moment}>
           <span>{moment(murmure.quand)}</span>
+        </p>
+      )}
+      {murmure.cite && (
+        <p className={murmure.deMoi ? styles.citeDeMoi : styles.cite}>
+          <span className={styles.citeQui}>{murmure.deMoi ? 'Son' : 'Ton'} mot au camp</span>
+          {murmure.cite.texte ?? 'Un vocal'}
         </p>
       )}
       <p className={murmure.deMoi ? styles.deMoi : styles.deLui} {...appui}>

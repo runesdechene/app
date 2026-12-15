@@ -1,6 +1,7 @@
 /**
  * QUOI     — la page « Le camp » et Supabase (migration 616) : la lire, passer au coin du feu, poser
- *            ou retirer son mot, lever sa chope pour un haut fait.
+ *            ou retirer son mot, lever sa chope pour un haut fait ; réagir au mot d'un autre ou lui
+ *            répondre en murmure (migration 622).
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()` et vérifie qu'on
  *            est Porteur ; la voix du mot va au même endroit que celle d'un récit.
  */
@@ -29,6 +30,21 @@ export async function poserMot(mot: { texte: string; voix: Blob | null }) {
 
 export async function retirerMot() {
   const { error } = await supabase.rpc('retirer_mot', {})
+  if (error) throw error
+}
+
+// Sans émotion : la réaction est retirée.
+export async function reagirAuMot(r: { auteur: string; emotion: string | null; note: string }) {
+  const { error } = await supabase.rpc('reagir_au_mot', {
+    p_auteur: r.auteur,
+    ...(r.emotion && { p_emotion: r.emotion }),
+    ...(r.note.trim() && { p_note: r.note }),
+  })
+  if (error) throw error
+}
+
+export async function repondreAuMot(r: { auteur: string; texte: string }) {
+  const { error } = await supabase.rpc('repondre_au_mot', { p_auteur: r.auteur, p_texte: r.texte })
   if (error) throw error
 }
 

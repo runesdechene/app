@@ -129,6 +129,17 @@
   cursor: pointer;
 }
 
+/* Dans la feuille du mot, sur le parchemin. */
+.motVoix[data-clair] {
+  color: var(--color-texte-doux);
+}
+
+.motVoix[data-clair] .lire {
+  width: 36px;
+  height: 36px;
+  background: var(--color-accent);
+}
+
 .lire::before {
   content: '';
   display: block;
