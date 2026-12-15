@@ -28,16 +28,31 @@
   gap: 10px; /* maquette */
   width: 72px;
   padding: calc(env(safe-area-inset-top) + 56px) 0 var(--space-4);
+  position: relative; /* le repère du trait de braise, qui défile avec la bande */
   overflow-y: auto;
   scrollbar-width: none;
-  cursor: pointer;
 }
 
 .bande::-webkit-scrollbar {
   display: none;
 }
 
-/* Le rond du tchat : ouvert, il s'arrondit en carré doux et un trait de braise le marque. */
+/* Le trait de braise, au bord gauche, sur ce qui est ouvert : il glisse d'un portrait à l'autre. */
+.marque {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: var(--mesure);
+  border-radius: 0 4px 4px 0;
+  background: var(--color-braise);
+  translate: 0 var(--y);
+  transition:
+    translate var(--duree-elan) var(--courbe-elan),
+    height var(--duree-elan) var(--courbe-elan);
+}
+
+/* Le rond du Registre, en carré doux. */
 .rond {
   position: relative;
   flex: none;
@@ -59,16 +74,6 @@
   mask: var(--icone) center / contain no-repeat;
 }
 
-.rond::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: -16px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
-  background: var(--color-braise);
-}
 
 .filet {
   flex: none;
@@ -92,6 +97,9 @@
   padding: 0;
   border: none;
   border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: opacity var(--duree-douce) var(--courbe-douce);
 }
 
 /* Au camp, l'avatar sans anneau rose ni ombre (comme au coin du feu). */
@@ -128,8 +136,23 @@
 }
 
 .haut {
-  padding: calc(env(safe-area-inset-top) + 52px) var(--space-4) 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: calc(env(safe-area-inset-top) + 52px) var(--space-4) 12px var(--space-1);
   border-bottom: 1px solid var(--color-sable);
+}
+
+.retour {
+  display: grid;
+  flex: none;
+  place-content: center;
+  min-width: var(--cible-tactile);
+  min-height: var(--cible-tactile);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 .titre {
@@ -184,6 +207,11 @@
   .tchat,
   .fenetre {
     animation: none;
+  }
+
+  .marque,
+  .portrait {
+    transition: none;
   }
 
   /* Sans mouvement, la fermeture reste un instant : sa fin change l'adresse. */

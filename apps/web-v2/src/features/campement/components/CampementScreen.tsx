@@ -4,8 +4,8 @@
  * POURQUOI — la base dit qui est Porteur et rend, selon, le fil ou de quoi dessiner la porte :
  *            un seul appel, aucune décision côté appli. Sur ordinateur, le camp d'abord, à la place
  *            de la carte (maquette PC, 14/12). `?conteur=<id>` pose par-dessus les récits de la semaine
- *            d'un conteur, touché au coin du feu ; au téléphone, `?tchat` ouvre le Registre à côté
- *            du camp. Le Registre et ses non-lus viennent de la zone Messages : la coquille les passe.
+ *            d'un conteur, touché au coin du feu ; au téléphone, `?tchat` ouvre le Registre (ou des
+ *            Murmures) à côté du camp. Le Registre et ses non-lus viennent de la zone Messages : la coquille les passe.
  */
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
@@ -20,7 +20,13 @@ import { Porte } from './Porte'
 import { TchatDuFeu } from './TchatDuFeu'
 import styles from './CampementScreen.module.css'
 
-export function CampementScreen({ tchat, nonLus }: { tchat: ReactNode; nonLus: NonLus }) {
+export function CampementScreen({
+  tchat,
+  nonLus,
+}: {
+  tchat: (avec: string | null) => ReactNode
+  nonLus: NonLus
+}) {
   const { campement, erreur } = useCampement()
   const surOrdinateur = useSurOrdinateur()
   const [adresse] = useSearchParams()

@@ -1,23 +1,36 @@
 /**
  * QUOI     — le tchat du feu ouvert dans le camp (maquette du 15/12, « façon Discord ») : rien ne passe
- *            par-dessus, le camp se resserre en une bande de portraits à gauche et le tchat prend le
- *            reste : le Registre, le même que dans les Messages, sur le canal du Campement. Toucher la bande (le rond du tchat, un portrait) ramène au camp, comme glisser vers
- *            la droite ; le tchat repart comme il est venu, puis l'adresse change.
- * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12) : on le retrouve depuis le camp sans changer
- *            d'onglet. C'est une adresse (`?tchat`) : le retour du navigateur ramène au camp. Le
- *            Registre vient de la zone Messages (`tchat`, posé par la coquille).
+ *            par-dessus, le camp se resserre en une bande à gauche et le tchat prend le reste. En haut
+ *            de la bande, le rond du Registre (le même que dans les Messages, sur le canal du
+ *            Campement) ; dessous, les portraits du coin du feu : en toucher un ouvre ses Murmures à la
+ *            place du Registre. Un trait de braise glisse jusqu'à ce qui est ouvert. La flèche du haut,
+ *            ou glisser vers la droite, ramène au camp ; le tchat repart comme il est venu.
+ * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12), et l'instinct d'un Discord : la bande choisit
+ *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=feu` pour le Registre,
+ *            `?tchat=<id>` pour des Murmures) : le retour du navigateur ramène au camp. Le contenu
+ *            vient de la zone Messages (`tchat`, posé par la coquille).
  */
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
+import flecheRetour from '@/assets/ui/fleche-retour.svg'
 import messages from '@/assets/ui/onglet-messages.svg'
+import { useMoi } from '@/shared/hooks/useMoi'
 import { Avatar } from '@/shared/ui/Avatar'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
 import styles from './TchatDuFeu.module.css'
 
-export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
+export const REGISTRE = 'feu'
+
+export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNode }) {
   const { camp } = useCamp()
-  const [, setAdresse] = useSearchParams()
+  const moi = useMoi()?.id
+  const [adresse, setAdresse] = useSearchParams()
+  const ouvertSur = adresse.get('tchat') ?? REGISTRE
+  const avec = ouvertSur === REGISTRE ? null : ouvertSur
+  const ouvrir = (sur: string) => {
+    setAdresse({ tchat: sur }, { replace: true }) // le retour arrière ramène au camp, pas d'un portrait à l'autre
+  }
   // Fermer : le tchat glisse d'abord vers la droite, l'adresse change à la fin du mouvement.
   const [ferme, setFerme] = useState(false)
   const fermer = () => {
@@ -26,6 +39,17 @@ export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
   const balayer = useBalayer('droite', fermer)
   const ouvert = camp && !camp.bientot ? camp : null
   const enLigne = ouvert?.coin.filter((p) => p.enLigne).length ?? 0
+  const correspondant = ouvert?.coin.find((p) => p.id === avec)
+
+  // Le trait de braise se pose sur ce qui est ouvert : sa place se mesure, il y glisse.
+  const bande = useRef<HTMLElement>(null)
+  const [marque, setMarque] = useState({ haut: 0, hauteur: 0 })
+  useLayoutEffect(() => {
+    const actif = bande.current?.querySelector<HTMLElement>('[aria-current="true"]')
+    setMarque(
+      actif ? { haut: actif.offsetTop, hauteur: actif.offsetHeight } : { haut: 0, hauteur: 0 },
+    )
+  }, [ouvertSur, ouvert])
 
   return (
     <div
@@ -37,37 +61,73 @@ export function TchatDuFeu({ tchat }: { tchat: ReactNode }) {
         if (ferme && e.target === e.currentTarget) setAdresse({}, { replace: true })
       }}
     >
-      {/* La bande est un bout du camp : la toucher n'importe où y ramène (Uriel, 15/12). */}
-      <nav className={styles.bande} aria-label="Au coin du feu" onClick={fermer}>
+      <nav ref={bande} className={styles.bande} aria-label="Au coin du feu">
+        <span
+          className={styles.marque}
+          style={{ '--y': `${String(marque.haut)}px`, '--mesure': `${String(marque.hauteur)}px` }}
+        />
         <button
           type="button"
           className={styles.rond}
-          aria-label="Fermer le Registre"
+          aria-label="Le Registre"
+          aria-current={avec === null}
+          onClick={() => {
+            ouvrir(REGISTRE)
+          }}
           style={{ '--icone': `url("${messages}")` }}
         />
         <span className={styles.filet} />
         <ul className={styles.portraits}>
           {ouvert?.coin.map((p) => (
             <li key={p.id}>
-              <span className={styles.portrait} data-loin={!p.enLigne || undefined}>
-                <Avatar url={p.avatar} nom={p.nom} taille="petit" />
-                {p.enLigne && <span className={styles.enLigne} aria-label="en ligne" />}
-              </span>
+              {p.id === moi ? (
+                <span className={styles.portrait} data-loin={!p.enLigne || undefined}>
+                  <Avatar url={p.avatar} nom={p.nom} taille="petit" />
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.portrait}
+                  aria-label={`Murmurer à ${p.nom}`}
+                  aria-current={p.id === avec}
+                  data-loin={(!p.enLigne && p.id !== avec) || undefined}
+                  onClick={() => {
+                    ouvrir(p.id)
+                  }}
+                >
+                  <Avatar url={p.avatar} nom={p.nom} taille="petit" />
+                  {p.enLigne && <span className={styles.enLigne} aria-label="en ligne" />}
+                </button>
+              )}
             </li>
           ))}
         </ul>
       </nav>
 
-      <section className={styles.fenetre} aria-label="Le Registre">
+      <section className={styles.fenetre} aria-label={avec ? 'Murmures' : 'Le Registre'}>
         <header className={styles.haut}>
-          <h2 className={styles.titre}>Le Registre</h2>
-          {ouvert && (
-            <p className={styles.compte}>
-              {ouvert.auCoin} au coin du feu · {enLigne} en ligne
-            </p>
-          )}
+          <button
+            type="button"
+            className={styles.retour}
+            aria-label="Retour au campement"
+            onClick={fermer}
+          >
+            <img src={flecheRetour} alt="" width={24} height={24} />
+          </button>
+          <div>
+            <h2 className={styles.titre}>
+              {avec ? (correspondant?.nom ?? 'Murmures') : 'Le Registre'}
+            </h2>
+            {avec
+              ? correspondant?.enLigne && <p className={styles.compte}>en ligne</p>
+              : ouvert && (
+                  <p className={styles.compte}>
+                    {ouvert.auCoin} au coin du feu · {enLigne} en ligne
+                  </p>
+                )}
+          </div>
         </header>
-        {tchat}
+        {tchat(avec)}
       </section>
     </div>
   )
