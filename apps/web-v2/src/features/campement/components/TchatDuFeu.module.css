@@ -152,6 +152,27 @@
   font-size: var(--legende-size);
 }
 
+/* Fermé : le tchat repart vers la droite, la bande s'efface avec lui. */
+.tchat[data-ferme] {
+  animation: disparait var(--duree-douce) var(--courbe-douce) forwards;
+}
+
+.tchat[data-ferme] .fenetre {
+  animation: repart var(--duree-douce) var(--courbe-douce) forwards;
+}
+
+@keyframes disparait {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes repart {
+  to {
+    translate: 100% 0;
+  }
+}
+
 @keyframes apparait {
   from {
     opacity: 0;
@@ -168,6 +189,11 @@
   .tchat,
   .fenetre {
     animation: none;
+  }
+
+  /* Sans mouvement, la fermeture reste un instant : sa fin change l'adresse. */
+  .tchat[data-ferme] {
+    animation: disparait 1ms forwards;
   }
 
   .portrait {
