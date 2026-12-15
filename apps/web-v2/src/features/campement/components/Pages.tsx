@@ -33,7 +33,16 @@ export function Pages({
     },
   })
   return (
-    <div className={styles.pages} data-fini={fini || undefined} {...balayer}>
+    <div
+      className={styles.pages}
+      data-fini={fini || undefined}
+      onTouchStart={balayer.onTouchStart}
+      onTouchEnd={(e) => {
+        // Le geste tourne la page : il ne remonte pas jusqu'au fil, qui ouvrirait le tchat.
+        if (!fini) e.stopPropagation()
+        balayer.onTouchEnd(e)
+      }}
+    >
       <div className={styles.traits} aria-hidden>
         {pages.map((p, i) => (
           <span key={p} className={styles.trait} data-lu={i <= page || undefined} />
