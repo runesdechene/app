@@ -3,12 +3,15 @@
  *            les Porteurs (spec du Campement, tranche 1).
  * POURQUOI — la base dit qui est Porteur et rend, selon, le fil ou de quoi dessiner la porte :
  *            un seul appel, aucune décision côté appli. Sur ordinateur, le camp d'abord, à la place
- *            de la carte (maquette PC, 14/12).
+ *            de la carte (maquette PC, 14/12). `?conteur=<id>` pose par-dessus les récits de la semaine
+ *            d'un conteur, touché au coin du feu.
  */
+import { useSearchParams } from 'react-router'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { Text } from '@/shared/ui/Text'
 import { useCampement } from '../hooks/useCampement'
 import { CampSurPC } from './CampSurPC'
+import { Conteur } from './Conteur'
 import { Fil } from './Fil'
 import { Porte } from './Porte'
 import styles from './CampementScreen.module.css'
@@ -16,6 +19,7 @@ import styles from './CampementScreen.module.css'
 export function CampementScreen() {
   const { campement, erreur } = useCampement()
   const surOrdinateur = useSurOrdinateur()
+  const [adresse] = useSearchParams()
 
   if (erreur) return <p className={styles.erreur}>Le camp ne répond pas. Réessaie plus tard.</p>
   if (!campement) return null
@@ -30,5 +34,14 @@ export function CampementScreen() {
   if (!campement.porteur) {
     return <Porte porteurs={campement.porteurs} avatars={campement.avatars} />
   }
-  return surOrdinateur ? <CampSurPC recits={campement.recits} /> : <Fil recits={campement.recits} />
+  // Ses récits de la semaine, du plus ancien au plus récent : le dernier venu s'ajoute au bout.
+  const conteur = campement.recits
+    .filter((r) => r.auteur.id === adresse.get('conteur'))
+    .sort((a, b) => a.quand.localeCompare(b.quand))
+  return (
+    <div className={styles.ecran}>
+      {surOrdinateur ? <CampSurPC recits={campement.recits} /> : <Fil recits={campement.recits} />}
+      {conteur.length > 0 && <Conteur recits={conteur} />}
+    </div>
+  )
 }

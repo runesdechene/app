@@ -12,3 +12,9 @@
   gap: var(--space-3);
   padding: var(--space-6);
 }
+
+/* Le fil (ou le camp sur ordinateur) et, par-dessus, la lecture d'un conteur. */
+.ecran {
+  position: relative;
+  height: 100%;
+}

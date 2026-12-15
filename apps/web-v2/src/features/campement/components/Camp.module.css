@@ -78,9 +78,36 @@
   cursor: default;
 }
 
-/* Un conteur de la semaine : l'anneau or, et un toucher remonte à son récit. */
+/*
+ * Un conteur de la semaine : un anneau de braise qui tourne doucement et luit, comme une story ;
+ * un toucher lit ses récits. L'anneau est un dégradé conique évidé en son centre par un masque.
+ */
 .portrait[data-conteur] {
-  border-color: var(--color-boutique-or);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-braise) 45%, transparent);
+}
+
+.portrait[data-conteur]::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--color-braise),
+    var(--color-accent),
+    var(--color-braise-pale),
+    var(--color-braise)
+  );
+  mask:
+    linear-gradient(var(--color-nuit) 0 0) content-box exclude,
+    linear-gradient(var(--color-nuit) 0 0);
+  animation: braise 6s linear infinite;
+}
+
+@keyframes braise {
+  to {
+    rotate: 1turn;
+  }
 }
 
 .portrait[data-loin] {
@@ -589,6 +616,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .portrait[data-conteur]::before {
+    animation: none;
+  }
+
   .micro[aria-pressed='true'] {
     animation: none;
   }

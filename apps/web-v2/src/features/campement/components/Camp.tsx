@@ -48,14 +48,7 @@ export function Camp({
         {entete}
         {ouvert ? (
           <>
-            <CoinDuFeu
-              coin={ouvert.coin}
-              auCoin={ouvert.auCoin}
-              moi={moi}
-              onRevoir={(id) => {
-                onRevoir(recits.findIndex((r) => r.id === id))
-              }}
-            />
+            <CoinDuFeu coin={ouvert.coin} auCoin={ouvert.auCoin} moi={moi} />
             <MotAuCamp monMot={ouvert.monMot} moi={ouvert.coin.find((p) => p.id === moi)} />
           </>
         ) : (

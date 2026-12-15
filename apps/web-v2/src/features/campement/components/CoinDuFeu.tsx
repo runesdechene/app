@@ -1,11 +1,13 @@
 /**
  * QUOI     — le coin du feu (maquette du camp, 14/12) : ceux qui sont là (point vert), ceux passés
- *            dans la journée (plus pâles), ceux qui ont raconté cette semaine (anneau or : un
- *            toucher remonte à leur récit) ; sous chaque nom, son mot du jour, et sous le mot qui y
- *            a réagi (portrait et émotion). Toucher un mot ouvre sa feuille (maquette du 15/12).
+ *            dans la journée (plus pâles), ceux qui ont raconté cette semaine (anneau de braise : un
+ *            toucher lit leurs récits à la suite, `?conteur=<id>`) ; sous chaque nom, son mot du
+ *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
+ *            feuille (maquette du 15/12).
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { AuFeu } from '../api/lireCamp'
@@ -22,14 +24,13 @@ export function CoinDuFeu({
   coin,
   auCoin,
   moi,
-  onRevoir,
 }: {
   coin: AuFeu[]
   auCoin: number
   moi: string | undefined
-  onRevoir: (recit: string) => void
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
+  const [, setAdresse] = useSearchParams()
   const autres = auCoin - coin.length
   // Le camp est en direct : la feuille suit le camp, et se ferme si le mot est parti.
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
@@ -49,9 +50,9 @@ export function CoinDuFeu({
                 data-conteur={p.recit ? true : undefined}
                 data-loin={!p.enLigne && !p.recit ? true : undefined}
                 disabled={!p.recit}
-                aria-label={p.recit ? `Revoir le récit de ${p.nom}` : p.nom}
+                aria-label={p.recit ? `Lire les récits de ${p.nom}` : p.nom}
                 onClick={() => {
-                  if (p.recit) onRevoir(p.recit)
+                  if (p.recit) setAdresse({ conteur: p.id })
                 }}
               >
                 <Avatar url={p.avatar} nom={p.nom} taille="petit" />
