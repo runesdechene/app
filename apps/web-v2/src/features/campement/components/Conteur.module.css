@@ -1,7 +1,7 @@
 /*
  * QUOI     — la lecture d'un conteur : posée sur le Campement, à la place du fil ; au téléphone
  *            elle prend tout, sur ordinateur un écran de téléphone au milieu de la nuit. En haut,
- *            un trait par récit (lu : plein) et la croix.
+ *            la croix (les traits sont ceux du récit : ses pages).
  */
 .conteur {
   position: absolute;
@@ -23,32 +23,13 @@
   inset: 0 0 auto;
   z-index: 1;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  justify-content: flex-end;
   padding: calc(env(safe-area-inset-top) + var(--space-3)) 12px var(--space-8) var(--space-4);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--color-nuit) 70%, transparent),
     transparent
   );
-}
-
-.traits {
-  display: flex;
-  flex: 1;
-  gap: var(--space-1);
-}
-
-.trait {
-  flex: 1;
-  height: 3px;
-  border-radius: var(--radius-rond);
-  background: color-mix(in srgb, var(--color-sur-accent) 30%, transparent);
-  transition: background var(--duree-douce) var(--courbe-douce);
-}
-
-.trait[data-lu] {
-  background: var(--color-sur-accent);
 }
 
 .fermer {
@@ -83,9 +64,5 @@
 @media (prefers-reduced-motion: reduce) {
   .conteur {
     animation: none;
-  }
-
-  .trait {
-    transition: none;
   }
 }

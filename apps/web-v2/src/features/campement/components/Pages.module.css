@@ -58,6 +58,14 @@
   font-size: var(--sous-titre-size);
 }
 
+/* Le titre du récit, sous le nom : on sait ce qu'on lit dès la première page. */
+.titre {
+  display: block;
+  font-family: var(--font-titre);
+  font-size: var(--titre-carte-size);
+  line-height: var(--titre-leading);
+}
+
 .page {
   position: absolute;
   inset: calc(env(safe-area-inset-top) + 170px) 32px 90px;

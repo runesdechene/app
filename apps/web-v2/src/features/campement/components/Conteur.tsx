@@ -1,7 +1,7 @@
 /**
  * QUOI     — les récits de la semaine d'un conteur, lus à la suite comme une story : touché au coin
- *            du feu (son portrait porte l'anneau de braise), du plus ancien au plus récent, un trait
- *            par récit en haut, une croix pour revenir au camp.
+ *            du feu (son portrait porte l'anneau de braise), du plus ancien au plus récent, une
+ *            croix pour revenir au camp.
  * POURQUOI — un récit dure sept jours au coin du feu ; chaque nouveau s'ajoute à la lecture. C'est
  *            une adresse (`?conteur=<id>`) : le retour du navigateur ramène au camp. Comme une story
  *            (Uriel, 16/12) : un récit à la fois, on avance de côté (toucher, glisser, minuteur),
@@ -25,11 +25,6 @@ export function Conteur({ recits }: { recits: LeRecit[] }) {
     <section className={styles.conteur} aria-label={`Les récits de ${nom}`}>
       <div className={styles.ecran}>
         <div className={styles.haut}>
-          <span className={styles.traits}>
-            {recits.map((r, i) => (
-              <span key={r.id} className={styles.trait} data-lu={i <= lu || undefined} />
-            ))}
-          </span>
           <button
             type="button"
             className={styles.fermer}

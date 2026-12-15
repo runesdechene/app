@@ -2,7 +2,7 @@
  * QUOI     — un récit texte qui se lit page par page (piste A, maquette du 15/12) : un trait de
  *            braise par page en haut, qui raconte, puis la page en grand sur le parchemin. Le récit tourne
  *            les pages (toucher, glisser, minuteur : `duree`). Lu jusqu'au bout, la dernière page pâlit sous
- *            le titre, qui n'arrive qu'à la fin (le récit pose sa légende par-dessus).
+ *            la légende du récit (Uriel, 16/12 : le titre est aussi en haut, près de qui raconte).
  * POURQUOI — un récit fait jusqu'à 2 000 signes : sur un seul écran il débordait sous l'en-tête et
  *            sous le titre (Uriel, 15/12). Une page à la fois, la suivante à un toucher.
  */
@@ -13,12 +13,14 @@ export function Pages({
   pages,
   page,
   auteur,
+  titre,
   duree,
 }: {
   pages: string[]
   page: number
   duree: number | null // la page se lit seule : son trait se remplit pendant ce temps (ms)
   auteur: { nom: string; avatar: string | null; emotion: string | null }
+  titre: string
 }) {
   const fini = page >= pages.length
   const affichee = Math.min(page, pages.length - 1)
@@ -41,6 +43,7 @@ export function Pages({
           <span>
             <strong>{auteur.nom}</strong>
             {auteur.emotion && ` · ${auteur.emotion}`}
+            <span className={styles.titre}>{titre}</span>
           </span>
         </p>
       )}

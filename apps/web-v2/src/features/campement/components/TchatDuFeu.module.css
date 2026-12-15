@@ -142,11 +142,20 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
   padding-bottom: env(safe-area-inset-bottom); /* la barre partie, le bas de l'iPhone revient ici */
   border-radius: 18px 0 0 18px; /* maquette */
   background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
     no-repeat;
   animation: glisse var(--duree-douce) var(--courbe-douce);
+}
+
+/* Ce qui est ouvert défile ici, sous l'en-tête : jamais la page entière, qui emporterait la bande
+   et sa flèche (la liste des Murmures, 16/12). Le Registre et une conversation tiennent leur hauteur. */
+.contenu {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .haut {

@@ -161,7 +161,7 @@ export function TchatDuFeu({
           {ouvertSur === MURMURES && <p className={styles.compte}>Ce qu’on se dit à voix basse.</p>}
           {correspondant?.enLigne && <p className={styles.compte}>en ligne</p>}
         </header>
-        {dessine && tchat(ouvertSur)}
+        <div className={styles.contenu}>{dessine && tchat(ouvertSur)}</div>
       </section>
     </div>
   )

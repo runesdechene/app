@@ -116,6 +116,7 @@ export function Recit({
         <Pages
           pages={pages}
           page={etape}
+          titre={r.titre}
           duree={minuteur && enLecture ? duree : null}
           auteur={{
             nom: r.auteur.nom,
