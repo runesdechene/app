@@ -33,10 +33,12 @@ import { JaugeEnergie } from '@/features/energie/components/JaugeEnergie'
 import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
 import { Conversation } from '@/features/messages/components/Conversation'
+import { ListeMurmures } from '@/features/messages/components/ListeMurmures'
 import { Registre } from '@/features/messages/components/Registre'
 import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
+import { MURMURES, REGISTRE } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -87,7 +89,11 @@ function CampementAvecSonTchat() {
   usePrechargerRegistre()
   return (
     <CampementScreen
-      tchat={(avec) => (avec ? <Conversation key={avec} avec={avec} /> : <Registre />)}
+      tchat={(sur) => {
+        if (sur === REGISTRE) return <Registre />
+        if (sur === MURMURES) return <ListeMurmures lien={(id) => `?tchat=${id}`} titre={false} />
+        return <Conversation key={sur} avec={sur} />
+      }}
       nonLus={nonLus}
     />
   )

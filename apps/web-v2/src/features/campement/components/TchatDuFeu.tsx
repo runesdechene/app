@@ -2,17 +2,18 @@
  * QUOI     — le tchat du feu ouvert dans le camp (maquette du 15/12, « façon Discord ») : rien ne passe
  *            par-dessus, le camp se resserre en une bande à gauche et le tchat prend le reste. En haut
  *            de la bande, le rond du Registre (le même que dans les Messages, sur le canal du
- *            Campement) ; dessous, les portraits du coin du feu : en toucher un ouvre ses Murmures à la
- *            place du Registre. Un trait de braise glisse jusqu'à ce qui est ouvert. La flèche en haut de la
- *            bande, ou glisser vers la droite, ramène au camp ; le tchat repart comme il est venu.
+ *            Campement), puis celui des Murmures (la liste des conversations) ; dessous, les portraits
+ *            du coin du feu : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
+ *            qui est ouvert. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
  * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12), et l'instinct d'un Discord : la bande choisit
- *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=feu` pour le Registre,
- *            `?tchat=<id>` pour des Murmures) : le retour du navigateur ramène au camp. Le contenu
+ *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=feu` le Registre,
+ *            `?tchat=murmures` leur liste, `?tchat=<id>` une conversation) : le retour du navigateur ramène au camp. Le contenu
  *            vient de la zone Messages (`tchat`, posé par la coquille).
  */
 import { useDeferredValue, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import flecheRetour from '@/assets/ui/fleche-retour-claire.svg'
+import murmure from '@/assets/ui/murmure.svg'
 import messages from '@/assets/ui/onglet-messages.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -21,13 +22,14 @@ import { useCamp } from '../hooks/useCamp'
 import styles from './TchatDuFeu.module.css'
 
 export const REGISTRE = 'feu'
+export const MURMURES = 'murmures'
 
-export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNode }) {
+export function TchatDuFeu({ tchat }: { tchat: (ouvertSur: string) => ReactNode }) {
   const { camp } = useCamp()
   const moi = useMoi()?.id
   const [adresse, setAdresse] = useSearchParams()
   const ouvertSur = adresse.get('tchat') ?? REGISTRE
-  const avec = ouvertSur === REGISTRE ? null : ouvertSur
+  const avec = ouvertSur === REGISTRE || ouvertSur === MURMURES ? null : ouvertSur
   const ouvrir = (sur: string) => {
     setAdresse({ tchat: sur }, { replace: true }) // le retour arrière ramène au camp, pas d'un portrait à l'autre
   }
@@ -44,6 +46,8 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
   const ouvert = camp && !camp.bientot ? camp : null
   const enLigne = ouvert?.coin.filter((p) => p.enLigne).length ?? 0
   const correspondant = ouvert?.coin.find((p) => p.id === avec)
+  // Des Murmures avec quelqu'un qui n'est pas au coin du feu : ouverts depuis la liste, elle garde le trait.
+  const dansLesMurmures = ouvertSur === MURMURES || (avec !== null && !correspondant)
 
   // Le trait de braise se pose sur ce qui est ouvert : sa place se mesure, il y glisse.
   const bande = useRef<HTMLElement>(null)
@@ -83,11 +87,21 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
           type="button"
           className={styles.rond}
           aria-label="Le Registre"
-          aria-current={avec === null}
+          aria-current={ouvertSur === REGISTRE}
           onClick={() => {
             ouvrir(REGISTRE)
           }}
           style={{ '--icone': `url("${messages}")` }}
+        />
+        <button
+          type="button"
+          className={styles.rond}
+          aria-label="Les murmures"
+          aria-current={dansLesMurmures}
+          onClick={() => {
+            ouvrir(MURMURES)
+          }}
+          style={{ '--icone': `url("${murmure}")` }}
         />
         <span className={styles.filet} />
         <ul className={styles.portraits}>
@@ -119,19 +133,23 @@ export function TchatDuFeu({ tchat }: { tchat: (avec: string | null) => ReactNod
 
       <section className={styles.fenetre} aria-label={avec ? 'Murmures' : 'Le Registre'}>
         <header className={styles.haut}>
-          <h2 className={styles.titre}>
-            {avec ? (correspondant?.nom ?? 'Murmures') : 'Le Registre'}
-          </h2>
-          {avec
-            ? correspondant?.enLigne && <p className={styles.compte}>en ligne</p>
-            : ouvert && (
-                <p className={styles.compte}>
-                  {ouvert.auCoin} au coin du feu · {enLigne} en ligne
-                </p>
-              )}
+          <h2 className={styles.titre}>{titreDe(ouvertSur, correspondant?.nom)}</h2>
+          {ouvertSur === REGISTRE && ouvert && (
+            <p className={styles.compte}>
+              {ouvert.auCoin} au coin du feu · {enLigne} en ligne
+            </p>
+          )}
+          {ouvertSur === MURMURES && <p className={styles.compte}>Ce qu’on se dit à voix basse.</p>}
+          {correspondant?.enLigne && <p className={styles.compte}>en ligne</p>}
         </header>
-        {dessine && tchat(avec)}
+        {dessine && tchat(ouvertSur)}
       </section>
     </div>
   )
+}
+
+function titreDe(ouvertSur: string, nom: string | undefined) {
+  if (ouvertSur === REGISTRE) return 'Le Registre'
+  if (ouvertSur === MURMURES) return 'Les murmures'
+  return nom ?? 'Murmures'
 }
