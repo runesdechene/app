@@ -508,6 +508,37 @@ export type Database = {
         }
         Relationships: []
       }
+      au_feu: {
+        Row: {
+          user_id: string
+          vu_a: string
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+          vu_a?: string
+        }
+        Update: {
+          user_id?: string
+          vu_a?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "au_feu_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "au_feu_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_mentions: {
         Row: {
           message_id: number
@@ -648,6 +679,40 @@ export type Database = {
           },
           {
             foreignKeyName: "chopes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chopes_faits: {
+        Row: {
+          fait: string
+          nombre: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          fait: string
+          nombre?: number
+          user_id: string
+        }
+        Update: {
+          fait?: string
+          nombre?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chopes_faits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chopes_faits_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users_admin"
@@ -3345,6 +3410,43 @@ export type Database = {
           supprimee_le?: string | null
         }
         Relationships: []
+      }
+      mots_au_camp: {
+        Row: {
+          auteur: string
+          created_at: string
+          texte: string | null
+          voix: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auteur: string
+          created_at?: string
+          texte?: string | null
+          voix?: string | null
+        }
+        Update: {
+          auteur?: string
+          created_at?: string
+          texte?: string | null
+          voix?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mots_au_camp_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_au_camp_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: true
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mots_mise_a_jour: {
         Row: {
@@ -7549,6 +7651,7 @@ export type Database = {
         Args: { p_theme: string; p_user: string }
         Returns: string[]
       }
+      _au_camp: { Args: { p_moi: string }; Returns: boolean }
       _auteur_du_chemin: { Args: { p_evenement: string }; Returns: string }
       _barem: { Args: { p_default?: number; p_key: string }; Returns: number }
       _blob_dominant_faction: {
@@ -7756,6 +7859,17 @@ export type Database = {
         Returns: boolean
       }
       _hasard_fixe: { Args: { p_texte: string }; Returns: number }
+      _hauts_faits: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          fait: string
+          genre: string
+          palier: number
+          quand: string
+          qui: string
+          sujet: string
+        }[]
+      }
       _hub_bornes: {
         Args: { p_periode: string }
         Returns: {
@@ -9229,6 +9343,7 @@ export type Database = {
         Returns: Json
       }
       join_mission: { Args: { p_mission_slug: string }; Returns: Json }
+      le_camp: { Args: Record<PropertyKey, never>; Returns: Json }
       leave_company: {
         Args: { p_company_id: string; p_user_id: string }
         Returns: Json
@@ -9238,6 +9353,7 @@ export type Database = {
         Returns: Json
       }
       lever_chope: { Args: { p_recit: string }; Returns: Json }
+      lever_chope_fait: { Args: { p_fait: string }; Returns: Json }
       lieu_a_modifier: { Args: { p_id: string }; Returns: Json }
       lieu_vu: { Args: { p_id: string }; Returns: undefined }
       lieux_au_hasard: { Args: { p_nombre?: number }; Returns: Json }
@@ -9509,6 +9625,7 @@ export type Database = {
         Returns: string
       }
       passages_au_registre: { Args: Record<PropertyKey, never>; Returns: Json }
+      passer_au_feu: { Args: Record<PropertyKey, never>; Returns: undefined }
       percer_enigme: {
         Args: { p_eveil: number; p_reponse: string }
         Returns: Json
@@ -9524,6 +9641,10 @@ export type Database = {
           p_user_lng: number
         }
         Returns: Json
+      }
+      poser_mot: {
+        Args: { p_texte?: string; p_voix?: string }
+        Returns: undefined
       }
       poser_pin: {
         Args: {
@@ -9729,6 +9850,7 @@ export type Database = {
         Returns: undefined
       }
       retirer_message: { Args: { p_message: number }; Returns: undefined }
+      retirer_mot: { Args: { p_auteur?: string }; Returns: undefined }
       retirer_murmure: { Args: { p_murmure: number }; Returns: undefined }
       retirer_recit: { Args: { p_recit: string }; Returns: undefined }
       revendiquer_lieu: {

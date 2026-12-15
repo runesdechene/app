@@ -1,7 +1,6 @@
 /*
  * QUOI     — le fil : un défilement vertical qui s'arrête à chaque récit (`scroll-snap`), le
- *            titre et « Partager » sur le voile du haut (maquette du fil, 14/12), et la fin du fil
- *            sur la photo de la porte.
+ *            titre et « Partager » sur le voile du haut (maquette du fil, 14/12).
  */
 .fil {
   position: relative;
@@ -71,63 +70,4 @@
   height: 13px;
   background: currentcolor;
   mask: var(--icone) center / contain no-repeat;
-}
-
-.fin {
-  height: 100%;
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-8) var(--space-6);
-
-  /* La photo du feu et le voile de la porte : sombre en haut et en bas, clair au milieu. */
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-nuit) 85%, transparent) 0%,
-      color-mix(in srgb, var(--color-nuit) 55%, transparent) 30%,
-      color-mix(in srgb, var(--color-nuit) 15%, transparent) 48%,
-      color-mix(in srgb, var(--color-nuit) 35%, transparent) 62%,
-      color-mix(in srgb, var(--color-nuit) 85%, transparent) 80%
-    ),
-    url('../../../assets/ui/porte-campement.webp') 50% 40% / cover no-repeat;
-  color: var(--color-sur-accent);
-  text-align: center;
-}
-
-.phrase {
-  margin: 0 0 var(--space-4);
-  font-family: var(--font-titre);
-  font-size: var(--titre-ecran-size);
-  line-height: var(--titre-leading);
-}
-
-.decouverte {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(100%, 320px);
-  min-height: 50px;
-  border-radius: var(--radius-rond);
-  background: var(--color-accent);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 35%, transparent);
-  color: var(--color-sur-accent);
-  font-family: var(--font-titre);
-  font-size: var(--geste-feu-size);
-  letter-spacing: var(--bandeau-titre-tracking);
-  text-decoration: none;
-}
-
-.tous {
-  display: flex;
-  align-items: center;
-  min-height: var(--cible-tactile);
-  color: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
-  font-family: var(--font-corps);
-  font-size: var(--sous-titre-size);
-  font-weight: var(--weight-gras);
-  text-decoration: none;
 }

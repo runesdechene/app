@@ -1,19 +1,16 @@
 /**
  * QUOI     — le fil du Campement : les récits de la semaine, un par écran, qu'on fait défiler vers
- *            le bas ; en haut, « Le Campement » et « Partager » sur un voile ; au bout, « Tu as entendu tous les récits de ce soir »,
- *            « Partager une découverte » et « Tous les récits ».
- * POURQUOI — la page « Le camp » viendra au bout du fil (tranche 2) ; d'ici là, la fin du fil
- *            mène aux deux gestes qui restent.
+ *            le bas ; en haut, « Le Campement » et « Partager » sur un voile ; au bout, la page
+ *            « Le camp » (tranche 2).
+ * POURQUOI — on lit d'abord ce que les autres ont découvert, puis on retrouve le camp.
  */
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
 import type { Recit as LeRecit } from '../api/lireCampement'
+import { Camp, PARTAGER } from './Camp'
 import { Recit } from './Recit'
 import styles from './Fil.module.css'
-
-export const PARTAGER = '/campement/partager'
-export const TOUS_LES_RECITS = '/campement/recits'
 
 export function Fil({
   recits,
@@ -54,19 +51,12 @@ export function Fil({
             }}
           />
         ))}
-        <div className={styles.fin}>
-          <p className={styles.phrase}>
-            {recits.length > 0
-              ? 'Tu as entendu tous les récits de ce soir.'
-              : 'Personne n’a encore raconté cette semaine.'}
-          </p>
-          <Link to={PARTAGER} className={styles.decouverte}>
-            Partager une découverte
-          </Link>
-          <Link to={TOUS_LES_RECITS} className={styles.tous}>
-            Tous les récits
-          </Link>
-        </div>
+        <Camp
+          recits={recits}
+          onRevoir={(rang) => {
+            defile.current?.children[rang]?.scrollIntoView({ behavior: 'smooth' })
+          }}
+        />
       </div>
     </section>
   )

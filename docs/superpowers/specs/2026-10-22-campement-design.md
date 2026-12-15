@@ -127,3 +127,11 @@ Chaque tranche se maquette déjà ; chacune se livre et sert seule.
 - **L'icône d'applaudissement** des hauts faits : dessinée pour la maquette, à refaire proprement.
 - **L'image de fond du camp** et la photo de la porte, optimisées dans `assets/ui`.
 - **Les ventes privées** côté Shopify ; **les Couronnes à la caisse**.
+- **Tranche 2, livrée la nuit du 15/12 sans Uriel** (mig 616), *[mes choix, à relire]* :
+  « en ligne » = passé au camp dans les 5 dernières minutes (le camp se relit toutes les 2 min),
+  « passés » = dans les 24 h ; les hauts faits = un premier Fragment et les paliers de lieux
+  découverts (10, 25, 50, 100, 250, 500, 1000), parmi les Porteurs ; on y lève **la chope** (pas
+  d'icône d'applaudissement) ; « nouveaux Porteurs » = premiers Fragments de la semaine ; la tête
+  du camp sur la photo du feu de la porte (l'image du porte-étendard n'est pas dans `assets/ui`).
+  Pas faits : l'énigme percée en haut fait (trop fréquente telle quelle), « À l'écoute » (prévenu
+  quand on t'appelle), les sondages (tranche 3).

@@ -29,8 +29,8 @@ export type RecitAPartager = {
   evocation: string
 }
 
-// La voix va dans mon dossier du seau (`<moi>/recits/`), seul endroit que la base accepte.
-async function envoyerVoix(voix: Blob) {
+// La voix (d'un récit, ou d'un mot au camp) va dans mon dossier du seau (`<moi>/recits/`), seul endroit que la base accepte.
+export async function envoyerVoix(voix: Blob) {
   const { data } = await supabase.auth.getSession()
   const moi = data.session?.user.id
   if (!moi) throw new Error('Connexion requise')
