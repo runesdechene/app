@@ -15,3 +15,13 @@ export function jusquA(quand: string) {
   const fin = new Date(new Date(quand).getTime() + SEMAINE)
   return `jusqu’à ${fin.toLocaleDateString('fr-FR', { weekday: 'long' })}`
 }
+
+// Après le vote, un clin d'œil : avec la tête du sondage, ou dans une minorité qui tient bon.
+export function clinDOeil(s: { choix: string[]; monVote: number | null; voix: number[] | null }) {
+  const p = parts(s.voix)
+  if (!p || s.monVote === null) return null
+  const mien = p[s.monVote - 1] ?? 0
+  const tete = Math.max(...p)
+  if (mien === tete) return `« ${s.choix[s.monVote - 1] ?? ''} » mène, et tu en es.`
+  return 'Une minorité, mais une minorité qui tient bon.'
+}

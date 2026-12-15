@@ -1,8 +1,8 @@
 /**
  * QUOI     — la page « Le camp », au bout du fil (maquette du camp, 14/12) : en tête marron, le coin
- *            du feu et ma place ; sur parchemin, les récits de la semaine, trois chiffres, les hauts
- *            faits, « Partager une découverte » et « Tous les récits ».
- * POURQUOI — la vie du camp après les récits jamais vus. Les sondages viendront avec la tranche 3.
+ *            du feu et ma place ; sur parchemin, les récits de la semaine, trois chiffres, les
+ *            sondages, les hauts faits, « Partager une découverte » et « Tous les récits ».
+ * POURQUOI — la vie du camp après les récits jamais vus.
  * ATTENTION — `onRevoir` remonte le fil jusqu'à un récit (son rang dans `recits`).
  */
 import { Link } from 'react-router'
@@ -18,6 +18,7 @@ import { useCamp, useGestesDuCamp } from '../hooks/useCamp'
 import { CoinDuFeu } from './CoinDuFeu'
 import { HautsFaits } from './HautsFaits'
 import { MotAuCamp } from './MotAuCamp'
+import { SondagesDuCamp } from './SondagesDuCamp'
 import styles from './Camp.module.css'
 
 export const PARTAGER = '/campement/partager'
@@ -105,6 +106,7 @@ export function Camp({ recits, onRevoir }: { recits: Recit[]; onRevoir: (rang: n
           </ul>
         )}
 
+        <SondagesDuCamp recits={recits} />
         {ouvert && <HautsFaits faits={ouvert.hautsFaits} moi={moi} onLever={lever} />}
 
         <Link to={PARTAGER} className={styles.partager}>
