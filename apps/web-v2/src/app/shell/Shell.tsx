@@ -32,6 +32,7 @@ import { useMonIdentifiant } from '@/features/compte/hooks/useMonIdentifiant'
 import { JaugeEnergie } from '@/features/energie/components/JaugeEnergie'
 import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
+import { TchatDuCamp } from '@/features/messages/components/TchatDuCamp'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
@@ -71,10 +72,15 @@ const SCREENS: Record<TabId, () => ReactNode> = {
   accueil: Entree,
   carte: CarteDeLaCoquille,
   codex: CodexScreen,
-  campement: CampementScreen,
+  campement: CampementAvecSonTchat,
   messages: MessagesScreen,
   compagnies: PageCompagnies,
   compte: CompteScreen,
+}
+
+// Le Campement et son tchat du feu : le tchat vit dans la zone Messages (le canal du camp).
+function CampementAvecSonTchat() {
+  return <CampementScreen tchat={(mention) => <TchatDuCamp mention={mention} />} />
 }
 
 // La carte et son moteur (MapLibre, le plus gros morceau de l'app) ne se chargent qu'à l'ouverture

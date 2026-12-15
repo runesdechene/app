@@ -6,6 +6,7 @@
  *            table : on n'y voit que les canaux qu'on a le droit de lire.
  */
 import { nombre, objet } from '@/shared/lib/lire'
+import { ecouterCampement } from '@/shared/supabase/campement'
 import { supabase } from '@/shared/supabase/client'
 import { lirePassages, lirePersonnes, lireRegistre, type Canal } from './lireRegistre'
 
@@ -76,13 +77,17 @@ export async function chercherExplorateurs(debut: string) {
 // Prévient à chaque message écrit, modifié ou retiré ; rend de quoi arrêter d'écouter.
 // Un canal par écoute (comme les Murmures) : le Registre ouvert et le point de l'onglet écoutent
 // en même temps, et Supabase refuse d'abonner deux fois le même nom.
-export function ecouterRegistre(nouveau: () => void): () => void {
+// Le canal du Campement n'est pas poussé par le temps réel (pas de règle de lecture) : qui le lit
+// écoute aussi son signal (mig 626), le même que le reste du camp.
+export function ecouterRegistre(nouveau: () => void, avecLeCamp = false): () => void {
   const canal = supabase
     .channel(`registre-${crypto.randomUUID()}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, nouveau)
     .subscribe()
+  const arreterLeCamp = avecLeCamp ? ecouterCampement(nouveau) : null
   return () => {
     void supabase.removeChannel(canal)
+    arreterLeCamp?.()
   }
 }
 

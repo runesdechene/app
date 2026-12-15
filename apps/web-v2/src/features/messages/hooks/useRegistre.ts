@@ -9,7 +9,7 @@
  *            Les gens qui passent (migration 408) n'arrivent pas en temps réel : ils sont relus
  *            chaque minute, et à chaque nouveau message. Ils ne comptent pas dans les non-lus.
  *            Son propre message se modifie (15 minutes) ou se retire (migration 502) : le Registre se
- *            relit, chez tous par le temps réel.
+ *            relit, chez tous par le temps réel. Le canal du Campement, lui, suit le signal du camp.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
@@ -41,12 +41,14 @@ export function useRegistre(canaux: readonly Canal[]) {
     refetchInterval: 60 * 1000,
   })
 
+  // Le canal du Campement a son propre signal (mig 626) : on ne l'écoute que si on le lit.
+  const avecLeCamp = canaux.includes('campement')
   useEffect(
     () =>
       ecouterRegistre(() => {
         void queryClient.invalidateQueries({ queryKey: registreKey })
-      }),
-    [queryClient],
+      }, avecLeCamp),
+    [avecLeCamp, queryClient],
   )
 
   // Ce qu'on voit est lu : à chaque liste reçue, le marqueur avance et le point s'éteint.

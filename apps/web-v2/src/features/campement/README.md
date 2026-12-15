@@ -14,7 +14,8 @@ en murmure (migration 622).
   (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et ses gestes (`useCamp`).
 - `lib/emotions.ts` — les huit émotions d'un récit.
 - `components/` — `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
-  `Conteur`, les récits de la semaine d'un conteur lus à la suite),
+  `Conteur`, les récits de la semaine d'un conteur lus à la suite ; au téléphone, `TchatDuFeu`, le
+  tchat du feu à côté d'une bande de portraits, dont le tchat vient de la zone Messages),
   `EnTete`, `Porte`, `Fil`, `Recit` (plein écran, et `Voix`), `Partager` (la page d'ajout),
   `TousLesRecits` ; `Camp` (la page du camp) avec `CoinDuFeu` (et la feuille d'un mot,
   `ReagirAuMot` ; `MotVoix`), `MotAuCamp`, `SondagesDuCamp` et `HautsFaits`.

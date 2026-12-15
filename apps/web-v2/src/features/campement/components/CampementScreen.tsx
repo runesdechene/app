@@ -4,8 +4,10 @@
  * POURQUOI — la base dit qui est Porteur et rend, selon, le fil ou de quoi dessiner la porte :
  *            un seul appel, aucune décision côté appli. Sur ordinateur, le camp d'abord, à la place
  *            de la carte (maquette PC, 14/12). `?conteur=<id>` pose par-dessus les récits de la semaine
- *            d'un conteur, touché au coin du feu.
+ *            d'un conteur, touché au coin du feu ; au téléphone, `?tchat` ouvre le tchat du feu à côté
+ *            du camp. Le tchat vient de la zone Messages : la coquille le passe (`tchat`).
  */
+import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { Text } from '@/shared/ui/Text'
@@ -14,9 +16,10 @@ import { CampSurPC } from './CampSurPC'
 import { Conteur } from './Conteur'
 import { Fil } from './Fil'
 import { Porte } from './Porte'
+import { TchatDuFeu, type AMentionner } from './TchatDuFeu'
 import styles from './CampementScreen.module.css'
 
-export function CampementScreen() {
+export function CampementScreen({ tchat }: { tchat: (mention: AMentionner | null) => ReactNode }) {
   const { campement, erreur } = useCampement()
   const surOrdinateur = useSurOrdinateur()
   const [adresse] = useSearchParams()
@@ -42,6 +45,7 @@ export function CampementScreen() {
     <div className={styles.ecran}>
       {surOrdinateur ? <CampSurPC recits={campement.recits} /> : <Fil recits={campement.recits} />}
       {conteur.length > 0 && <Conteur recits={conteur} />}
+      {!surOrdinateur && adresse.has('tchat') && <TchatDuFeu tchat={tchat} />}
     </div>
   )
 }

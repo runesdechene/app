@@ -125,14 +125,5 @@ export async function retirer(id: string) {
   if (error) throw error
 }
 
-// Prévient à chaque changement au Campement (mig 625) : la base diffuse un signal vide sur le
-// sujet `campement`, on relit alors par les fonctions habituelles. Rend de quoi arrêter d'écouter.
-export function ecouterCampement(changement: () => void): () => void {
-  const canal = supabase
-    .channel('campement')
-    .on('broadcast', { event: 'bouge' }, changement)
-    .subscribe()
-  return () => {
-    void supabase.removeChannel(canal)
-  }
-}
+// Le Campement en direct (mig 625) : l'écoute partagée avec le tchat du Registre.
+export { ecouterCampement } from '@/shared/supabase/campement'

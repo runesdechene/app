@@ -7,12 +7,12 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { useState, type KeyboardEvent } from 'react'
-import type { Personne } from '../api/lireRegistre'
+import type { Mention } from '../api/lireRegistre'
 import { chercherExplorateurs } from '../api/registre'
-import { insererMention, mentionEnCours } from '../lib/mentions'
+import { ajouterMention, insererMention, mentionEnCours } from '../lib/mentions'
 
 export function useMentions(texte: string, curseur: number) {
-  const [choisies, setChoisies] = useState<Personne[]>([])
+  const [choisies, setChoisies] = useState<Mention[]>([])
   // La proposition en surbrillance (flèches), et la recherche qu'Échap a fermée.
   const [actif, setActif] = useState(0)
   const [fermeePour, setFermeePour] = useState<string | null>(null)
@@ -36,8 +36,11 @@ export function useMentions(texte: string, curseur: number) {
     setActif(0)
   }
 
-  const choisir = (p: Personne) => {
+  const retenir = (p: Mention) => {
     setChoisies((avant) => (avant.some((c) => c.id === p.id) ? avant : [...avant, p]))
+  }
+  const choisir = (p: Mention) => {
+    retenir(p)
     return insererMention(texte, curseur, p.nom)
   }
 
@@ -46,9 +49,14 @@ export function useMentions(texte: string, curseur: number) {
     actif: Math.min(actif, Math.max(suggestions.length - 1, 0)),
     // Choisir un Explorateur : le texte et le curseur, avec « @Nom » à la place de ce qui était tapé.
     choisir,
+    // Un portrait touché : « @Nom » au bout du message.
+    ajouter: (p: Mention) => {
+      retenir(p)
+      return ajouterMention(texte, p.nom)
+    },
     // Le clavier dans la liste : ↑ ↓ pour choisir, Entrée pour mentionner, Échap pour fermer.
     // Rend la personne choisie à Entrée (sinon rien) ; l'événement ne va pas plus loin.
-    clavier: (e: KeyboardEvent): Personne | null => {
+    clavier: (e: KeyboardEvent): Mention | null => {
       if (suggestions.length === 0) return null
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
