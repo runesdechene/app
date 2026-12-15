@@ -237,9 +237,11 @@
   clip-path: inset(50%);
 }
 
-/* Le parchemin : les rubriques, comme celles de l'Accueil. */
+/* Le parchemin : les rubriques, comme celles de l'Accueil. minmax(0, 1fr) : le rail des
+   sondages défile dedans au lieu d'élargir la colonne. */
 .parchemin {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   padding: 20px var(--space-4) 110px;
 }
@@ -275,14 +277,6 @@
   height: 27px;
   object-fit: contain;
   opacity: 0.7;
-}
-
-.rubriqueIcone {
-  width: 24px;
-  height: 24px;
-  background: var(--color-encre);
-  opacity: 0.7;
-  mask: var(--icone) center / contain no-repeat;
 }
 
 .lien {
@@ -479,11 +473,11 @@
   scale: 0.9;
 }
 
-.chopeIcone {
+.applaudir {
   width: 14px;
   height: 14px;
   background: currentcolor;
-  mask: url('../../../assets/ui/coupe.svg') center / contain no-repeat;
+  mask: url('../../../assets/ui/applaudir.svg') center / contain no-repeat;
 }
 
 /* « Partager une découverte » : le rouge très doux du parchemin, sans halo. */

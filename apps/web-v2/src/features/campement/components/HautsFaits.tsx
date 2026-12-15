@@ -1,10 +1,10 @@
 /**
  * QUOI     — les hauts faits de la semaine (maquette du camp, 14/12) : un premier Fragment, un
- *            palier de lieux découverts ; on lève sa chope pour féliciter, à volonté.
- * POURQUOI — comme « Sur les chemins » : à même le parchemin, la chope en pastille. On ne trinque
- *            pas avec soi-même : sur son propre haut fait, le compte se lit sans bouton.
+ *            palier de lieux découverts ; on applaudit pour féliciter, à volonté.
+ * POURQUOI — comme « Sur les chemins » : à même le parchemin, les mains en pastille. On ne
+ *            s'applaudit pas soi-même : sur son propre haut fait, le compte se lit sans bouton.
  */
-import coupe from '@/assets/ui/coupe.svg'
+import etendard from '@/assets/ui/etendard.png'
 import feuilleDeChene from '@/assets/ui/feuille-de-chene.svg'
 import lieu from '@/assets/ui/lieu.svg'
 import { ilYA } from '@/shared/lib/ilYA'
@@ -25,7 +25,7 @@ export function HautsFaits({
   return (
     <section aria-label="Les hauts faits">
       <h2 className={styles.rubrique}>
-        <span className={styles.rubriqueIcone} style={{ '--icone': `url("${coupe}")` }} />
+        <img className={styles.rubriqueImage} src={etendard} alt="" />
         Les hauts faits
       </h2>
       <ul className={styles.faits}>
@@ -50,7 +50,7 @@ export function HautsFaits({
             {h.qui.id === moi ? (
               h.chopes > 0 && (
                 <span className={styles.chope}>
-                  <span className={styles.chopeIcone} aria-hidden="true" />
+                  <span className={styles.applaudir} aria-hidden="true" />
                   {h.chopes}
                 </span>
               )
@@ -59,12 +59,12 @@ export function HautsFaits({
                 type="button"
                 className={styles.chope}
                 aria-pressed={h.leve}
-                aria-label={`Lever sa chope pour ${h.qui.nom} (${String(h.chopes)})`}
+                aria-label={`Applaudir ${h.qui.nom} (${String(h.chopes)})`}
                 onClick={() => {
                   onLever(h.fait)
                 }}
               >
-                <span className={styles.chopeIcone} aria-hidden="true" />
+                <span className={styles.applaudir} aria-hidden="true" />
                 {h.chopes > 0 && h.chopes}
               </button>
             )}
