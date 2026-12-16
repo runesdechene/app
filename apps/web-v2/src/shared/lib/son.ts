@@ -9,6 +9,12 @@
  *            L'iPhone ne vibre pas : le signal visuel (coins à la cire, nom) suffit.
  */
 const APPLAUDISSEMENTS = `${import.meta.env.BASE_URL}res/etendard-plante.mp3`
+const CLIC = `${import.meta.env.BASE_URL}res/influence_click.mp3`
+
+// Le clic d'un cœur donné : joué dans le toucher même, un simple <audio> passe (Safari compris).
+export function cliquer(): void {
+  void new Audio(CLIC).play().catch(() => undefined) // téléphone en silencieux, son refusé : rien
+}
 
 let contexte: AudioContext | null = null
 

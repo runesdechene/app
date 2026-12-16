@@ -1,6 +1,6 @@
 /*
  * QUOI     — les pages d'un récit texte (maquette du 15/12) : les traits tout en haut, la page entre
- *            eux et la légende du récit, posée en bas.
+ *            la légende du récit (en haut) et le cœur (en bas).
  */
 .pages {
   position: absolute;
@@ -50,7 +50,7 @@
 
 .page {
   position: absolute;
-  inset: calc(env(safe-area-inset-top) + 64px) 32px 210px; /* la légende et la chope en bas */
+  inset: calc(env(safe-area-inset-top) + 230px) 32px 100px; /* la légende en haut, le cœur en bas */
   display: flex;
   flex-direction: column;
   justify-content: center;

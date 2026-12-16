@@ -1,6 +1,6 @@
 /*
- * QUOI     — un récit en plein écran (maquette du fil, 14/12) : le fond, le voile du bas pour
- *            lire, la légende en bas à gauche, les gestes en bas à droite.
+ * QUOI     — un récit en plein écran (maquette du fil, 14/12) : le fond, le voile du haut pour
+ *            lire, la légende en haut, les gestes (le cœur) en bas à droite (Uriel, 16/12).
  */
 .recit {
   position: relative;
@@ -59,7 +59,7 @@
   inset: 0;
   display: flex;
   align-items: center;
-  padding: var(--space-6) 36px 220px;
+  padding: calc(env(safe-area-inset-top) + 230px) 36px 100px; /* la légende en haut */
   background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
     no-repeat;
   color: var(--color-encre);
@@ -125,13 +125,13 @@
   cursor: pointer;
 }
 
-/* Le voile du bas, pour lire la légende : un brun léger, jamais noir (Uriel, 16/12). */
+/* Le voile du haut, pour lire la légende : un brun léger, jamais noir (Uriel, 16/12). */
 .voile {
   position: absolute;
-  inset: auto 0 0;
-  height: 400px;
+  inset: 0 0 auto;
+  height: 320px;
   background: linear-gradient(
-    180deg,
+    0deg,
     transparent,
     color-mix(in srgb, var(--color-voile-bord) 72%, transparent) 72%
   );
@@ -145,15 +145,29 @@
 
 .surParchemin .voile {
   background: linear-gradient(
-    180deg,
+    0deg,
     transparent,
     color-mix(in srgb, var(--color-sable) 85%, transparent) 60%
   );
 }
 
-/* Un sondage ou une énigme monte au-dessus de la légende : le voile monte avec, le texte aussi. */
+/* Un sondage ou une énigme se pose en bas : un second voile, le même brun, monte derrière lui. */
 .couvert .voile {
-  height: 640px;
+  inset: 0;
+  height: auto;
+  background:
+    linear-gradient(
+        0deg,
+        transparent,
+        color-mix(in srgb, var(--color-voile-bord) 72%, transparent) 72%
+      )
+      top / 100% 320px no-repeat,
+    linear-gradient(
+        180deg,
+        transparent,
+        color-mix(in srgb, var(--color-voile-bord) 72%, transparent) 72%
+      )
+      bottom / 100% 560px no-repeat;
 }
 
 .couvert .parchemin {
@@ -165,11 +179,12 @@
   right: 10px;
   bottom: 40px;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse; /* le cœur tout en bas */
   gap: var(--space-4);
 }
 
 .geste {
+  position: relative; /* les cœurs s'envolent du bouton */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -186,6 +201,11 @@
 
 .geste:disabled {
   cursor: default;
+}
+
+.geste [data-envol] {
+  top: 0;
+  left: calc(50% - 6px);
 }
 
 .rond {
@@ -208,6 +228,30 @@
 
 .leve {
   background: var(--color-accent);
+  color: var(--color-sur-accent);
+}
+
+/* Le cœur donné bat : il se serre, éclate, revient. */
+.bat {
+  animation: bat 0.5s var(--courbe-douce);
+}
+
+@keyframes bat {
+  20% {
+    scale: 0.8;
+  }
+
+  50% {
+    scale: 1.3;
+  }
+}
+
+.haut {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 52px); /* sous la flèche du retour et les traits */
+  right: var(--space-4);
+  left: var(--space-4);
+  pointer-events: none; /* rien à toucher : le toucher passe aux pages */
 }
 
 .legende {
@@ -269,16 +313,16 @@
   color: var(--color-texte-doux);
 }
 
-/* La chope qui trinque, au double toucher. */
+/* Le grand cœur qui éclate au milieu, à chaque cœur donné. */
 .trinque {
   position: absolute;
   left: 50%;
   top: 42%;
   width: 110px;
   height: 110px;
-  background: var(--color-braise);
+  background: var(--color-accent);
   mask: var(--icone) center / contain no-repeat;
-  filter: drop-shadow(0 0 18px var(--color-braise));
+  filter: drop-shadow(0 0 18px var(--color-accent));
   opacity: 0;
   pointer-events: none;
   animation: trinque var(--duree-envol) var(--courbe-douce) forwards;
@@ -311,6 +355,7 @@
   }
 
   .parle .onde,
+  .bat,
   .trinque {
     animation: none;
   }

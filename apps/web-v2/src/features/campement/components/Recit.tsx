@@ -1,21 +1,25 @@
 /**
  * QUOI     — un récit en plein écran (maquette du fil, 14/12) : son fond (les photos, la voix, ou
- *            le texte sur parchemin), puis en bas qui, ce que ça lui fait, le titre, ce que ça lui
- *            évoque, et au-dessus son sondage ou son énigme ; à droite la chope, et pour son
- *            auteur « Retirer ».
- * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en bas. Toucher
+ *            le texte sur parchemin), en haut qui, ce que ça lui fait, le titre, ce que ça lui
+ *            évoque ; en bas son sondage ou son énigme, à droite le cœur, et pour son auteur
+ *            « Retirer ».
+ * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en haut. Toucher
  *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
  *            `onPrecedent` (le récit d'à côté). Dans la lecture d'un conteur, un minuteur avance
  *            seul ; un sondage, une énigme, une voix ou une vidéo l'arrête : on y répond, on l'écoute.
- *            La chope se lève de son bouton.
+ *            Le cœur se donne de son bouton : il bat, des cœurs s'envolent, un clic (Uriel, 16/12).
  */
 import { useState } from 'react'
 import { Link } from 'react-router'
-import coupe from '@/assets/ui/coupe.svg'
+import coeur from '@/assets/ui/coeur.svg'
+import coeurPlein from '@/assets/ui/coeur-plein.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
 import lieuIcone from '@/assets/ui/lieu.svg'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Button } from '@/shared/ui/Button'
+import { Envols } from '@/shared/ui/Envols'
+import { useEnvols } from '@/shared/hooks/useEnvols'
+import { cliquer } from '@/shared/lib/son'
 import { Question } from '@/shared/ui/Question'
 import { aLaTaille } from '@/shared/lib/image'
 import { ilYA } from '@/shared/lib/ilYA'
@@ -67,6 +71,7 @@ export function Recit({
 }) {
   const gestes = useGestesDuRecit(r.id)
   const [trinque, setTrinque] = useState(0)
+  const { envols, lancer, finir } = useEnvols()
   const [retirer, setRetirer] = useState(false)
   const emotion = emotionDe(r.emotion)
   // Un récit tout en texte, trop long pour un écran, se lit page par page.
@@ -90,6 +95,8 @@ export function Recit({
   const lever = () => {
     if (r.moi) return
     gestes.lever()
+    cliquer()
+    lancer()
     setTrinque((n) => n + 1)
   }
 
@@ -130,7 +137,7 @@ export function Recit({
           <button type="button" className={styles.apres} aria-label="Suivant" onClick={avancer} />
         </>
       )}
-      {/* Sur chaque photo, chaque page : qui raconte, le titre, quand, et la chope (Uriel, 16/12). */}
+      {/* Sur chaque photo, chaque page : en haut qui raconte, le titre, quand ; en bas le cœur (Uriel, 16/12). */}
       <>
         <div className={styles.voile} />
 
@@ -140,13 +147,17 @@ export function Recit({
             className={styles.geste}
             onClick={lever}
             disabled={r.moi}
-            aria-label="Lever sa chope pour féliciter"
+            aria-label="Aimer ce récit"
           >
             <span
-              className={[styles.rond, r.leve && styles.leve].filter(Boolean).join(' ')}
-              style={{ '--icone': `url("${coupe}")` }}
+              key={trinque} // à chaque cœur donné, le bouton bat de nouveau
+              className={[styles.rond, r.leve && styles.leve, trinque > 0 && styles.bat]
+                .filter(Boolean)
+                .join(' ')}
+              style={{ '--icone': `url("${r.leve ? coeurPlein : coeur}")` }}
             />
             {r.chopes}
+            <Envols envols={envols} onFin={finir} />
           </button>
           {(r.lieu ?? r.zone) && (
             <Link
@@ -176,9 +187,7 @@ export function Recit({
           )}
         </div>
 
-        <div className={styles.legende}>
-          {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
-          {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
+        <div className={styles.haut}>
           <p className={styles.qui}>
             <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
             <span>
@@ -192,13 +201,20 @@ export function Recit({
           {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
           <p className={styles.meta}>{meta(r)}</p>
         </div>
+
+        {(r.sondage ?? r.enigme) && (
+          <div className={styles.legende}>
+            {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
+            {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
+          </div>
+        )}
       </>
 
       {trinque > 0 && (
         <span
           key={trinque}
           className={styles.trinque}
-          style={{ '--icone': `url("${coupe}")` }}
+          style={{ '--icone': `url("${coeurPlein}")` }}
           aria-hidden
         />
       )}
