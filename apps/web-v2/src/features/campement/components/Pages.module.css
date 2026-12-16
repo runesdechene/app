@@ -1,6 +1,6 @@
 /*
- * QUOI     — les pages d'un récit texte (maquette du 15/12) : les traits tout en haut, qui raconte
- *            et le titre, la page centrée.
+ * QUOI     — les pages d'un récit texte (maquette du 15/12) : les traits tout en haut, la page entre
+ *            eux et la légende du récit, posée en bas.
  */
 .pages {
   position: absolute;
@@ -48,37 +48,12 @@
   }
 }
 
-.qui {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 52px);
-  left: var(--space-4);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: var(--sous-titre-size);
-}
-
-/* Le titre du récit, sous le nom : on sait ce qu'on lit dès la première page. */
-.titre {
-  display: block;
-  font-family: var(--font-titre);
-  font-size: var(--titre-carte-size);
-  line-height: var(--titre-leading);
-}
-
 .page {
   position: absolute;
-  inset: calc(env(safe-area-inset-top) + 130px) 32px 90px;
+  inset: calc(env(safe-area-inset-top) + 64px) 32px 210px; /* la légende et la chope en bas */
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: opacity var(--duree-douce) var(--courbe-douce);
-}
-
-/* Lu jusqu'au bout : la dernière page s'efface sous le titre. */
-.pages[data-fini] .page {
-  opacity: 0.35;
 }
 
 .texte {
@@ -108,8 +83,8 @@
 
 .indice {
   position: absolute;
+  top: calc(env(safe-area-inset-top) + 34px);
   right: 0;
-  bottom: 28px;
   left: 0;
   margin: 0;
   text-align: center;
@@ -120,7 +95,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trait,
-  .page,
   .texte {
     transition: none;
     animation: none;

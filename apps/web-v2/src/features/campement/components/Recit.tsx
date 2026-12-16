@@ -3,7 +3,7 @@
  *            le texte sur parchemin), puis en bas qui, ce que ça lui fait, le titre, ce que ça lui
  *            évoque, et au-dessus son sondage ou son énigme ; à droite la chope, et pour son
  *            auteur « Retirer ».
- * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, puis la fin. Toucher
+ * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en bas. Toucher
  *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
  *            `onPrecedent` (le récit d'à côté). Dans la lecture d'un conteur, un minuteur avance
  *            seul ; un sondage, une énigme, une voix ou une vidéo l'arrête : on y répond, on l'écoute.
@@ -69,12 +69,12 @@ export function Recit({
   const [trinque, setTrinque] = useState(0)
   const [retirer, setRetirer] = useState(false)
   const emotion = emotionDe(r.emotion)
-  // Un récit tout en texte, trop long pour un écran, se lit page par page ; le titre vient à la fin.
+  // Un récit tout en texte, trop long pour un écran, se lit page par page.
   const pages = seulementDuTexte(r) ? enPages(r.texte ?? '') : []
-  // Les étapes : une par photo, ou une par page plus la fin (le titre) ; sinon le récit seul.
-  const etapes = r.photos.length > 1 ? r.photos.length : pages.length > 1 ? pages.length + 1 : 1
+  const enPagesMultiples = pages.length > 1
+  // Les étapes : une par photo, ou une par page ; sinon le récit seul.
+  const etapes = r.photos.length > 1 ? r.photos.length : enPagesMultiples ? pages.length : 1
   const [etape, setEtape] = useState(0)
-  const enLecture = pages.length > 1 && etape < pages.length
   const avancer = () => {
     if (etape < etapes - 1) setEtape(etape + 1)
     else onSuivant?.()
@@ -85,7 +85,7 @@ export function Recit({
   }
   const balayer = useBalayer({ gauche: avancer, droite: reculer })
   const attend = Boolean(r.sondage ?? r.enigme ?? r.voix ?? r.video)
-  const duree = enLecture ? lecture(pages[etape] ?? '') : PHOTO
+  const duree = enPagesMultiples ? lecture(pages[etape] ?? '') : PHOTO
   useMinuteur(minuteur && !attend ? String(etape) : null, duree, avancer)
   const lever = () => {
     if (r.moi) return
@@ -112,18 +112,8 @@ export function Recit({
         </div>
       ) : r.voix ? (
         <Voix src={r.voix} />
-      ) : pages.length > 1 ? (
-        <Pages
-          pages={pages}
-          page={etape}
-          titre={r.titre}
-          duree={minuteur && enLecture ? duree : null}
-          auteur={{
-            nom: r.auteur.nom,
-            avatar: r.auteur.avatar,
-            emotion: emotion && `${emotion.emoji} ${emotion.nom}`,
-          }}
-        />
+      ) : enPagesMultiples ? (
+        <Pages pages={pages} page={etape} duree={minuteur ? duree : null} />
       ) : (
         <div className={styles.parchemin}>
           <p className={styles.texte}>{r.texte}</p>
@@ -136,71 +126,69 @@ export function Recit({
           <button type="button" className={styles.apres} aria-label="Suivant" onClick={avancer} />
         </>
       )}
-      {/* Pendant la lecture, rien par-dessus la page : le titre et les gestes viennent à la fin. */}
-      {!enLecture && (
-        <>
-          <div className={styles.voile} />
+      {/* Sur chaque photo, chaque page : qui raconte, le titre, quand, et la chope (Uriel, 16/12). */}
+      <>
+        <div className={styles.voile} />
 
-          <div className={styles.gestes}>
+        <div className={styles.gestes}>
+          <button
+            type="button"
+            className={styles.geste}
+            onClick={lever}
+            disabled={r.moi}
+            aria-label="Lever sa chope pour féliciter"
+          >
+            <span
+              className={[styles.rond, r.leve && styles.leve].filter(Boolean).join(' ')}
+              style={{ '--icone': `url("${coupe}")` }}
+            />
+            {r.chopes}
+          </button>
+          {(r.lieu ?? r.zone) && (
+            <Link
+              to={
+                r.lieu
+                  ? `/campement/lieu/${r.lieu.id}`
+                  : `/carte?centre=${String(r.zone?.lat)},${String(r.zone?.lng)},11`
+              }
+              className={styles.geste}
+              aria-label="Voir sur la Carte"
+            >
+              <span className={styles.rond} style={{ '--icone': `url("${lieuIcone}")` }} />
+              Carte
+            </Link>
+          )}
+          {r.moi && (
             <button
               type="button"
               className={styles.geste}
-              onClick={lever}
-              disabled={r.moi}
-              aria-label="Lever sa chope pour féliciter"
+              onClick={() => {
+                setRetirer(true)
+              }}
+              aria-label="Retirer mon récit"
             >
-              <span
-                className={[styles.rond, r.leve && styles.leve].filter(Boolean).join(' ')}
-                style={{ '--icone': `url("${coupe}")` }}
-              />
-              {r.chopes}
+              <span className={styles.rond} style={{ '--icone': `url("${corbeille}")` }} />
             </button>
-            {(r.lieu ?? r.zone) && (
-              <Link
-                to={
-                  r.lieu
-                    ? `/campement/lieu/${r.lieu.id}`
-                    : `/carte?centre=${String(r.zone?.lat)},${String(r.zone?.lng)},11`
-                }
-                className={styles.geste}
-                aria-label="Voir sur la Carte"
-              >
-                <span className={styles.rond} style={{ '--icone': `url("${lieuIcone}")` }} />
-                Carte
-              </Link>
-            )}
-            {r.moi && (
-              <button
-                type="button"
-                className={styles.geste}
-                onClick={() => {
-                  setRetirer(true)
-                }}
-                aria-label="Retirer mon récit"
-              >
-                <span className={styles.rond} style={{ '--icone': `url("${corbeille}")` }} />
-              </button>
-            )}
-          </div>
+          )}
+        </div>
 
-          <div className={styles.legende}>
-            {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
-            {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
-            <p className={styles.qui}>
-              <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
-              <span>
-                <strong>{r.auteur.nom}</strong>
-                {emotion && (
-                  <span className={styles.emotion}> · {`${emotion.emoji} ${emotion.nom}`}</span>
-                )}
-              </span>
-            </p>
-            <h2 className={styles.titre}>{r.titre}</h2>
-            {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
-            <p className={styles.meta}>{meta(r)}</p>
-          </div>
-        </>
-      )}
+        <div className={styles.legende}>
+          {r.sondage && <Sondage sondage={r.sondage} onVoter={gestes.voter} />}
+          {r.enigme && <Enigme enigme={r.enigme} auteur={r.moi} onRepondre={gestes.repondre} />}
+          <p className={styles.qui}>
+            <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
+            <span>
+              <strong>{r.auteur.nom}</strong>
+              {emotion && (
+                <span className={styles.emotion}> · {`${emotion.emoji} ${emotion.nom}`}</span>
+              )}
+            </span>
+          </p>
+          <h2 className={styles.titre}>{r.titre}</h2>
+          {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
+          <p className={styles.meta}>{meta(r)}</p>
+        </div>
+      </>
 
       {trinque > 0 && (
         <span
