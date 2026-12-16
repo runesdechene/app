@@ -151,7 +151,7 @@ export function Recit({
           >
             <span
               key={trinque} // à chaque cœur donné, le bouton bat de nouveau
-              className={[styles.rond, r.leve && styles.leve, trinque > 0 && styles.bat]
+              className={[styles.rond, styles.coeur, r.leve && styles.leve, trinque > 0 && styles.bat]
                 .filter(Boolean)
                 .join(' ')}
               style={{ '--icone': `url("${r.leve ? coeurPlein : coeur}")` }}
