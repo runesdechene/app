@@ -16,6 +16,7 @@
   top: calc(env(safe-area-inset-top) + 21px);
   right: var(--space-4);
   left: 48px;
+  z-index: 1; /* au-dessus du voile sable : nets, pas étouffés */
   display: flex;
   gap: var(--space-1);
 }
@@ -24,19 +25,19 @@
   flex: 1;
   height: 3px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--color-encre) 18%, transparent);
+  background: color-mix(in srgb, var(--color-encre) 30%, transparent);
   transition: background var(--duree-douce) var(--courbe-douce);
 }
 
 .trait[data-lu] {
-  background: var(--color-braise);
+  background: var(--color-carte-encre);
 }
 
-/* La page qui se lit seule : la braise remplit son trait, puis la page tourne. */
+/* La page qui se lit seule : le brun noir remplit son trait, puis la page tourne. */
 .trait[data-encours] {
   background:
-    linear-gradient(var(--color-braise), var(--color-braise)) left / 0 100% no-repeat,
-    color-mix(in srgb, var(--color-encre) 18%, transparent);
+    linear-gradient(var(--color-carte-encre), var(--color-carte-encre)) left / 0 100% no-repeat,
+    color-mix(in srgb, var(--color-encre) 30%, transparent);
   animation: remplir var(--duree) linear forwards;
 }
 

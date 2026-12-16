@@ -1,6 +1,6 @@
 /**
- * QUOI     — un récit texte qui se lit page par page (piste A, maquette du 15/12) : un trait de
- *            braise par page tout en haut, puis la page en grand sur le parchemin. Le récit tourne
+ * QUOI     — un récit texte qui se lit page par page (piste A, maquette du 15/12) : un trait brun
+ *            noir par page tout en haut, puis la page en grand sur le parchemin. Le récit tourne
  *            les pages (toucher, glisser, minuteur : `duree`) et pose sa légende en haut, sur chaque
  *            page (Uriel, 16/12 : pas de page finale, on sait toujours qui raconte et quoi).
  * POURQUOI — un récit fait jusqu'à 2 000 signes : sur un seul écran il débordait sous l'en-tête et

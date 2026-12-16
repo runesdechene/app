@@ -226,11 +226,6 @@
   mask: var(--icone) center / contain no-repeat;
 }
 
-.leve {
-  background: var(--color-accent);
-  color: var(--color-sur-accent);
-}
-
 /* Le cœur donné bat : il se serre, éclate, revient. */
 .bat {
   animation: bat 0.5s var(--courbe-douce);
@@ -305,6 +300,12 @@
 
 .surParchemin .rond {
   background: color-mix(in srgb, var(--color-encre) 10%, transparent);
+}
+
+/* Le cœur donné reste rouge, sur une photo comme sur le parchemin. */
+.rond.leve {
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
 }
 
 .surParchemin .emotion,
