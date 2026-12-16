@@ -125,6 +125,7 @@
   cursor: pointer;
 }
 
+/* Le voile du bas, pour lire la légende : un brun léger, jamais noir (Uriel, 16/12). */
 .voile {
   position: absolute;
   inset: auto 0 0;
@@ -132,9 +133,22 @@
   background: linear-gradient(
     180deg,
     transparent,
-    color-mix(in srgb, var(--color-nuit) 94%, transparent) 72%
+    color-mix(in srgb, var(--color-voile-bord) 72%, transparent) 72%
   );
   pointer-events: none;
+}
+
+/* Un récit tout en texte, sur le parchemin : un voile sable à peine marqué, la légende à l'encre. */
+.surParchemin {
+  color: var(--color-encre);
+}
+
+.surParchemin .voile {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-sable) 85%, transparent) 60%
+  );
 }
 
 /* Un sondage ou une énigme monte au-dessus de la légende : le voile monte avec, le texte aussi. */
@@ -239,6 +253,20 @@
   letter-spacing: var(--pilule-tracking);
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-sur-accent) 65%, transparent);
+}
+
+.surParchemin .geste {
+  color: var(--color-encre);
+}
+
+.surParchemin .rond {
+  background: color-mix(in srgb, var(--color-encre) 10%, transparent);
+}
+
+.surParchemin .emotion,
+.surParchemin .evocation,
+.surParchemin .meta {
+  color: var(--color-texte-doux);
 }
 
 /* La chope qui trinque, au double toucher. */

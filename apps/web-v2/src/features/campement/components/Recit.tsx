@@ -95,7 +95,11 @@ export function Recit({
 
   return (
     <article
-      className={[styles.recit, (r.sondage ?? r.enigme) && styles.couvert]
+      className={[
+        styles.recit,
+        (r.sondage ?? r.enigme) && styles.couvert,
+        seulementDuTexte(r) && styles.surParchemin,
+      ]
         .filter(Boolean)
         .join(' ')}
       {...balayer}
