@@ -415,3 +415,14 @@ date au lieu de passer à la ligne. Uriel : « les boutons ont un ombrage coupé
 carte ombrée ; une rangée de balises passe en `layoutWrap = 'WRAP'`. En CSS, même chose : pas
 d'`overflow: hidden` sur le parent d'un bouton ombré, `flex-wrap: wrap` sur une rangée de balises.
 Regarder la capture avant de rendre la main.
+
+## Un élément caché en glissant hors de l'écran allonge la page (16/12/2026)
+
+**Le piège** : sous le tchat du camp, la barre du bas « disparaît » par `translate` sous l'écran. Elle
+restait dans la zone défilable du document (70 px de plus). Sur iPhone, le clavier fait défiler la
+page pour montrer le champ ; à sa fermeture la page restait en bas, barre revenue, bande inaccessible.
+Rien à l'écran sur PC : il faut le clavier.
+
+**How to apply :** un élément qu'on cache en le poussant hors de l'écran se coupe par son parent
+(`overflow: clip`, qui ne crée pas de zone de défilement). Vérifier `document.scrollingElement`
+: `scrollHeight` doit égaler `clientHeight`.
