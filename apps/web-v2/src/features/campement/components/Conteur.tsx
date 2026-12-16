@@ -5,11 +5,14 @@
  * POURQUOI — un récit dure sept jours au coin du feu ; chaque nouveau s'ajoute à la lecture. C'est
  *            une adresse (`?conteur=<id>`) : le retour du navigateur ramène au camp. Comme une story
  *            (Uriel, 16/12) : un récit à la fois, on avance de côté (toucher, glisser, minuteur),
- *            jamais de haut en bas ; après le dernier, on revient au camp.
+ *            jamais de haut en bas ; après le dernier, on revient au camp. C'est sa propre vue, posée
+ *            dans la racine des feuilles : par-dessus toute l'appli, barre comprise.
  */
-import { useState } from 'react'
+import { useContext, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import fleche from '@/assets/ui/fleche-retour.svg'
+import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit as LeRecit } from '../api/lireCampement'
 import { Recit } from './Recit'
 import styles from './Conteur.module.css'
@@ -17,6 +20,7 @@ import styles from './Conteur.module.css'
 export function Conteur({ recits }: { recits: LeRecit[] }) {
   const [, setAdresse] = useSearchParams()
   const [lu, setLu] = useState(0)
+  const racine = useContext(RacineDesFeuilles)
   const fermer = () => {
     setAdresse({}, { replace: true }) // le retour arrière ne rouvre pas la lecture fermée
   }
@@ -24,7 +28,7 @@ export function Conteur({ recits }: { recits: LeRecit[] }) {
   const r = recits[lu]
   // Le texte se lit sur le parchemin : la flèche passe à l'encre.
   const surParchemin = r !== undefined && r.photos.length === 0 && !r.video && !r.voix
-  return (
+  const vue = (
     <section className={styles.conteur} aria-label={`Les récits de ${nom}`}>
       <div className={styles.ecran}>
         <button
@@ -52,4 +56,5 @@ export function Conteur({ recits }: { recits: LeRecit[] }) {
       </div>
     </section>
   )
+  return racine ? createPortal(vue, racine) : vue
 }

@@ -1,12 +1,12 @@
 /*
- * QUOI     — la lecture d'un conteur : posée sur le Campement, à la place du fil ; au téléphone
- *            elle prend tout, sur ordinateur un écran de téléphone au milieu de la nuit. En haut à
+ * QUOI     — la lecture d'un conteur : sa propre vue, par-dessus toute l'appli (barre comprise) ;
+ *            au téléphone elle prend tout, sur ordinateur un écran de téléphone au milieu de la nuit. En haut à
  *            gauche, la flèche du retour, devant les traits du récit (ses pages).
  */
 .conteur {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 2; /* au-dessus du fil et de son en-tête */
+  z-index: 20; /* comme le parcours d'ajout : au-dessus des feuilles, du tiroir et de la barre */
   background: var(--color-nuit);
   animation: arrive var(--duree-douce) var(--courbe-douce);
 }
