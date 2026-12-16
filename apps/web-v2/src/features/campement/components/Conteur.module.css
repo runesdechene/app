@@ -1,7 +1,7 @@
 /*
  * QUOI     — la lecture d'un conteur : posée sur le Campement, à la place du fil ; au téléphone
- *            elle prend tout, sur ordinateur un écran de téléphone au milieu de la nuit. En haut,
- *            la croix (les traits sont ceux du récit : ses pages).
+ *            elle prend tout, sur ordinateur un écran de téléphone au milieu de la nuit. En haut à
+ *            gauche, la flèche du retour, devant les traits du récit (ses pages).
  */
 .conteur {
   position: absolute;
@@ -18,30 +18,29 @@
   margin-inline: auto;
 }
 
-.haut {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  display: flex;
-  justify-content: flex-end;
-  padding: calc(env(safe-area-inset-top) + var(--space-3)) 12px var(--space-8) var(--space-4);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-nuit) 70%, transparent),
-    transparent
-  );
-}
-
+/* La flèche du retour, en haut à gauche, devant les traits du récit (comme une story) : sans
+   voile, à l'encre sur le parchemin, claire sur une photo. */
 .fermer {
-  flex: none;
+  position: absolute;
+  top: env(safe-area-inset-top);
+  left: 0;
+  z-index: 1;
   width: 44px;
   height: 44px;
-  margin: -10px -10px -10px 0;
   padding: 0;
   border: none;
   background: none;
   color: var(--color-sur-accent);
   cursor: pointer;
+}
+
+/* Sur une photo, une ombre de nuit la détache du fond. */
+.fermer:not([data-encre]) {
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--color-nuit) 60%, transparent));
+}
+
+.fermer[data-encre] {
+  color: var(--color-encre);
 }
 
 .fermer::before {

@@ -1,6 +1,6 @@
 /*
- * QUOI     — les pages d'un récit texte (maquette du 15/12) : les traits en haut, sous l'en-tête du
- *            camp, qui raconte, la page centrée, et deux zones de toucher (30 % pour revenir).
+ * QUOI     — les pages d'un récit texte (maquette du 15/12) : les traits tout en haut, qui raconte
+ *            et le titre, la page centrée.
  */
 .pages {
   position: absolute;
@@ -10,11 +10,12 @@
   color: var(--color-encre);
 }
 
+/* Tout en haut, après la flèche du retour (44 px), à sa hauteur. */
 .traits {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 92px);
+  top: calc(env(safe-area-inset-top) + 21px);
   right: var(--space-4);
-  left: var(--space-4);
+  left: 48px;
   display: flex;
   gap: var(--space-1);
 }
@@ -49,7 +50,7 @@
 
 .qui {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 108px);
+  top: calc(env(safe-area-inset-top) + 52px);
   left: var(--space-4);
   display: flex;
   align-items: center;
@@ -68,7 +69,7 @@
 
 .page {
   position: absolute;
-  inset: calc(env(safe-area-inset-top) + 170px) 32px 90px;
+  inset: calc(env(safe-area-inset-top) + 130px) 32px 90px;
   display: flex;
   flex-direction: column;
   justify-content: center;
