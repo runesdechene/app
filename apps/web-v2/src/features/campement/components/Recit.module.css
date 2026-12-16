@@ -363,12 +363,12 @@
   background: color-mix(in srgb, var(--color-encre) 10%, transparent);
 }
 
-/* Le cœur donné reste rouge, sur une photo comme sur le parchemin. */
 /* Sur le parchemin, le cœur est un bouton clair qui porte son ombre. */
 .surParchemin .coeur {
   background: var(--color-fond);
 }
 
+/* Le cœur donné reste rouge, sur une photo comme sur le parchemin. */
 .rond.leve {
   background: var(--color-accent);
   color: var(--color-sur-accent);
