@@ -103,6 +103,12 @@
 
 /* Mobile, le Registre ouvert au camp : l'écran descend jusqu'en bas, sous la barre qui s'en va. */
 @container app (width < 1024px) {
+  /* La barre descendue sous l'écran ne doit pas allonger la page : sinon le clavier de l'iPhone
+     la fait défiler, et à sa fermeture la page reste en bas, barre revenue (Uriel, 16/12). */
+  .shell[data-tchat] {
+    overflow: clip;
+  }
+
   .shell[data-tchat] .main {
     grid-row: 2 / 4;
   }
