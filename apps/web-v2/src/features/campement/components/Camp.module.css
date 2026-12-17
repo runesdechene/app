@@ -22,12 +22,11 @@
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-nuit) 35%, transparent) 0%,
-      color-mix(in srgb, var(--color-nuit) 10%, transparent) 40%,
-      color-mix(in srgb, var(--color-nuit) 80%, transparent) 75%,
-      var(--color-nuit) 100%
+      color-mix(in srgb, var(--color-nuit) 45%, transparent) 0%,
+      color-mix(in srgb, var(--color-nuit) 82%, transparent) 38%,
+      var(--color-nuit) 62%
     ),
-    url('../../../assets/ui/camp-feu.webp') 50% bottom / auto 100% no-repeat,
+    url('../../../assets/ui/camp-etendard.webp') 30% top / 160% auto no-repeat,
     var(--color-nuit);
   color: var(--color-sur-accent);
 }
@@ -542,7 +541,7 @@
         transparent 40%,
         color-mix(in srgb, var(--color-nuit) 70%, transparent)
       ),
-      url('../../../assets/ui/camp-feu.webp') center 35% / cover no-repeat,
+      url('../../../assets/ui/camp-etendard.webp') center 35% / cover no-repeat,
       var(--color-nuit);
   }
 
