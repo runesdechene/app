@@ -103,13 +103,13 @@ export function LigneMessage({
             </Link>{' '}
           </>
         )}
+        {prefixe && <span className={styles.prefixe}>{prefixe} </span>}
         {m.cite && (
           <span className={styles.cite}>
             {m.cite.emotion && <Signe cle={m.cite.emotion} />} <strong>{m.cite.nom}</strong> ·{' '}
             {m.cite.texte ?? 'un vocal'}
           </span>
         )}
-        {prefixe && <span className={styles.prefixe}>{prefixe} </span>}
         {texte === null ? (
           <em className={styles.retire}>Message retiré</em>
         ) : (
