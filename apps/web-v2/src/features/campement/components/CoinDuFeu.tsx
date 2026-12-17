@@ -4,8 +4,9 @@
  *            leur dernier récit n'a pas été vu, gris pâle ensuite). Toucher un portrait à l'anneau de
  *            braise lit ses récits à la suite (`?conteur=<id>`) ; tout autre portrait ouvre ses
  *            Murmures (Uriel, 17/12 : le récit seulement s'il y a la couleur). Sous chaque nom, son mot du
- *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
- *            feuille (maquette du 15/12) ; sous le mot, combien lui ont répondu au Registre (17/12). Au bout de ma ligne, le + pour poser le mien.
+ *            jour ; sous le mot, sa pastille d'émotions (un toucher applaudit, un appui long choisit, 17/12)
+ *            et combien lui ont répondu au Registre (17/12). Toucher un mot ouvre sa feuille : qui y a
+ *            réagi, y répondre (maquette du 15/12). Au bout de ma ligne, le + pour poser le mien.
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState, type ReactNode } from 'react'
@@ -15,16 +16,15 @@ import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { AuFeu } from '../api/lireCamp'
-import { emotionDe } from '../lib/emotions'
+import { useGestesDuCamp } from '../hooks/useCamp'
+import type { CleReaction } from '@/shared/lib/emotions'
 import { recitVu } from '../lib/recitsVus'
 import styles from './Camp.module.css'
+import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { MotVoix } from './MotVoix'
 import { REGISTRE } from './TchatDuFeu'
 import { ReagirAuMot } from './ReagirAuMot'
 import mot from './ReagirAuMot.module.css'
-
-// Sous un mot, les premiers portraits ; le reste se compte.
-const VISIBLES = 4
 
 export function CoinDuFeu({
   coin,
@@ -40,6 +40,7 @@ export function CoinDuFeu({
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [, setAdresse] = useSearchParams()
   const navigate = useNavigate()
+  const { reagirAuMot } = useGestesDuCamp()
   const surOrdinateur = useSurOrdinateur()
   // Au téléphone, les Murmures s'ouvrent à côté du camp ; sur ordinateur, dans Messages.
   const murmurer = (id: string) => {
@@ -103,7 +104,26 @@ export function CoinDuFeu({
                 </div>
                 {(p.mot ?? p.motVoix) && (
                   <div className={mot.sous}>
-                    <Reactions au={p} aMoi={p.id === moi} onOuvrir={ouvrir} />
+                    <PastilleEmotions
+                      emotions={p.emotions}
+                      nom={`le mot de ${p.nom}`}
+                      {...(!moiMeme && {
+                        onChoisir: (emotion: CleReaction | null) => {
+                          reagirAuMot(p.id, emotion)
+                        },
+                      })}
+                    />
+                    {/* Un vocal ne s'ouvre pas d'un toucher : le « + » mène à sa feuille. */}
+                    {p.motVoix && (!moiMeme || p.reactions.length > 0) && (
+                      <button
+                        type="button"
+                        className={mot.reactions}
+                        aria-label={moiMeme ? 'Les réactions à ton mot' : `Le mot de ${p.nom}`}
+                        onClick={ouvrir}
+                      >
+                        <span className={mot.ajouter} aria-hidden="true" />
+                      </button>
+                    )}
                     {p.reponses > 0 && (
                       <button
                         type="button"
@@ -141,30 +161,6 @@ export function CoinDuFeu({
         />
       )}
     </section>
-  )
-}
-
-// Qui a réagi au mot, à la vue de tous ; un toucher ouvre la feuille (réagir, ou lire les mots).
-function Reactions({ au, aMoi, onOuvrir }: { au: AuFeu; aMoi: boolean; onOuvrir: () => void }) {
-  if (aMoi && au.reactions.length === 0) return null
-  const reste = au.reactions.length - VISIBLES
-  return (
-    <button
-      type="button"
-      className={mot.reactions}
-      aria-label={aMoi ? 'Les réactions à ton mot' : `Réagir au mot de ${au.nom}`}
-      onClick={onOuvrir}
-    >
-      {au.reactions.slice(0, VISIBLES).map((r) => (
-        <span key={r.qui} className={mot.pastille} data-moi={r.moi || undefined} title={r.nom}>
-          <Avatar url={r.avatar} nom={r.nom} taille="mini" />
-          {emotionDe(r.emotion)?.emoji}
-          {r.note && <span className={mot.note}>{r.note}</span>}
-        </span>
-      ))}
-      {reste > 0 && <span className={mot.reste}>+{reste}</span>}
-      {!aMoi && <span className={mot.ajouter} aria-hidden="true" />}
-    </button>
   )
 }
 

@@ -24,5 +24,8 @@ Supabase ; aucune n'écrit une valeur visuelle en dur (Stylelint).
   champ d'écriture : sous la fiche d'un lieu et sous une mise à jour. Il reçoit le carnet et les actions.
 - `PastilleCoeurs`, `FeuilleDesCoeurs` — les cœurs à volonté et la feuille de ceux qui en ont envoyé :
   un lieu et une mise à jour.
+- `Emotions` — `PastilleEmotions`, `Palette`, `Signe` : une émotion par personne, l'applaudissement
+  par défaut ; un toucher applaudit, un appui long choisit (`useReagir`). Récits, hauts faits, mots
+  du coin du feu, messages du Registre (migration 630).
 - `TexteAvecLiens` — un texte d'Explorateur, ses liens https et @mentions cliquables (présentation
   d'un profil, récit et infos d'un lieu).

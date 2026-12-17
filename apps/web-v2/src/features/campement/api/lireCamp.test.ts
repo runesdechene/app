@@ -21,11 +21,14 @@ const CAMP = {
       reactions: [
         { qui: 'u3', nom: 'Tom', avatar: null, emotion: 'emerveille', note: 'César !', moi: false },
       ],
+      emotions: { emerveille: 1 },
+      mienne: null,
+      reponses: 2,
     },
   ],
   au_coin: 14,
   mon_mot: { texte: null, voix: 'https://x/v.webm', created_at: '2026-12-15T20:00:00Z' },
-  chiffres: { recits: 23, chopes: 412, nouveaux: 3 },
+  chiffres: { recits: 23, emotions: 412, nouveaux: 3 },
   hauts_faits: [
     {
       fait: 'lieux:u2:50',
@@ -36,8 +39,8 @@ const CAMP = {
       sujet: 'Château de Jonjeac',
       palier: 50,
       quand: '2026-12-14T20:00:00Z',
-      chopes: 9,
-      leve: true,
+      emotions: { applaudir: 8, fier: 1 },
+      mienne: 'applaudir',
     },
   ],
 }
@@ -52,13 +55,21 @@ test('le camp se lit entier', () => {
         recit: 'r1',
         mot: 'Je lis la Guerre des Gaules',
         reactions: [{ nom: 'Tom', emotion: 'emerveille', note: 'César !', moi: false }],
+        emotions: { compte: { emerveille: 1 }, mienne: null },
+        reponses: 2,
       },
     ],
     auCoin: 14,
     monMot: { texte: null, voix: 'https://x/v.webm' },
-    chiffres: { recits: 23, chopes: 412, nouveaux: 3 },
+    chiffres: { recits: 23, emotions: 412, nouveaux: 3 },
     hautsFaits: [
-      { fait: 'lieux:u2:50', qui: { nom: 'Tom' }, genre: 'lieux', palier: 50, leve: true },
+      {
+        fait: 'lieux:u2:50',
+        qui: { nom: 'Tom' },
+        genre: 'lieux',
+        palier: 50,
+        emotions: { compte: { applaudir: 8, fier: 1 }, mienne: 'applaudir' },
+      },
     ],
   })
 })
@@ -71,7 +82,7 @@ test('fermé, le camp dit « bientôt »', () => {
   expect(lireCamp({ bientot: true })).toEqual({ bientot: true })
 })
 
-test('un haut fait sans compte de chopes est refusé', () => {
+test('un haut fait sans émotions est refusé', () => {
   const [fait] = CAMP.hauts_faits
-  expect(() => lireCamp({ ...CAMP, hauts_faits: [{ ...fait, chopes: null }] })).toThrow()
+  expect(() => lireCamp({ ...CAMP, hauts_faits: [{ ...fait, emotions: null }] })).toThrow()
 })

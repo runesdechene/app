@@ -55,7 +55,9 @@ export function MotAuCamp({ monMot }: { monMot: MonMot }) {
         type="button"
         className={styles.plus}
         aria-expanded={deplie}
-        aria-label={deplie ? 'Refermer' : monMot ? 'Changer ton mot au camp' : 'Poser un mot au camp'}
+        aria-label={
+          deplie ? 'Refermer' : monMot ? 'Changer ton mot au camp' : 'Poser un mot au camp'
+        }
         onClick={() => {
           setDeplie(!deplie)
         }}

@@ -12,7 +12,6 @@ en murmure (migration 622) ; répondre à un mot au Registre, canal du Campement
   `poser_mot`, `retirer_mot`, `lever_chope_fait`, `reagir_au_mot`, `repondre_au_mot`, `repondre_au_registre` (mig 629) ; `lireCamp` prouve la forme reçue.
 - `hooks/` — le fil et les gestes sur un récit (`useCampement`), l'archive par pages
   (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et ses gestes (`useCamp`).
-- `lib/emotions.ts` — les huit émotions d'un récit.
 - `components/` — `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
   `Conteur`, les récits de la semaine d'un conteur lus à la suite ; au téléphone, `TchatDuFeu`, le
   Registre à côté d'une bande de portraits, posé par la coquille),

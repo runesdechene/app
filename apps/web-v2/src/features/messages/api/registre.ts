@@ -6,6 +6,7 @@
  *            table : on n'y voit que les canaux qu'on a le droit de lire.
  */
 import { nombre, objet } from '@/shared/lib/lire'
+import type { CleReaction } from '@/shared/lib/emotions'
 import { ecouterCampement } from '@/shared/supabase/campement'
 import { supabase } from '@/shared/supabase/client'
 import { lirePassages, lirePersonnes, lireRegistre, type Canal } from './lireRegistre'
@@ -45,10 +46,12 @@ export async function ecrire(canal: Canal, texte: string, mentions: string[]) {
   if (error) throw error
 }
 
-// Aimer un message, ou ne plus l'aimer : un cœur par personne (migration 410). La base refuse
-// son propre message.
-export async function aimerMessage(id: number, aime: boolean) {
-  const { error } = await supabase.rpc('aimer_message', { p_message: id, p_aime: aime })
+// Une émotion sur un message, ou `null` pour retirer la mienne : une par personne (migration 630).
+export async function reagirAuMessage(id: number, emotion: CleReaction | null) {
+  const { error } = await supabase.rpc('reagir_au_message', {
+    p_message: id,
+    ...(emotion && { p_emotion: emotion }),
+  })
   if (error) throw error
 }
 

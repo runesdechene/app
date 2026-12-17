@@ -6,8 +6,8 @@
 import { Avatar } from '@/shared/ui/Avatar'
 import type { AuFeu } from '../api/lireCamp'
 import type { Genre } from '../lib/couche'
-import type { CleEmotion } from '../lib/emotions'
-import { emotionDe } from '../lib/emotions'
+import type { CleEmotion } from '@/shared/lib/emotions'
+import { emotionDe } from '@/shared/lib/emotions'
 import styles from './Partager.module.css'
 
 const SUITE: Record<Genre, string> = {

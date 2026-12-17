@@ -1,6 +1,6 @@
 /*
- * QUOI     — réagir à un mot (maquette du 15/12) : sous le mot, sur la nuit du coin du feu, les
- *            pastilles « portrait + émotion » ; la feuille du mot, sur le parchemin.
+ * QUOI     — réagir à un mot (maquette du 15/12) : sous le mot, sur la nuit du coin du feu, qui y a
+ *            réagi et combien lui ont répondu ; la feuille du mot, sur le parchemin.
  */
 
 /* Au coin du feu : le mot se touche pour ouvrir sa feuille. */
@@ -18,7 +18,7 @@
   cursor: pointer;
 }
 
-/* Sous le mot : qui y a réagi, puis combien lui ont répondu au Registre. */
+/* Sous le mot : sa pastille d'émotions, puis combien lui ont répondu au Registre. */
 .sous {
   display: flex;
   flex-wrap: wrap;
@@ -64,45 +64,6 @@
   height: 12px;
   background: currentcolor;
   mask: var(--icone) center / contain no-repeat;
-}
-
-.pastille {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 24px;
-  padding: 0 7px 0 2px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-rond);
-  background: color-mix(in srgb, var(--color-sur-accent) 12%, transparent);
-  font-size: var(--flux-size); /* l'émoji, maquette */
-  line-height: 1;
-  animation: pose var(--duree-elan) var(--courbe-elan);
-}
-
-/* L'avatar de la pastille : 20 px (maquette), un peu moins que le « mini » des lieux. */
-.pastille > :first-child {
-  width: 20px;
-  height: 20px;
-}
-
-.pastille[data-moi] {
-  border-color: var(--color-accent-clair);
-  background: color-mix(in srgb, var(--color-accent) 50%, transparent);
-}
-
-/* Le petit mot posé avec l'émotion : on voit qu'il y a un texte, la feuille le donne en entier. */
-.note {
-  max-width: 130px;
-  overflow: hidden;
-  color: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
-  font-size: var(--legende-size);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.reste {
-  padding: 0 2px;
 }
 
 /* Le « + » des autres : on peut toujours réagir. */
@@ -164,32 +125,6 @@
   line-height: var(--dense-leading);
 }
 
-.emotions {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: var(--space-1);
-}
-
-.emotion {
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--color-sable);
-  border-radius: var(--radius);
-  background: none;
-  font-size: var(--titre-detail-size);
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background var(--duree-douce) var(--courbe-douce),
-    scale var(--duree-elan) var(--courbe-elan);
-}
-
-.emotion[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-pastille);
-  scale: 1.08;
-}
-
 .barre {
   display: flex;
   align-items: center;
@@ -235,19 +170,4 @@
   margin: 0;
   color: var(--color-texte-doux);
   font-size: var(--legende-size);
-}
-
-@keyframes pose {
-  from {
-    opacity: 0;
-    scale: 0.4;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pastille,
-  .emotion {
-    animation: none;
-    transition: none;
-  }
 }

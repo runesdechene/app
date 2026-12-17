@@ -18,7 +18,7 @@ const api = vi.hoisted(() => ({
   fetchRegistreNonLus: vi.fn(() => Promise.resolve({ messages: 0, mentions: 0 })),
   marquerRegistreLu: vi.fn(() => Promise.resolve()),
   fetchPassages: vi.fn<() => Promise<Passage[]>>(() => Promise.resolve([])),
-  aimerMessage: vi.fn(() => Promise.resolve()),
+  reagirAuMessage: vi.fn(() => Promise.resolve()),
   modifierMessage: vi.fn(() => Promise.resolve()),
   retirerMessage: vi.fn(() => Promise.resolve()),
   fetchCanalDuCamp: vi.fn(() => Promise.resolve(false)),
@@ -29,8 +29,8 @@ const URIEL = { id: 'u1', nom: 'Uriel', avatar: null }
 const GAUTIER = { id: 'u2', nom: 'Gautier', avatar: null }
 const KELPIE = { id: 'u9', nom: 'Kelpie', avatar: null }
 
-// Un message de Gautier, et qui l'a aimé.
-function balade(coeurs: (typeof URIEL)[], aime: boolean) {
+// Un message de Gautier, et qui l'a applaudi (moi compris, si `applaudi`).
+function balade(qui: (typeof URIEL)[], applaudi: boolean) {
   const quand = '2026-09-28T07:12:00Z'
   const message = {
     id: 7,
@@ -41,7 +41,12 @@ function balade(coeurs: (typeof URIEL)[], aime: boolean) {
     quand,
     auteur: GAUTIER,
   }
-  return { ...message, moi: false, mentions: [], mentionneMoi: false, coeurs, aime }
+  const reactions = qui.map((p) => ({ ...p, emotion: 'applaudir' }))
+  const emotions = {
+    compte: qui.length > 0 ? { applaudir: qui.length } : {},
+    mienne: applaudi ? 'applaudir' : null,
+  }
+  return { ...message, moi: false, mentions: [], mentionneMoi: false, reactions, emotions }
 }
 
 beforeEach(() => {
@@ -59,8 +64,8 @@ beforeEach(() => {
       moi: true,
       mentions: [],
       mentionneMoi: false,
-      coeurs: [],
-      aime: false,
+      reactions: [],
+      emotions: { compte: {}, mienne: null },
     },
     {
       id: 2,
@@ -73,8 +78,8 @@ beforeEach(() => {
       moi: false,
       mentions: [],
       mentionneMoi: false,
-      coeurs: [],
-      aime: false,
+      reactions: [],
+      emotions: { compte: {}, mienne: null },
     },
   ])
   api.ecrire.mockResolvedValue(undefined)
@@ -135,8 +140,8 @@ test('les messages d’affilée d’une même personne se groupent : ni portrait
       moi: false,
       mentions: [],
       mentionneMoi: false,
-      coeurs: [],
-      aime: false,
+      reactions: [],
+      emotions: { compte: {}, mienne: null },
     },
     {
       id: 2,
@@ -149,8 +154,8 @@ test('les messages d’affilée d’une même personne se groupent : ni portrait
       moi: false,
       mentions: [],
       mentionneMoi: false,
-      coeurs: [],
-      aime: false,
+      reactions: [],
+      emotions: { compte: {}, mienne: null },
     },
     {
       id: 3,
@@ -163,8 +168,8 @@ test('les messages d’affilée d’une même personne se groupent : ni portrait
       moi: false,
       mentions: [],
       mentionneMoi: false,
-      coeurs: [],
-      aime: false,
+      reactions: [],
+      emotions: { compte: {}, mienne: null },
     },
   ])
   monter()
@@ -189,8 +194,8 @@ test('dans un groupe, le préfixe « Bug & Suggestions » ne s’écrit qu’une
     moi: false,
     mentions: [],
     mentionneMoi: false,
-    coeurs: [],
-    aime: false,
+    reactions: [],
+    emotions: { compte: {}, mienne: null },
   })
   api.fetchRegistre.mockResolvedValue([
     bug(1, 14, 'La carte ne charge pas.'),
@@ -219,8 +224,8 @@ test('un séparateur à chaque nouveau jour ; minuit coupe un groupe', async () 
     moi: false,
     mentions: [],
     mentionneMoi: false,
-    coeurs: [],
-    aime: false,
+    reactions: [],
+    emotions: { compte: {}, mienne: null },
   })
   api.fetchRegistre.mockResolvedValue([
     message(1, new Date(2026, 8, 27, 23, 58), 'Bonne nuit.'),
@@ -316,8 +321,8 @@ test('une mention s’affiche en lien vers le profil ; un message qui me mention
       moi: false,
       mentions: [{ id: 'u1', nom: 'Uriel' }],
       mentionneMoi: true,
-      coeurs: [],
-      aime: false,
+      reactions: [],
+      emotions: { compte: {}, mienne: null },
     },
   ])
   monter()
@@ -334,14 +339,14 @@ test('le Registre ouvert est lu : le marqueur avance', async () => {
   })
 })
 
-test('aimer un message passe par la base : un cœur, puis le Registre se relit', async () => {
+test('applaudir un message passe par la base, puis le Registre se relit', async () => {
   api.fetchRegistre.mockResolvedValue([balade([], false)])
   monter()
-  const coeur = await screen.findByRole('button', { name: 'Aimer le message de Gautier' })
+  const mains = await screen.findByRole('button', { name: 'Applaudir le message de Gautier' })
   api.fetchRegistre.mockResolvedValue([balade([URIEL], true)])
-  await userEvent.click(coeur)
-  expect(api.aimerMessage).toHaveBeenCalledWith(7, true)
-  expect(await screen.findByRole('button', { name: 'Voir qui a aimé (1)' })).toBeInTheDocument()
+  await userEvent.click(mains)
+  expect(api.reagirAuMessage).toHaveBeenCalledWith(7, 'applaudir')
+  expect(await screen.findByRole('button', { name: 'Voir qui a réagi (1)' })).toBeInTheDocument()
 })
 
 test('des arrivées d’affilée : une seule ligne, sans bouton de bienvenue', async () => {

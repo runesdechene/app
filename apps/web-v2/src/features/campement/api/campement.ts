@@ -1,6 +1,6 @@
 /**
  * QUOI     — le Campement et Supabase (migration 613) : lire le fil ou l'archive, partager un
- *            récit (photos et voix d'abord envoyées), lever sa chope, retirer un récit.
+ *            récit (photos et voix d'abord envoyées), y réagir, retirer un récit.
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()`, vérifie qu'on
  *            est Porteur et que les fichiers sont bien dans son dossier.
  */
@@ -8,7 +8,7 @@ import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire
 import { preparerPhoto } from '@/shared/lib/photo'
 import { supabase } from '@/shared/supabase/client'
 import { envoyerPhotos } from '@/shared/supabase/photos'
-import type { CleEmotion } from '../lib/emotions'
+import type { CleEmotion, CleReaction } from '@/shared/lib/emotions'
 import { lireCampement } from './lireCampement'
 
 export async function fetchCampement(archive = false, avant?: string) {
@@ -98,10 +98,13 @@ export async function partager(r: RecitAPartager): Promise<string> {
   return chaine(data)
 }
 
-export async function leverChope(id: string) {
-  const { data, error } = await supabase.rpc('lever_chope', { p_recit: id })
+// Une émotion sur un récit, ou `null` pour retirer la mienne (migration 630).
+export async function reagirAuRecit(id: string, emotion: CleReaction | null) {
+  const { error } = await supabase.rpc('reagir_au_recit', {
+    p_recit: id,
+    ...(emotion && { p_emotion: emotion }),
+  })
   if (error) throw error
-  return nombre(objet(data).chopes)
 }
 
 export async function voter(id: string, choix: number) {

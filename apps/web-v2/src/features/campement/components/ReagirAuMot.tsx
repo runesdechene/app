@@ -1,12 +1,12 @@
 /**
  * QUOI     — la feuille d'un mot du coin du feu (maquette « Répondre à un mot », 17/12) : le mot en
- *            grand, ce que le camp en a dit, une émotion d'un toucher, puis une réponse écrite :
- *            « Au Registre » (canal du Campement, elle cite le mot) ou « En murmure » (à lui seul).
- * POURQUOI — Uriel, 17/12 : on ne parle pas du même mot à deux endroits. L'émotion reste sur le mot,
- *            la parole va au Registre, où le camp discute et où elle reste après les 24 h du mot.
- * ATTENTION — l'émotion part au toucher (la retoucher la retire) et la feuille reste ouverte ; la
- *            réponse au Registre envoyée, la feuille se ferme et le Registre s'ouvre (`onAuRegistre`).
- *            Sur son propre mot, la feuille ne montre que les réactions.
+ *            grand, qui y a réagi et son émotion, puis une réponse écrite : « Au Registre » (canal du
+ *            Campement, elle cite le mot) ou « En murmure » (à lui seul).
+ * POURQUOI — Uriel, 17/12 : on ne parle pas du même mot à deux endroits. L'émotion se donne sous le
+ *            mot, comme partout (sa pastille) ; la parole va au Registre, où le camp discute et où
+ *            elle reste après les 24 h du mot.
+ * ATTENTION — la réponse au Registre envoyée, la feuille se ferme et le Registre s'ouvre
+ *            (`onAuRegistre`). Sur son propre mot, la feuille ne montre que les réactions.
  */
 import { useState } from 'react'
 import envoyer from '@/assets/ui/envoyer.svg'
@@ -15,7 +15,7 @@ import { Feuille } from '@/shared/ui/Feuille'
 import { Segments } from '@/shared/ui/Segments'
 import type { AuFeu } from '../api/lireCamp'
 import { useGestesDuCamp } from '../hooks/useCamp'
-import { EMOTIONS, emotionDe } from '../lib/emotions'
+import { Signe } from '@/shared/ui/Emotions'
 import { MotVoix } from './MotVoix'
 import styles from './ReagirAuMot.module.css'
 
@@ -51,7 +51,7 @@ export function ReagirAuMot({
               <li key={r.qui} className={styles.dit}>
                 <Avatar url={r.avatar} nom={r.nom} taille="mini" />
                 <span>
-                  <strong>{r.nom}</strong> {emotionDe(r.emotion)?.emoji} {r.note}
+                  <strong>{r.nom}</strong> <Signe cle={r.emotion} /> {r.note}
                 </span>
               </li>
             ))}
@@ -59,7 +59,6 @@ export function ReagirAuMot({
         )}
         {!aMoi && (
           <>
-            <Emotions au={au} />
             <Segments
               libelle="Répondre"
               options={[
@@ -78,39 +77,6 @@ export function ReagirAuMot({
         )}
       </div>
     </Feuille>
-  )
-}
-
-// Une émotion d'un toucher, sur le mot ; la retoucher la retire.
-function Emotions({ au }: { au: AuFeu }) {
-  const { reagir } = useGestesDuCamp()
-  const [emotion, setEmotion] = useState(au.reactions.find((r) => r.moi)?.emotion ?? null)
-  return (
-    <>
-      <div className={styles.emotions}>
-        {EMOTIONS.map((e) => (
-          <button
-            key={e.cle}
-            type="button"
-            className={styles.emotion}
-            aria-label={e.nom}
-            aria-pressed={emotion === e.cle}
-            onClick={() => {
-              const suivante = emotion === e.cle ? null : e.cle
-              setEmotion(suivante)
-              reagir.mutate({ auteur: au.id, emotion: suivante, note: '' })
-            }}
-          >
-            {e.emoji}
-          </button>
-        ))}
-      </div>
-      {reagir.isError && (
-        <p role="alert" className={styles.etat}>
-          La réaction n’est pas partie. Réessaie dans un instant.
-        </p>
-      )}
-    </>
   )
 }
 

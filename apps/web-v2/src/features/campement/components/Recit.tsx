@@ -1,18 +1,18 @@
 /**
  * QUOI     — un récit en plein écran (maquette du fil, 14/12) : son fond (les photos, la voix, ou
  *            le texte sur parchemin), en haut qui, ce que ça lui fait, le titre, ce que ça lui
- *            évoque ; en bas son sondage ou son énigme, à droite le cœur, et pour son auteur
+ *            évoque ; en bas son sondage ou son énigme, à droite son émotion, et pour son auteur
  *            « Retirer ».
  * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en haut. Toucher
  *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
  *            `onPrecedent` (le récit d'à côté). Dans la lecture d'un conteur, un minuteur avance
  *            seul ; un sondage, une énigme, une voix ou une vidéo l'arrête : on y répond, on l'écoute.
- *            Le cœur se donne de son bouton : il bat, des cœurs s'envolent, un clic (Uriel, 16/12).
+ *            L'émotion se donne de son bouton : un toucher applaudit, un appui long choisit (Uriel,
+ *            17/12) ; le bouton bat, des cœurs s'envolent, un clic (16/12).
  */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import coeur from '@/assets/ui/coeur.svg'
-import coeurPlein from '@/assets/ui/coeur-plein.svg'
+import applaudir from '@/assets/ui/applaudir.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
 import lieuIcone from '@/assets/ui/lieu.svg'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -24,13 +24,15 @@ import { Question } from '@/shared/ui/Question'
 import { aLaTaille } from '@/shared/lib/image'
 import { ilYA } from '@/shared/lib/ilYA'
 import type { Recit as LeRecit } from '../api/lireCampement'
-import { emotionDe } from '../lib/emotions'
+import { emotionDe, REACTIONS, total, type CleReaction } from '@/shared/lib/emotions'
 import { useBalayer } from '../hooks/useBalayer'
 import { useGestesDuRecit } from '../hooks/useCampement'
 import { useMinuteur } from '../hooks/useMinuteur'
+import { useReagir } from '@/shared/hooks/useReagir'
 import { enPages, lecture } from '../lib/pages'
 import { jusquA } from '../lib/sondage'
 import { marquerRecitVu } from '../lib/recitsVus'
+import { Palette } from '@/shared/ui/Emotions'
 import { Enigme } from './Enigme'
 import { Pages } from './Pages'
 import { Sondage } from './Sondage'
@@ -72,6 +74,7 @@ export function Recit({
 }) {
   const gestes = useGestesDuRecit(r.id)
   const [trinque, setTrinque] = useState(0)
+  const [applaudi, setApplaudi] = useState(false) // le dernier geste : les mains montent à l'écran
   const { envols, lancer, finir } = useEnvols()
   const [retirer, setRetirer] = useState(false)
   // Ouvert, il est vu : l'anneau de son conteur s'éteint (Uriel, 17/12).
@@ -97,13 +100,17 @@ export function Recit({
   const attend = Boolean(r.sondage ?? r.enigme ?? r.voix ?? r.video)
   const duree = enPagesMultiples ? lecture(pages[etape] ?? '') : PHOTO
   useMinuteur(minuteur && !attend ? String(etape) : null, duree, avancer)
-  const lever = () => {
-    if (r.moi) return
-    gestes.lever()
+  const mienne = r.emotions.mienne
+  const reagir = useReagir(mienne, (cle: CleReaction | null) => {
+    gestes.reagir(cle)
+    if (!cle) return
     cliquer()
     lancer()
+    setApplaudi(cle === 'applaudir')
     setTrinque((n) => n + 1)
-  }
+  })
+  const emoji =
+    mienne && mienne !== 'applaudir' ? REACTIONS.find((e) => e.cle === mienne)?.emoji : null
 
   return (
     <article
@@ -150,20 +157,37 @@ export function Recit({
           <button
             type="button"
             className={styles.geste}
-            onClick={lever}
             disabled={r.moi}
-            aria-label="Aimer ce récit"
+            aria-label="Applaudir ce récit, appui long pour une autre émotion"
+            aria-pressed={mienne !== null}
+            {...reagir.bouton}
           >
             <span
-              key={trinque} // à chaque cœur donné, le bouton bat de nouveau
-              className={[styles.rond, styles.coeur, r.leve && styles.leve, trinque > 0 && styles.bat]
+              key={trinque} // à chaque émotion donnée, le bouton bat de nouveau
+              className={[
+                styles.rond,
+                styles.coeur,
+                mienne && styles.leve,
+                emoji && styles.avecEmoji,
+                trinque > 0 && styles.bat,
+              ]
                 .filter(Boolean)
                 .join(' ')}
-              style={{ '--icone': `url("${r.leve ? coeurPlein : coeur}")` }}
-            />
-            {r.chopes}
+              style={{ '--icone': `url("${applaudir}")` }}
+            >
+              {emoji}
+            </span>
+            {total(r.emotions)}
             <Envols envols={envols} onFin={finir} />
           </button>
+          {reagir.ancre && (
+            <Palette
+              ancre={reagir.ancre}
+              mienne={mienne}
+              onChoisir={reagir.choisir}
+              onFermer={reagir.fermer}
+            />
+          )}
           {(r.lieu ?? r.zone) && (
             <Link
               to={
@@ -215,11 +239,11 @@ export function Recit({
         )}
       </>
 
-      {trinque > 0 && (
+      {trinque > 0 && applaudi && (
         <span
           key={trinque}
           className={styles.trinque}
-          style={{ '--icone': `url("${coeurPlein}")` }}
+          style={{ '--icone': `url("${applaudir}")` }}
           aria-hidden
         />
       )}

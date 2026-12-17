@@ -4,6 +4,7 @@
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
+import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
 
 export type Recit = {
   id: string
@@ -16,8 +17,7 @@ export type Recit = {
   video: string | null
   emotion: string | null
   evocation: string | null
-  chopes: number
-  leve: boolean
+  emotions: Emotions // une par personne (migration 630)
   moi: boolean
   sondage: Sondage | null
   enigme: Enigme | null
@@ -100,8 +100,7 @@ const lireRecit = (v: unknown): Recit => {
     video: ouNull(chaine)(r.video),
     emotion: ouNull(chaine)(r.emotion),
     evocation: ouNull(chaine)(r.evocation),
-    chopes: nombre(r.chopes),
-    leve: booleen(r.leve),
+    emotions: lireEmotions(r.emotions, r.mienne),
     moi: booleen(r.moi),
     sondage: ouNull(lireSondage)(r.sondage),
     enigme: ouNull(lireEnigme)(r.enigme),

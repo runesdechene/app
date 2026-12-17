@@ -99,6 +99,7 @@ export const DA_SHOWCASED = [
   'Champ',
   'ChoixDuCalendrier',
   'EcrireAuCarnet',
+  'Emotions',
   'EmptyState',
   'Envols',
   'Feuille',

@@ -17,8 +17,8 @@ function message(id: number, quand: string): Message {
     moi: false,
     mentions: [],
     mentionneMoi: false,
-    coeurs: [],
-    aime: false,
+    reactions: [],
+    emotions: { compte: {}, mienne: null },
     cite: null,
   }
 }

@@ -1,14 +1,16 @@
 /**
- * QUOI     — un message du Registre et ses cœurs : un par personne, qu'on retire ; le cœur du
- *            survol, à la place de l'heure, tant que je n'ai pas aimé ; le double toucher n'allume
- *            que ; on voit qui a aimé ; son propre message s'aime aussi. Le sien se modifie (15 minutes)
- *            ou se retire, par un appui long (un clic droit sur PC) ; retiré, il reste une ligne.
+ * QUOI     — un message du Registre et ses émotions : une par personne, qu'on retire ou qu'on change
+ *            d'un appui long ; les mains du survol, à la place de l'heure, tant que je n'ai pas réagi ;
+ *            le double toucher applaudit seulement ; on voit qui a réagi ; son propre message se touche
+ *            aussi. Le sien se modifie (15 minutes) ou se retire, par un appui long (un clic droit sur
+ *            PC) ; retiré, il reste une ligne.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { expect, test, vi } from 'vitest'
+import type { CleReaction } from '@/shared/lib/emotions'
 import type { Message, Personne } from '../api/lireRegistre'
 import { LigneMessage } from './LigneMessage'
 
@@ -16,7 +18,14 @@ const GAUTIER = { id: 'u2', nom: 'Gautier', avatar: null }
 const KELPIE = { id: 'u9', nom: 'Kelpie', avatar: null }
 const ASH = { id: 'u8', nom: 'Ash', avatar: null }
 
-function message(coeurs: Personne[], aime: boolean, moi = false): Message {
+const PASTILLE = (n: number) =>
+  `Applaudir le message de Gautier (${String(n)}), appui long pour une autre émotion`
+
+// Les autres applaudissent ; ma réaction, si j'en ai une, s'ajoute à eux.
+function message(autres: Personne[], mienne: CleReaction | null, moi = false): Message {
+  const compte: Message['emotions']['compte'] = {}
+  if (autres.length > 0) compte.applaudir = autres.length
+  if (mienne) compte[mienne] = (compte[mienne] ?? 0) + 1
   return {
     id: 7,
     canal: 'general',
@@ -29,8 +38,8 @@ function message(coeurs: Personne[], aime: boolean, moi = false): Message {
     moi,
     mentions: [],
     mentionneMoi: false,
-    coeurs,
-    aime,
+    reactions: autres.map((p) => ({ ...p, emotion: 'applaudir' })),
+    emotions: { compte, mienne },
     cite: null,
   }
 }
@@ -38,8 +47,8 @@ function message(coeurs: Personne[], aime: boolean, moi = false): Message {
 const onModifier = vi.fn(() => Promise.resolve())
 const onRetirer = vi.fn(() => Promise.resolve())
 
-function monter(m: Message, aimeEnCours?: boolean) {
-  const onAimer = vi.fn()
+function monter(m: Message) {
+  const onReagir = vi.fn()
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
@@ -48,8 +57,7 @@ function monter(m: Message, aimeEnCours?: boolean) {
             message={m}
             suite={false}
             prefixe={null}
-            aimeEnCours={aimeEnCours}
-            onAimer={onAimer}
+            onReagir={onReagir}
             onModifier={onModifier}
             onRetirer={onRetirer}
           />
@@ -57,61 +65,61 @@ function monter(m: Message, aimeEnCours?: boolean) {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  return onAimer
+  return onReagir
 }
 
-test('mon cœur donné : la gélule le retire ; le cœur du survol n’apparaît plus', async () => {
-  const onAimer = monter(message([KELPIE], true))
-  expect(screen.queryByRole('button', { name: 'Aimer le message de Gautier' })).toBeNull()
-  const coeur = screen.getByRole('button', { name: 'Aimer le message de Gautier (1)' })
-  expect(coeur).toHaveAttribute('aria-pressed', 'true')
-  await userEvent.click(coeur)
-  expect(onAimer).toHaveBeenCalledWith(7, false)
+test('ma réaction donnée : la pastille la retire ; les mains du survol n’apparaissent plus', async () => {
+  const onReagir = monter(message([KELPIE], 'applaudir'))
+  expect(screen.queryByRole('button', { name: 'Applaudir le message de Gautier' })).toBeNull()
+  const pastille = screen.getByRole('button', { name: PASTILLE(2) })
+  expect(pastille).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(pastille)
+  expect(onReagir).toHaveBeenCalledWith(7, null)
 })
 
-test('déjà aimé par d’autres, pas par moi : le cœur du survol est là', async () => {
-  const onAimer = monter(message([KELPIE], false))
-  await userEvent.click(screen.getByRole('button', { name: 'Aimer le message de Gautier' }))
-  expect(onAimer).toHaveBeenCalledWith(7, true)
+test('déjà touché par d’autres, pas par moi : les mains du survol sont là', async () => {
+  const onReagir = monter(message([KELPIE], null))
+  await userEvent.click(screen.getByRole('button', { name: 'Applaudir le message de Gautier' }))
+  expect(onReagir).toHaveBeenCalledWith(7, 'applaudir')
 })
 
-test('sans cœur encore, le bouton discret allume le premier', async () => {
-  const onAimer = monter(message([], false))
-  await userEvent.click(screen.getByRole('button', { name: 'Aimer le message de Gautier' }))
-  expect(onAimer).toHaveBeenCalledWith(7, true)
-  expect(screen.queryByRole('button', { name: /Voir qui a aimé/ })).toBeNull()
+test('sans réaction encore, le bouton discret applaudit le premier', async () => {
+  const onReagir = monter(message([], null))
+  await userEvent.click(screen.getByRole('button', { name: 'Applaudir le message de Gautier' }))
+  expect(onReagir).toHaveBeenCalledWith(7, 'applaudir')
+  expect(screen.queryByRole('button', { name: /Voir qui a réagi/ })).toBeNull()
 })
 
-test('le cœur se compte tout de suite, avant la réponse de la base', () => {
-  monter(message([KELPIE], false), true)
-  expect(screen.getByRole('button', { name: 'Voir qui a aimé (2)' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Aimer le message de Gautier (2)' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+test('un appui long sur la pastille choisit une autre émotion, sans ouvrir le message', async () => {
+  const onReagir = monter(message([KELPIE], null, true))
+  fireEvent.contextMenu(screen.getByRole('button', { name: PASTILLE(1) }))
+  expect(screen.queryByRole('button', { name: 'Supprimer' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'ému' }))
+  expect(onReagir).toHaveBeenCalledWith(7, 'emu')
+  expect(screen.queryByRole('group', { name: 'Choisir une émotion' })).toBeNull()
 })
 
-test('au téléphone, un double toucher allume le cœur — il ne l’éteint jamais', () => {
-  const onAimer = monter(message([], false))
+test('au téléphone, un double toucher applaudit — il ne retire jamais', () => {
+  const onReagir = monter(message([], null))
   const texte = screen.getByText('Belle balade hier.')
   fireEvent.pointerUp(texte, { pointerType: 'touch' })
-  expect(onAimer).not.toHaveBeenCalled()
+  expect(onReagir).not.toHaveBeenCalled()
   fireEvent.pointerUp(texte, { pointerType: 'touch' })
-  expect(onAimer).toHaveBeenCalledWith(7, true)
+  expect(onReagir).toHaveBeenCalledWith(7, 'applaudir')
 })
 
-test('déjà aimé : le double toucher ne fait rien', () => {
-  const onAimer = monter(message([KELPIE], true))
+test('déjà réagi : le double toucher ne fait rien', () => {
+  const onReagir = monter(message([KELPIE], 'emu'))
   const texte = screen.getByText('Belle balade hier.')
   fireEvent.pointerUp(texte, { pointerType: 'touch' })
   fireEvent.pointerUp(texte, { pointerType: 'touch' })
-  expect(onAimer).not.toHaveBeenCalled()
+  expect(onReagir).not.toHaveBeenCalled()
 })
 
-test('on voit qui a aimé : les portraits, puis la liste des noms vers leurs profils', async () => {
-  monter(message([KELPIE, ASH], false))
-  await userEvent.click(screen.getByRole('button', { name: 'Voir qui a aimé (2)' }))
-  const liste = screen.getByRole('dialog', { name: 'Ils ont aimé' })
+test('on voit qui a réagi : les portraits, puis la liste des noms vers leurs profils', async () => {
+  monter(message([KELPIE, ASH], null))
+  await userEvent.click(screen.getByRole('button', { name: 'Voir qui a réagi (2)' }))
+  const liste = screen.getByRole('dialog', { name: 'Ils ont réagi' })
   expect(within(liste).getByRole('link', { name: /Kelpie/ })).toHaveAttribute(
     'href',
     '/messages/explorateur/u9',
@@ -119,10 +127,10 @@ test('on voit qui a aimé : les portraits, puis la liste des noms vers leurs pro
   expect(within(liste).getByRole('link', { name: /Ash/ })).toBeInTheDocument()
 })
 
-test('mon propre message s’aime aussi (ça peut arriver)', async () => {
-  const onAimer = monter(message([], false, true))
-  await userEvent.click(screen.getByRole('button', { name: 'Aimer le message de Gautier' }))
-  expect(onAimer).toHaveBeenCalledWith(7, true)
+test('mon propre message se touche aussi (ça peut arriver)', async () => {
+  const onReagir = monter(message([], null, true))
+  await userEvent.click(screen.getByRole('button', { name: 'Applaudir le message de Gautier' }))
+  expect(onReagir).toHaveBeenCalledWith(7, 'applaudir')
 })
 
 test('chaque message porte son canal : celui des bugs prend la couleur de sa gélule', () => {
@@ -130,11 +138,10 @@ test('chaque message porte son canal : celui des bugs prend la couleur de sa gé
     <MemoryRouter>
       <ul>
         <LigneMessage
-          message={{ ...message([], false), canal: 'bugs' }}
+          message={{ ...message([], null), canal: 'bugs' }}
           suite={false}
           prefixe="[Bug & Suggestions]"
-          aimeEnCours={undefined}
-          onAimer={vi.fn()}
+          onReagir={vi.fn()}
           onModifier={onModifier}
           onRetirer={onRetirer}
         />
@@ -144,19 +151,19 @@ test('chaque message porte son canal : celui des bugs prend la couleur de sa gé
   expect(screen.getByRole('listitem')).toHaveAttribute('data-canal', 'bugs')
 })
 
-test('retiré : « Message retiré » à sa place, sans cœur', () => {
-  monter({ ...message([], false), texte: null })
+test('retiré : « Message retiré » à sa place, sans geste', () => {
+  monter({ ...message([], null), texte: null })
   expect(screen.getByText('Message retiré')).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /Aimer/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /Applaudir/ })).toBeNull()
 })
 
 test('modifié : ça se voit', () => {
-  monter({ ...message([], false), modifie: true })
+  monter({ ...message([], null), modifie: true })
   expect(screen.getByText('(modifié)')).toBeInTheDocument()
 })
 
 test('mon message tout frais : je le modifie', async () => {
-  monter({ ...message([], false, true), quand: new Date().toISOString() })
+  monter({ ...message([], null, true), quand: new Date().toISOString() })
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
   await userEvent.click(screen.getByRole('button', { name: 'Modifier' }))
   const champ = screen.getByRole('textbox', { name: 'Ton message' })
@@ -167,7 +174,7 @@ test('mon message tout frais : je le modifie', async () => {
 })
 
 test('passé quinze minutes, il ne se modifie plus mais se retire, après confirmation', async () => {
-  monter(message([], false, true))
+  monter(message([], null, true))
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
   expect(screen.queryByRole('button', { name: 'Modifier' })).toBeNull()
   await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
@@ -177,13 +184,13 @@ test('passé quinze minutes, il ne se modifie plus mais se retire, après confir
 })
 
 test('le message d’un autre n’ouvre rien', () => {
-  monter(message([], false))
+  monter(message([], null))
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
   expect(screen.queryByRole('button', { name: 'Supprimer' })).toBeNull()
 })
 
 test('une réponse à un mot du coin du feu le cite', () => {
-  monter({ ...message([], false), cite: { nom: 'Luna', texte: 'lit Pline', voix: null } })
+  monter({ ...message([], null), cite: { nom: 'Luna', texte: 'lit Pline', voix: null } })
   expect(screen.getByText('Luna')).toBeInTheDocument()
   expect(screen.getByText(/· lit Pline/)).toBeInTheDocument()
 })

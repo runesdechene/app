@@ -11,7 +11,7 @@
  */
 import { useState } from 'react'
 import type { Murmure } from '../api/lireMurmures'
-import { useAppuiLong } from '../hooks/useAppuiLong'
+import { useAppuiLong } from '@/shared/hooks/useAppuiLong'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useConversation } from '../hooks/useMurmures'
 import { apresUnSilence, moment } from '../lib/moment'

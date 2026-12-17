@@ -1,7 +1,6 @@
 /**
- * QUOI     — la feuille d'un mot : une émotion part au toucher (la retoucher la retire) sans fermer
- *            la feuille ; la réponse part au Registre (et l'ouvre), ou en murmure ; sur son propre
- *            mot, pas de gestes.
+ * QUOI     — la feuille d'un mot : qui y a réagi et son émotion ; la réponse part au Registre (et
+ *            l'ouvre), ou en murmure ; sur son propre mot, pas de gestes.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
@@ -12,7 +11,7 @@ import { ReagirAuMot } from './ReagirAuMot'
 
 const api = vi.hoisted(() => ({
   fetchCamp: vi.fn(),
-  leverChopeFait: vi.fn(),
+  reagirAuFait: vi.fn(),
   poserMot: vi.fn(),
   retirerMot: vi.fn(),
   reagirAuMot: vi.fn(() => Promise.resolve()),
@@ -34,6 +33,7 @@ const LUNA: AuFeu = {
   reactions: [
     { qui: 'tom', nom: 'Tom', avatar: null, emotion: 'emerveille', note: 'César !', moi: false },
   ],
+  emotions: { compte: { emerveille: 1 }, mienne: null },
   reponses: 0,
 }
 
@@ -48,22 +48,13 @@ function ouvrir(au: AuFeu, aMoi = false) {
   )
 }
 
-test('le mot, ce que le camp en dit, et une émotion qui part au toucher', async () => {
+test('le mot, et qui y a réagi avec son émotion', () => {
   ouvrir(LUNA)
   expect(screen.getByText('lit « La Guerre des Gaules »')).toBeInTheDocument()
   expect(screen.getByText(/César !/)).toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'ému' }))
-  expect(api.reagirAuMot).toHaveBeenLastCalledWith(
-    { auteur: 'luna', emotion: 'emu', note: '' },
-    expect.anything(),
-  )
-  expect(screen.getByRole('button', { name: 'ému' })).toHaveAttribute('aria-pressed', 'true')
-  await userEvent.click(screen.getByRole('button', { name: 'ému' }))
-  expect(api.reagirAuMot).toHaveBeenLastCalledWith(
-    { auteur: 'luna', emotion: null, note: '' },
-    expect.anything(),
-  )
-  expect(fermer).not.toHaveBeenCalled()
+  expect(screen.getByText('🤩')).toBeInTheDocument()
+  // L'émotion se donne sous le mot, sa pastille : pas ici.
+  expect(screen.queryByRole('button', { name: 'ému' })).toBeNull()
 })
 
 test('au Registre, la réponse part et le Registre s’ouvre', async () => {

@@ -1,26 +1,29 @@
 /**
  * QUOI     — un message du Registre : le portrait, le nom, le texte et ses « @Nom », l'heure à
- *            droite ; et ses cœurs — un par personne, et l'on voit qui a aimé (migration 410).
+ *            droite ; et ses émotions — une par personne, et l'on voit qui a réagi (migration 630).
  * POURQUOI — Uriel, 02/10 : « un seul like, mais on voit qui a liké — plus fort », et on peut le
- *            retirer. La colonne reste dense : sur PC, un cœur remplace l'heure au survol — sur
- *            chaque message, même déjà aimé par d'autres, tant que je n'ai pas aimé (05/10) ; au
- *            téléphone, un double toucher sur le message l'allume (il ne l'éteint jamais : on ne
- *            retire pas un cœur en tapotant). Sous le texte, une gélule : les portraits de qui a
- *            aimé (ils ouvrent la liste), puis le cœur et le nombre, qu'on allume ou éteint.
- *            Jamais « 0 ». Son propre message s'aime aussi : « ça peut arriver » (05/10).
+ *            retirer ; 17/12 : « une émotion partout, l'applaudissement par défaut ». La colonne
+ *            reste dense : sur PC, les mains remplacent l'heure au survol — sur chaque message, tant
+ *            que je n'ai pas réagi (05/10) ; au téléphone, un double toucher sur le message applaudit
+ *            (il ne retire jamais : on ne retire pas en tapotant). Sous le texte, les portraits de qui
+ *            a réagi (ils ouvrent la liste), puis la pastille : un toucher applaudit ou retire, un
+ *            appui long choisit une autre émotion. Jamais « 0 ». Son propre message se touche aussi :
+ *            « ça peut arriver » (05/10).
  *            Le sien s'ouvre d'un appui long (ou d'un clic droit) : le modifier dans ses 15 minutes,
  *            le retirer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
  *            Une réponse à un mot du coin du feu le cite sous le nom (migration 629).
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { PastilleEmotions, Signe } from '@/shared/ui/Emotions'
+import { total, type CleReaction } from '@/shared/lib/emotions'
 import { useEnvols } from '@/shared/hooks/useEnvols'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Envols } from '@/shared/ui/Envols'
 import { Feuille } from '@/shared/ui/Feuille'
 import type { Mention, Message } from '../api/lireRegistre'
-import { useAppuiLong } from '../hooks/useAppuiLong'
+import { useAppuiLong } from '@/shared/hooks/useAppuiLong'
 import { heureDe } from '../lib/jour'
 import { decouper } from '../lib/mentions'
 import { encoreModifiable } from '../lib/retouche'
@@ -35,16 +38,14 @@ export function LigneMessage({
   message: m,
   suite,
   prefixe,
-  aimeEnCours,
-  onAimer,
+  onReagir,
   onModifier,
   onRetirer,
 }: {
   message: Message
   suite: boolean // la suite d'un même auteur : ni portrait ni nom
   prefixe: string | null // « [Bug & Suggestions] », « [Le Lys de Fer] » devant le texte
-  aimeEnCours: boolean | undefined // mon cœur parti, pas encore compté par la base
-  onAimer: (id: number, aime: boolean) => void
+  onReagir: (id: number, emotion: CleReaction | null) => void
   onModifier: (id: number, texte: string) => Promise<void>
   onRetirer: (id: number) => Promise<void>
 }) {
@@ -60,13 +61,12 @@ export function LigneMessage({
         }
       : null,
   )
-  const aime = aimeEnCours ?? m.aime
-  const nombre = m.coeurs.length + (aime === m.aime ? 0 : aime ? 1 : -1)
-  const nom = `Aimer le message de ${m.auteur.nom}`
+  const reagi = m.emotions.mienne !== null
+  const nombre = total(m.emotions)
 
-  const basculer = () => {
-    onAimer(m.id, !aime)
-    if (!aime) lancer()
+  const applaudir = () => {
+    onReagir(m.id, 'applaudir')
+    lancer()
   }
 
   return (
@@ -79,11 +79,11 @@ export function LigneMessage({
       {...appui}
       onPointerUp={(e) => {
         appui.onPointerUp?.()
-        if (aime || texte === null || e.pointerType === 'mouse') return
+        if (reagi || texte === null || e.pointerType === 'mouse') return
         const avant = dernierToucher.current
         if (avant !== null && e.timeStamp - avant < DOUBLE_TOUCHER_MS) {
           dernierToucher.current = null
-          basculer()
+          applaudir()
         } else {
           dernierToucher.current = e.timeStamp
         }
@@ -119,39 +119,43 @@ export function LigneMessage({
         {heureDe(m.quand)}
       </time>
 
-      {/* Sur PC, au survol, le cœur prend la place de l'heure — tant que je n'ai pas aimé. */}
-      {!aime && texte !== null && (
-        <button type="button" className={styles.aimer} aria-label={nom} onClick={basculer}>
-          <span className={styles.coeur} aria-hidden="true" />
+      {/* Sur PC, au survol, les mains prennent la place de l'heure — tant que je n'ai pas réagi. */}
+      {!reagi && texte !== null && (
+        <button
+          type="button"
+          className={styles.aimer}
+          aria-label={`Applaudir le message de ${m.auteur.nom}`}
+          onClick={applaudir}
+        >
+          <span className={styles.applaudir} aria-hidden="true" />
           <Envols envols={envols} onFin={finir} />
         </button>
       )}
 
       {nombre > 0 && (
-        <div className={styles.coeurs}>
+        <div className={styles.reactions}>
           <button
             type="button"
             className={styles.qui}
-            aria-label={`Voir qui a aimé (${String(nombre)})`}
-            title={m.coeurs.map((p) => p.nom).join(', ')}
+            aria-label={`Voir qui a réagi (${String(nombre)})`}
+            title={m.reactions.map((p) => p.nom).join(', ')}
             onClick={() => {
               setListe(true)
             }}
           >
-            {m.coeurs.slice(0, PORTRAITS).map((p) => (
+            {m.reactions.slice(0, PORTRAITS).map((p) => (
               <Avatar key={p.id} url={p.avatar} nom={p.nom} taille="mini" />
             ))}
           </button>
-          <button
-            type="button"
-            className={styles.basculer}
-            aria-label={`${nom} (${String(nombre)})`}
-            aria-pressed={aime}
-            onClick={basculer}
-          >
-            <span className={styles.coeur} aria-hidden="true" />
-            {nombre}
-          </button>
+          <PastilleEmotions
+            emotions={m.emotions}
+            nom={`le message de ${m.auteur.nom}`}
+            {...(texte !== null && {
+              onChoisir: (emotion: CleReaction | null) => {
+                onReagir(m.id, emotion)
+              },
+            })}
+          />
         </div>
       )}
 
@@ -170,17 +174,18 @@ export function LigneMessage({
 
       {liste && (
         <Feuille
-          titre="Ils ont aimé"
+          titre="Ils ont réagi"
           onFermer={() => {
             setListe(false)
           }}
         >
           <ul className={styles.liste}>
-            {m.coeurs.map((p) => (
+            {m.reactions.map((p) => (
               <li key={p.id}>
                 <Link className={styles.personne} to={`/messages/explorateur/${p.id}`}>
                   <Avatar url={p.avatar} nom={p.nom} taille="mini" />
                   {p.nom}
+                  <Signe cle={p.emotion} />
                 </Link>
               </li>
             ))}

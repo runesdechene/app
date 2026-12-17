@@ -5,6 +5,7 @@
  *            n'a plus de texte (`null`), un message modifié le dit (migration 502).
  * POURQUOI — rien n'est supposé : un canal ou un passage inconnu est refusé, pas deviné.
  */
+import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
 
 export type Canal = string // 'general', 'bugs', ou l'id d'une Compagnie (mig 422)
@@ -20,14 +21,15 @@ export type Message = {
   moi: boolean
   mentions: Mention[] // les Explorateurs mentionnés (@Nom), migration 373
   mentionneMoi: boolean
-  coeurs: Personne[] // qui l'a aimé, un cœur par personne (migration 410)
-  aime: boolean // j'en suis
+  reactions: Reaction[] // qui a réagi, et son émotion : une par personne (migration 630)
+  emotions: Emotions
   cite: MotCite | null // le mot du coin du feu auquel il répond (migration 629)
 }
 // Un mot dure 24 h : la réponse en garde l'auteur, le texte ou la voix.
 export type MotCite = { nom: string; texte: string | null; voix: string | null }
 export type Mention = { id: string; nom: string }
 export type Personne = Mention & { avatar: string | null }
+export type Reaction = Personne & { emotion: string }
 export type Passage = {
   id: string
   type: 'arrivee'
@@ -63,6 +65,10 @@ export function lirePassages(v: unknown): Passage[] {
     }))
 }
 
+function lireReaction(v: unknown): Reaction {
+  return { ...lirePersonne(v), emotion: chaine(objet(v).emotion) }
+}
+
 function lireMotCite(v: unknown): MotCite {
   const c = objet(v)
   return { nom: chaine(c.nom), texte: ouNull(chaine)(c.texte), voix: ouNull(chaine)(c.voix) }
@@ -85,9 +91,8 @@ function lireMessage(v: unknown): Message {
     // Absents tant que la migration 373 n'est pas passée : aucune mention.
     mentions: Array.isArray(m.mentions) ? liste(lireMention)(m.mentions) : [],
     mentionneMoi: m.mentionneMoi === true,
-    // Absents tant que la migration 410 n'est pas passée : aucun cœur.
-    coeurs: Array.isArray(m.coeurs) ? lirePersonnes(m.coeurs) : [],
-    aime: m.aime === true,
+    reactions: liste(lireReaction)(m.reactions),
+    emotions: lireEmotions(m.emotions, m.mienne),
     cite: m.cite ? lireMotCite(m.cite) : null, // absent avant la migration 629
   }
 }

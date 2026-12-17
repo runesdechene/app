@@ -16,8 +16,8 @@ const RECIT = {
   video: null,
   emotion: 'emerveille',
   evocation: 'Il a chauffé cent ans.',
-  chopes: 17,
-  leve: false,
+  emotions: { applaudir: 17 },
+  mienne: null,
   moi: false,
   sondage: null,
   enigme: null,
@@ -27,7 +27,10 @@ const RECIT = {
 
 test('un Porteur lit ses récits', () => {
   const c = lireCampement({ porteur: true, recits: [RECIT] })
-  expect(c).toMatchObject({ porteur: true, recits: [{ titre: RECIT.titre, chopes: 17 }] })
+  expect(c).toMatchObject({
+    porteur: true,
+    recits: [{ titre: RECIT.titre, emotions: { compte: { applaudir: 17 }, mienne: null } }],
+  })
 })
 
 test('les autres lisent la porte', () => {

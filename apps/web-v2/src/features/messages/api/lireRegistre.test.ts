@@ -13,8 +13,9 @@ const MESSAGE = {
   moi: false,
   mentions: [],
   mentionneMoi: false,
-  coeurs: [],
-  aime: false,
+  reactions: [],
+  emotions: {},
+  mienne: null,
 }
 
 test('un message du canal général se lit, sans nom ni couleur de canal', () => {

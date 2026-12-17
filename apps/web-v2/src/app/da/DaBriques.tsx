@@ -22,6 +22,8 @@ import { ChoixDuCalendrier } from '@/shared/ui/ChoixDuCalendrier'
 import { useEnvols } from '@/shared/hooks/useEnvols'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { Envols } from '@/shared/ui/Envols'
+import { PastilleEmotions } from '@/shared/ui/Emotions'
+import { choisir, type Emotions } from '@/shared/lib/emotions'
 import { Feuille } from '@/shared/ui/Feuille'
 import { FeuilleDeSignalement } from '@/shared/ui/FeuilleDeSignalement'
 import { IconButton } from '@/shared/ui/IconButton'
@@ -176,6 +178,13 @@ export function DaBriques() {
         <div className={styles.rangee}>
           <BoutonEnvols />
           <Text variant="legende">touche le bouton : un cœur s’envole à chaque fois</Text>
+        </div>
+      </DaSection>
+
+      <DaSection name="Emotions">
+        <div className={styles.rangee}>
+          <PastilleAEssayer />
+          <Text variant="legende">un toucher applaudit, un appui long choisit une émotion</Text>
         </div>
       </DaSection>
 
@@ -371,5 +380,21 @@ function BoutonEnvols() {
       </Button>
       <Envols envols={envols} onFin={finir} />
     </span>
+  )
+}
+
+function PastilleAEssayer() {
+  const [emotions, setEmotions] = useState<Emotions>({
+    compte: { applaudir: 3, emu: 1 },
+    mienne: null,
+  })
+  return (
+    <PastilleEmotions
+      emotions={emotions}
+      nom="cet exemple"
+      onChoisir={(cle) => {
+        setEmotions((e) => choisir(e, cle))
+      }}
+    />
   )
 }

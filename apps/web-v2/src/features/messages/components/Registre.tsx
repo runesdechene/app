@@ -81,8 +81,9 @@ export function Registre() {
 function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: string }) {
   const ids = compagnies.map((c) => c.id)
   const connus = [...FILTRES_FIXES, ...ids]
-  const { messages, passages, erreur, ecrire, aimer, aimeEnCours, echecEnvoi, modifier, retirer } =
-    useRegistre([...CANAUX_FIXES, ...ids])
+  const { messages, passages, erreur, ecrire, reagir, echecEnvoi, modifier, retirer } = useRegistre(
+    [...CANAUX_FIXES, ...ids],
+  )
   // « ?canal= » : coché et choisi à l'arrivée.
   const glisser = useGlisser()
   const voulu = ids.find((id) => id === demande)
@@ -197,8 +198,7 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
                 message={m}
                 suite={suite}
                 prefixe={prefixe}
-                aimeEnCours={aimeEnCours?.id === m.id ? aimeEnCours.aime : undefined}
-                onAimer={aimer}
+                onReagir={reagir}
                 onModifier={modifier}
                 onRetirer={retirer}
               />

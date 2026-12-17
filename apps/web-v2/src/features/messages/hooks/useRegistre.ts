@@ -4,8 +4,8 @@
  *            recoller à la main. Écrire relit aussi : son message apparaît tout de suite.
  *            Le Registre ouvert est lu : chaque liste reçue marque « lu jusqu'ici » (migration 394),
  *            et le point des messages ratés s'éteint.
- *            Un cœur sur un message (migration 410) : celui qu'on envoie se montre tout de suite
- *            (`aimeEnCours`), puis le Registre se relit et la base fait foi.
+ *            Une émotion sur un message (migration 630) : la mienne se montre tout de suite, puis
+ *            le Registre se relit et la base fait foi.
  *            Les gens qui passent (migration 408) n'arrivent pas en temps réel : ils sont relus
  *            chaque minute, et à chaque nouveau message. Ils ne comptent pas dans les non-lus.
  *            Son propre message se modifie (15 minutes) ou se retire (migration 502) : le Registre se
@@ -15,7 +15,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { canauxKey, registreKey } from '@/shared/lib/cles'
 import { useMoi } from '@/shared/hooks/useMoi'
-import { CANAUX_FIXES, type Canal } from '../api/lireRegistre'
+import { choisir, type CleReaction } from '@/shared/lib/emotions'
+import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
 import {
   ecouterRegistre,
   ecrire,
@@ -23,9 +24,9 @@ import {
   fetchPassages,
   fetchRegistre,
   fetchRegistreNonLus,
-  aimerMessage,
   marquerRegistreLu,
   modifierMessage,
+  reagirAuMessage,
   retirerMessage,
 } from '../api/registre'
 
@@ -68,8 +69,14 @@ export function useRegistre(canaux: readonly Canal[]) {
     },
   })
 
-  const coeur = useMutation({
-    mutationFn: (v: { id: number; aime: boolean }) => aimerMessage(v.id, v.aime),
+  const reaction = useMutation({
+    mutationFn: (v: { id: number; emotion: CleReaction | null }) =>
+      reagirAuMessage(v.id, v.emotion),
+    onMutate: ({ id, emotion }) => {
+      queryClient.setQueriesData<Message[]>({ queryKey: filKey }, (fil) =>
+        fil?.map((m) => (m.id === id ? { ...m, emotions: choisir(m.emotions, emotion) } : m)),
+      )
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: filKey }),
   })
 
@@ -79,11 +86,9 @@ export function useRegistre(canaux: readonly Canal[]) {
     messages: query.data,
     modifier: (id: number, texte: string) => modifierMessage(id, texte).then(relire),
     retirer: (id: number) => retirerMessage(id).then(relire),
-    aimer: (id: number, aime: boolean) => {
-      coeur.mutate({ id, aime })
+    reagir: (id: number, emotion: CleReaction | null) => {
+      reaction.mutate({ id, emotion })
     },
-    // Le cœur parti, pas encore compté par la base.
-    aimeEnCours: coeur.isPending ? coeur.variables : null,
     // Sans eux, le Registre reste entier : un passage manqué ne vaut pas une alerte.
     passages: passages.data ?? [],
     erreur: query.isError,

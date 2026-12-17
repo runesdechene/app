@@ -1,11 +1,11 @@
 /**
  * QUOI     — la page « Le camp » et Supabase (migration 616) : la lire, passer au coin du feu, poser
- *            ou retirer son mot, lever sa chope pour un haut fait ; réagir au mot d'un autre ou lui
- *            répondre en murmure (migration 622), ou au Registre, canal du Campement (migration 629).
+ *            ou retirer son mot ; réagir à un haut fait ou au mot d'un autre (migration 630), répondre
+ *            au mot en murmure (migration 622) ou au Registre, canal du Campement (migration 629).
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()` et vérifie qu'on
  *            est Porteur ; la voix du mot va au même endroit que celle d'un récit.
  */
-import { nombre, objet } from '@/shared/lib/lire'
+import type { CleReaction } from '@/shared/lib/emotions'
 import { supabase } from '@/shared/supabase/client'
 import { envoyerFichier } from './campement'
 import { lireCamp } from './lireCamp'
@@ -34,11 +34,10 @@ export async function retirerMot() {
 }
 
 // Sans émotion : la réaction est retirée.
-export async function reagirAuMot(r: { auteur: string; emotion: string | null; note: string }) {
+export async function reagirAuMot(auteur: string, emotion: CleReaction | null) {
   const { error } = await supabase.rpc('reagir_au_mot', {
-    p_auteur: r.auteur,
-    ...(r.emotion && { p_emotion: r.emotion }),
-    ...(r.note.trim() && { p_note: r.note }),
+    p_auteur: auteur,
+    ...(emotion && { p_emotion: emotion }),
   })
   if (error) throw error
 }
@@ -57,8 +56,11 @@ export async function repondreAuRegistre(r: { auteur: string; texte: string }) {
   if (error) throw error
 }
 
-export async function leverChopeFait(fait: string) {
-  const { data, error } = await supabase.rpc('lever_chope_fait', { p_fait: fait })
+// Une émotion sur un haut fait, ou `null` pour retirer la mienne (migration 630).
+export async function reagirAuFait(fait: string, emotion: CleReaction | null) {
+  const { error } = await supabase.rpc('reagir_au_fait', {
+    p_fait: fait,
+    ...(emotion && { p_emotion: emotion }),
+  })
   if (error) throw error
-  return nombre(objet(data).chopes)
 }

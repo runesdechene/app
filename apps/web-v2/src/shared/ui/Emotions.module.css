@@ -1,0 +1,140 @@
+/**
+ * QUOI     — la pastille des émotions et la palette qui éclot au-dessus d'elle.
+ * POURQUOI — la pastille prend la couleur du texte autour (le feu, le parchemin) ; la mienne est
+ *            rouge partout, comme un cœur donné. La palette est une feuille claire posée par-dessus
+ *            un voile léger, comme les feuilles de l'appli.
+ */
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+  color: inherit;
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  line-height: 1;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background var(--duree-douce) var(--courbe-douce),
+    scale var(--duree-elan) var(--courbe-elan);
+}
+
+button.pastille {
+  cursor: pointer;
+}
+
+.pastille[aria-pressed='true'] {
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+  animation: pose var(--duree-elan) var(--courbe-elan);
+}
+
+.pastille:active {
+  scale: 0.9;
+}
+
+.nombre {
+  margin-left: 2px;
+}
+
+.applaudir {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  background: currentcolor;
+  mask: url('../../assets/ui/applaudir.svg') center / contain no-repeat;
+}
+
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: 0;
+  border: none;
+  background: color-mix(in srgb, var(--color-encre) 20%, transparent);
+  transition: opacity var(--duree-douce) var(--courbe-douce);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.palette {
+  position: fixed;
+  top: var(--y);
+  left: var(--x);
+  z-index: 31;
+  display: flex;
+  padding: 8px;
+  border-radius: var(--radius-rond);
+  background: var(--color-feuille);
+  box-shadow: var(--ombre-flottante);
+  transition:
+    opacity var(--duree-douce) var(--courbe-douce),
+    translate var(--duree-elan) var(--courbe-elan),
+    scale var(--duree-elan) var(--courbe-elan);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.9;
+  }
+}
+
+.choix {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--titre-detail-size);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background var(--duree-douce) var(--courbe-douce),
+    scale var(--duree-elan) var(--courbe-elan);
+}
+
+.choix .applaudir {
+  width: 20px;
+  height: 20px;
+}
+
+.choix[aria-pressed='true'] {
+  background: var(--color-pastille);
+  scale: 1.15;
+}
+
+.choix:active {
+  scale: 0.85;
+}
+
+@keyframes pose {
+  0% {
+    scale: 0.6;
+  }
+
+  60% {
+    scale: 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pastille,
+  .voile,
+  .palette,
+  .choix {
+    transition: none;
+    animation: none;
+  }
+}

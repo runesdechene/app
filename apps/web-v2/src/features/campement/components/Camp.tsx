@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
-import coupe from '@/assets/ui/coupe.svg'
+import applaudir from '@/assets/ui/applaudir.svg'
 import feuilleDeChene from '@/assets/ui/feuille-de-chene.svg'
 import plume from '@/assets/ui/plume.svg'
 import sectionChemins from '@/assets/ui/section-chemins.svg'
@@ -39,7 +39,7 @@ export function Camp({
   entete?: ReactNode
 }) {
   const { camp } = useCamp()
-  const { lever } = useGestesDuCamp()
+  const { reagirAuFait } = useGestesDuCamp()
   const moi = useMoi()?.id
   const ouvert = camp && !camp.bientot ? camp : null
 
@@ -112,7 +112,7 @@ export function Camp({
         {ouvert && (
           <ul className={styles.chiffres} aria-label="Cette semaine">
             <Chiffre icone={plume} nombre={ouvert.chiffres.recits} nom="récits" />
-            <Chiffre icone={coupe} nombre={ouvert.chiffres.chopes} nom="chopes levées" />
+            <Chiffre icone={applaudir} nombre={ouvert.chiffres.emotions} nom="émotions" />
             <Chiffre
               icone={feuilleDeChene}
               nombre={ouvert.chiffres.nouveaux}
@@ -122,7 +122,7 @@ export function Camp({
         )}
 
         <SondagesDuCamp recits={recits} />
-        {ouvert && <HautsFaits faits={ouvert.hautsFaits} moi={moi} onLever={lever} />}
+        {ouvert && <HautsFaits faits={ouvert.hautsFaits} moi={moi} onReagir={reagirAuFait} />}
 
         <Link to={PARTAGER} className={styles.partager}>
           <span className={styles.plus} style={{ '--icone': `url("${ajouter}")` }} />

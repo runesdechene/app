@@ -1,0 +1,123 @@
+/**
+ * QUOI     — les émotions d'un objet du camp (maquette « Une émotion partout », 17/12) : `Signe` (les
+ *            mains qui applaudissent, ou l'émoji), `Palette` (les neuf choix, au-dessus du bouton) et
+ *            `PastilleEmotions` (les trois plus données et le total, sous un mot, un haut fait, un
+ *            message). Un toucher applaudit, un appui long choisit (`useReagir`).
+ * POURQUOI — Uriel, 17/12 : « une émotion partout, l'applaudissement par défaut ». La pastille prend la
+ *            couleur du texte autour d'elle : elle se pose sur le feu comme sur le parchemin.
+ * ATTENTION — la palette se rend dans `document.body`, au-dessus de tout ; son voile la ferme.
+ */
+import { createPortal } from 'react-dom'
+import { useReagir } from '@/shared/hooks/useReagir'
+import {
+  REACTIONS,
+  lesPlusDonnees,
+  total,
+  type CleReaction,
+  type Emotions,
+} from '@/shared/lib/emotions'
+import styles from './Emotions.module.css'
+
+const CHOIX_PX = 40
+const MARGE_PX = 8
+
+export function Signe({ cle }: { cle: string }) {
+  if (cle === 'applaudir') return <span className={styles.applaudir} aria-hidden="true" />
+  return <span aria-hidden="true">{REACTIONS.find((r) => r.cle === cle)?.emoji}</span>
+}
+
+export function Palette({
+  ancre,
+  mienne,
+  onChoisir,
+  onFermer,
+}: {
+  ancre: DOMRect
+  mienne: CleReaction | null
+  onChoisir: (cle: CleReaction | null) => void
+  onFermer: () => void
+}) {
+  // Centrée au-dessus du bouton, sans sortir de l'écran.
+  const largeur = REACTIONS.length * CHOIX_PX + 2 * MARGE_PX
+  const centre = ancre.left + ancre.width / 2 - largeur / 2
+  const left = Math.max(MARGE_PX, Math.min(centre, window.innerWidth - largeur - MARGE_PX))
+  const top = Math.max(MARGE_PX, ancre.top - CHOIX_PX - 3 * MARGE_PX)
+  return createPortal(
+    <>
+      <button
+        type="button"
+        className={styles.voile}
+        aria-label="Fermer les émotions"
+        onClick={onFermer}
+      />
+      <div
+        role="group"
+        aria-label="Choisir une émotion"
+        className={styles.palette}
+        style={{ '--x': `${String(left)}px`, '--y': `${String(top)}px` }}
+      >
+        {REACTIONS.map((r) => (
+          <button
+            key={r.cle}
+            type="button"
+            className={styles.choix}
+            aria-label={r.nom}
+            aria-pressed={mienne === r.cle}
+            onClick={() => {
+              onChoisir(mienne === r.cle ? null : r.cle)
+              onFermer()
+            }}
+          >
+            <Signe cle={r.cle} />
+          </button>
+        ))}
+      </div>
+    </>,
+    document.body,
+  )
+}
+
+// Sans `onChoisir` (son propre haut fait), la pastille se lit seulement, et se tait à zéro.
+export function PastilleEmotions({
+  emotions,
+  nom,
+  onChoisir,
+}: {
+  emotions: Emotions
+  nom: string // « au mot de Luna » : complète « Applaudir … »
+  onChoisir?: (cle: CleReaction | null) => void
+}) {
+  const reagir = useReagir(emotions.mienne, (cle) => onChoisir?.(cle))
+  const n = total(emotions)
+  const signes = lesPlusDonnees(emotions)
+  const contenu = (
+    <>
+      {(signes.length > 0 ? signes : (['applaudir'] as const)).map((cle) => (
+        <Signe key={cle} cle={cle} />
+      ))}
+      {n > 0 && <span className={styles.nombre}>{n}</span>}
+    </>
+  )
+  if (!onChoisir) return n > 0 && <span className={styles.pastille}>{contenu}</span>
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.pastille}
+        aria-label={`Applaudir ${nom} (${String(n)}), appui long pour une autre émotion`}
+        aria-pressed={emotions.mienne !== null}
+        {...reagir.bouton}
+      >
+        {contenu}
+      </button>
+      {reagir.ancre && (
+        <Palette
+          ancre={reagir.ancre}
+          mienne={emotions.mienne}
+          onChoisir={reagir.choisir}
+          onFermer={reagir.fermer}
+        />
+      )}
+    </>
+  )
+}

@@ -645,6 +645,7 @@ export type Database = {
       chopes: {
         Row: {
           created_at: string
+          emotion: string
           nombre: number
           recit: string
           user_id: string
@@ -652,12 +653,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          emotion?: string
           nombre?: number
           recit: string
           user_id: string
         }
         Update: {
           created_at?: string
+          emotion?: string
           nombre?: number
           recit?: string
           user_id?: string
@@ -689,17 +692,20 @@ export type Database = {
       chopes_faits: {
         Row: {
           fait: string
+          emotion: string
           nombre: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
           fait: string
+          emotion?: string
           nombre?: number
           user_id: string
         }
         Update: {
           fait?: string
+          emotion?: string
           nombre?: number
           user_id?: string
         }
@@ -5558,6 +5564,7 @@ export type Database = {
           created_at: string
           destinataire: string
           evenement: string
+          emotion: string
           nombre: number
           user_id: string
         }
@@ -5566,6 +5573,7 @@ export type Database = {
           created_at?: string
           destinataire: string
           evenement: string
+          emotion?: string
           nombre?: number
           user_id: string
         }
@@ -5573,6 +5581,7 @@ export type Database = {
           created_at?: string
           destinataire?: string
           evenement?: string
+          emotion?: string
           nombre?: number
           user_id?: string
         }
@@ -7945,6 +7954,7 @@ export type Database = {
         Args: { p_condition: Json; p_nom: string }
         Returns: undefined
       }
+      _compte_emotions: { Args: { p_emotions: string[] }; Returns: Json }
       _emoji_de: { Args: { p_emotion: string }; Returns: string }
       _energie_max: { Args: { p_user: string }; Returns: number }
       _enigma_answer_matches: {
@@ -8418,10 +8428,6 @@ export type Database = {
         Returns: Json
       }
       aimer_lieu: { Args: { p_id: string }; Returns: Json }
-      aimer_message: {
-        Args: { p_aime: boolean; p_message: number }
-        Returns: undefined
-      }
       aimer_mise_a_jour: { Args: { p_id: number }; Returns: Json }
       ajouter_fragment: {
         Args: { p_collection: string; p_nom: string }
@@ -9566,8 +9572,6 @@ export type Database = {
         Args: { p_faction_id: string; p_user_id: string }
         Returns: Json
       }
-      lever_chope: { Args: { p_recit: string }; Returns: Json }
-      lever_chope_fait: { Args: { p_fait: string }; Returns: Json }
       lieu_a_modifier: { Args: { p_id: string }; Returns: Json }
       lieu_vu: { Args: { p_id: string }; Returns: undefined }
       lieux_au_hasard: { Args: { p_nombre?: number }; Returns: Json }
@@ -9971,8 +9975,20 @@ export type Database = {
         Args: { p_place_id: string; p_rating: number; p_user_id: string }
         Returns: Json
       }
+      reagir_au_fait: {
+        Args: { p_emotion?: string; p_fait: string }
+        Returns: undefined
+      }
+      reagir_au_message: {
+        Args: { p_emotion?: string; p_message: number }
+        Returns: undefined
+      }
       reagir_au_mot: {
         Args: { p_auteur: string; p_emotion?: string; p_note?: string }
+        Returns: undefined
+      }
+      reagir_au_recit: {
+        Args: { p_emotion?: string; p_recit: string }
         Returns: undefined
       }
       recalc_place_content_points: {

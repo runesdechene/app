@@ -91,7 +91,7 @@ export function phraseDe(n: Notification): Morceau[] {
     case 'salut':
       if (n.evenement === 'visite') return [qui, t(' a salué ta visite de '), lieu]
       if (n.evenement === 'ajout') return [qui, t(' a salué ton ajout de '), lieu]
-      if (n.evenement === 'message') return [qui, t(' a aimé ton message sur Runes de Chêne')]
+      if (n.evenement === 'message') return [qui, t(' a réagi à ton message sur Runes de Chêne')]
       if (n.evenement === 'connexion') return [qui, t(' a salué ton passage')]
       if (n.evenement === 'revendication') return [qui, t(' a salué ta revendication')]
       if (n.evenement === 'enrichi') return [qui, t(' a salué ton récit')]
@@ -100,7 +100,7 @@ export function phraseDe(n: Notification): Morceau[] {
       if (n.evenement === 'enigme') return [qui, t(' a salué ton énigme percée')]
       if (n.evenement === 'souvenir') return [qui, t(' a salué tes souvenirs')]
       if (n.evenement === 'adhesion') return [qui, t(' a salué ton entrée dans une Compagnie')]
-      if (n.evenement === 'recit') return [qui, t(' a levé sa chope à ton récit')] // mig 613
+      if (n.evenement === 'recit') return [qui, t(' a réagi à ton récit')] // mig 630
       return [qui, t(' a salué ton arrivée')]
     default:
       return [qui, t(' a laissé une trace sur '), lieu]

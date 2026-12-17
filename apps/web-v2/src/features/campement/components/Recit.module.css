@@ -1,6 +1,6 @@
 /*
  * QUOI     — un récit en plein écran (maquette du fil, 14/12) : le fond, le voile du haut pour
- *            lire, la légende en haut, les gestes (le cœur) en bas à droite (Uriel, 16/12).
+ *            lire, la légende en haut, les gestes (l’émotion) en bas à droite (Uriel, 16/12).
  */
 .recit {
   position: relative;
@@ -60,9 +60,7 @@
   display: flex;
   align-items: center;
   padding: calc(env(safe-area-inset-top) + 230px) 36px 100px; /* la légende en haut */
-  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') center top / cover
-    no-repeat; /* cover : jusqu'en bas sur un grand écran */
-
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') center top / cover no-repeat; /* cover : jusqu'en bas sur un grand écran */
   color: var(--color-encre);
 }
 
@@ -180,7 +178,7 @@
   right: 10px;
   bottom: 40px;
   display: flex;
-  flex-direction: column-reverse; /* le cœur tout en bas */
+  flex-direction: column-reverse; /* l’émotion tout en bas */
   gap: var(--space-4);
 }
 
@@ -227,7 +225,7 @@
   mask: var(--icone) center / contain no-repeat;
 }
 
-/* Le cœur : un peu plus grand que les autres gestes, posé sur une ombre, la photo floutée dessous. */
+/* L’émotion : un peu plus grand que les autres gestes, posé sur une ombre, la photo floutée dessous. */
 .coeur {
   position: relative;
   width: 56px;
@@ -242,7 +240,7 @@
   margin: 15px;
 }
 
-/* Un anneau rouge, prêt à éclater autour du cœur. */
+/* Un anneau rouge, prêt à éclater autour du bouton. */
 .coeur::after {
   content: '';
   position: absolute;
@@ -253,7 +251,19 @@
   pointer-events: none;
 }
 
-/* Le cœur donné bat : il se serre, bondit en penchant, l'anneau s'élargit et s'efface. */
+/* Une autre émotion que l'applaudissement : son émoji prend la place des mains. */
+.avecEmoji {
+  display: grid;
+  place-items: center;
+  font-size: var(--titre-detail-size);
+  line-height: 1;
+}
+
+.avecEmoji::before {
+  display: none;
+}
+
+/* L’émotion donnée bat : il se serre, bondit en penchant, l'anneau s'élargit et s'efface. */
 .bat {
   animation: bat 0.6s var(--courbe-elan);
 }
@@ -364,12 +374,12 @@
   background: color-mix(in srgb, var(--color-encre) 10%, transparent);
 }
 
-/* Sur le parchemin, le cœur est un bouton clair qui porte son ombre. */
+/* Sur le parchemin, l’émotion est un bouton clair qui porte son ombre. */
 .surParchemin .coeur {
   background: var(--color-fond);
 }
 
-/* Le cœur donné reste rouge, sur une photo comme sur le parchemin. */
+/* L’émotion donnée reste rouge, sur une photo comme sur le parchemin. */
 .rond.leve {
   background: var(--color-accent);
   color: var(--color-sur-accent);
@@ -381,7 +391,7 @@
   color: var(--color-texte-doux);
 }
 
-/* Le grand cœur qui éclate au milieu, à chaque cœur donné. */
+/* Les grandes mains qui éclatent au milieu, à chaque applaudissement. */
 .trinque {
   position: absolute;
   left: 50%;

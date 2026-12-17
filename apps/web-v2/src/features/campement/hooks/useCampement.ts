@@ -1,20 +1,21 @@
 /**
  * QUOI     — le fil du Campement (les récits des 7 derniers jours, ou la porte), et les gestes sur
- *            un récit : lever sa chope, voter à son sondage, répondre à son énigme, le retirer.
- * POURQUOI — la chope compte tout de suite dans le fil (on trinque autant qu'on veut) ; la base
- *            relue ensuite fait foi, pour le fil comme pour l'archive (`campementKey` les couvre).
+ *            un récit : y réagir, voter à son sondage, répondre à son énigme, le retirer.
+ * POURQUOI — ma réaction compte tout de suite dans le fil ; la base relue ensuite fait foi, pour le
+ *            fil comme pour l'archive (`campementKey` les couvre).
  */
 import { useEffect } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ecouterCampement,
   fetchCampement,
-  leverChope,
+  reagirAuRecit,
   repondreEnigme,
   retirer,
   voter,
 } from '../api/campement'
 import type { Campement, Recit } from '../api/lireCampement'
+import { choisir, type CleReaction } from '@/shared/lib/emotions'
 
 export const campementKey = ['campement'] as const
 
@@ -41,10 +42,10 @@ export function useGestesDuRecit(id: string) {
       c && 'recits' in c ? { ...c, recits: c.recits.map((r) => (r.id === id ? f(r) : r)) } : c,
     )
   }
-  const trinquer = useMutation({
-    mutationFn: () => leverChope(id),
-    onMutate: () => {
-      changer((r) => ({ ...r, chopes: r.chopes + 1, leve: true }))
+  const reaction = useMutation({
+    mutationFn: (emotion: CleReaction | null) => reagirAuRecit(id, emotion),
+    onMutate: (emotion) => {
+      changer((r) => ({ ...r, emotions: choisir(r.emotions, emotion) }))
     },
     onSettled: relire,
   })
@@ -61,8 +62,8 @@ export function useGestesDuRecit(id: string) {
   })
   const enlever = useMutation({ mutationFn: () => retirer(id), onSuccess: relire })
   return {
-    lever: () => {
-      trinquer.mutate()
+    reagir: (emotion: CleReaction | null) => {
+      reaction.mutate(emotion)
     },
     voter: (choix: number) => {
       vote.mutate(choix)

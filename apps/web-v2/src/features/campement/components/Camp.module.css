@@ -8,7 +8,9 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--color-texte); /* sans fond : le parchemin de l'appli, le même que « Mon profil » (Uriel, 17/12) */
+  color: var(
+    --color-texte
+  ); /* sans fond : le parchemin de l'appli, le même que « Mon profil » (Uriel, 17/12) */
 }
 
 /* La tête : sombre en haut sous le titre du fil, la nuit pleine en bas pour lire. */
@@ -338,7 +340,7 @@
   color: var(--color-encre);
 }
 
-/* Les hauts faits : comme « Sur les chemins », la chope en pastille. */
+/* Les hauts faits : comme « Sur les chemins », la pastille des émotions. */
 .faits {
   display: grid;
   gap: var(--space-4);
@@ -384,43 +386,6 @@
   font-size: var(--legende-size);
   font-weight: var(--weight-semi);
   color: var(--color-texte-pale);
-}
-
-.chope {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 26px;
-  height: 22px;
-  margin-top: var(--space-1);
-  padding: 0 7px;
-  border: none;
-  border-radius: var(--radius-rond);
-  background: var(--color-sable);
-  color: var(--color-texte-doux);
-  font-family: var(--font-corps);
-  font-size: var(--meta-size);
-  font-weight: var(--weight-semi);
-  cursor: pointer;
-  transition:
-    background var(--duree-douce) var(--courbe-douce),
-    scale var(--duree-elan) var(--courbe-elan);
-}
-
-.chope[aria-pressed='true'] {
-  background: var(--color-accent-clair);
-  color: var(--color-accent);
-}
-
-.chope:active {
-  scale: 0.9;
-}
-
-.applaudir {
-  width: 14px;
-  height: 14px;
-  background: currentcolor;
-  mask: url('../../../assets/ui/applaudir.svg') center / contain no-repeat;
 }
 
 /* « Partager une découverte » : le rouge très doux du parchemin, sans halo. */

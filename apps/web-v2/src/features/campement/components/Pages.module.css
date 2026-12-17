@@ -5,9 +5,7 @@
 .pages {
   position: absolute;
   inset: 0;
-  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') center top / cover
-    no-repeat; /* cover : jusqu'en bas sur un grand écran */
-
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') center top / cover no-repeat; /* cover : jusqu'en bas sur un grand écran */
   color: var(--color-encre);
 }
 

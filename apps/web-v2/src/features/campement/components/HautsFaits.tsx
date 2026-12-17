@@ -1,6 +1,7 @@
 /**
  * QUOI     — les hauts faits de la semaine (maquette du camp, 14/12) : un premier Fragment, un
- *            palier de lieux découverts ; on applaudit pour féliciter, à volonté.
+ *            palier de lieux découverts ; on applaudit pour féliciter, ou un appui long choisit une
+ *            autre émotion (17/12), une par personne.
  * POURQUOI — comme « Sur les chemins » : à même le parchemin, les mains en pastille. On ne
  *            s'applaudit pas soi-même : sur son propre haut fait, le compte se lit sans bouton.
  */
@@ -10,16 +11,18 @@ import lieu from '@/assets/ui/lieu.svg'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { HautFait } from '../api/lireCamp'
+import type { CleReaction } from '@/shared/lib/emotions'
+import { PastilleEmotions } from '@/shared/ui/Emotions'
 import styles from './Camp.module.css'
 
 export function HautsFaits({
   faits,
   moi,
-  onLever,
+  onReagir,
 }: {
   faits: HautFait[]
   moi: string | undefined
-  onLever: (fait: string) => void
+  onReagir: (fait: string, emotion: CleReaction | null) => void
 }) {
   if (faits.length === 0) return null
   return (
@@ -47,27 +50,15 @@ export function HautsFaits({
                 {ilYA(h.quand)}
               </span>
             </p>
-            {h.qui.id === moi ? (
-              h.chopes > 0 && (
-                <span className={styles.chope}>
-                  <span className={styles.applaudir} aria-hidden="true" />
-                  {h.chopes}
-                </span>
-              )
-            ) : (
-              <button
-                type="button"
-                className={styles.chope}
-                aria-pressed={h.leve}
-                aria-label={`Applaudir ${h.qui.nom} (${String(h.chopes)})`}
-                onClick={() => {
-                  onLever(h.fait)
-                }}
-              >
-                <span className={styles.applaudir} aria-hidden="true" />
-                {h.chopes > 0 && h.chopes}
-              </button>
-            )}
+            <PastilleEmotions
+              emotions={h.emotions}
+              nom={h.qui.nom}
+              {...(h.qui.id !== moi && {
+                onChoisir: (emotion: CleReaction | null) => {
+                  onReagir(h.fait, emotion)
+                },
+              })}
+            />
           </li>
         ))}
       </ul>

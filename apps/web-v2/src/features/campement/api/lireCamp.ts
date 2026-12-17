@@ -6,6 +6,7 @@
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
+import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
 
 export type AuFeu = {
   id: string
@@ -18,6 +19,7 @@ export type AuFeu = {
   mot: string | null
   motVoix: string | null
   reactions: ReactionAuMot[]
+  emotions: Emotions // les mêmes, comptées (migration 630)
   reponses: number // les réponses à son mot, au Registre
 }
 
@@ -38,8 +40,7 @@ export type HautFait = {
   sujet: string // le Fragment, ou le lieu du palier
   palier: number | null
   quand: string
-  chopes: number
-  leve: boolean
+  emotions: Emotions // une par personne (migration 630)
 }
 
 export type Camp =
@@ -49,7 +50,7 @@ export type Camp =
       coin: AuFeu[]
       auCoin: number
       monMot: { texte: string | null; voix: string | null } | null
-      chiffres: { recits: number; chopes: number; nouveaux: number }
+      chiffres: { recits: number; emotions: number; nouveaux: number }
       hautsFaits: HautFait[]
     }
 
@@ -66,6 +67,7 @@ const lireAuFeu = (v: unknown): AuFeu => {
     mot: ouNull(chaine)(c.mot),
     motVoix: ouNull(chaine)(c.mot_voix),
     reactions: liste(lireReaction)(c.reactions),
+    emotions: lireEmotions(c.emotions, c.mienne),
     reponses: c.reponses === undefined ? 0 : nombre(c.reponses), // absent avant la migration 629
   }
 }
@@ -91,8 +93,7 @@ const lireHautFait = (v: unknown): HautFait => {
     sujet: chaine(h.sujet),
     palier: ouNull(nombre)(h.palier),
     quand: chaine(h.quand),
-    chopes: nombre(h.chopes),
-    leve: booleen(h.leve),
+    emotions: lireEmotions(h.emotions, h.mienne),
   }
 }
 
@@ -108,7 +109,7 @@ export function lireCamp(v: unknown): Camp {
     monMot: mot && { texte: ouNull(chaine)(mot.texte), voix: ouNull(chaine)(mot.voix) },
     chiffres: {
       recits: nombre(chiffres.recits),
-      chopes: nombre(chiffres.chopes),
+      emotions: nombre(chiffres.emotions),
       nouveaux: nombre(chiffres.nouveaux),
     },
     hautsFaits: liste(lireHautFait)(c.hauts_faits),
