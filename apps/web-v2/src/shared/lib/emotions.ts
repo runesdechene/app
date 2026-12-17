@@ -34,7 +34,7 @@ export type Emotions = {
   mienne: CleReaction | null
 }
 
-const estReaction = (v: unknown): v is CleReaction => REACTIONS.some((r) => r.cle === v)
+export const estReaction = (v: unknown): v is CleReaction => REACTIONS.some((r) => r.cle === v)
 
 export function lireEmotions(emotions: unknown, mienne: unknown): Emotions {
   const compte: Emotions['compte'] = {}

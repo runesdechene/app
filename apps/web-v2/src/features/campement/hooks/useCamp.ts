@@ -58,7 +58,11 @@ export function useGestesDuCamp() {
         ),
       }))
     },
-    onSettled: relire,
+    // Ma réponse au Registre montre mon émotion sur le mot : elle suit.
+    onSettled: () => {
+      relire()
+      void queryClient.invalidateQueries({ queryKey: registreKey })
+    },
   })
   const poser = useMutation({ mutationFn: poserMot, onSuccess: relire })
   const retirer = useMutation({ mutationFn: retirerMot, onSuccess: relire })

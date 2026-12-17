@@ -189,8 +189,12 @@ test('le message d’un autre n’ouvre rien', () => {
   expect(screen.queryByRole('button', { name: 'Supprimer' })).toBeNull()
 })
 
-test('une réponse à un mot du coin du feu le cite', () => {
-  monter({ ...message([], null), cite: { nom: 'Luna', texte: 'lit Pline', voix: null } })
+test('une réponse à un mot du coin du feu le cite, avec l’émotion qu’on y a mise', () => {
+  monter({
+    ...message([], null),
+    cite: { nom: 'Luna', texte: 'lit Pline', voix: null, emotion: 'emu' },
+  })
   expect(screen.getByText('Luna')).toBeInTheDocument()
-  expect(screen.getByText(/· lit Pline/)).toBeInTheDocument()
+  expect(screen.getByText(/lit Pline/)).toBeInTheDocument()
+  expect(screen.getByText('🥹')).toBeInTheDocument()
 })

@@ -5,7 +5,7 @@
  *            n'a plus de texte (`null`), un message modifié le dit (migration 502).
  * POURQUOI — rien n'est supposé : un canal ou un passage inconnu est refusé, pas deviné.
  */
-import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
+import { estReaction, lireEmotions, type CleReaction, type Emotions } from '@/shared/lib/emotions'
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
 
 export type Canal = string // 'general', 'bugs', ou l'id d'une Compagnie (mig 422)
@@ -25,8 +25,14 @@ export type Message = {
   emotions: Emotions
   cite: MotCite | null // le mot du coin du feu auquel il répond (migration 629)
 }
-// Un mot dure 24 h : la réponse en garde l'auteur, le texte ou la voix.
-export type MotCite = { nom: string; texte: string | null; voix: string | null }
+// Un mot dure 24 h : la réponse en garde l'auteur, le texte ou la voix ; l'émotion que j'y ai mise
+// se lit à chaque fois (migration 632).
+export type MotCite = {
+  nom: string
+  texte: string | null
+  voix: string | null
+  emotion: CleReaction | null
+}
 export type Mention = { id: string; nom: string }
 export type Personne = Mention & { avatar: string | null }
 export type Reaction = Personne & { emotion: string }
@@ -71,7 +77,12 @@ function lireReaction(v: unknown): Reaction {
 
 function lireMotCite(v: unknown): MotCite {
   const c = objet(v)
-  return { nom: chaine(c.nom), texte: ouNull(chaine)(c.texte), voix: ouNull(chaine)(c.voix) }
+  return {
+    nom: chaine(c.nom),
+    texte: ouNull(chaine)(c.texte),
+    voix: ouNull(chaine)(c.voix),
+    emotion: estReaction(c.emotion) ? c.emotion : null,
+  }
 }
 
 function lireMessage(v: unknown): Message {

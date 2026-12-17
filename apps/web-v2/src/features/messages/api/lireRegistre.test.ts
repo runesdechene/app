@@ -32,3 +32,11 @@ test('un message de Compagnie se lit, avec le nom et la couleur de son canal', (
   ])
   expect(m).toMatchObject({ canal: 'f-abc', canalNom: 'Le Lys de Fer', canalCouleur: '#5f6f86' })
 })
+
+test('une citation dit l’émotion mise sur le mot ; inconnue ou absente, aucune', () => {
+  const cite = { auteur: 'u1', nom: 'Luna', texte: 'lit Pline', voix: null, mot_le: 'x' }
+  const lire = (c: object) => lireRegistre([{ ...MESSAGE, cite: c }])[0]?.cite?.emotion
+  expect(lire({ ...cite, emotion: 'emu' })).toBe('emu')
+  expect(lire({ ...cite, emotion: null })).toBeNull()
+  expect(lire({ ...cite, emotion: 'rire' })).toBeNull()
+})
