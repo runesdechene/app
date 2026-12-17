@@ -26,7 +26,7 @@ export function FeuilleMessage({
   maximum: number
   onModifier: (texte: string) => Promise<void>
   onRetirer: () => Promise<void>
-  onRetirerPhoto?: () => Promise<void>
+  onRetirerPhoto?: (() => Promise<void>) | undefined
   onFermer: () => void
   etape?: 'choix' | 'modifier' | 'retirer' | 'photo' // le menu d'un message ouvre droit sur l'étape
 }) {

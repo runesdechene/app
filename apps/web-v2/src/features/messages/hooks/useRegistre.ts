@@ -93,8 +93,8 @@ export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
   return {
     messages: query.data,
     modifier: (id: number, texte: string) => modifierMessage(id, texte).then(relire),
-    retirer: (id: number) => retirerMessage(id).then(relire),
-    retirerPhoto: (id: number) => retirerPhoto(id).then(relire),
+    retirer: (id: number, photo: string | null) => retirerMessage(id, photo).then(relire),
+    retirerPhoto: (id: number, photo: string) => retirerPhoto(id, photo).then(relire),
     reagir: (id: number, emotion: CleReaction | null) => {
       reaction.mutate({ id, emotion })
     },

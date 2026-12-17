@@ -170,7 +170,7 @@ test('passé quinze minutes, il ne se modifie plus mais se retire, après confir
   await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
   expect(onRetirer).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', { name: 'Retirer le message' }))
-  expect(onRetirer).toHaveBeenCalledWith(7)
+  expect(onRetirer).toHaveBeenCalledWith(7, null)
 })
 
 test('un appui long sur le message d’un autre ouvre les émotions, sans le modifier', async () => {
@@ -228,7 +228,7 @@ test('l’équipe supprime le message d’un autre', async () => {
   expect(screen.queryByRole('menuitem', { name: 'Modifier' })).toBeNull()
   await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
   await userEvent.click(screen.getByRole('button', { name: 'Retirer le message' }))
-  expect(onRetirer).toHaveBeenCalledWith(7)
+  expect(onRetirer).toHaveBeenCalledWith(7, null)
   moi.admin = false
 })
 
@@ -238,7 +238,7 @@ test('la photo se retire seule, le texte reste ; une photo sans texte part avec 
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
   await userEvent.click(screen.getByRole('menuitem', { name: 'Retirer la photo' }))
   await userEvent.click(screen.getByRole('button', { name: 'Retirer la photo' }))
-  expect(onRetirerPhoto).toHaveBeenCalledWith(7)
+  expect(onRetirerPhoto).toHaveBeenCalledWith(7, photo)
 })
 
 test('une photo sans texte : pas de « Retirer la photo », on supprime le message', () => {

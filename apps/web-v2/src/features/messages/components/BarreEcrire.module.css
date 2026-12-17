@@ -6,7 +6,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-4) var(--space-4) var(--space-3);
+  margin: 0 var(--space-4) var(--space-3); /* collée au fil : il se coupe au bord du cadre (Uriel, 17/12) */
   padding: var(--space-4) var(--space-2) var(--space-3) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-bord) 84%, transparent);
   border-radius: var(--radius-feuille);
@@ -56,6 +56,26 @@
   opacity: 0.5;
 }
 
+/* Pendant l'envoi : un anneau tourne à la place de la flèche, le bouton reste plein. */
+.envoyer[aria-busy] {
+  opacity: 1;
+}
+
+.roue {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentcolor;
+  border-top-color: transparent;
+  border-radius: var(--radius-rond);
+  animation: tourner 0.8s linear infinite;
+}
+
+@keyframes tourner {
+  to {
+    rotate: 1turn;
+  }
+}
+
 .envoyer:active:not(:disabled) {
   scale: 0.9;
 }
@@ -63,5 +83,9 @@
 @media (prefers-reduced-motion: reduce) {
   .envoyer {
     transition: none;
+  }
+
+  .roue {
+    animation-duration: 2s;
   }
 }

@@ -10,7 +10,7 @@ import type { CleReaction } from '@/shared/lib/emotions'
 import { ecouterCampement } from '@/shared/supabase/campement'
 import { preparerPhoto } from '@/shared/lib/photo'
 import { supabase } from '@/shared/supabase/client'
-import { envoyerPhotos } from '@/shared/supabase/photos'
+import { effacerPhoto, envoyerPhotos } from '@/shared/supabase/photos'
 import { lirePassages, lirePersonnes, lireRegistre, type Canal } from './lireRegistre'
 
 // Les 200 derniers messages (le plus que la base rende) : une mention reste retrouvable un moment
@@ -73,14 +73,17 @@ export async function modifierMessage(id: number, texte: string) {
   if (error) throw error
 }
 
-export async function retirerMessage(id: number) {
+// Retirée, la photo quitte aussi le stockage : une adresse gardée ne l'ouvre plus.
+export async function retirerMessage(id: number, photo: string | null) {
   const { error } = await supabase.rpc('retirer_message', { p_message: id })
   if (error) throw error
+  if (photo) await effacerPhoto(photo)
 }
 
-export async function retirerPhoto(id: number) {
+export async function retirerPhoto(id: number, photo: string) {
   const { error } = await supabase.rpc('retirer_photo', { p_message: id })
   if (error) throw error
+  await effacerPhoto(photo)
 }
 
 // Les Explorateurs dont le nom commence par ce qu'on tape après « @ ».

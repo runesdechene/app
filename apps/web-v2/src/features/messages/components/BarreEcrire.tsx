@@ -3,7 +3,8 @@
  *            arrondi, le champ, le bouton rond ; `avant` pose ce qu'il faut sur son bord (le
  *            choix du canal), `dessus` ce qui s'ouvre au-dessus (les Explorateurs à mentionner).
  * POURQUOI — Uriel, 28/09 : le même champ partout dans la messagerie, pas un composant de plus
- *            par écran. Le champ se vide quand le message est parti, jamais avant.
+ *            par écran. Le champ se vide quand le message est parti, jamais avant. Pendant l'envoi
+ *            (une photo prend quelques secondes), le bouton tourne et ne renvoie pas (Uriel, 17/12).
  * ATTENTION — une zone de texte d'une ligne, pas un `input` : sur Android, Chrome pose sa barre de mots
  *            de passe, cartes et adresses au-dessus du clavier pour tout `input`, même avec
  *            `autocomplete="off"` (Uriel, 17/12). Entrée envoie, comme avant.
@@ -39,6 +40,7 @@ export function BarreEcrire({
   pret?: boolean // de quoi partir sans texte : une photo jointe (Registre)
 }) {
   const [texteSeul, setTexteSeul] = useState('')
+  const [envoi, setEnvoi] = useState(false)
   const texte = saisie ? saisie.texte : texteSeul
   const changer = (t: string, curseur: number) => {
     if (saisie) saisie.changer(t, curseur)
@@ -51,10 +53,15 @@ export function BarreEcrire({
       onSubmit={(e) => {
         e.preventDefault()
         const t = texte.trim()
-        if (!t && !pret) return
-        void onEnvoyer(t).then(() => {
-          changer('', 0)
-        })
+        if (envoi || (!t && !pret)) return
+        setEnvoi(true)
+        void onEnvoyer(t)
+          .then(() => {
+            changer('', 0)
+          })
+          .finally(() => {
+            setEnvoi(false)
+          })
       }}
     >
       {dessus}
@@ -86,9 +93,10 @@ export function BarreEcrire({
         type="submit"
         className={styles.envoyer}
         aria-label="Envoyer"
-        disabled={!texte.trim() && !pret}
+        aria-busy={envoi || undefined}
+        disabled={envoi || (!texte.trim() && !pret)}
       >
-        <span className={styles.fleche} aria-hidden="true" />
+        <span className={envoi ? styles.roue : styles.fleche} aria-hidden="true" />
       </button>
     </form>
   )

@@ -67,8 +67,8 @@ export function LigneMessage({
   onReagir: (id: number, emotion: CleReaction | null) => void
   onRepondre: (m: Message) => void
   onModifier: (id: number, texte: string) => Promise<void>
-  onRetirer: (id: number) => Promise<void>
-  onRetirerPhoto: (id: number) => Promise<void>
+  onRetirer: (id: number, photo: string | null) => Promise<void>
+  onRetirerPhoto: (id: number, photo: string) => Promise<void>
 }) {
   const { envols, lancer, finir } = useEnvols()
   const dernierToucher = useRef<number | null>(null)
@@ -80,6 +80,7 @@ export function LigneMessage({
   const aLaMain = m.moi || equipe
   const [ancre, setAncre] = useState<DOMRect | null>(null)
   const texte = m.texte
+  const photo = m.photo
   const appui = useAppuiLong(
     texte !== null
       ? () => {
@@ -329,8 +330,8 @@ export function LigneMessage({
           modifiable={encoreModifiable(m.quand)}
           maximum={500}
           onModifier={(t) => onModifier(m.id, t)}
-          onRetirer={() => onRetirer(m.id)}
-          onRetirerPhoto={() => onRetirerPhoto(m.id)}
+          onRetirer={() => onRetirer(m.id, photo)}
+          onRetirerPhoto={photo ? () => onRetirerPhoto(m.id, photo) : undefined}
           onFermer={() => {
             setActions(null)
           }}
