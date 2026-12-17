@@ -7,6 +7,7 @@
  *            jour ; sous le mot, sa pastille d'émotions (un toucher applaudit, un appui long choisit, 17/12)
  *            et combien lui ont répondu au Registre (17/12). Toucher un mot ouvre sa feuille : qui y a
  *            réagi, y répondre (maquette du 15/12). Au bout de ma ligne, le + pour poser le mien.
+ *            Au-delà de huit, les six premiers seulement : le reste se déplie sur place (17/12).
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState, type ReactNode } from 'react'
@@ -26,6 +27,10 @@ import { REGISTRE } from './TchatDuFeu'
 import { ReagirAuMot } from './ReagirAuMot'
 import mot from './ReagirAuMot.module.css'
 
+// Au-delà de SEUIL personnes, on n'en montre que VISIBLES : le tri met devant ceux qui comptent.
+const VISIBLES = 6
+const SEUIL = 8
+
 export function CoinDuFeu({
   coin,
   auCoin,
@@ -38,6 +43,7 @@ export function CoinDuFeu({
   ajouter: ReactNode // au bout de ma ligne : le + pour poser mon mot
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
+  const [deplie, setDeplie] = useState(false)
   const [, setAdresse] = useSearchParams()
   const navigate = useNavigate()
   const { reagirAuMot } = useGestesDuCamp()
@@ -52,14 +58,15 @@ export function CoinDuFeu({
     if (surOrdinateur) void navigate('/messages?canal=campement')
     else setAdresse({ tchat: REGISTRE, canal: 'campement' })
   }
-  const autres = auCoin - coin.length
+  const replie = !deplie && coin.length > SEUIL
+  const autres = auCoin - (replie ? VISIBLES : coin.length)
   // Le camp est en direct : la feuille suit le camp, et se ferme si le mot est parti.
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
   return (
     <section aria-label="Au coin du feu">
       <p className={styles.surtitre}>Au coin du feu · {auCoin}</p>
       <ul className={styles.coin}>
-        {coin.map((p) => {
+        {(replie ? coin.slice(0, VISIBLES) : coin).map((p) => {
           const ouvrir = () => {
             setOuvert(p.id)
           }
@@ -142,10 +149,27 @@ export function CoinDuFeu({
           )
         })}
       </ul>
-      {autres > 0 && (
-        <p className={styles.autres}>
-          et {autres} autre{autres > 1 ? 's' : ''}, passés ou conteurs de la semaine
-        </p>
+      {replie ? (
+        <button
+          type="button"
+          className={styles.deplier}
+          onClick={() => {
+            setDeplie(true)
+          }}
+        >
+          <span className={styles.empiles} aria-hidden="true">
+            {coin.slice(VISIBLES, VISIBLES + 5).map((p) => (
+              <Avatar key={p.id} url={p.avatar} nom={p.nom} taille="mini" />
+            ))}
+          </span>
+          et {autres} autres au coin du feu
+        </button>
+      ) : (
+        autres > 0 && (
+          <p className={styles.autres}>
+            et {autres} autre{autres > 1 ? 's' : ''}, passés ou conteurs de la semaine
+          </p>
+        )
       )}
       {auMot && (
         <ReagirAuMot

@@ -82,3 +82,16 @@ test('sous le mot d’un autre, un toucher applaudit ; sous le mien, rien à tou
   expect(api.reagirAuMot).toHaveBeenCalledWith('luna', 'applaudir')
   expect(screen.queryByRole('button', { name: /^Applaudir le mot de Uriel/ })).toBeNull()
 })
+
+test('au-delà de huit, les six premiers seulement ; la ligne déplie le reste', async () => {
+  ouvrir(Array.from({ length: 12 }, (_, i) => au(`p${String(i)}`, `Gens ${String(i)}`, null)))
+  expect(screen.getAllByRole('listitem')).toHaveLength(6)
+  await userEvent.click(screen.getByRole('button', { name: /et 6 autres au coin du feu/ }))
+  expect(screen.getAllByRole('listitem')).toHaveLength(12)
+})
+
+test('à huit ou moins, tout le monde est là', () => {
+  ouvrir(Array.from({ length: 8 }, (_, i) => au(`p${String(i)}`, `Gens ${String(i)}`, null)))
+  expect(screen.getAllByRole('listitem')).toHaveLength(8)
+  expect(screen.queryByRole('button', { name: /autres au coin du feu/ })).toBeNull()
+})

@@ -171,6 +171,31 @@
   color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
 }
 
+/* Au-delà de huit au feu : leurs portraits empilés, une ligne qui déplie le reste. */
+.deplier {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--flux-size);
+  color: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
+}
+
+.empiles {
+  display: flex;
+}
+
+.empiles > * {
+  outline: 2px solid var(--color-nuit);
+}
+
+.empiles > * + * {
+  margin-left: -7px;
+}
+
 /* Le parchemin : les rubriques, comme celles de l'Accueil. minmax(0, 1fr) : le rail des
    sondages défile dedans au lieu d'élargir la colonne. */
 .parchemin {
