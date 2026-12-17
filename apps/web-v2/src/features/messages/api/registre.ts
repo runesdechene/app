@@ -37,11 +37,18 @@ export async function fetchPassages() {
 }
 
 // `mentions` : les identifiants des Explorateurs mentionnés (@Nom) — la base vérifie chacun.
-export async function ecrire(canal: Canal, texte: string, mentions: string[]) {
+// `repondA` : le message du même canal auquel il répond (migration 636).
+export async function ecrire(
+  canal: Canal,
+  texte: string,
+  mentions: string[],
+  repondA: number | null,
+) {
   const { error } = await supabase.rpc('ecrire_au_registre', {
     p_canal: canal,
     p_texte: texte,
     p_mentions: mentions,
+    ...(repondA !== null && { p_repond_a: repondA }),
   })
   if (error) throw error
 }

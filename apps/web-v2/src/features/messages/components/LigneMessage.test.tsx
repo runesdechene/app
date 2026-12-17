@@ -41,11 +41,13 @@ function message(autres: Personne[], mienne: CleReaction | null, moi = false): M
     reactions: autres.map((p) => ({ ...p, emotion: 'applaudir' })),
     emotions: { compte, mienne },
     cite: null,
+    repond: null,
   }
 }
 
 const onModifier = vi.fn(() => Promise.resolve())
 const onRetirer = vi.fn(() => Promise.resolve())
+const onRepondre = vi.fn()
 
 function monter(m: Message) {
   const onReagir = vi.fn()
@@ -58,6 +60,7 @@ function monter(m: Message) {
             suite={false}
             prefixe={null}
             onReagir={onReagir}
+            onRepondre={onRepondre}
             onModifier={onModifier}
             onRetirer={onRetirer}
           />
@@ -142,6 +145,7 @@ test('chaque message porte son canal : celui des bugs prend la couleur de sa gé
           suite={false}
           prefixe="[Bug & Suggestions]"
           onReagir={vi.fn()}
+          onRepondre={vi.fn()}
           onModifier={onModifier}
           onRetirer={onRetirer}
         />
@@ -201,4 +205,18 @@ test('une réponse à un mot du coin du feu le cite, avec l’émotion qu’on y
   expect(screen.getByText('Luna')).toBeInTheDocument()
   expect(screen.getByText(/lit Pline/)).toBeInTheDocument()
   expect(screen.getByText('🥺')).toBeInTheDocument()
+})
+
+test('le menu d’un message y répond', async () => {
+  monter(message([], null))
+  fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Répondre' }))
+  expect(onRepondre).toHaveBeenCalledWith(expect.objectContaining({ id: 7 }))
+})
+
+test('une réponse cite le message, tel qu’il est maintenant', () => {
+  monter({ ...message([], null), repond: { id: 3, nom: 'Luna', texte: null } })
+  expect(screen.getByRole('button', { name: 'Voir le message de Luna' })).toHaveTextContent(
+    'Luna · Message retiré',
+  )
 })

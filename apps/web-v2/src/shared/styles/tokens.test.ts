@@ -17,6 +17,7 @@ const PASSED_INLINE = new Set([
   '--nuance',
   '--mesure',
   '--icone',
+  '--glisse',
   '--nombre',
   '--rang',
   '--type',

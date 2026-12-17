@@ -1,7 +1,8 @@
 /**
  * QUOI     — le Registre (maquette 45:278, spec V2 §10) : les canaux à cocher, une colonne dense
  *            de messages (le portrait, le nom, le texte, l'heure à droite), et la barre pour écrire.
- * POURQUOI — « un chat de MMO, pas une messagerie » : pas de fils, pas de citations. Un
+ * POURQUOI — « un chat de MMO, pas une messagerie » : pas de fils. Depuis le 17/12, on répond à un
+ *            message (migration 636) : sa citation se pose sur la barre, la réponse part dans son canal. Un
  *            message de « Bugs & suggestions » porte son préfixe, même seul canal coché : chaque
  *            message dit d'où il vient (Uriel, 28/09) — une fois par groupe d'un même auteur, pas
  *            à chaque ligne (29/09). L'heure à droite : on lit d'abord
@@ -20,6 +21,7 @@ import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import coche from '@/assets/ui/coche-canal.svg'
+import croix from '@/assets/ui/croix.svg'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
@@ -94,6 +96,7 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
     return gardees
   })
   const [canal, setCanal] = useState<Canal>(voulu ?? 'general')
+  const [reponse, setReponse] = useState<Message | null>(null)
   const compagnieDe = (c: Canal) => compagnies.find((x) => x.id === c)
   const nomDuCanal = (c: Canal) =>
     c === 'general'
@@ -204,6 +207,12 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
                 suite={suite}
                 prefixe={prefixe}
                 onReagir={reagir}
+                onRepondre={(cible) => {
+                  // La réponse part dans le canal du message ; le champ s'ouvre pour l'écrire.
+                  setReponse(cible)
+                  setCanal(cible.canal)
+                  champ.current?.focus()
+                }}
                 onModifier={modifier}
                 onRetirer={retirer}
               />
@@ -212,6 +221,22 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
         })}
       </ol>
 
+      {reponse && (
+        <div className={styles.reponse}>
+          <p>
+            Répondre à <strong>{reponse.auteur.nom}</strong> · {reponse.texte}
+          </p>
+          <button
+            type="button"
+            aria-label="Ne plus répondre"
+            onClick={() => {
+              setReponse(null)
+            }}
+          >
+            <img src={croix} alt="" width={12} height={12} />
+          </button>
+        </div>
+      )}
       <BarreEcrire
         invite={
           canal === CAMPEMENT.id
@@ -222,8 +247,9 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
         }
         maximum={500}
         onEnvoyer={(t) =>
-          ecrire(canal, t, mentions.mentionsDe(t)).then(() => {
+          ecrire(canal, t, mentions.mentionsDe(t), reponse?.id ?? null).then(() => {
             mentions.oublier()
+            setReponse(null)
           })
         }
         saisie={{
@@ -255,7 +281,11 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
             nom={nomDuCanal}
             couleur={(c) => compagnieDe(c)?.couleur ?? null}
             valeur={canal}
-            onChange={setCanal}
+            onChange={(c) => {
+              // Une réponse reste dans le canal de son message : changer de canal l'abandonne.
+              setCanal(c)
+              setReponse(null)
+            }}
           />
         }
       />

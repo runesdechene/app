@@ -123,7 +123,7 @@ test('on écrit dans le canal choisi ; le champ se vide', async () => {
   expect(screen.getByRole('button', { name: 'Canal : Bugs & suggestions' })).toBeInTheDocument()
   await userEvent.type(screen.getByRole('textbox', { name: 'Écrire quelque chose' }), '  Merci !  ')
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
-  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Merci !', [])
+  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Merci !', [], null)
   expect(screen.getByRole('textbox', { name: 'Écrire quelque chose' })).toHaveValue('')
 })
 
@@ -259,9 +259,12 @@ test('« @ » puis le début d’un nom propose des Explorateurs ; le choisir le
   expect((champ as HTMLInputElement).selectionStart).toBe('Salut @Gautier de Bilskimir t'.length)
   await userEvent.type(champ, 'u as vu ?')
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
-  expect(api.ecrire).toHaveBeenCalledWith('general', 'Salut @Gautier de Bilskimir tu as vu ?', [
-    'u2',
-  ])
+  expect(api.ecrire).toHaveBeenCalledWith(
+    'general',
+    'Salut @Gautier de Bilskimir tu as vu ?',
+    ['u2'],
+    null,
+  )
 })
 
 test('au clavier : les flèches choisissent dans la liste, Entrée mentionne sans envoyer', async () => {
@@ -391,7 +394,7 @@ test('?canal=campement : qui y a sa place écrit au camp', async () => {
   expect(await screen.findByRole('button', { name: 'Campement' })).toBeInTheDocument()
   const champ = screen.getByRole('textbox', { name: 'Écrire au camp' })
   await userEvent.type(champ, 'Bonsoir le camp{Enter}')
-  expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [])
+  expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [], null)
 })
 
 test('les 50 derniers messages d’abord ; les précédents en remontant', async () => {
@@ -410,4 +413,19 @@ test('les 50 derniers messages d’abord ; les précédents en remontant', async
   expect(within(registre).queryByText('Message 1')).toBeNull()
   fireEvent.scroll(registre, { target: { scrollTop: 0 } })
   expect(await within(registre).findByText('Message 1')).toBeInTheDocument()
+})
+
+test('répondre à un message : sa citation sur la barre, la réponse part dans son canal', async () => {
+  monter()
+  const registre = await screen.findByRole('list', { name: 'Registre' })
+  fireEvent.contextMenu(await within(registre).findByText('Je ne peux pas planter un lieu.'))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Répondre' }))
+  expect(screen.getByText(/Répondre à/)).toHaveTextContent(
+    'Gautier · Je ne peux pas planter un lieu.',
+  )
+  expect(screen.getByRole('button', { name: 'Canal : Bugs & suggestions' })).toBeInTheDocument()
+  await userEvent.type(screen.getByRole('textbox', { name: 'Écrire quelque chose' }), 'Je regarde')
+  await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
+  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Je regarde', [], 2)
+  expect(screen.queryByText(/Répondre à/)).toBeNull()
 })

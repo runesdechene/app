@@ -24,7 +24,10 @@ export type Message = {
   reactions: Reaction[] // qui a réagi, et son émotion : une par personne (migration 630)
   emotions: Emotions
   cite: MotCite | null // le mot du coin du feu auquel il répond (migration 629)
+  repond: MessageCite | null // le message auquel il répond (migration 636)
 }
+// Lu à chaque fois : modifié, il suit ; retiré, il n'a plus de texte.
+export type MessageCite = { id: number; nom: string; texte: string | null }
 // Un mot dure 24 h : la réponse en garde l'auteur, le texte ou la voix ; l'émotion que j'y ai mise
 // se lit à chaque fois (migration 632).
 export type MotCite = {
@@ -85,6 +88,11 @@ function lireMotCite(v: unknown): MotCite {
   }
 }
 
+function lireMessageCite(v: unknown): MessageCite {
+  const c = objet(v)
+  return { id: nombre(c.id), nom: chaine(c.nom), texte: ouNull(chaine)(c.texte) }
+}
+
 function lireMessage(v: unknown): Message {
   const m = objet(v)
   const a = objet(m.auteur)
@@ -105,6 +113,7 @@ function lireMessage(v: unknown): Message {
     reactions: liste(lireReaction)(m.reactions),
     emotions: lireEmotions(m.emotions, m.mienne),
     cite: m.cite ? lireMotCite(m.cite) : null, // absent avant la migration 629
+    repond: m.repond ? lireMessageCite(m.repond) : null, // absent avant la migration 636
   }
 }
 

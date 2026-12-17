@@ -13,12 +13,15 @@
  *            menu dessous, comme Telegram (17/12) : copier ; sur le sien, le modifier dans ses
  *            15 minutes, le supprimer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
  *            Une réponse à un mot du coin du feu le cite sous le nom (migration 629), avec l'émotion que
- *            son auteur y a mise, telle qu'elle est maintenant (632).
+ *            son auteur y a mise, telle qu'elle est maintenant (632). Une réponse à un message le cite
+ *            aussi, et la citation remonte au message (636) : on répond par le menu, ou en glissant le
+ *            message vers la droite au doigt (17/12).
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import copier from '@/assets/ui/copier.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
+import repondre from '@/assets/ui/fleche-retour.svg'
 import plume from '@/assets/ui/plume.svg'
 import { Palette, PastilleEmotions, Signe } from '@/shared/ui/Emotions'
 import { total, type CleReaction } from '@/shared/lib/emotions'
@@ -29,6 +32,8 @@ import { Envols } from '@/shared/ui/Envols'
 import { Feuille } from '@/shared/ui/Feuille'
 import type { Mention, Message } from '../api/lireRegistre'
 import { useAppuiLong } from '@/shared/hooks/useAppuiLong'
+import { useGlisserPourRepondre } from '../hooks/useGlisserPourRepondre'
+import { allerAuMessage, idDuMessage } from '../lib/allerAuMessage'
 import { heureDe } from '../lib/jour'
 import { decouper } from '../lib/mentions'
 import { encoreModifiable } from '../lib/retouche'
@@ -44,6 +49,7 @@ export function LigneMessage({
   suite,
   prefixe,
   onReagir,
+  onRepondre,
   onModifier,
   onRetirer,
 }: {
@@ -51,6 +57,7 @@ export function LigneMessage({
   suite: boolean // la suite d'un même auteur : ni portrait ni nom
   prefixe: string | null // « [Bug & Suggestions] », « [Le Lys de Fer] » devant le texte
   onReagir: (id: number, emotion: CleReaction | null) => void
+  onRepondre: (m: Message) => void
   onModifier: (id: number, texte: string) => Promise<void>
   onRetirer: (id: number) => Promise<void>
 }) {
@@ -68,6 +75,13 @@ export function LigneMessage({
         }
       : null,
   )
+  const glisse = useGlisserPourRepondre(
+    texte !== null
+      ? () => {
+          onRepondre(m)
+        }
+      : null,
+  )
   const reagi = m.emotions.mienne !== null
   const nombre = total(m.emotions)
 
@@ -79,14 +93,32 @@ export function LigneMessage({
   return (
     <li
       ref={ligne}
+      id={idDuMessage(m.id)}
+      data-glisse={glisse.decalage > 0 ? true : undefined}
       className={[suite ? styles.suite : styles.message, m.mentionneMoi && styles.mentionne]
         .filter(Boolean)
         .join(' ')}
       data-canal={m.canalCouleur === null ? m.canal : 'compagnie'}
-      style={m.canalCouleur === null ? undefined : teinteCompagnie(m.canalCouleur)}
-      {...appui}
+      style={{
+        ...(m.canalCouleur !== null && teinteCompagnie(m.canalCouleur)),
+        '--glisse': `${String(glisse.decalage)}px`,
+      }}
+      onContextMenu={appui.onContextMenu}
+      onPointerDown={(e) => {
+        appui.onPointerDown?.(e)
+        glisse.gestes.onPointerDown(e)
+      }}
+      onPointerMove={(e) => {
+        appui.onPointerMove?.(e)
+        glisse.gestes.onPointerMove(e)
+      }}
+      onPointerCancel={() => {
+        appui.onPointerCancel?.()
+        glisse.gestes.onPointerCancel()
+      }}
       onPointerUp={(e) => {
         appui.onPointerUp?.()
+        glisse.gestes.onPointerUp()
         if (reagi || texte === null || e.pointerType === 'mouse') return
         const avant = dernierToucher.current
         if (avant !== null && e.timeStamp - avant < DOUBLE_TOUCHER_MS) {
@@ -111,6 +143,18 @@ export function LigneMessage({
           </>
         )}
         {prefixe && <span className={styles.prefixe}>{prefixe} </span>}
+        {m.repond && (
+          <button
+            type="button"
+            className={styles.cite}
+            aria-label={`Voir le message de ${m.repond.nom}`}
+            onClick={() => {
+              if (m.repond) allerAuMessage(m.repond.id)
+            }}
+          >
+            <strong>{m.repond.nom}</strong> · {m.repond.texte ?? 'Message retiré'}
+          </button>
+        )}
         {m.cite && (
           <span className={styles.cite}>
             {m.cite.emotion && <Signe cle={m.cite.emotion} />} <strong>{m.cite.nom}</strong> ·{' '}
@@ -179,6 +223,17 @@ export function LigneMessage({
             setAncre(null)
           }}
           menu={[
+            ...(texte === null
+              ? []
+              : [
+                  {
+                    nom: 'Répondre',
+                    icone: repondre,
+                    faire: () => {
+                      onRepondre(m)
+                    },
+                  },
+                ]),
             ...(texte === null
               ? []
               : [

@@ -20,6 +20,7 @@ function message(id: number, quand: string): Message {
     reactions: [],
     emotions: { compte: {}, mienne: null },
     cite: null,
+    repond: null,
   }
 }
 

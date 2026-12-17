@@ -8846,7 +8846,7 @@ export type Database = {
         Returns: Json
       }
       ecrire_au_registre: {
-        Args: { p_canal: string; p_mentions?: string[]; p_texte: string }
+        Args: { p_canal: string; p_mentions?: string[]; p_repond_a?: number; p_texte: string }
         Returns: Json
       }
       ecrire_sous_mise_a_jour: {

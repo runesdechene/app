@@ -11,6 +11,7 @@ declare module 'react' {
     '--nuance'?: string
     '--mesure'?: string
     '--icone'?: string
+    '--glisse'?: string // un message du Registre glissé vers la droite pour y répondre
     '--photo'?: string // la photo d'une porte de l'entrée
     '--nombre'?: string
     '--rang'?: string
