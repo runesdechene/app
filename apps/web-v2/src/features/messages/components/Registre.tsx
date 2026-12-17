@@ -24,6 +24,7 @@ import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useEnRemontant } from '../hooks/useEnRemontant'
 import { useMentions } from '../hooks/useMentions'
+import { useQuiEcrit } from '../hooks/useQuiEcrit'
 import {
   CAMPEMENT,
   useCanauxDuRegistre,
@@ -31,6 +32,7 @@ import {
   useRegistre,
 } from '../hooks/useRegistre'
 import { entremeler } from '../lib/fil'
+import { quiEcrit } from '../lib/ecrit'
 import { autreJour, jourDe } from '../lib/jour'
 import { estLaSuite } from '../lib/suite'
 import { BarreEcrire } from './BarreEcrire'
@@ -97,6 +99,10 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
   const [reponse, setReponse] = useState<Message | null>(null)
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
   const { coller, enBas, descendre } = useColleEnBas()
+  // « Gautier écrit… » : le nom se lit parmi les auteurs du fil (migration 640).
+  const ecriture = useQuiEcrit(canal)
+  const noms = new Map((messages ?? []).map((m) => [m.auteur.id, m.auteur.nom]))
+  const phrase = quiEcrit(ecriture.ecrivent.map((id) => noms.get(id) ?? 'Quelqu’un'))
   // Les messages des autres dans ce canal : ce sont eux qu'on n'a pas lus.
   const deLaCommunaute = (messages ?? []).filter(
     (m) => m.canal === canal && !m.moi && m.texte !== null,
@@ -195,6 +201,11 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
             )
           })}
         </ol>
+        {phrase && (
+          <p className={styles.ecrit} aria-live="polite">
+            {phrase}
+          </p>
+        )}
         {!enBas && (
           <button
             type="button"
@@ -241,6 +252,7 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
           changer: (t, c) => {
             setTexte(t)
             setCurseur(c)
+            if (t.trim()) ecriture.jEcris()
           },
           clavier: (e) => {
             const choisie = mentions.clavier(e)
