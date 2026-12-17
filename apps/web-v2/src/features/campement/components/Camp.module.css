@@ -109,6 +109,16 @@
   }
 }
 
+/* Son dernier récit vu : l'anneau reste, gris et pâle, immobile (Uriel, 17/12). */
+.portrait[data-conteur][data-vu] {
+  box-shadow: none;
+}
+
+.portrait[data-conteur][data-vu]::before {
+  background: color-mix(in srgb, var(--color-sur-accent) 30%, transparent);
+  animation: none;
+}
+
 .portrait[data-loin] {
   opacity: 0.55;
 }
@@ -333,6 +343,14 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 3px var(--color-fond);
   background: var(--photo) center / cover no-repeat;
+}
+
+/* Un récit de la semaine pas encore vu : l'anneau brille comme celui de son conteur. */
+.vignette[data-nouveau] {
+  border-color: var(--color-braise);
+  box-shadow:
+    inset 0 0 0 3px var(--color-fond),
+    0 0 12px color-mix(in srgb, var(--color-braise) 60%, transparent);
 }
 
 .vignette[data-genre='texte'] {
@@ -589,6 +607,11 @@
     padding: var(--space-3);
     border: none;
     border-radius: var(--radius-carte);
+    box-shadow: none;
+  }
+
+  /* Sur ordinateur, une carte : pas d'anneau. */
+  .vignette[data-nouveau] {
     box-shadow: none;
   }
 

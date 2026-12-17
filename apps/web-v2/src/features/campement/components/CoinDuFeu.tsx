@@ -1,7 +1,7 @@
 /**
  * QUOI     — le coin du feu (maquette du camp, 14/12) : ceux qui sont là (point vert), ceux passés
  *            dans la journée (plus pâles), ceux qui ont raconté cette semaine (anneau de braise tant que
- *            leur dernier récit n'a pas été vu ; un
+ *            leur dernier récit n'a pas été vu, gris pâle ensuite ; un
  *            toucher lit leurs récits à la suite, `?conteur=<id>`) ; sous chaque nom, son mot du
  *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
  *            feuille (maquette du 15/12).
@@ -49,7 +49,8 @@ export function CoinDuFeu({
               <button
                 type="button"
                 className={styles.portrait}
-                data-conteur={p.recit && !recitVu(p.recit) ? true : undefined}
+                data-conteur={p.recit ? true : undefined}
+                data-vu={p.recit && recitVu(p.recit) ? true : undefined}
                 data-loin={!p.enLigne && !p.recit ? true : undefined}
                 disabled={!p.recit}
                 aria-label={p.recit ? `Lire les récits de ${p.nom}` : p.nom}

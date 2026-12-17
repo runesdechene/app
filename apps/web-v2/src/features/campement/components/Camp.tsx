@@ -18,6 +18,7 @@ import { aLaTaille } from '@/shared/lib/image'
 import type { Recit } from '../api/lireCampement'
 import { useCamp, useGestesDuCamp } from '../hooks/useCamp'
 import { CoinDuFeu } from './CoinDuFeu'
+import { recitVu } from '../lib/recitsVus'
 import { HautsFaits } from './HautsFaits'
 import { MotAuCamp } from './MotAuCamp'
 import { SondagesDuCamp } from './SondagesDuCamp'
@@ -84,6 +85,7 @@ export function Camp({
                     >
                       <span
                         className={styles.vignette}
+                        data-nouveau={recitVu(r.id) ? undefined : true}
                         data-genre={image ? 'photo' : r.voix ? 'voix' : 'texte'}
                         style={image ? { '--photo': `url("${aLaTaille(image, 240)}")` } : {}}
                       >

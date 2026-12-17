@@ -4,7 +4,7 @@
  * ATTENTION — gardé sur l'appareil, pas en base : sur un autre téléphone, l'anneau revient une fois.
  *            S'il ne peut pas l'être (navigation privée), l'anneau reste, sans plus.
  */
-const CLE = 'recits-vus'
+const CLE = 'recits-vus-2' // changée le 17/12 : tout redevient « pas vu », pour l'essai d'Uriel
 const GARDES = 200 // un récit dure sept jours : les plus anciens ne servent plus
 
 function lire(): string[] {
