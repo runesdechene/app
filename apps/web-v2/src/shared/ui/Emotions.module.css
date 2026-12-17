@@ -43,14 +43,6 @@ button.pastille {
   margin-left: 2px;
 }
 
-.applaudir {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  background: currentcolor;
-  mask: url('../../assets/ui/applaudir.svg') center / contain no-repeat;
-}
-
 .voile {
   position: fixed;
   inset: 0;
@@ -152,11 +144,6 @@ button.pastille {
   transition:
     background var(--duree-douce) var(--courbe-douce),
     scale var(--duree-elan) var(--courbe-elan);
-}
-
-.choix .applaudir {
-  width: 20px;
-  height: 20px;
 }
 
 .choix[aria-pressed='true'] {

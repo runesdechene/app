@@ -12,7 +12,6 @@
  */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import applaudir from '@/assets/ui/applaudir.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
 import lieuIcone from '@/assets/ui/lieu.svg'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -109,8 +108,7 @@ export function Recit({
     setApplaudi(cle === 'applaudir')
     setTrinque((n) => n + 1)
   })
-  const emoji =
-    mienne && mienne !== 'applaudir' ? REACTIONS.find((e) => e.cle === mienne)?.emoji : null
+  const emoji = REACTIONS.find((e) => e.cle === (mienne ?? 'applaudir'))?.emoji
 
   return (
     <article
@@ -168,12 +166,10 @@ export function Recit({
                 styles.rond,
                 styles.coeur,
                 mienne && styles.leve,
-                emoji && styles.avecEmoji,
                 trinque > 0 && styles.bat,
               ]
                 .filter(Boolean)
                 .join(' ')}
-              style={{ '--icone': `url("${applaudir}")` }}
             >
               {emoji}
             </span>
@@ -240,12 +236,9 @@ export function Recit({
       </>
 
       {trinque > 0 && applaudi && (
-        <span
-          key={trinque}
-          className={styles.trinque}
-          style={{ '--icone': `url("${applaudir}")` }}
-          aria-hidden
-        />
+        <span key={trinque} className={styles.trinque} aria-hidden>
+          👏
+        </span>
       )}
 
       {retirer && (

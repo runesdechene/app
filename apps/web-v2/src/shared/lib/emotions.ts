@@ -25,7 +25,7 @@ export type CleEmotion = (typeof EMOTIONS)[number]['cle']
 export const emotionDe = (cle: string | null) => EMOTIONS.find((e) => e.cle === cle) ?? null
 
 // Les réactions (Uriel, 17/12, migration 635) : sa sélection, à la manière de WhatsApp. Elles ne
-// sont plus les ressentis d'un récit. L'applaudissement se dessine (assets/ui/applaudir.svg).
+// sont plus les ressentis d'un récit. Tous en émoji, l'applaudissement aussi (Uriel, 17/12).
 export const REACTIONS = [
   { cle: 'applaudir', emoji: '👏', nom: 'applaudir' },
   { cle: 'amuse', emoji: '😂', nom: 'mort de rire' },

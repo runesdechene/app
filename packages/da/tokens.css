@@ -169,6 +169,7 @@
   --micro-size: 0.625rem;
   --sceau-size: 3.5rem; /* le « ? » du voile d'un lieu inconnu (Figma 250:128) */
   --fete-size: 2.5rem; /* le 🎉 de la récompense (250:140) */
+  --trinque-size: 6rem; /* le 👏 qui éclate sur un récit applaudi (17/12) */
   --suivant-size: 1.875rem; /* « Suivant → » de l'onboarding : Bebas 30 px (Figma 94:142) */
   --etendard-titre-size: 2.5rem; /* « PLANTE TON ÉTENDARD » : Bebas 40 px (Figma 679:1676) */
   --conquis-size: 4.25rem; /* « CONQUIS ! » quand on plante son étendard : Bebas 68 px (Figma 678:1676) */

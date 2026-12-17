@@ -175,13 +175,6 @@
   }
 }
 
-.applaudir {
-  width: 14px;
-  height: 14px;
-  background: currentcolor;
-  mask: url('../../../assets/ui/applaudir.svg') center / contain no-repeat;
-}
-
 /* La liste de qui a réagi, dans la feuille. */
 .liste {
   display: grid;

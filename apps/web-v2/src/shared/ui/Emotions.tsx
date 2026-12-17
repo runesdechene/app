@@ -27,7 +27,6 @@ const BORD_MENU_PX = 4
 const LIGNE_PX = 44
 
 export function Signe({ cle }: { cle: string }) {
-  if (cle === 'applaudir') return <span className={styles.applaudir} aria-hidden="true" />
   return <span aria-hidden="true">{REACTIONS.find((r) => r.cle === cle)?.emoji}</span>
 }
 
