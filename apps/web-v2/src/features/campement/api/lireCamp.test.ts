@@ -39,7 +39,7 @@ const CAMP = {
       sujet: 'Château de Jonjeac',
       palier: 50,
       quand: '2026-12-14T20:00:00Z',
-      emotions: { applaudir: 8, fier: 1 },
+      emotions: { applaudir: 8, merci: 1 },
       mienne: 'applaudir',
     },
   ],
@@ -68,7 +68,7 @@ test('le camp se lit entier', () => {
         qui: { nom: 'Tom' },
         genre: 'lieux',
         palier: 50,
-        emotions: { compte: { applaudir: 8, fier: 1 }, mienne: 'applaudir' },
+        emotions: { compte: { applaudir: 8, merci: 1 }, mienne: 'applaudir' },
       },
     ],
   })

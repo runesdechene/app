@@ -18,7 +18,7 @@ describe('les émotions reçues', () => {
   })
 
   it('montrent les plus données d’abord, trois au plus', () => {
-    const e = lireEmotions({ fier: 1, applaudir: 4, emu: 2, amuse: 1 }, null)
-    expect(lesPlusDonnees(e)).toEqual(['applaudir', 'emu', 'fier'])
+    const e = lireEmotions({ merci: 1, applaudir: 4, emu: 2, triste: 1 }, null)
+    expect(lesPlusDonnees(e)).toEqual(['applaudir', 'emu', 'triste'])
   })
 })

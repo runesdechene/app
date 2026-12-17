@@ -1,6 +1,6 @@
 /**
- * QUOI     — les huit émotions d'un récit (migration 613), leur émoji et leur nom ; et les réactions
- *            du camp : l'applaudissement, puis ces huit émotions (migration 630). Ce qu'un objet a
+ * QUOI     — les huit ressentis d'un récit (migration 613), leur émoji et leur nom ; et les neuf
+ *            réactions du camp (migrations 630, 635). Ce qu'un objet a
  *            reçu se lit de la même façon partout : combien de chaque, et la mienne.
  * POURQUOI — les émotions sombres ont leur place : une injustice, un saccage se racontent aussi
  *            (Uriel, 14/12). « Une émotion partout, l'applaudissement par défaut » (Uriel, 17/12) :
@@ -24,8 +24,19 @@ export type CleEmotion = (typeof EMOTIONS)[number]['cle']
 
 export const emotionDe = (cle: string | null) => EMOTIONS.find((e) => e.cle === cle) ?? null
 
-// L'applaudissement se dessine (assets/ui/applaudir.svg) ; les huit autres sont des émojis.
-export const REACTIONS = [{ cle: 'applaudir', emoji: '👏', nom: 'applaudir' }, ...EMOTIONS] as const
+// Les réactions (Uriel, 17/12, migration 635) : sa sélection, à la manière de WhatsApp. Elles ne
+// sont plus les ressentis d'un récit. L'applaudissement se dessine (assets/ui/applaudir.svg).
+export const REACTIONS = [
+  { cle: 'applaudir', emoji: '👏', nom: 'applaudir' },
+  { cle: 'amuse', emoji: '😂', nom: 'mort de rire' },
+  { cle: 'songeur', emoji: '😔', nom: 'songeur' },
+  { cle: 'bisou', emoji: '😗', nom: 'bisou' },
+  { cle: 'surpris', emoji: '😮', nom: 'surpris' },
+  { cle: 'triste', emoji: '😢', nom: 'triste' },
+  { cle: 'emu', emoji: '🥺', nom: 'ému' },
+  { cle: 'merci', emoji: '🙏', nom: 'merci' },
+  { cle: 'emerveille', emoji: '🤩', nom: 'émerveillé' },
+] as const
 
 export type CleReaction = (typeof REACTIONS)[number]['cle']
 

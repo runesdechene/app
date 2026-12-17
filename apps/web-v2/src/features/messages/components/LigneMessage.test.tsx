@@ -200,5 +200,5 @@ test('une réponse à un mot du coin du feu le cite, avec l’émotion qu’on y
   })
   expect(screen.getByText('Luna')).toBeInTheDocument()
   expect(screen.getByText(/lit Pline/)).toBeInTheDocument()
-  expect(screen.getByText('🥹')).toBeInTheDocument()
+  expect(screen.getByText('🥺')).toBeInTheDocument()
 })
