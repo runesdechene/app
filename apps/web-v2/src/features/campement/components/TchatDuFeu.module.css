@@ -206,13 +206,9 @@
 .haut {
   /* répétées, les ombres s'additionnent : un halo épais, sans contour net */
   --ombre-parchemin:
-    0 0 4px var(--color-sur-accent), 0 0 4px var(--color-sur-accent),
-    0 0 4px var(--color-sur-accent), 0 0 4px var(--color-sur-accent),
-    0 0 4px var(--color-sur-accent), 0 0 10px var(--color-sur-accent),
-    0 0 10px var(--color-sur-accent), 0 0 10px var(--color-sur-accent),
-    0 0 10px var(--color-sur-accent), 0 0 10px var(--color-sur-accent),
-    0 0 18px var(--color-sur-accent), 0 0 18px var(--color-sur-accent),
-    0 0 18px var(--color-sur-accent);
+    0 0 6px var(--color-sur-accent), 0 0 6px var(--color-sur-accent),
+    0 0 14px var(--color-sur-accent), 0 0 14px var(--color-sur-accent),
+    0 0 24px var(--color-sur-accent), 0 0 32px var(--color-sur-accent);
 
   padding: calc(env(safe-area-inset-top) + 14px) var(--space-4) 12px; /* sur l'entrelac du parchemin (Uriel, 17/12) */
   border-bottom: 1px solid var(--color-sable);
