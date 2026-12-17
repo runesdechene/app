@@ -9,14 +9,15 @@
  *            a réagi (ils ouvrent la liste), puis la pastille : un toucher applaudit ou retire, un
  *            appui long choisit une autre émotion. Jamais « 0 ». Son propre message se touche aussi :
  *            « ça peut arriver » (05/10).
- *            Le sien s'ouvre d'un appui long (ou d'un clic droit) : le modifier dans ses 15 minutes,
- *            le retirer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
+ *            Un appui long sur le message (ou un clic droit) ouvre les émotions au-dessus et un petit
+ *            menu dessous, comme Telegram (17/12) : copier ; sur le sien, le modifier dans ses
+ *            15 minutes, le supprimer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
  *            Une réponse à un mot du coin du feu le cite sous le nom (migration 629), avec l'émotion que
  *            son auteur y a mise, telle qu'elle est maintenant (632).
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { PastilleEmotions, Signe } from '@/shared/ui/Emotions'
+import { Palette, PastilleEmotions, Signe } from '@/shared/ui/Emotions'
 import { total, type CleReaction } from '@/shared/lib/emotions'
 import { useEnvols } from '@/shared/hooks/useEnvols'
 import { teinteCompagnie } from '@/shared/lib/teinte'
@@ -52,13 +53,15 @@ export function LigneMessage({
 }) {
   const { envols, lancer, finir } = useEnvols()
   const dernierToucher = useRef<number | null>(null)
+  const ligne = useRef<HTMLLIElement>(null)
   const [liste, setListe] = useState(false)
-  const [actions, setActions] = useState(false)
+  const [actions, setActions] = useState<'modifier' | 'retirer' | null>(null)
+  const [ancre, setAncre] = useState<DOMRect | null>(null)
   const texte = m.texte
   const appui = useAppuiLong(
-    m.moi && texte !== null
+    texte !== null
       ? () => {
-          setActions(true)
+          setAncre(ligne.current?.getBoundingClientRect() ?? null)
         }
       : null,
   )
@@ -72,6 +75,7 @@ export function LigneMessage({
 
   return (
     <li
+      ref={ligne}
       className={[suite ? styles.suite : styles.message, m.mentionneMoi && styles.mentionne]
         .filter(Boolean)
         .join(' ')}
@@ -161,15 +165,54 @@ export function LigneMessage({
         </div>
       )}
 
+      {ancre && (
+        <Palette
+          ancre={ancre}
+          mienne={m.emotions.mienne}
+          onChoisir={(emotion) => {
+            onReagir(m.id, emotion)
+          }}
+          onFermer={() => {
+            setAncre(null)
+          }}
+          menu={[
+            ...(texte === null
+              ? []
+              : [{ nom: 'Copier', faire: () => void navigator.clipboard.writeText(texte) }]),
+            ...(m.moi && encoreModifiable(m.quand)
+              ? [
+                  {
+                    nom: 'Modifier',
+                    faire: () => {
+                      setActions('modifier')
+                    },
+                  },
+                ]
+              : []),
+            ...(m.moi
+              ? [
+                  {
+                    nom: 'Supprimer',
+                    faire: () => {
+                      setActions('retirer')
+                    },
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+
       {actions && texte !== null && (
         <FeuilleMessage
+          etape={actions}
           texte={texte}
           modifiable={encoreModifiable(m.quand)}
           maximum={500}
           onModifier={(t) => onModifier(m.id, t)}
           onRetirer={() => onRetirer(m.id)}
           onFermer={() => {
-            setActions(false)
+            setActions(null)
           }}
         />
       )}

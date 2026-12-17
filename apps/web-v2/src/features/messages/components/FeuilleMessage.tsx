@@ -17,6 +17,7 @@ export function FeuilleMessage({
   onModifier,
   onRetirer,
   onFermer,
+  etape: depart = 'choix',
 }: {
   texte: string
   modifiable: boolean
@@ -24,8 +25,9 @@ export function FeuilleMessage({
   onModifier: (texte: string) => Promise<void>
   onRetirer: () => Promise<void>
   onFermer: () => void
+  etape?: 'choix' | 'modifier' | 'retirer' // le menu d'un message ouvre droit sur l'étape
 }) {
-  const [etape, setEtape] = useState<'choix' | 'modifier' | 'retirer'>('choix')
+  const [etape, setEtape] = useState(depart)
   const [nouveau, setNouveau] = useState(texte)
   const modification = useMutation({ mutationFn: onModifier, onSuccess: onFermer })
   const retrait = useMutation({ mutationFn: onRetirer, onSuccess: onFermer })

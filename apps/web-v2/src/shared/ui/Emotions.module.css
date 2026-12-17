@@ -87,6 +87,44 @@ button.pastille {
   }
 }
 
+/* Le menu d'un message, sous lui : une carte claire, une action par ligne (comme Telegram). */
+.menu {
+  position: fixed;
+  top: var(--y);
+  left: var(--x);
+  z-index: 31;
+  display: grid;
+  width: 200px;
+  padding: 4px 0;
+  border-radius: var(--radius-carte);
+  background: var(--color-feuille);
+  box-shadow: var(--ombre-flottante);
+  transition:
+    opacity var(--duree-douce) var(--courbe-douce),
+    translate var(--duree-elan) var(--courbe-elan);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+.action {
+  height: 44px;
+  padding: 0 var(--space-4);
+  border: none;
+  background: none;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  text-align: left;
+  cursor: pointer;
+}
+
+.action:active {
+  background: color-mix(in srgb, var(--color-encre) 8%, transparent);
+}
+
 .choix {
   display: grid;
   place-items: center;
@@ -133,6 +171,7 @@ button.pastille {
   .pastille,
   .voile,
   .palette,
+  .menu,
   .choix {
     transition: none;
     animation: none;

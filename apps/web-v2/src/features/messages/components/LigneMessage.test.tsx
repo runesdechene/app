@@ -2,8 +2,8 @@
  * QUOI     — un message du Registre et ses émotions : une par personne, qu'on retire ou qu'on change
  *            d'un appui long ; les mains du survol, à la place de l'heure, tant que je n'ai pas réagi ;
  *            le double toucher applaudit seulement ; on voit qui a réagi ; son propre message se touche
- *            aussi. Le sien se modifie (15 minutes) ou se retire, par un appui long (un clic droit sur
- *            PC) ; retiré, il reste une ligne.
+ *            aussi. Un appui long sur le message (un clic droit sur PC) ouvre les émotions et un menu ;
+ *            sur le sien, le modifier (15 minutes) ou le supprimer ; retiré, il reste une ligne.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
@@ -165,7 +165,7 @@ test('modifié : ça se voit', () => {
 test('mon message tout frais : je le modifie', async () => {
   monter({ ...message([], null, true), quand: new Date().toISOString() })
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
-  await userEvent.click(screen.getByRole('button', { name: 'Modifier' }))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Modifier' }))
   const champ = screen.getByRole('textbox', { name: 'Ton message' })
   await userEvent.clear(champ)
   await userEvent.type(champ, 'Superbe balade hier.')
@@ -176,17 +176,21 @@ test('mon message tout frais : je le modifie', async () => {
 test('passé quinze minutes, il ne se modifie plus mais se retire, après confirmation', async () => {
   monter(message([], null, true))
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
-  expect(screen.queryByRole('button', { name: 'Modifier' })).toBeNull()
-  await userEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+  expect(screen.queryByRole('menuitem', { name: 'Modifier' })).toBeNull()
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
   expect(onRetirer).not.toHaveBeenCalled()
   await userEvent.click(screen.getByRole('button', { name: 'Retirer le message' }))
   expect(onRetirer).toHaveBeenCalledWith(7)
 })
 
-test('le message d’un autre n’ouvre rien', () => {
-  monter(message([], null))
+test('un appui long sur le message d’un autre ouvre les émotions, sans le modifier', async () => {
+  const onReagir = monter(message([], null))
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
-  expect(screen.queryByRole('button', { name: 'Supprimer' })).toBeNull()
+  expect(screen.getByRole('menuitem', { name: 'Copier' })).toBeInTheDocument()
+  expect(screen.queryByRole('menuitem', { name: 'Supprimer' })).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'ému' }))
+  expect(onReagir).toHaveBeenCalledWith(7, 'emu')
+  expect(screen.queryByRole('group', { name: 'Choisir une émotion' })).toBeNull()
 })
 
 test('une réponse à un mot du coin du feu le cite, avec l’émotion qu’on y a mise', () => {

@@ -1,6 +1,7 @@
 /**
  * QUOI     — les émotions d'un objet du camp (maquette « Une émotion partout », 17/12) : `Signe` (les
- *            mains qui applaudissent, ou l'émoji), `Palette` (les neuf choix, au-dessus du bouton) et
+ *            mains qui applaudissent, ou l'émoji), `Palette` (les neuf choix, au-dessus du bouton ;
+ *            et, pour un message, un petit menu dessous, comme Telegram) et
  *            `PastilleEmotions` (les trois plus données et le total, sous un mot, un haut fait, un
  *            message). Un toucher applaudit, un appui long choisit (`useReagir`).
  * POURQUOI — Uriel, 17/12 : « une émotion partout, l'applaudissement par défaut ». La pastille prend la
@@ -20,6 +21,8 @@ import styles from './Emotions.module.css'
 
 const CHOIX_PX = 40
 const MARGE_PX = 8
+const MENU_PX = 200
+const LIGNE_PX = 44
 
 export function Signe({ cle }: { cle: string }) {
   if (cle === 'applaudir') return <span className={styles.applaudir} aria-hidden="true" />
@@ -31,11 +34,13 @@ export function Palette({
   mienne,
   onChoisir,
   onFermer,
+  menu = [],
 }: {
   ancre: DOMRect
   mienne: CleReaction | null
   onChoisir: (cle: CleReaction | null) => void
   onFermer: () => void
+  menu?: { nom: string; faire: () => void }[] // sous l'objet : copier, modifier, supprimer…
 }) {
   // Centrée au-dessus du bouton, sans sortir de l'écran.
   const largeur = REACTIONS.length * CHOIX_PX + 2 * MARGE_PX
@@ -72,6 +77,31 @@ export function Palette({
           </button>
         ))}
       </div>
+      {menu.length > 0 && (
+        <div
+          role="menu"
+          className={styles.menu}
+          style={{
+            '--x': `${String(Math.max(MARGE_PX, Math.min(ancre.left, window.innerWidth - MENU_PX - MARGE_PX)))}px`,
+            '--y': `${String(Math.min(ancre.bottom + MARGE_PX, window.innerHeight - menu.length * LIGNE_PX - 3 * MARGE_PX))}px`,
+          }}
+        >
+          {menu.map((action) => (
+            <button
+              key={action.nom}
+              type="button"
+              role="menuitem"
+              className={styles.action}
+              onClick={() => {
+                onFermer()
+                action.faire()
+              }}
+            >
+              {action.nom}
+            </button>
+          ))}
+        </div>
+      )}
     </>,
     document.body,
   )

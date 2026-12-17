@@ -28,7 +28,8 @@
 
 .texte {
   margin: 0;
-  -webkit-touch-callout: none; /* l'appui long ouvre les actions, pas le menu du téléphone */
+  -webkit-touch-callout: none; /* l'appui long ouvre les émotions et le menu, pas ceux du téléphone */
+  user-select: none; /* « Copier » est dans le menu */
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--corps-size);
