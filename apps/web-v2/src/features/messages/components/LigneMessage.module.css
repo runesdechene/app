@@ -55,6 +55,7 @@
 
 .bulle {
   min-width: 0;
+  max-width: 100%; /* une citation sur une ligne ne la pousse pas hors de sa colonne */
   padding: 6px 11px 7px;
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-carte) var(--radius-vignette);
   background: var(--color-sur-accent);

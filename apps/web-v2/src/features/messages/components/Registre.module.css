@@ -61,6 +61,7 @@
 
 .messages {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* une citation sur une ligne ne l'élargit pas */
   flex: 1;
   min-height: 0;
   align-content: start;
