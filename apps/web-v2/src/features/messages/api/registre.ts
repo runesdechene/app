@@ -66,7 +66,8 @@ export async function reagirAuMessage(id: number, emotion: CleReaction | null) {
   if (error) throw error
 }
 
-// Son propre message (migration 502) : le modifier dans ses 15 minutes, le retirer quand on veut.
+// Son propre message (migration 502) : le modifier dans ses 15 minutes, le retirer quand on veut ;
+// l'équipe retire aussi celui d'un autre, ou sa seule photo (migration 644).
 export async function modifierMessage(id: number, texte: string) {
   const { error } = await supabase.rpc('modifier_message', { p_message: id, p_texte: texte })
   if (error) throw error
@@ -74,6 +75,11 @@ export async function modifierMessage(id: number, texte: string) {
 
 export async function retirerMessage(id: number) {
   const { error } = await supabase.rpc('retirer_message', { p_message: id })
+  if (error) throw error
+}
+
+export async function retirerPhoto(id: number) {
+  const { error } = await supabase.rpc('retirer_photo', { p_message: id })
   if (error) throw error
 }
 

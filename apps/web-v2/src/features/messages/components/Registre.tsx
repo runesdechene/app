@@ -94,10 +94,17 @@ export function Registre({ canal }: { canal?: Canal }) {
 }
 
 function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
-  const { messages, passages, erreur, ecrire, reagir, echecEnvoi, modifier, retirer } = useRegistre(
-    canaux,
-    canal,
-  )
+  const {
+    messages,
+    passages,
+    erreur,
+    ecrire,
+    reagir,
+    echecEnvoi,
+    modifier,
+    retirer,
+    retirerPhoto,
+  } = useRegistre(canaux, canal)
   const [reponse, setReponse] = useState<Message | null>(null)
   // Une photo jointe (migration 642) : le fichier choisi et son aperçu, jusqu'à l'envoi.
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
@@ -205,6 +212,7 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
                   }}
                   onModifier={modifier}
                   onRetirer={retirer}
+                  onRetirerPhoto={retirerPhoto}
                 />
               </Fragment>
             )

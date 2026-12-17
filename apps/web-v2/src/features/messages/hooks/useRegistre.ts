@@ -28,6 +28,7 @@ import {
   modifierMessage,
   reagirAuMessage,
   retirerMessage,
+  retirerPhoto,
 } from '../api/registre'
 
 const filKey = ['registre', 'fil'] as const
@@ -93,6 +94,7 @@ export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
     messages: query.data,
     modifier: (id: number, texte: string) => modifierMessage(id, texte).then(relire),
     retirer: (id: number) => retirerMessage(id).then(relire),
+    retirerPhoto: (id: number) => retirerPhoto(id).then(relire),
     reagir: (id: number, emotion: CleReaction | null) => {
       reaction.mutate({ id, emotion })
     },

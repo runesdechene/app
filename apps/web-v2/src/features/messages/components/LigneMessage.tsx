@@ -13,7 +13,8 @@
  *            « ça peut arriver » (05/10).
  *            Un appui long sur le message (ou un clic droit) ouvre les émotions au-dessus et un petit
  *            menu dessous, comme Telegram (17/12) : copier ; sur le sien, le modifier dans ses
- *            15 minutes, le supprimer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
+ *            15 minutes, le supprimer (11/10, migration 502). L'équipe supprime
+ *            aussi celui d'un autre, ou n'en retire que la photo (17/12, migration 644). Retiré, il laisse « Message retiré », sans cœur.
  *            Une réponse à un mot du coin du feu le cite dans la bulle (migration 629), avec l'émotion que
  *            son auteur y a mise, telle qu'elle est maintenant (632). Une réponse à un message le cite
  *            aussi, et la citation remonte au message (636) : on répond par le menu, ou en glissant le
@@ -22,6 +23,7 @@
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import appareil from '@/assets/ui/appareil-photo.svg'
 import copier from '@/assets/ui/copier.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
 import repondre from '@/assets/ui/fleche-retour.svg'
@@ -29,6 +31,7 @@ import plume from '@/assets/ui/plume.svg'
 import { Palette, PastilleEmotions, Signe } from '@/shared/ui/Emotions'
 import { total, type CleReaction } from '@/shared/lib/emotions'
 import { useEnvols } from '@/shared/hooks/useEnvols'
+import { useMoi } from '@/shared/hooks/useMoi'
 import { aLaTaille } from '@/shared/lib/image'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Envols } from '@/shared/ui/Envols'
@@ -56,6 +59,7 @@ export function LigneMessage({
   onRepondre,
   onModifier,
   onRetirer,
+  onRetirerPhoto,
 }: {
   message: Message
   suite: boolean // la suite d'un même auteur : sans son nom
@@ -64,12 +68,16 @@ export function LigneMessage({
   onRepondre: (m: Message) => void
   onModifier: (id: number, texte: string) => Promise<void>
   onRetirer: (id: number) => Promise<void>
+  onRetirerPhoto: (id: number) => Promise<void>
 }) {
   const { envols, lancer, finir } = useEnvols()
   const dernierToucher = useRef<number | null>(null)
   const ligne = useRef<HTMLLIElement>(null)
   const [liste, setListe] = useState(false)
-  const [actions, setActions] = useState<'modifier' | 'retirer' | null>(null)
+  const [actions, setActions] = useState<'modifier' | 'retirer' | 'photo' | null>(null)
+  // L'auteur, ou l'équipe (la base revérifie) : supprimer, retirer la photo.
+  const equipe = useMoi()?.admin === true
+  const aLaMain = m.moi || equipe
   const [ancre, setAncre] = useState<DOMRect | null>(null)
   const texte = m.texte
   const appui = useAppuiLong(
@@ -287,7 +295,19 @@ export function LigneMessage({
                   },
                 ]
               : []),
-            ...(m.moi
+            // Une photo seule se supprime avec son message : pas de « Retirer la photo ».
+            ...(aLaMain && m.photo && texte
+              ? [
+                  {
+                    nom: 'Retirer la photo',
+                    icone: appareil,
+                    faire: () => {
+                      setActions('photo')
+                    },
+                  },
+                ]
+              : []),
+            ...(aLaMain
               ? [
                   {
                     nom: 'Supprimer',
@@ -310,6 +330,7 @@ export function LigneMessage({
           maximum={500}
           onModifier={(t) => onModifier(m.id, t)}
           onRetirer={() => onRetirer(m.id)}
+          onRetirerPhoto={() => onRetirerPhoto(m.id)}
           onFermer={() => {
             setActions(null)
           }}

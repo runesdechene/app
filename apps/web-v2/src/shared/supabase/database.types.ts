@@ -10165,6 +10165,7 @@ export type Database = {
       retirer_message: { Args: { p_message: number }; Returns: undefined }
       retirer_mot: { Args: { p_auteur?: string }; Returns: undefined }
       retirer_murmure: { Args: { p_murmure: number }; Returns: undefined }
+      retirer_photo: { Args: { p_message: number }; Returns: undefined }
       retirer_recit: { Args: { p_recit: string }; Returns: undefined }
       revendiquer_lieu: {
         Args: {

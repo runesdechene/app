@@ -3,6 +3,7 @@
  *            ses 15 minutes), « Supprimer » (après confirmation : c'est sans retour).
  * POURQUOI — Uriel, 11/10 : on modifie pendant 15 minutes et ça se voit ; on retire quand on veut,
  *            et le message disparaît pour tout le monde. La base vérifie les deux (migration 502).
+ *            Uriel, 17/12 : l'équipe retire aussi un message ou sa seule photo (migration 644).
  */
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -16,6 +17,7 @@ export function FeuilleMessage({
   maximum,
   onModifier,
   onRetirer,
+  onRetirerPhoto,
   onFermer,
   etape: depart = 'choix',
 }: {
@@ -24,13 +26,18 @@ export function FeuilleMessage({
   maximum: number
   onModifier: (texte: string) => Promise<void>
   onRetirer: () => Promise<void>
+  onRetirerPhoto?: () => Promise<void>
   onFermer: () => void
-  etape?: 'choix' | 'modifier' | 'retirer' // le menu d'un message ouvre droit sur l'étape
+  etape?: 'choix' | 'modifier' | 'retirer' | 'photo' // le menu d'un message ouvre droit sur l'étape
 }) {
   const [etape, setEtape] = useState(depart)
   const [nouveau, setNouveau] = useState(texte)
   const modification = useMutation({ mutationFn: onModifier, onSuccess: onFermer })
   const retrait = useMutation({ mutationFn: onRetirer, onSuccess: onFermer })
+  const retraitPhoto = useMutation({
+    mutationFn: () => onRetirerPhoto?.() ?? Promise.resolve(),
+    onSuccess: onFermer,
+  })
 
   if (etape === 'modifier') {
     const t = nouveau.trim()
@@ -83,6 +90,31 @@ export function FeuilleMessage({
           }}
         >
           Retirer le message
+        </Button>
+        <Button kind="doux" onClick={onFermer}>
+          Annuler
+        </Button>
+      </Feuille>
+    )
+  }
+
+  if (etape === 'photo') {
+    return (
+      <Feuille titre="Retirer la photo" onFermer={onFermer}>
+        <h2 className={styles.titre}>Retirer la photo ?</h2>
+        <p className={styles.consigne}>Elle disparaît pour tout le monde ; le texte reste.</p>
+        {retraitPhoto.isError && (
+          <p className={styles.refus} role="alert">
+            La photo n’a pas été retirée. Réessaie dans un instant.
+          </p>
+        )}
+        <Button
+          disabled={retraitPhoto.isPending}
+          onClick={() => {
+            retraitPhoto.mutate()
+          }}
+        >
+          Retirer la photo
         </Button>
         <Button kind="doux" onClick={onFermer}>
           Annuler

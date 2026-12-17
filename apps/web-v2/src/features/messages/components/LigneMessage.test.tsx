@@ -4,6 +4,7 @@
  *            le double toucher applaudit seulement ; on voit qui a réagi ; son propre message se touche
  *            aussi. Un appui long sur le message (un clic droit sur PC) ouvre les émotions et un menu ;
  *            sur le sien, le modifier (15 minutes) ou le supprimer ; retiré, il reste une ligne.
+ *            L'équipe supprime le message d'un autre, ou sa seule photo.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
@@ -13,6 +14,9 @@ import { expect, test, vi } from 'vitest'
 import type { CleReaction } from '@/shared/lib/emotions'
 import type { Message, Personne } from '../api/lireRegistre'
 import { LigneMessage } from './LigneMessage'
+
+const moi = vi.hoisted(() => ({ admin: false }))
+vi.mock('@/shared/hooks/useMoi', () => ({ useMoi: () => moi }))
 
 const GAUTIER = { id: 'u2', nom: 'Gautier', avatar: null }
 const KELPIE = { id: 'u9', nom: 'Kelpie', avatar: null }
@@ -46,6 +50,7 @@ function message(autres: Personne[], mienne: CleReaction | null, moi = false): M
 
 const onModifier = vi.fn(() => Promise.resolve())
 const onRetirer = vi.fn(() => Promise.resolve())
+const onRetirerPhoto = vi.fn(() => Promise.resolve())
 const onRepondre = vi.fn()
 
 function monter(m: Message) {
@@ -62,6 +67,7 @@ function monter(m: Message) {
             onRepondre={onRepondre}
             onModifier={onModifier}
             onRetirer={onRetirer}
+            onRetirerPhoto={onRetirerPhoto}
           />
         </ul>
       </MemoryRouter>
@@ -213,4 +219,32 @@ test('une photo dans la bulle s’ouvre en grand, et se referme', async () => {
   expect(screen.getByRole('dialog', { name: 'Photo' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Fermer la photo' }))
   expect(screen.queryByRole('dialog', { name: 'Photo' })).toBeNull()
+})
+
+test('l’équipe supprime le message d’un autre', async () => {
+  moi.admin = true
+  monter(message([], null))
+  fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
+  expect(screen.queryByRole('menuitem', { name: 'Modifier' })).toBeNull()
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Supprimer' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer le message' }))
+  expect(onRetirer).toHaveBeenCalledWith(7)
+  moi.admin = false
+})
+
+test('la photo se retire seule, le texte reste ; une photo sans texte part avec le message', async () => {
+  const photo = 'https://x.supabase.co/storage/v1/object/public/place-images/places/u1/abc.webp'
+  monter({ ...message([], null, true), photo })
+  fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Retirer la photo' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Retirer la photo' }))
+  expect(onRetirerPhoto).toHaveBeenCalledWith(7)
+})
+
+test('une photo sans texte : pas de « Retirer la photo », on supprime le message', () => {
+  const photo = 'https://x.supabase.co/storage/v1/object/public/place-images/places/u1/abc.webp'
+  monter({ ...message([], null, true), texte: '', photo })
+  fireEvent.contextMenu(screen.getByRole('button', { name: 'Voir la photo de Gautier' }))
+  expect(screen.queryByRole('menuitem', { name: 'Retirer la photo' })).toBeNull()
+  expect(screen.getByRole('menuitem', { name: 'Supprimer' })).toBeInTheDocument()
 })
