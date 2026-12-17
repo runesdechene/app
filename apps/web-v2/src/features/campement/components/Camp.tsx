@@ -49,8 +49,14 @@ export function Camp({
         {entete}
         {ouvert ? (
           <>
-            <CoinDuFeu coin={ouvert.coin} auCoin={ouvert.auCoin} moi={moi} />
-            <MotAuCamp monMot={ouvert.monMot} moi={ouvert.coin.find((p) => p.id === moi)} />
+            <CoinDuFeu
+              coin={ouvert.coin}
+              auCoin={ouvert.auCoin}
+              moi={moi}
+              ajouter={
+                <MotAuCamp monMot={ouvert.monMot} moi={ouvert.coin.find((p) => p.id === moi)} />
+              }
+            />
           </>
         ) : (
           <p className={styles.surtitre}>Au coin du feu</p>

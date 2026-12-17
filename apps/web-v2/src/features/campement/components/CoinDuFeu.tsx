@@ -7,7 +7,7 @@
  *            feuille (maquette du 15/12).
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -26,10 +26,12 @@ export function CoinDuFeu({
   coin,
   auCoin,
   moi,
+  ajouter,
 }: {
   coin: AuFeu[]
   auCoin: number
   moi: string | undefined
+  ajouter: ReactNode // à droite de « Au coin du feu » : le + pour poser mon mot
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [, setAdresse] = useSearchParams()
@@ -38,7 +40,10 @@ export function CoinDuFeu({
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
   return (
     <section aria-label="Au coin du feu">
-      <p className={styles.surtitre}>Au coin du feu · {auCoin}</p>
+      <div className={styles.ligneDuFeu}>
+        <p className={styles.surtitre}>Au coin du feu · {auCoin}</p>
+        {ajouter}
+      </div>
       <ul className={styles.coin}>
         {coin.map((p) => {
           const ouvrir = () => {

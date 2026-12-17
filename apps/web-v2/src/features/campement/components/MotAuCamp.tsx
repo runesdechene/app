@@ -1,12 +1,16 @@
 /**
- * QUOI     — ma place au coin du feu (maquette du camp, 14/12) : un mot, en texte ou en vocal,
- *            qui dure 24 h ou jusqu'au suivant ; le mien posé, je peux le retirer.
+ * QUOI     — mon mot au coin du feu : un bouton + à droite de « Au coin du feu » ouvre une feuille
+ *            où l'écrire, ou l'enregistrer en vocal ; il dure 24 h ou jusqu'au suivant, et le mien
+ *            posé, je peux le retirer.
  * POURQUOI — un mot par personne, comme une story : on dit ce qu'on fait, ce qu'on lit, sans
  *            écrire un récit. Le vocal part dès qu'on arrête d'enregistrer (« touche pour envoyer »).
+ *            Un bouton plutôt qu'une ligne toujours ouverte sous le coin du feu (Uriel, 17/12).
  */
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import murmure from '@/assets/ui/murmure.svg'
+import plus from '@/assets/ui/plus.svg'
 import { Avatar } from '@/shared/ui/Avatar'
+import { Feuille } from '@/shared/ui/Feuille'
 import type { AuFeu, Camp } from '../api/lireCamp'
 import { useGestesDuCamp } from '../hooks/useCamp'
 import { useEnregistreur } from '../hooks/useEnregistreur'
@@ -16,6 +20,41 @@ type MonMot = Extract<Camp, { bientot: false }>['monMot']
 
 // `moi` : ma ligne du coin du feu (lire le camp m'y fait passer), pour mon portrait.
 export function MotAuCamp({ monMot, moi }: { monMot: MonMot; moi: AuFeu | undefined }) {
+  const [ouvert, setOuvert] = useState(false)
+  // Stable : le vocal part dans un effet qui en dépend, il ne doit pas repartir à chaque rendu.
+  const fermer = useCallback(() => {
+    setOuvert(false)
+  }, [])
+  return (
+    <>
+      <button
+        type="button"
+        className={styles.ajouterMot}
+        aria-label="Poser un mot au camp"
+        onClick={() => {
+          setOuvert(true)
+        }}
+        style={{ '--icone': `url("${plus}")` }}
+      />
+      {ouvert && (
+        <Feuille titre="Ton mot au camp" onFermer={fermer}>
+          <h2 className={styles.titreFeuille}>Ton mot au camp</h2>
+          <Ecrire monMot={monMot} moi={moi} onPose={fermer} />
+        </Feuille>
+      )}
+    </>
+  )
+}
+
+function Ecrire({
+  monMot,
+  moi,
+  onPose,
+}: {
+  monMot: MonMot
+  moi: AuFeu | undefined
+  onPose: () => void
+}) {
   const { poser, retirer } = useGestesDuCamp()
   const micro = useEnregistreur()
   const [texte, setTexte] = useState('')
@@ -23,8 +62,8 @@ export function MotAuCamp({ monMot, moi }: { monMot: MonMot; moi: AuFeu | undefi
   // L'enregistrement arrêté, le vocal part tout seul.
   const { mutate } = poser
   useEffect(() => {
-    if (micro.voix) mutate({ texte: '', voix: micro.voix })
-  }, [micro.voix, mutate])
+    if (micro.voix) mutate({ texte: '', voix: micro.voix }, { onSuccess: onPose })
+  }, [micro.voix, mutate, onPose])
 
   const envoyer = () => {
     poser.mutate(
@@ -32,6 +71,7 @@ export function MotAuCamp({ monMot, moi }: { monMot: MonMot; moi: AuFeu | undefi
       {
         onSuccess: () => {
           setTexte('')
+          onPose()
         },
       },
     )

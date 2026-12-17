@@ -39,6 +39,49 @@
   color: color-mix(in srgb, var(--color-sur-accent) 70%, transparent);
 }
 
+/* « Au coin du feu » à gauche, le + pour poser mon mot à droite (Uriel, 17/12). */
+.ligneDuFeu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.ligneDuFeu .surtitre {
+  margin: 0;
+}
+
+.ajouterMot {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
+  color: var(--color-sur-accent);
+  cursor: pointer;
+}
+
+.ajouterMot::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* La feuille de mon mot : sur le crème, à l'encre. */
+.titreFeuille {
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--titre-section-size);
+  font-weight: var(--weight-normal);
+  color: var(--color-encre);
+}
+
 .coin {
   display: grid;
   gap: 10px; /* maquette */
@@ -176,7 +219,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px dashed color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
+  border: 1px solid var(--color-sable);
   border-radius: var(--radius-carte);
 }
 
@@ -190,14 +233,14 @@
   min-height: 36px;
   border: none;
   background: none;
-  color: var(--color-sur-accent);
+  color: var(--color-texte);
   font-family: var(--font-corps);
-  font-size: var(--flux-size);
+  font-size: var(--corps-size); /* 16 px au moins : sinon Safari zoome sur le champ */
   outline: none;
 }
 
 .champ::placeholder {
-  color: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
+  color: var(--color-texte-doux);
 }
 
 .monTexte {
@@ -205,14 +248,14 @@
   min-width: 0;
   margin: 0;
   font-size: var(--flux-size);
-  color: var(--color-sur-accent);
+  color: var(--color-texte);
 }
 
 .lienClair {
   min-height: 36px;
   border: none;
   background: none;
-  color: color-mix(in srgb, var(--color-sur-accent) 70%, transparent);
+  color: var(--color-texte-doux);
   font-family: var(--font-corps);
   font-size: var(--legende-size);
   font-weight: var(--weight-gras);
@@ -223,10 +266,10 @@
   flex: none;
   width: 36px;
   height: 36px;
-  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
+  border: 1px solid var(--color-sable);
   border-radius: 50%;
   background: none;
-  color: var(--color-sur-accent);
+  color: var(--color-encre);
   cursor: pointer;
   transition: background var(--duree-douce) var(--courbe-douce);
 }
@@ -245,6 +288,7 @@
 .micro[aria-pressed='true'] {
   border: 2px solid var(--color-accent-clair);
   background: var(--color-accent);
+  color: var(--color-sur-accent);
   animation: respirer 1.2s ease-in-out infinite;
 }
 
