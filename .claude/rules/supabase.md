@@ -434,3 +434,14 @@ qui cachait le problème.
 filtre), jamais par ligne ; une fonction lourde lue deux fois passe par une CTE. Le vrai temps d'une
 RPC se lit en lecture seule : `extensions.pg_stat_statements` (`calls`, `mean_exec_time`,
 `max_exec_time`), le compte en lecture seule ne pouvant pas exécuter les fonctions.
+
+## Une règle de `realtime.messages` s'évalue avec les droits de l'appelant (17/12/2026)
+
+**Le piège** (mig 640) : la règle d'un canal privé appelait `_au_canal_du_camp(auth.uid())`, fermée à
+`authenticated`. La règle échouait pour tout compte : le direct du camp coupé, sans erreur côté base.
+Corrigé par la 641 avec `canal_du_camp()`, ouverte à l'appelant.
+
+**How to apply :** une politique (de `realtime.messages` comme d'une table) n'appelle qu'une fonction
+que le rôle visé peut exécuter (`has_function_privilege('authenticated', …, 'execute')`). Et Realtime
+ne vérifie qu'à l'abonnement, pas à chaque signal : on ne peut pas y lier le contenu d'un message à
+son auteur. Tester l'abonnement refusé sans compte avec un petit script supabase-js (`CHANNEL_ERROR`).
