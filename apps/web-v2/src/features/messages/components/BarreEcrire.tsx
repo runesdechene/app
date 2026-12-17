@@ -11,7 +11,6 @@
  *            alors aussi le curseur. Sans elle, la barre tient son texte seule (les Murmures).
  */
 import { useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
-import envoyer from '@/assets/ui/envoyer.svg'
 import styles from './BarreEcrire.module.css'
 
 type Saisie = {
@@ -87,7 +86,7 @@ export function BarreEcrire({
         aria-label="Envoyer"
         disabled={!texte.trim()}
       >
-        <img src={envoyer} alt="" width={16} height={16} />
+        <span className={styles.fleche} aria-hidden="true" />
       </button>
     </form>
   )

@@ -37,10 +37,19 @@
   padding: 0;
   border: none;
   border-radius: var(--radius-rond);
-  background: var(--color-pastille);
+  background: var(--color-accent); /* le rouge de ce qu'on touche : il se voit sur le parchemin */
+  color: var(--color-sur-accent);
   transition:
     opacity var(--duree-douce) var(--courbe-douce),
     scale var(--duree-elan) var(--courbe-elan);
+}
+
+/* La flèche en masque, teinte du bouton. */
+.fleche {
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: url('../../../assets/ui/envoyer.svg') center / contain no-repeat;
 }
 
 .envoyer:disabled {
