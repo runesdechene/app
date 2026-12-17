@@ -17,6 +17,9 @@
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import copier from '@/assets/ui/copier.svg'
+import corbeille from '@/assets/ui/corbeille.svg'
+import plume from '@/assets/ui/plume.svg'
 import { Palette, PastilleEmotions, Signe } from '@/shared/ui/Emotions'
 import { total, type CleReaction } from '@/shared/lib/emotions'
 import { useEnvols } from '@/shared/hooks/useEnvols'
@@ -178,11 +181,18 @@ export function LigneMessage({
           menu={[
             ...(texte === null
               ? []
-              : [{ nom: 'Copier', faire: () => void navigator.clipboard.writeText(texte) }]),
+              : [
+                  {
+                    nom: 'Copier',
+                    icone: copier,
+                    faire: () => void navigator.clipboard.writeText(texte),
+                  },
+                ]),
             ...(m.moi && encoreModifiable(m.quand)
               ? [
                   {
                     nom: 'Modifier',
+                    icone: plume,
                     faire: () => {
                       setActions('modifier')
                     },
@@ -193,6 +203,7 @@ export function LigneMessage({
               ? [
                   {
                     nom: 'Supprimer',
+                    icone: corbeille,
                     faire: () => {
                       setActions('retirer')
                     },

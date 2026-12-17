@@ -71,7 +71,7 @@ button.pastille {
   left: var(--x);
   z-index: 31;
   display: flex;
-  padding: 8px;
+  padding: 6px;
   border-radius: var(--radius-rond);
   background: var(--color-feuille);
   box-shadow: var(--ombre-flottante);
@@ -94,7 +94,7 @@ button.pastille {
   left: var(--x);
   z-index: 31;
   display: grid;
-  width: 200px;
+  width: 180px;
   padding: 4px 0;
   border-radius: var(--radius-carte);
   background: var(--color-feuille);
@@ -110,6 +110,9 @@ button.pastille {
 }
 
 .action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   height: 44px;
   padding: 0 var(--space-4);
   border: none;
@@ -121,6 +124,14 @@ button.pastille {
   cursor: pointer;
 }
 
+.action::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
 .action:active {
   background: color-mix(in srgb, var(--color-encre) 8%, transparent);
 }
@@ -128,8 +139,8 @@ button.pastille {
 .choix {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: none;
   border-radius: 50%;

@@ -6,6 +6,7 @@
 .message,
 .suite {
   display: grid;
+  user-select: none; /* l'appui long ouvre le menu : « Copier » y est */
   grid-template-columns: 22px 1fr auto;
   align-items: start;
   gap: var(--space-2);
@@ -29,7 +30,6 @@
 .texte {
   margin: 0;
   -webkit-touch-callout: none; /* l'appui long ouvre les émotions et le menu, pas ceux du téléphone */
-  user-select: none; /* « Copier » est dans le menu */
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--corps-size);

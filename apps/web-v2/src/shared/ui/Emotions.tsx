@@ -19,9 +19,10 @@ import {
 } from '@/shared/lib/emotions'
 import styles from './Emotions.module.css'
 
-const CHOIX_PX = 40
+const CHOIX_PX = 36
+const BORD_PX = 6 // le tour de la palette
 const MARGE_PX = 8
-const MENU_PX = 200
+const MENU_PX = 180
 const LIGNE_PX = 44
 
 export function Signe({ cle }: { cle: string }) {
@@ -40,13 +41,13 @@ export function Palette({
   mienne: CleReaction | null
   onChoisir: (cle: CleReaction | null) => void
   onFermer: () => void
-  menu?: { nom: string; faire: () => void }[] // sous l'objet : copier, modifier, supprimer…
+  menu?: { nom: string; icone: string; faire: () => void }[] // sous l'objet : copier, modifier…
 }) {
   // Centrée au-dessus du bouton, sans sortir de l'écran.
-  const largeur = REACTIONS.length * CHOIX_PX + 2 * MARGE_PX
+  const largeur = REACTIONS.length * CHOIX_PX + 2 * BORD_PX
   const centre = ancre.left + ancre.width / 2 - largeur / 2
   const left = Math.max(MARGE_PX, Math.min(centre, window.innerWidth - largeur - MARGE_PX))
-  const top = Math.max(MARGE_PX, ancre.top - CHOIX_PX - 3 * MARGE_PX)
+  const top = Math.max(MARGE_PX, ancre.top - CHOIX_PX - 2 * BORD_PX - MARGE_PX)
   return createPortal(
     <>
       <button
@@ -92,6 +93,7 @@ export function Palette({
               type="button"
               role="menuitem"
               className={styles.action}
+              style={{ '--icone': `url("${action.icone}")` }}
               onClick={() => {
                 onFermer()
                 action.faire()
