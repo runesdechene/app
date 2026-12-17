@@ -171,7 +171,7 @@
   font-size: var(--legende-size);
 }
 
-/* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite à
+/* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite en
    rose pâle ; le coin pointu va vers qui parle, serré dans un groupe. */
 .bulle {
   justify-self: start;
