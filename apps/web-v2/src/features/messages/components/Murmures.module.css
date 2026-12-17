@@ -169,8 +169,6 @@
   font-size: var(--legende-size);
 }
 
-/* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite en
-   rose pâle ; le coin pointu va vers qui parle, serré dans un groupe. */
 /* La rangée d'une bulle : la sienne à gauche avec son portrait (sous la dernière de son groupe),
    la mienne à droite. */
 .rangee {
@@ -197,6 +195,8 @@
   width: 22px;
 }
 
+/* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite en
+   rose pâle ; le coin pointu va vers qui parle, serré dans un groupe. */
 .bulle {
   min-width: 0;
   padding: 6px 11px 7px;
