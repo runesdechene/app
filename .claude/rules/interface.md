@@ -426,3 +426,11 @@ Rien à l'écran sur PC : il faut le clavier.
 **How to apply :** un élément qu'on cache en le poussant hors de l'écran se coupe par son parent
 (`overflow: clip`, qui ne crée pas de zone de défilement). Vérifier `document.scrollingElement`
 : `scrollHeight` doit égaler `clientHeight`.
+
+## Un seul parchemin : celui de la DA (17/12/2026)
+
+**Le piège** : l'appli avait sa propre `assets/ui/fond-parchemin.webp` (8 Ko, floue), homonyme de
+celle de `packages/da` (135 Ko). Dix-huit écrans prenaient la mauvaise ; « la même image » ne l'était pas.
+
+**How to apply :** tout fond parchemin s'écrit `url('@runes/da/fond-parchemin.webp')` (ou laisse voir
+le fond de `global.css`). Deux fichiers de même nom ne sont pas la même image : comparer le poids.
