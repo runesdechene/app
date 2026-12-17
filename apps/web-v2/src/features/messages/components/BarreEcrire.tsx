@@ -61,6 +61,10 @@ export function BarreEcrire({
         aria-label={invite}
         placeholder={`${invite}…`}
         maxLength={maximum}
+        // Sans lui, Chrome sur Android pose sa barre de mots de passe, cartes et adresses au-dessus
+        // du clavier (Uriel, 17/12).
+        autoComplete="off"
+        enterKeyHint="send"
         value={texte}
         onChange={(e) => {
           changer(e.target.value, e.target.selectionStart ?? e.target.value.length)
