@@ -421,3 +421,16 @@ par clic de filtre (mesuré : 40 à 75 ms sans les images). Le bucket `community
 (400 px) : posée à l'envoi (`useEnvoi`), rattrapée par `scripts/vignettes-photos-communaute.mjs`, retirée
 avec la photo (`nettoyer`). Une liste ou une grille affiche `Miniature` (vignette, photo entière en secours),
 jamais l'original. Un nouvel endroit qui dépose dans ce bucket pose aussi la vignette.
+
+## Une fonction appelée ligne à ligne coûte cher, et se mesure dans pg_stat_statements (17/12/2026)
+
+**Le piège** : le coin du feu tardait à chaque ouverture. `_hauts_faits()` filtrait chaque découverte
+de la semaine par `_est_porteur(user_id)` (437 appels pour 19 personnes), et `le_camp()` l'appelait
+deux fois : 220 ms en moyenne, jusqu'à 5,6 s. Une fonction `SECURITY DEFINER` (ou `SET search_path`)
+ne s'inline pas : chaque ligne paie un appel. La même requête recopiée à plat tournait en 30 ms, ce
+qui cachait le problème.
+
+**How to apply :** appeler une telle fonction sur les valeurs distinctes (`SELECT DISTINCT …` puis
+filtre), jamais par ligne ; une fonction lourde lue deux fois passe par une CTE. Le vrai temps d'une
+RPC se lit en lecture seule : `extensions.pg_stat_statements` (`calls`, `mean_exec_time`,
+`max_exec_time`), le compte en lecture seule ne pouvant pas exécuter les fonctions.
