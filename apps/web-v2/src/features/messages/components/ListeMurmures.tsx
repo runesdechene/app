@@ -1,13 +1,13 @@
 /**
- * QUOI     — la liste des Murmures (maquette 264:128) : « Les murmures — ce qu'on se dit à voix
- *            basse », un correspondant par ligne (portrait, nom, dernière phrase, moment), et le
- *            sceau Runes de Chêne sur ce qui n'est pas encore lu.
- * POURQUOI — Uriel, 28/09 : « comme un murmure, une douceur » — beaucoup d'air, des filets au
- *            pinceau, ni pastille ni chiffre. Une ligne ouvre la conversation, dans Messages.
+ * QUOI     — la liste des Murmures, comme une messagerie : un correspondant par rangée (portrait,
+ *            nom, moment, dernière phrase) et, sur ce qui n'est pas lu, la pastille rouge et son nombre.
+ * POURQUOI — Uriel, 17/12 : l'ancienne liste (beaucoup d'air, noms en IM Fell, sceau) « ça va
+ *            plus » ; on la veut comme les bulles, une vraie messagerie. Une rangée ouvre la
+ *            conversation, dans Messages ou au camp.
  */
 import { Link } from 'react-router'
-import sceau from '@/assets/ui/sceau-murmure.webp'
 import { Avatar } from '@/shared/ui/Avatar'
+import { Pastille } from '@/shared/ui/Pastille'
 import { useFils } from '../hooks/useMurmures'
 import { moment } from '../lib/moment'
 import styles from './Murmures.module.css'
@@ -44,20 +44,16 @@ export function ListeMurmures({
               to={lien(f.avec.id)}
               data-non-lu={f.nonLus > 0 || undefined}
             >
-              <Avatar url={f.avec.avatar} nom={f.avec.nom} taille="petit" />
+              <Avatar url={f.avec.avatar} nom={f.avec.nom} taille="moyen" />
               <span className={styles.nom}>{f.avec.nom}</span>
               <span className={styles.quand}>{moment(f.dernier.quand)}</span>
               <span className={styles.dernier}>
                 {f.dernier.deMoi && 'Toi : '}
                 {f.dernier.texte ?? 'Message retiré'}
               </span>
-              {f.nonLus > 0 && (
-                <img
-                  className={styles.sceau}
-                  src={sceau}
-                  alt={`${String(f.nonLus)} non lu${f.nonLus > 1 ? 's' : ''}`}
-                />
-              )}
+              <span className={styles.nonLus}>
+                <Pastille count={f.nonLus} />
+              </span>
             </Link>
           </li>
         ))}

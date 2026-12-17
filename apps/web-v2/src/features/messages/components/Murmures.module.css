@@ -1,7 +1,6 @@
 /*
- * QUOI     — les Murmures : la liste (maquette 264:128), des filets au pinceau qui s'effacent aux deux
- *            bouts, les noms en IM Fell ; la conversation en bulles (maquette du 17/12) ; un lavis
- *            de montagnes très pâle au pied de l'écran.
+ * QUOI     — les Murmures : la liste en rangées de messagerie (17/12) ; la conversation en bulles
+ *            (maquette du 17/12) ; un lavis de montagnes très pâle au pied de l'écran.
  */
 
 /* Le lavis : des montagnes à peine posées, sous le reste. */
@@ -28,11 +27,11 @@
 .liste {
   display: grid;
   align-content: start;
-  padding: var(--space-6) var(--space-6) calc(164px + var(--space-4));
+  padding: var(--space-4) var(--space-3) calc(164px + var(--space-4));
 }
 
 .titre {
-  margin: 0;
+  margin: 0 var(--space-3);
   color: var(--color-encre);
   font-family: var(--font-titre);
   font-size: var(--titre-section-size);
@@ -41,7 +40,7 @@
 }
 
 .sousTitre {
-  margin: var(--space-1) 0 var(--space-6);
+  margin: var(--space-1) var(--space-3) var(--space-4);
   color: var(--color-texte-doux);
   font-family: var(--font-corps);
   font-size: var(--sous-titre-size);
@@ -54,38 +53,34 @@
   list-style: none;
 }
 
-/* Un filet au pinceau entre deux correspondants : plein au milieu, effacé aux bouts. */
-.fils li + li .fil::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 60px;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, var(--color-encre) 22%, transparent) 25%,
-    color-mix(in srgb, var(--color-encre) 18%, transparent) 70%,
-    transparent
-  );
-}
-
+/* Une rangée de messagerie : le portrait, le nom et le moment, puis la dernière phrase et les
+   non-lus. Un filet fin sépare deux rangées, à partir du texte. */
 .fil {
   position: relative;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
     'portrait nom quand'
-    'portrait dernier sceau';
-  gap: var(--space-1) var(--space-4);
+    'portrait dernier nonLus';
+  gap: 2px var(--space-3);
   align-items: center;
-  padding: var(--space-6) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-carte);
   color: inherit;
   text-decoration: none;
-  transition: opacity var(--duree-douce) var(--courbe-douce);
+  transition: background-color var(--duree-douce) var(--courbe-douce);
 }
 
 .fil:active {
-  opacity: 0.7;
+  background: color-mix(in srgb, var(--color-encre) 6%, transparent);
+}
+
+.fils li + li .fil::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--space-3) auto calc(52px + 2 * var(--space-3)); /* sous le texte, pas sous le portrait */
+  height: 1px;
+  background: color-mix(in srgb, var(--color-bord) 45%, transparent);
 }
 
 .fil > :first-child {
@@ -94,20 +89,25 @@
 
 .nom {
   grid-area: nom;
+  overflow: hidden;
   color: var(--color-texte);
-  font-family: var(--font-inscription);
-  font-size: var(--titre-carte-size);
-}
-
-.fil[data-non-lu] .nom {
-  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  font-weight: var(--weight-semi);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .quand {
   grid-area: quand;
   color: var(--color-texte-pale);
-  font-family: var(--font-inscription);
+  font-family: var(--font-corps);
   font-size: var(--legende-size);
+}
+
+/* Pas lu : le moment prend le rouge de la pastille, comme dans une messagerie. */
+.fil[data-non-lu] .quand {
+  color: var(--color-accent);
 }
 
 .dernier {
@@ -124,15 +124,13 @@
   color: var(--color-texte);
 }
 
-.sceau {
-  grid-area: sceau;
-  width: 22px;
-  height: 22px;
-  animation: poser var(--duree-elan) var(--courbe-elan);
+.nonLus {
+  grid-area: nonLus;
+  justify-self: end;
 }
 
 .vide {
-  margin: 0;
+  margin: 0 var(--space-3);
   color: var(--color-texte-doux);
   font-family: var(--font-corps);
   font-size: var(--sous-titre-size);
@@ -173,10 +171,34 @@
 
 /* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite en
    rose pâle ; le coin pointu va vers qui parle, serré dans un groupe. */
-.bulle {
+/* La rangée d'une bulle : la sienne à gauche avec son portrait (sous la dernière de son groupe),
+   la mienne à droite. */
+.rangee {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
   justify-self: start;
-  max-width: 80%;
+  min-width: 0;
+  max-width: 85%;
   margin-top: var(--space-3);
+}
+
+.rangee[data-suite] {
+  margin-top: 2px;
+}
+
+.rangee[data-moi] {
+  justify-self: end;
+}
+
+/* La place du portrait, sous les bulles qui ne sont pas les dernières du groupe. */
+.place {
+  flex: none;
+  width: 22px;
+}
+
+.bulle {
+  min-width: 0;
   padding: 6px 11px 7px;
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-carte) var(--radius-vignette);
   background: var(--color-sur-accent);
@@ -185,12 +207,10 @@
 }
 
 .bulle[data-suite] {
-  margin-top: 2px;
   border-top-left-radius: var(--radius-vignette);
 }
 
 .bulle[data-moi] {
-  justify-self: end;
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
   background: var(--color-rose);
   box-shadow: none;
@@ -295,16 +315,8 @@
   }
 }
 
-@keyframes poser {
-  from {
-    opacity: 0;
-    scale: 1.4;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bulle,
-  .sceau {
+  .bulle {
     animation: none;
   }
 

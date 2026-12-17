@@ -1,5 +1,5 @@
 /**
- * QUOI     — les Murmures : la liste (le sceau sur ce qui n'est pas lu, « Toi : »), une
+ * QUOI     — les Murmures : la liste (la pastille sur ce qui n'est pas lu, « Toi : »), une
  *            conversation (le moment après un silence, « lu », le silence du début) et murmurer ;
  *            modifier ou retirer le sien (migration 502).
  */
@@ -77,7 +77,7 @@ function monter(element: React.ReactNode) {
   return router
 }
 
-test('la liste : le sceau sur les murmures pas lus, « Toi : » quand j’ai parlé en dernier', async () => {
+test('la liste : la pastille sur les murmures pas lus, « Toi : » quand j’ai parlé en dernier', async () => {
   const router = monter(<ListeMurmures />)
   const luna = await screen.findByRole('link', { name: /Luna/ })
   expect(within(luna).getByRole('img', { name: '2 non lus' })).toBeInTheDocument()

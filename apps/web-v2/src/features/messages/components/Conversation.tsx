@@ -4,14 +4,15 @@
  *            bulle, le jour en petite pastille au milieu ; un « lu » à peine visible sous mon dernier
  *            murmure. Vide : « Rien n'a encore été dit. »
  *            Un murmure né d'un mot du camp le cite en haut de sa bulle (migration 622).
- * POURQUOI — Uriel, 17/12 : « ressembler à une vraie messagerie », les mêmes bulles que le Registre,
- *            à deux, sans nom ni portrait. On écrit aussi vite qu'un chat, sans « en train
- *            d'écrire ». La barre est celle du Registre.
+ * POURQUOI — Uriel, 17/12 : « ressembler à une vraie messagerie », les mêmes bulles que le Registre ;
+ *            son portrait sous sa dernière bulle, comme WhatsApp, sans son nom. On écrit aussi vite
+ *            qu'un chat, sans « en train d'écrire ». La barre est celle du Registre.
  *            Mon murmure s'ouvre d'un appui long (ou d'un clic droit) : le modifier dans ses 15
  *            minutes, le retirer — il disparaît aussi chez l'autre (11/10, migration 502).
  */
 import { useState } from 'react'
-import type { Murmure } from '../api/lireMurmures'
+import { Avatar } from '@/shared/ui/Avatar'
+import type { Murmure, Personne } from '../api/lireMurmures'
 import { useAppuiLong } from '@/shared/hooks/useAppuiLong'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useConversation } from '../hooks/useMurmures'
@@ -40,6 +41,7 @@ export function Conversation({ avec }: { avec: string }) {
         )}
         {murmures?.map((m, i) => {
           const avant = murmures[i - 1]
+          const apres = murmures[i + 1]
           const nouveauJour = autreJour(avant?.quand, m.quand)
           return (
             <Ligne
@@ -47,6 +49,8 @@ export function Conversation({ avec }: { avec: string }) {
               murmure={m}
               nouveauJour={nouveauJour}
               suite={!nouveauJour && avant?.deMoi === m.deMoi}
+              fin={!apres || apres.deMoi !== m.deMoi || autreJour(m.quand, apres.quand)}
+              avec={correspondant}
               lu={m === dernierDeMoi && m.luLe !== null}
               onModifier={(t) => modifier(m.id, t)}
               onRetirer={() => retirer(m.id)}
@@ -72,6 +76,8 @@ function Ligne({
   murmure,
   nouveauJour,
   suite,
+  fin,
+  avec,
   lu,
   onModifier,
   onRetirer,
@@ -79,6 +85,8 @@ function Ligne({
   murmure: Murmure
   nouveauJour: boolean
   suite: boolean // la suite d'une même personne : serrée
+  fin: boolean // la dernière de son groupe : son portrait dessous
+  avec: Personne | null | undefined
   lu: boolean
   onModifier: (texte: string) => Promise<void>
   onRetirer: () => Promise<void>
@@ -96,24 +104,38 @@ function Ligne({
     <>
       {nouveauJour && <p className={styles.jour}>{jourDe(murmure.quand)}</p>}
       <div
-        className={styles.bulle}
+        className={styles.rangee}
         data-moi={murmure.deMoi || undefined}
         data-suite={suite || undefined}
-        {...appui}
       >
-        {murmure.cite && (
-          <span className={styles.cite}>
-            <strong>{murmure.deMoi ? 'Son' : 'Ton'} mot au camp</strong>{' '}
-            {murmure.cite.texte ?? 'Un vocal'}
-          </span>
-        )}
-        <p className={styles.texte}>
-          {texte === null ? <span className={styles.retire}>Message retiré</span> : texte}
-          {murmure.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
-          <time className={styles.heure} dateTime={murmure.quand}>
-            {heureDe(murmure.quand)}
-          </time>
-        </p>
+        {!murmure.deMoi &&
+          (fin && avec ? (
+            <Avatar url={avec.avatar} nom={avec.nom} taille="mini" />
+          ) : (
+            <span className={styles.place} aria-hidden="true" />
+          ))}
+        <div
+          className={styles.bulle}
+          data-moi={murmure.deMoi || undefined}
+          data-suite={suite || undefined}
+          {...appui}
+        >
+          {murmure.cite && (
+            <span className={styles.cite}>
+              <strong>{murmure.deMoi ? 'Son' : 'Ton'} mot au camp</strong>{' '}
+              {murmure.cite.texte ?? 'Un vocal'}
+            </span>
+          )}
+          <p className={styles.texte}>
+            {texte === null ? <span className={styles.retire}>Message retiré</span> : texte}
+            {murmure.modifie && texte !== null && (
+              <span className={styles.modifie}> (modifié)</span>
+            )}
+            <time className={styles.heure} dateTime={murmure.quand}>
+              {heureDe(murmure.quand)}
+            </time>
+          </p>
+        </div>
       </div>
       {actions && texte !== null && (
         <FeuilleMessage
