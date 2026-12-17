@@ -101,17 +101,22 @@ export function ecouterRegistre(nouveau: () => void, avecLeCamp = false): () => 
   }
 }
 
-// Depuis mon dernier passage au Registre (migration 394) : les messages des autres, et ceux qui
-// me mentionnent.
+// Depuis mon dernier passage dans chaque canal (migrations 394, 639) : les messages des autres, en
+// tout et canal par canal, et ceux qui me mentionnent.
 export async function fetchRegistreNonLus() {
   const { data, error } = await supabase.rpc('registre_non_lus')
   if (error) throw error
   const n = objet(data)
-  return { messages: nombre(n.messages), mentions: nombre(n.mentions) }
+  const canaux = Object.entries(objet(n.canaux ?? {})).map(([c, v]) => [c, nombre(v)] as const)
+  return {
+    messages: nombre(n.messages),
+    mentions: nombre(n.mentions),
+    canaux: Object.fromEntries(canaux),
+  }
 }
 
-// J'ai lu le Registre jusqu'au dernier message.
-export async function marquerRegistreLu() {
-  const { error } = await supabase.rpc('marquer_registre_lu')
+// J'ai lu ce canal jusqu'à son dernier message.
+export async function marquerRegistreLu(canal: Canal) {
+  const { error } = await supabase.rpc('marquer_registre_lu', { p_canal: canal })
   if (error) throw error
 }

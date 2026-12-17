@@ -2,7 +2,7 @@
  * QUOI     — le tchat du feu ouvert dans le camp (maquette du 15/12, « façon Discord ») : rien ne passe
  *            par-dessus, le camp se resserre en une bande à gauche et le tchat prend le reste. En haut
  *            de la bande, une bulle par canal du Registre (maquette du 17/12 : Tout le monde, Bugs, le
- *            Campement, ouvert d'office), puis le rond des Murmures (la liste des conversations) ; dessous, les portraits
+ *            Campement, ouvert d'office), chacune avec ses messages ratés, puis le rond des Murmures (la liste des conversations) ; dessous, les portraits
  *            du coin du feu : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
  *            qui est ouvert. Un Murmure non lu met sa pastille rouge sur le portrait de qui l'a écrit, ou
  *            sur le rond des Murmures s'il n'est pas au coin du feu. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
@@ -33,9 +33,11 @@ export const MURMURES = 'murmures'
 
 export function TchatDuFeu({
   tchat,
+  canaux,
   murmures,
 }: {
   tchat: (ouvertSur: string, canal: string | null) => ReactNode // canal : une bulle du Registre
+  canaux: Record<string, number> // les messages ratés de chaque canal
   murmures: Record<string, number>
 }) {
   const { camp } = useCamp()
@@ -114,6 +116,11 @@ export function TchatDuFeu({
             }}
           >
             {b.mot}
+            {b !== bulle && (
+              <span className={styles.pastille}>
+                <Pastille count={canaux[b.canal] ?? 0} />
+              </span>
+            )}
           </button>
         ))}
         <button

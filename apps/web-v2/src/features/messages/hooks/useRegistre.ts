@@ -2,8 +2,8 @@
  * QUOI     — le Registre en cache, relu à chaque nouveau message (temps réel), et l'écriture.
  * POURQUOI — un message arrive : on relit la liste (200 messages, c'est léger) plutôt que de la
  *            recoller à la main. Écrire relit aussi : son message apparaît tout de suite.
- *            Le Registre ouvert est lu : chaque liste reçue marque « lu jusqu'ici » (migration 394),
- *            et le point des messages ratés s'éteint.
+ *            Le canal ouvert est lu : chaque liste reçue le marque « lu jusqu'ici » (migrations 394,
+ *            639), et sa pastille s'éteint.
  *            Une émotion sur un message (migration 630) : la mienne se montre tout de suite, puis
  *            le Registre se relit et la base fait foi.
  *            Les gens qui passent (migration 408) n'arrivent pas en temps réel : ils sont relus
@@ -34,8 +34,8 @@ const filKey = ['registre', 'fil'] as const
 const nonLusKey = ['registre', 'nonLus'] as const
 const passagesKey = ['registre', 'passages'] as const
 
-// `canaux` : le général, les bugs et mes Compagnies (mig 422) ; en changer relit le fil.
-export function useRegistre(canaux: readonly Canal[]) {
+// `canaux` : le général, les bugs et le camp si j'y ai ma place ; `ouvert`, celui qu'on lit.
+export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: [...filKey, ...canaux], queryFn: () => fetchRegistre(canaux) })
   const passages = useQuery({
@@ -54,12 +54,14 @@ export function useRegistre(canaux: readonly Canal[]) {
     [avecLeCamp, queryClient],
   )
 
-  // Ce qu'on voit est lu : à chaque liste reçue, le marqueur avance et le point s'éteint.
-  const dernier = query.data?.at(-1)?.id
+  // Ce qu'on voit est lu : à chaque message du canal ouvert, son marqueur avance.
+  const dernier = query.data?.filter((m) => m.canal === ouvert).at(-1)?.id
   useEffect(() => {
     if (dernier === undefined) return
-    void marquerRegistreLu().then(() => queryClient.invalidateQueries({ queryKey: nonLusKey }))
-  }, [dernier, queryClient])
+    void marquerRegistreLu(ouvert).then(() =>
+      queryClient.invalidateQueries({ queryKey: nonLusKey }),
+    )
+  }, [dernier, ouvert, queryClient])
 
   const envoi = useMutation({
     mutationFn: (m: { canal: Canal; texte: string; mentions: string[]; repondA: number | null }) =>
@@ -98,7 +100,7 @@ export function useRegistre(canaux: readonly Canal[]) {
   }
 }
 
-const RIEN = { messages: 0, mentions: 0 }
+const RIEN = { messages: 0, mentions: 0, canaux: {} as Record<Canal, number> }
 
 // Depuis mon dernier passage : les messages de la communauté (le point discret) et les mentions
 // de moi (la pastille rouge, comme un Murmure). Un nouveau message relance le compte.

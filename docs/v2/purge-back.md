@@ -28,6 +28,7 @@
 | `users.password` | vidée par la mig 493 (empreintes de la V1, plus lues) ; encore dans la vue `users_admin` | refaire la vue sans elle, puis supprimer la colonne | après bascule | audit sécurité 11/10 |
 | `mes_noms_d_expedition()` | plus aucun client depuis « Plante ton étendard » (21/10) : les pastilles proposent mon nom et mes Compagnies, plus les anciens noms d'expédition | DROP, vérifié à la main en prod | quand on voudra | spec 2026-10-21-revendiquer-gps |
 | `codex_collections.titre` | vide depuis sa création ; le nom du titre d’une collection vit dans `titles` (mig 580) | supprimer à la main (`ALTER TABLE codex_collections DROP COLUMN titre`) | quand Uriel veut | Codex 02/11 |
+| `marquer_registre_lu()` (sans argument) | remplacée par `marquer_registre_lu(p_canal)` (mig 639) : le repère se pose canal par canal ; seuls les appareils pas encore en 1.132 l'appellent | DROP, vérifié à la main en prod | une semaine après le 1.132 | bulles du camp 17/12 |
 
 ## 1bis. En sommeil — ne PAS supprimer
 

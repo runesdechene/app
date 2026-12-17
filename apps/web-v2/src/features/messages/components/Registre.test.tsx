@@ -289,11 +289,11 @@ test('une mention s’affiche en lien vers le profil ; un message qui me mention
   expect(lien.closest('li')?.className).toMatch(/mentionne/)
 })
 
-test('le Registre ouvert est lu : le marqueur avance', async () => {
+test('le canal ouvert est lu : son marqueur avance', async () => {
   api.marquerRegistreLu.mockClear()
   monter()
   await vi.waitFor(() => {
-    expect(api.marquerRegistreLu).toHaveBeenCalled()
+    expect(api.marquerRegistreLu).toHaveBeenCalledWith('general')
   })
 })
 

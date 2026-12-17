@@ -59,7 +59,7 @@ export function CampementScreen({
       )}
       {lecture[0] && <Conteur key={lecture[0].id} recits={lecture} />}
       {!surOrdinateur && adresse.has('tchat') && (
-        <TchatDuFeu tchat={tchat} murmures={nonLus.murmures} />
+        <TchatDuFeu tchat={tchat} canaux={nonLus.canaux} murmures={nonLus.murmures} />
       )}
     </div>
   )

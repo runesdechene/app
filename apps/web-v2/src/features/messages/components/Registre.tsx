@@ -84,8 +84,10 @@ export function Registre({ canal }: { canal?: Canal }) {
 }
 
 function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
-  const { messages, passages, erreur, ecrire, reagir, echecEnvoi, modifier, retirer } =
-    useRegistre(canaux)
+  const { messages, passages, erreur, ecrire, reagir, echecEnvoi, modifier, retirer } = useRegistre(
+    canaux,
+    canal,
+  )
   const [reponse, setReponse] = useState<Message | null>(null)
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
   const coller = useColleEnBas()

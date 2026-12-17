@@ -580,6 +580,7 @@ export type Database = {
       chat_messages: {
         Row: {
           channel: string
+          cite: Json | null
           content: string | null
           created_at: string
           faction_color: string | null
@@ -587,6 +588,7 @@ export type Database = {
           faction_pattern: string | null
           id: number
           modifie_le: string | null
+          repond_a: number | null
           retire_le: string | null
           user_id: string
           user_name: string
@@ -594,6 +596,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           channel: string
+          cite?: Json | null
           content?: string | null
           created_at?: string
           faction_color?: string | null
@@ -601,12 +604,14 @@ export type Database = {
           faction_pattern?: string | null
           id?: number
           modifie_le?: string | null
+          repond_a?: number | null
           retire_le?: string | null
           user_id: string
           user_name: string
         }
         Update: {
           channel?: string
+          cite?: Json | null
           content?: string | null
           created_at?: string
           faction_color?: string | null
@@ -614,6 +619,7 @@ export type Database = {
           faction_pattern?: string | null
           id?: number
           modifie_le?: string | null
+          repond_a?: number | null
           retire_le?: string | null
           user_id?: string
           user_name?: string
@@ -624,6 +630,13 @@ export type Database = {
             columns: ["faction_id"]
             isOneToOne: false
             referencedRelation: "factions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_repond_a_fkey"
+            columns: ["repond_a"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
             referencedColumns: ["id"]
           },
           {
@@ -691,21 +704,21 @@ export type Database = {
       }
       chopes_faits: {
         Row: {
-          fait: string
           emotion: string
+          fait: string
           nombre: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
-          fait: string
           emotion?: string
+          fait: string
           nombre?: number
           user_id: string
         }
         Update: {
-          fait?: string
           emotion?: string
+          fait?: string
           nombre?: number
           user_id?: string
         }
@@ -5418,6 +5431,43 @@ export type Database = {
           },
         ]
       }
+      registre_lu_canal: {
+        Row: {
+          canal: string
+          lu_jusqua: number
+          maj: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal: string
+          lu_jusqua: number
+          maj?: string
+          user_id: string
+        }
+        Update: {
+          canal?: string
+          lu_jusqua?: number
+          maj?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registre_lu_canal_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "registre_lu_canal_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       revendications: {
         Row: {
           cree_le: string
@@ -5563,8 +5613,8 @@ export type Database = {
         Row: {
           created_at: string
           destinataire: string
-          evenement: string
           emotion: string
+          evenement: string
           nombre: number
           user_id: string
         }
@@ -5572,16 +5622,16 @@ export type Database = {
         Insert: {
           created_at?: string
           destinataire: string
-          evenement: string
           emotion?: string
+          evenement: string
           nombre?: number
           user_id: string
         }
         Update: {
           created_at?: string
           destinataire?: string
-          evenement?: string
           emotion?: string
+          evenement?: string
           nombre?: number
           user_id?: string
         }
@@ -7869,6 +7919,7 @@ export type Database = {
       }
       _carte_compagnie: { Args: { p_id: string; p_moi: string }; Returns: Json }
       _carte_lieu: { Args: { p_place_id: string }; Returns: Json }
+      _compte_emotions: { Args: { p_emotions: string[] }; Returns: Json }
       _contribute_to_place_internal: {
         Args: {
           p_content?: string
@@ -7954,7 +8005,6 @@ export type Database = {
         Args: { p_condition: Json; p_nom: string }
         Returns: undefined
       }
-      _compte_emotions: { Args: { p_emotions: string[] }; Returns: Json }
       _emoji_de: { Args: { p_emotion: string }; Returns: string }
       _energie_max: { Args: { p_user: string }; Returns: number }
       _enigma_answer_matches: {
@@ -8846,7 +8896,12 @@ export type Database = {
         Returns: Json
       }
       ecrire_au_registre: {
-        Args: { p_canal: string; p_mentions?: string[]; p_repond_a?: number; p_texte: string }
+        Args: {
+          p_canal: string
+          p_mentions?: string[]
+          p_repond_a?: number
+          p_texte: string
+        }
         Returns: Json
       }
       ecrire_sous_mise_a_jour: {
@@ -9665,10 +9720,9 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
-      marquer_registre_lu: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      marquer_registre_lu:
+        | { Args: Record<PropertyKey, never>; Returns: undefined }
+        | { Args: { p_canal: string }; Returns: undefined }
       mes_canaux: { Args: Record<PropertyKey, never>; Returns: Json }
       mes_conditions: { Args: Record<PropertyKey, never>; Returns: string }
       mes_donnees: { Args: Record<PropertyKey, never>; Returns: Json }
