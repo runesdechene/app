@@ -66,6 +66,22 @@
   box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
+/* Le mot du coin du feu auquel il répond, posé entre le nom et le texte (mig 629). */
+.cite {
+  display: block;
+  margin: 2px 0 4px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-sable) 60%, transparent);
+  color: var(--color-texte-doux);
+  font-size: var(--legende-size);
+  line-height: var(--dense-leading);
+}
+
+.cite strong {
+  color: var(--color-texte);
+}
+
 .prefixe {
   color: var(--color-canal-bugs-texte);
   font-size: var(--sous-titre-size);

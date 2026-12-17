@@ -31,6 +31,7 @@ function message(coeurs: Personne[], aime: boolean, moi = false): Message {
     mentionneMoi: false,
     coeurs,
     aime,
+    cite: null,
   }
 }
 
@@ -179,4 +180,10 @@ test('le message d’un autre n’ouvre rien', () => {
   monter(message([], false))
   fireEvent.contextMenu(screen.getByText('Belle balade hier.'))
   expect(screen.queryByRole('button', { name: 'Supprimer' })).toBeNull()
+})
+
+test('une réponse à un mot du coin du feu le cite', () => {
+  monter({ ...message([], false), cite: { nom: 'Luna', texte: 'lit Pline', voix: null } })
+  expect(screen.getByText('Luna')).toBeInTheDocument()
+  expect(screen.getByText(/· lit Pline/)).toBeInTheDocument()
 })

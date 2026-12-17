@@ -1,6 +1,7 @@
 /**
- * QUOI     — la feuille d'un mot : une émotion part au toucher (la retoucher la retire), la note
- *            part avec elle et ferme la feuille, la réponse part en murmure ; sur son propre mot, pas de gestes.
+ * QUOI     — la feuille d'un mot : une émotion part au toucher (la retoucher la retire) sans fermer
+ *            la feuille ; la réponse part au Registre (et l'ouvre), ou en murmure ; sur son propre
+ *            mot, pas de gestes.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
@@ -16,6 +17,7 @@ const api = vi.hoisted(() => ({
   retirerMot: vi.fn(),
   reagirAuMot: vi.fn(() => Promise.resolve()),
   repondreAuMot: vi.fn(() => Promise.resolve()),
+  repondreAuRegistre: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../api/camp', () => api)
 
@@ -32,14 +34,16 @@ const LUNA: AuFeu = {
   reactions: [
     { qui: 'tom', nom: 'Tom', avatar: null, emotion: 'emerveille', note: 'César !', moi: false },
   ],
+  reponses: 0,
 }
 
 const fermer = vi.fn()
+const auRegistre = vi.fn()
 
 function ouvrir(au: AuFeu, aMoi = false) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <ReagirAuMot au={au} aMoi={aMoi} onFermer={fermer} />
+      <ReagirAuMot au={au} aMoi={aMoi} onFermer={fermer} onAuRegistre={auRegistre} />
     </QueryClientProvider>,
   )
 }
@@ -54,29 +58,34 @@ test('le mot, ce que le camp en dit, et une émotion qui part au toucher', async
     expect.anything(),
   )
   expect(screen.getByRole('button', { name: 'ému' })).toHaveAttribute('aria-pressed', 'true')
-  await userEvent.type(
-    screen.getByRole('textbox', { name: 'Un mot avec ton émotion' }),
-    'Ave{Enter}',
-  )
+  await userEvent.click(screen.getByRole('button', { name: 'ému' }))
   expect(api.reagirAuMot).toHaveBeenLastCalledWith(
-    { auteur: 'luna', emotion: 'emu', note: 'Ave' },
+    { auteur: 'luna', emotion: null, note: '' },
+    expect.anything(),
+  )
+  expect(fermer).not.toHaveBeenCalled()
+})
+
+test('au Registre, la réponse part et le Registre s’ouvre', async () => {
+  ouvrir(LUNA)
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Répondre devant le camp' }),
+    'Le livre VII !{Enter}',
+  )
+  expect(api.repondreAuRegistre).toHaveBeenLastCalledWith(
+    { auteur: 'luna', texte: 'Le livre VII !' },
     expect.anything(),
   )
   await vi.waitFor(() => {
-    expect(fermer).toHaveBeenCalled()
+    expect(auRegistre).toHaveBeenCalled()
   })
-  await userEvent.click(screen.getByRole('button', { name: 'ému' }))
-  expect(api.reagirAuMot).toHaveBeenLastCalledWith(
-    { auteur: 'luna', emotion: null, note: 'Ave' },
-    expect.anything(),
-  )
 })
 
 test('en murmure, la réponse part et le dit', async () => {
   ouvrir(LUNA)
   await userEvent.click(screen.getByRole('radio', { name: 'En murmure' }))
   await userEvent.type(
-    screen.getByRole('textbox', { name: 'Répondre à Luna' }),
+    screen.getByRole('textbox', { name: 'Rien qu’à Luna' }),
     'Et Alésia ?{Enter}',
   )
   expect(api.repondreAuMot).toHaveBeenLastCalledWith(

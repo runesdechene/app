@@ -21,6 +21,7 @@ const au = (id: string, nom: string, recit: string | null): AuFeu => ({
   mot: null,
   motVoix: null,
   reactions: [],
+  reponses: 0,
 })
 
 function Adresse() {

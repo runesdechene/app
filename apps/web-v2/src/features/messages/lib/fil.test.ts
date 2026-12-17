@@ -19,6 +19,7 @@ function message(id: number, quand: string): Message {
     mentionneMoi: false,
     coeurs: [],
     aime: false,
+    cite: null,
   }
 }
 

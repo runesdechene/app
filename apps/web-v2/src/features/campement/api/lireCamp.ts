@@ -1,6 +1,7 @@
 /**
  * QUOI     — la forme de la page « Le camp » lue depuis `le_camp()` (migration 616) : le coin du
- *            feu (et qui a réagi à chaque mot, migration 622), mon mot, trois chiffres de la semaine,
+ *            feu (et qui a réagi à chaque mot, migration 622 ; combien lui ont répondu au Registre,
+ *            migration 629), mon mot, trois chiffres de la semaine,
  *            les hauts faits.
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
@@ -17,6 +18,7 @@ export type AuFeu = {
   mot: string | null
   motVoix: string | null
   reactions: ReactionAuMot[]
+  reponses: number // les réponses à son mot, au Registre
 }
 
 // Une réaction au mot du jour : une émotion, un petit mot si on veut, à la vue de tout le camp.
@@ -64,6 +66,7 @@ const lireAuFeu = (v: unknown): AuFeu => {
     mot: ouNull(chaine)(c.mot),
     motVoix: ouNull(chaine)(c.mot_voix),
     reactions: liste(lireReaction)(c.reactions),
+    reponses: c.reponses === undefined ? 0 : nombre(c.reponses), // absent avant la migration 629
   }
 }
 

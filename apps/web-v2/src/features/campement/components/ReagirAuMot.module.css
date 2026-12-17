@@ -18,19 +18,52 @@
   cursor: pointer;
 }
 
-.reactions {
+/* Sous le mot : qui y a réagi, puis combien lui ont répondu au Registre. */
+.sous {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
   justify-self: start;
   margin-top: 6px;
+}
+
+.reactions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
   padding: 0;
   border: none;
   background: none;
   color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
   font-size: var(--legende-size);
   cursor: pointer;
+}
+
+/* « 2 réponses » : une gélule de braise qui mène au Registre. */
+.reponses {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-braise) 18%, transparent);
+  color: var(--color-braise);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+.reponses::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
 }
 
 .pastille {

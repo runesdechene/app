@@ -1,13 +1,12 @@
 /**
- * QUOI     — la feuille d'un mot du coin du feu (maquette « Réagir à un mot », 15/12) : le mot en
- *            grand, ce que le camp en a dit, puis deux gestes. « Devant le camp » : une émotion et,
- *            si on veut, un petit mot, que tout le camp voit. « En murmure » : une réponse à lui
- *            seul, qui cite son mot.
- * POURQUOI — Uriel, 15/12 : un camp se vit à plusieurs. Sur son propre mot, la feuille ne montre
- *            que les réactions.
- * ATTENTION — l'émotion part au toucher (la retoucher la retire), la feuille reste ouverte pour un
- *            petit mot ; le mot envoyé, elle se ferme. Une réaction n'envoie aucun murmure (mig 624) :
- *            ce qui est devant le camp reste devant le camp.
+ * QUOI     — la feuille d'un mot du coin du feu (maquette « Répondre à un mot », 17/12) : le mot en
+ *            grand, ce que le camp en a dit, une émotion d'un toucher, puis une réponse écrite :
+ *            « Au Registre » (canal du Campement, elle cite le mot) ou « En murmure » (à lui seul).
+ * POURQUOI — Uriel, 17/12 : on ne parle pas du même mot à deux endroits. L'émotion reste sur le mot,
+ *            la parole va au Registre, où le camp discute et où elle reste après les 24 h du mot.
+ * ATTENTION — l'émotion part au toucher (la retoucher la retire) et la feuille reste ouverte ; la
+ *            réponse au Registre envoyée, la feuille se ferme et le Registre s'ouvre (`onAuRegistre`).
+ *            Sur son propre mot, la feuille ne montre que les réactions.
  */
 import { useState } from 'react'
 import envoyer from '@/assets/ui/envoyer.svg'
@@ -20,18 +19,20 @@ import { EMOTIONS, emotionDe } from '../lib/emotions'
 import { MotVoix } from './MotVoix'
 import styles from './ReagirAuMot.module.css'
 
-type Geste = 'camp' | 'murmure'
+type Ou = 'registre' | 'murmure'
 
 export function ReagirAuMot({
   au,
   aMoi,
   onFermer,
+  onAuRegistre,
 }: {
   au: AuFeu
   aMoi: boolean
   onFermer: () => void
+  onAuRegistre: () => void
 }) {
-  const [geste, setGeste] = useState<Geste>('camp')
+  const [ou, setOu] = useState<Ou>('registre')
   return (
     <Feuille titre={`Le mot de ${au.nom}`} onFermer={onFermer}>
       <div className={styles.feuille}>
@@ -58,16 +59,21 @@ export function ReagirAuMot({
         )}
         {!aMoi && (
           <>
+            <Emotions au={au} />
             <Segments
-              libelle="Réagir"
+              libelle="Répondre"
               options={[
-                { id: 'camp', libelle: 'Devant le camp' },
+                { id: 'registre', libelle: 'Au Registre' },
                 { id: 'murmure', libelle: 'En murmure' },
               ]}
-              valeur={geste}
-              onChange={setGeste}
+              valeur={ou}
+              onChange={setOu}
             />
-            {geste === 'camp' ? <DevantLeCamp au={au} onPose={onFermer} /> : <EnMurmure au={au} />}
+            {ou === 'registre' ? (
+              <AuRegistre au={au} onEnvoye={onAuRegistre} />
+            ) : (
+              <EnMurmure au={au} />
+            )}
           </>
         )}
       </div>
@@ -75,15 +81,10 @@ export function ReagirAuMot({
   )
 }
 
-function DevantLeCamp({ au, onPose }: { au: AuFeu; onPose: () => void }) {
+// Une émotion d'un toucher, sur le mot ; la retoucher la retire.
+function Emotions({ au }: { au: AuFeu }) {
   const { reagir } = useGestesDuCamp()
-  const mienne = au.reactions.find((r) => r.moi)
-  const [emotion, setEmotion] = useState(mienne?.emotion ?? null)
-  const [note, setNote] = useState(mienne?.note ?? '')
-  const poser = (e: string | null, n: string) => {
-    setEmotion(e)
-    reagir.mutate({ auteur: au.id, emotion: e, note: n })
-  }
+  const [emotion, setEmotion] = useState(au.reactions.find((r) => r.moi)?.emotion ?? null)
   return (
     <>
       <div className={styles.emotions}>
@@ -95,27 +96,41 @@ function DevantLeCamp({ au, onPose }: { au: AuFeu; onPose: () => void }) {
             aria-label={e.nom}
             aria-pressed={emotion === e.cle}
             onClick={() => {
-              poser(emotion === e.cle ? null : e.cle, note)
+              const suivante = emotion === e.cle ? null : e.cle
+              setEmotion(suivante)
+              reagir.mutate({ auteur: au.id, emotion: suivante, note: '' })
             }}
           >
             {e.emoji}
           </button>
         ))}
       </div>
-      <Barre
-        invite={emotion ? 'Un mot avec ton émotion' : 'Choisis d’abord une émotion'}
-        maximum={80}
-        texte={note}
-        onChange={setNote}
-        envoiPossible={emotion !== null}
-        onEnvoyer={() => {
-          setEmotion(emotion)
-          reagir.mutate({ auteur: au.id, emotion, note }, { onSuccess: onPose })
-        }}
-      />
       {reagir.isError && (
         <p role="alert" className={styles.etat}>
           La réaction n’est pas partie. Réessaie dans un instant.
+        </p>
+      )}
+    </>
+  )
+}
+
+function AuRegistre({ au, onEnvoye }: { au: AuFeu; onEnvoye: () => void }) {
+  const { auRegistre } = useGestesDuCamp()
+  const [texte, setTexte] = useState('')
+  return (
+    <>
+      <Barre
+        invite="Répondre devant le camp"
+        maximum={500}
+        texte={texte}
+        onChange={setTexte}
+        onEnvoyer={() => {
+          auRegistre.mutate({ auteur: au.id, texte }, { onSuccess: onEnvoye })
+        }}
+      />
+      {auRegistre.isError && (
+        <p role="alert" className={styles.etat}>
+          La réponse n’est pas partie. Réessaie dans un instant.
         </p>
       )}
     </>
@@ -128,11 +143,10 @@ function EnMurmure({ au }: { au: AuFeu }) {
   return (
     <>
       <Barre
-        invite={`Répondre à ${au.nom}`}
+        invite={`Rien qu’à ${au.nom}`}
         maximum={1000}
         texte={texte}
         onChange={setTexte}
-        envoiPossible
         onEnvoyer={() => {
           repondre.mutate(
             { auteur: au.id, texte },
@@ -160,17 +174,15 @@ function Barre({
   maximum,
   texte,
   onChange,
-  envoiPossible,
   onEnvoyer,
 }: {
   invite: string
   maximum: number
   texte: string
   onChange: (texte: string) => void
-  envoiPossible: boolean
   onEnvoyer: () => void
 }) {
-  const envoyable = envoiPossible && texte.trim() !== ''
+  const envoyable = texte.trim() !== ''
   return (
     <form
       className={styles.barre}
@@ -185,7 +197,6 @@ function Barre({
         placeholder={`${invite}…`}
         maxLength={maximum}
         value={texte}
-        disabled={!envoiPossible}
         onChange={(e) => {
           onChange(e.target.value)
         }}

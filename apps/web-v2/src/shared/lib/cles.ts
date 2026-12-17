@@ -9,3 +9,5 @@ export const cheminsKey = ['accueil', 'chemins'] as const
 export const coeursDuLieuKey = (id: string) => ['lieu', id, 'coeurs'] as const
 // Mes Compagnies (mig 422) : rejoindre ou quitter (zone Compagnies) relit les gélules de La Communauté.
 export const canauxKey = ['canaux'] as const
+// Le Registre : répondre à un mot du camp (zone Campement) y écrit, et le fait relire (mig 629).
+export const registreKey = ['registre'] as const

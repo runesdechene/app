@@ -13,7 +13,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { canauxKey } from '@/shared/lib/cles'
+import { canauxKey, registreKey } from '@/shared/lib/cles'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { CANAUX_FIXES, type Canal } from '../api/lireRegistre'
 import {
@@ -29,7 +29,6 @@ import {
   retirerMessage,
 } from '../api/registre'
 
-const registreKey = ['registre'] as const
 const filKey = ['registre', 'fil'] as const
 const nonLusKey = ['registre', 'nonLus'] as const
 const passagesKey = ['registre', 'passages'] as const

@@ -5,11 +5,12 @@
  *            braise lit ses récits à la suite (`?conteur=<id>`) ; tout autre portrait ouvre ses
  *            Murmures (Uriel, 17/12 : le récit seulement s'il y a la couleur). Sous chaque nom, son mot du
  *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
- *            feuille (maquette du 15/12). Au bout de ma ligne, le + pour poser le mien.
+ *            feuille (maquette du 15/12) ; sous le mot, combien lui ont répondu au Registre (17/12). Au bout de ma ligne, le + pour poser le mien.
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import messages from '@/assets/ui/onglet-messages.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -18,6 +19,7 @@ import { emotionDe } from '../lib/emotions'
 import { recitVu } from '../lib/recitsVus'
 import styles from './Camp.module.css'
 import { MotVoix } from './MotVoix'
+import { REGISTRE } from './TchatDuFeu'
 import { ReagirAuMot } from './ReagirAuMot'
 import mot from './ReagirAuMot.module.css'
 
@@ -43,6 +45,11 @@ export function CoinDuFeu({
   const murmurer = (id: string) => {
     if (surOrdinateur) void navigate(`/messages/murmures/${id}`)
     else setAdresse({ tchat: id })
+  }
+  // Les réponses aux mots se lisent au Registre, sur le canal du Campement.
+  const allerAuRegistre = () => {
+    if (surOrdinateur) void navigate('/messages?canal=campement')
+    else setAdresse({ tchat: REGISTRE, canal: 'campement' })
   }
   const autres = auCoin - coin.length
   // Le camp est en direct : la feuille suit le camp, et se ferme si le mot est parti.
@@ -94,7 +101,21 @@ export function CoinDuFeu({
                     <Statut au={p} />
                   )}
                 </div>
-                {(p.mot ?? p.motVoix) && <Reactions au={p} aMoi={p.id === moi} onOuvrir={ouvrir} />}
+                {(p.mot ?? p.motVoix) && (
+                  <div className={mot.sous}>
+                    <Reactions au={p} aMoi={p.id === moi} onOuvrir={ouvrir} />
+                    {p.reponses > 0 && (
+                      <button
+                        type="button"
+                        className={mot.reponses}
+                        onClick={allerAuRegistre}
+                        style={{ '--icone': `url("${messages}")` }}
+                      >
+                        {p.reponses} réponse{p.reponses > 1 ? 's' : ''}
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
               {p.id === moi && ajouter}
             </li>
@@ -112,6 +133,10 @@ export function CoinDuFeu({
           aMoi={auMot.id === moi}
           onFermer={() => {
             setOuvert(null)
+          }}
+          onAuRegistre={() => {
+            setOuvert(null)
+            allerAuRegistre()
           }}
         />
       )}

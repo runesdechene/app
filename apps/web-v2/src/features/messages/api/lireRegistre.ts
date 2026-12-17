@@ -22,7 +22,10 @@ export type Message = {
   mentionneMoi: boolean
   coeurs: Personne[] // qui l'a aimé, un cœur par personne (migration 410)
   aime: boolean // j'en suis
+  cite: MotCite | null // le mot du coin du feu auquel il répond (migration 629)
 }
+// Un mot dure 24 h : la réponse en garde l'auteur, le texte ou la voix.
+export type MotCite = { nom: string; texte: string | null; voix: string | null }
 export type Mention = { id: string; nom: string }
 export type Personne = Mention & { avatar: string | null }
 export type Passage = {
@@ -60,6 +63,11 @@ export function lirePassages(v: unknown): Passage[] {
     }))
 }
 
+function lireMotCite(v: unknown): MotCite {
+  const c = objet(v)
+  return { nom: chaine(c.nom), texte: ouNull(chaine)(c.texte), voix: ouNull(chaine)(c.voix) }
+}
+
 function lireMessage(v: unknown): Message {
   const m = objet(v)
   const a = objet(m.auteur)
@@ -80,6 +88,7 @@ function lireMessage(v: unknown): Message {
     // Absents tant que la migration 410 n'est pas passée : aucun cœur.
     coeurs: Array.isArray(m.coeurs) ? lirePersonnes(m.coeurs) : [],
     aime: m.aime === true,
+    cite: m.cite ? lireMotCite(m.cite) : null, // absent avant la migration 629
   }
 }
 

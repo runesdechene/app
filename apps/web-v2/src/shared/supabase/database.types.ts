@@ -10054,6 +10054,10 @@ export type Database = {
         Args: { p_auteur: string; p_texte: string }
         Returns: undefined
       }
+      repondre_au_registre: {
+        Args: { p_auteur: string; p_texte: string }
+        Returns: Json
+      }
       repondre_demande: {
         Args: { p_id: string; p_oui: boolean; p_user: string }
         Returns: undefined

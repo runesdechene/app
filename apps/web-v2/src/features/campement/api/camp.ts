@@ -1,7 +1,7 @@
 /**
  * QUOI     — la page « Le camp » et Supabase (migration 616) : la lire, passer au coin du feu, poser
  *            ou retirer son mot, lever sa chope pour un haut fait ; réagir au mot d'un autre ou lui
- *            répondre en murmure (migration 622).
+ *            répondre en murmure (migration 622), ou au Registre, canal du Campement (migration 629).
  * POURQUOI — chaque geste passe par une fonction de la base, qui lit `auth.uid()` et vérifie qu'on
  *            est Porteur ; la voix du mot va au même endroit que celle d'un récit.
  */
@@ -45,6 +45,15 @@ export async function reagirAuMot(r: { auteur: string; emotion: string | null; n
 
 export async function repondreAuMot(r: { auteur: string; texte: string }) {
   const { error } = await supabase.rpc('repondre_au_mot', { p_auteur: r.auteur, p_texte: r.texte })
+  if (error) throw error
+}
+
+// Devant le camp : un message du Registre, canal du Campement, qui cite le mot.
+export async function repondreAuRegistre(r: { auteur: string; texte: string }) {
+  const { error } = await supabase.rpc('repondre_au_registre', {
+    p_auteur: r.auteur,
+    p_texte: r.texte,
+  })
   if (error) throw error
 }
 

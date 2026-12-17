@@ -10,6 +10,7 @@
  *            Jamais « 0 ». Son propre message s'aime aussi : « ça peut arriver » (05/10).
  *            Le sien s'ouvre d'un appui long (ou d'un clic droit) : le modifier dans ses 15 minutes,
  *            le retirer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
+ *            Une réponse à un mot du coin du feu le cite sous le nom (migration 629).
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -100,6 +101,11 @@ export function LigneMessage({
               {m.auteur.nom}
             </Link>{' '}
           </>
+        )}
+        {m.cite && (
+          <span className={styles.cite}>
+            <strong>{m.cite.nom}</strong> · {m.cite.texte ?? 'un vocal'}
+          </span>
         )}
         {prefixe && <span className={styles.prefixe}>{prefixe} </span>}
         {texte === null ? (
