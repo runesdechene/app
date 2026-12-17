@@ -78,11 +78,13 @@
 }
 
 /*
- * Un conteur de la semaine : un anneau de braise qui tourne doucement et luit, comme une story ;
- * un toucher lit ses récits. L'anneau est un dégradé conique évidé en son centre par un masque.
+ * Un conteur de la semaine : un anneau de braise immobile dont le halo bat comme un cœur ; un
+ * toucher lit ses récits. L'anneau est un dégradé conique évidé en son centre par un masque.
+ * Il ne tourne plus : en tournant, il paraissait se déformer (Uriel, 17/12).
  */
 .portrait[data-conteur] {
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-braise) 45%, transparent);
+  animation: halo 1.6s ease-in-out infinite;
 }
 
 .portrait[data-conteur]::before {
@@ -100,23 +102,28 @@
   mask:
     linear-gradient(var(--color-nuit) 0 0) content-box exclude,
     linear-gradient(var(--color-nuit) 0 0);
-  animation: braise 6s linear infinite;
 }
 
-@keyframes braise {
-  to {
-    rotate: 1turn;
+/* Deux battements rapprochés, puis un repos. */
+@keyframes halo {
+  15%,
+  45% {
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-braise) 80%, transparent);
+  }
+
+  30% {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-braise) 45%, transparent);
   }
 }
 
 /* Son dernier récit vu : l'anneau reste, gris et pâle, immobile (Uriel, 17/12). */
 .portrait[data-conteur][data-vu] {
   box-shadow: none;
+  animation: none;
 }
 
 .portrait[data-conteur][data-vu]::before {
   background: color-mix(in srgb, var(--color-sur-accent) 30%, transparent);
-  animation: none;
 }
 
 .portrait[data-loin] {
@@ -317,6 +324,7 @@
 .ronds {
   display: flex;
   gap: var(--space-3);
+
   /* 12 px de plus en haut : le défilé coupe tout ce qui dépasse, et le halo d'un récit pas vu
      dépasse de 12 px (Uriel, 17/12). La marge négative garde la place d'avant. */
   margin: -12px calc(-1 * var(--space-4)) 0;
@@ -640,7 +648,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .portrait[data-conteur]::before {
+  .portrait[data-conteur] {
     animation: none;
   }
 
