@@ -8,7 +8,9 @@
 import { nombre, objet } from '@/shared/lib/lire'
 import type { CleReaction } from '@/shared/lib/emotions'
 import { ecouterCampement } from '@/shared/supabase/campement'
+import { preparerPhoto } from '@/shared/lib/photo'
 import { supabase } from '@/shared/supabase/client'
+import { envoyerPhotos } from '@/shared/supabase/photos'
 import { lirePassages, lirePersonnes, lireRegistre, type Canal } from './lireRegistre'
 
 // Les 200 derniers messages (le plus que la base rende) : une mention reste retrouvable un moment
@@ -43,12 +45,14 @@ export async function ecrire(
   texte: string,
   mentions: string[],
   repondA: number | null,
+  photo: string | null = null,
 ) {
   const { error } = await supabase.rpc('ecrire_au_registre', {
     p_canal: canal,
     p_texte: texte,
     p_mentions: mentions,
     ...(repondA !== null && { p_repond_a: repondA }),
+    ...(photo !== null && { p_photo: photo }),
   })
   if (error) throw error
 }
@@ -119,4 +123,13 @@ export async function fetchRegistreNonLus() {
 export async function marquerRegistreLu(canal: Canal) {
   const { error } = await supabase.rpc('marquer_registre_lu', { p_canal: canal })
   if (error) throw error
+}
+
+// Une photo jointe à un message (migration 642) : réduite à l'envoi (grande et vignette), posée dans
+// mon dossier comme celles des récits ; le message garde l'adresse de la grande.
+export async function envoyerUnePhoto(fichier: File): Promise<string> {
+  const preparee = await preparerPhoto(fichier)
+  const [image] = await envoyerPhotos([{ id: crypto.randomUUID(), ...preparee }])
+  if (!image) throw new Error('photo non envoyée')
+  return image.url
 }

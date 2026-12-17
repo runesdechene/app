@@ -40,6 +40,7 @@ function message(autres: Personne[], mienne: CleReaction | null, moi = false): M
     emotions: { compte, mienne },
     cite: null,
     repond: null,
+    photo: null,
   }
 }
 
@@ -198,4 +199,18 @@ test('une réponse cite le message, tel qu’il est maintenant', () => {
   expect(screen.getByRole('button', { name: 'Voir le message de Luna' })).toHaveTextContent(
     'Luna Message retiré',
   )
+})
+
+test('une photo dans la bulle s’ouvre en grand, et se referme', async () => {
+  const photo = 'https://x.supabase.co/storage/v1/object/public/place-images/places/u1/abc.webp'
+  monter({ ...message([], null), photo })
+  const vignette = screen.getByRole('button', { name: 'Voir la photo de Gautier' })
+  expect(within(vignette).getByRole('presentation')).toHaveAttribute(
+    'src',
+    photo.replace('.webp', '_thumb.webp'),
+  )
+  await userEvent.click(vignette)
+  expect(screen.getByRole('dialog', { name: 'Photo' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Fermer la photo' }))
+  expect(screen.queryByRole('dialog', { name: 'Photo' })).toBeNull()
 })

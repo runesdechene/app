@@ -588,6 +588,7 @@ export type Database = {
           faction_pattern: string | null
           id: number
           modifie_le: string | null
+          photo: string | null
           repond_a: number | null
           retire_le: string | null
           user_id: string
@@ -604,6 +605,7 @@ export type Database = {
           faction_pattern?: string | null
           id?: number
           modifie_le?: string | null
+          photo?: string | null
           repond_a?: number | null
           retire_le?: string | null
           user_id: string
@@ -619,6 +621,7 @@ export type Database = {
           faction_pattern?: string | null
           id?: number
           modifie_le?: string | null
+          photo?: string | null
           repond_a?: number | null
           retire_le?: string | null
           user_id?: string
@@ -8899,6 +8902,7 @@ export type Database = {
         Args: {
           p_canal: string
           p_mentions?: string[]
+          p_photo?: string
           p_repond_a?: number
           p_texte: string
         }

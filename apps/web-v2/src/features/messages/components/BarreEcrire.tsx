@@ -28,6 +28,7 @@ export function BarreEcrire({
   avant,
   dessus,
   saisie,
+  pret = false,
 }: {
   invite: string
   maximum: number
@@ -35,6 +36,7 @@ export function BarreEcrire({
   avant?: ReactNode
   dessus?: ReactNode
   saisie?: Saisie
+  pret?: boolean // de quoi partir sans texte : une photo jointe (Registre)
 }) {
   const [texteSeul, setTexteSeul] = useState('')
   const texte = saisie ? saisie.texte : texteSeul
@@ -49,7 +51,7 @@ export function BarreEcrire({
       onSubmit={(e) => {
         e.preventDefault()
         const t = texte.trim()
-        if (!t) return
+        if (!t && !pret) return
         void onEnvoyer(t).then(() => {
           changer('', 0)
         })
@@ -84,7 +86,7 @@ export function BarreEcrire({
         type="submit"
         className={styles.envoyer}
         aria-label="Envoyer"
-        disabled={!texte.trim()}
+        disabled={!texte.trim() && !pret}
       >
         <span className={styles.fleche} aria-hidden="true" />
       </button>

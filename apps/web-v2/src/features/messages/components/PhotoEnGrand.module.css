@@ -1,0 +1,58 @@
+/*
+ * QUOI     — la photo d'un message en plein écran : entière, au milieu d'un voile d'encre, la croix
+ *            en haut à droite. Elle apparaît en douceur.
+ */
+.fenetre {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: color-mix(in srgb, var(--color-ombre) 92%, transparent);
+  transition: opacity var(--duree-douce) var(--courbe-douce);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.fenetre::backdrop {
+  background: none;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fermer {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-ombre) 50%, transparent);
+  cursor: pointer;
+}
+
+.croix {
+  width: 14px;
+  height: 14px;
+  background: var(--color-sur-accent);
+  mask: url('../../../assets/ui/croix.svg') center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fenetre {
+    transition: none;
+  }
+}

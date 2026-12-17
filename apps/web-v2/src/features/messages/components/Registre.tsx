@@ -2,6 +2,7 @@
  * QUOI     — le Registre (maquette 45:278, spec V2 §10) : un canal à la fois (maquette du 17/12), une
  *            colonne dense de messages (le portrait, le nom, le texte, l'heure à droite), et la barre
  *            pour écrire dans ce canal.
+ *            On y joint une photo (migration 642) : l'appareil, à gauche du champ.
  * POURQUOI — « un chat de MMO, pas une messagerie » : pas de fils. Au camp, les bulles de la bande
  *            choisissent le canal (`canal`) ; dans les Messages, les gélules du haut (`?canal=`, « Tout
  *            le monde » d'office). On répond à un message (migration 636) : sa citation se pose sur la
@@ -21,6 +22,7 @@ import { useGlisser } from '@/shared/hooks/useGlisser'
 import { Pastille } from '@/shared/ui/Pastille'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
+import { envoyerUnePhoto } from '../api/registre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useEnRemontant } from '../hooks/useEnRemontant'
 import { useMentions } from '../hooks/useMentions'
@@ -97,6 +99,13 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
     canal,
   )
   const [reponse, setReponse] = useState<Message | null>(null)
+  // Une photo jointe (migration 642) : le fichier choisi et son aperçu, jusqu'à l'envoi.
+  const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
+  const [envoiPhoto, setEnvoiPhoto] = useState<'en cours' | 'raté' | null>(null)
+  const oublierPhoto = () => {
+    if (photo) URL.revokeObjectURL(photo.apercu)
+    setPhoto(null)
+  }
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
   const { coller, enBas, descendre } = useColleEnBas()
   // « Gautier écrit… » : le nom se lit parmi les auteurs du fil (migration 640).
@@ -237,14 +246,52 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
           </button>
         </div>
       )}
+      {photo && (
+        <div className={styles.apercu} data-envoi={envoiPhoto === 'en cours' || undefined}>
+          <img src={photo.apercu} alt="La photo jointe" />
+          <button type="button" aria-label="Retirer la photo" onClick={oublierPhoto}>
+            <span className={styles.croix} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       <BarreEcrire
         invite={INVITES[canal] ?? 'Écrire quelque chose'}
         maximum={500}
-        onEnvoyer={(t) =>
-          ecrire(canal, t, mentions.mentionsDe(t), reponse?.id ?? null).then(() => {
-            mentions.oublier()
-            setReponse(null)
-          })
+        pret={photo !== null && envoiPhoto !== 'en cours'}
+        onEnvoyer={async (t) => {
+          let url: string | null = null
+          if (photo) {
+            setEnvoiPhoto('en cours')
+            try {
+              url = await envoyerUnePhoto(photo.fichier)
+            } catch (e) {
+              setEnvoiPhoto('raté')
+              throw e
+            }
+            setEnvoiPhoto(null)
+          }
+          await ecrire(canal, t, mentions.mentionsDe(t), reponse?.id ?? null, url)
+          mentions.oublier()
+          setReponse(null)
+          oublierPhoto()
+        }}
+        avant={
+          <label className={styles.joindre} aria-label="Joindre une photo">
+            <span className={styles.appareil} aria-hidden="true" />
+            <input
+              type="file"
+              accept="image/*"
+              className={styles.fichier}
+              onChange={(e) => {
+                const fichier = e.target.files?.[0]
+                e.target.value = ''
+                if (!fichier) return
+                oublierPhoto()
+                setEnvoiPhoto(null)
+                setPhoto({ fichier, apercu: URL.createObjectURL(fichier) })
+              }}
+            />
+          </label>
         }
         saisie={{
           texte,
@@ -271,6 +318,11 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
           )
         }
       />
+      {envoiPhoto === 'raté' && (
+        <p role="alert" className={styles.alerte}>
+          La photo n’est pas partie. Réessaie dans un instant.
+        </p>
+      )}
       {echecEnvoi && (
         <p role="alert" className={styles.alerte}>
           Le message n’est pas parti. Réessaie dans un instant.

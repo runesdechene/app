@@ -216,6 +216,73 @@
   background: none;
 }
 
+/* La photo jointe, au-dessus de la barre avant l'envoi : son aperçu et de quoi la retirer. Pendant
+   l'envoi, elle pâlit. */
+.apercu {
+  position: relative;
+  align-self: flex-start;
+  margin: var(--space-2) var(--space-4) calc(-1 * var(--space-2));
+  transition: opacity var(--duree-douce) var(--courbe-douce);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.apercu[data-envoi] {
+  opacity: 0.5;
+}
+
+.apercu img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+.apercu button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--color-bord);
+  border-radius: var(--radius-rond);
+  background: var(--color-sur-accent);
+  cursor: pointer;
+}
+
+/* Joindre une photo : l'appareil, à gauche du champ ; le choix de fichier du téléphone derrière. */
+.joindre {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--color-texte-doux);
+  cursor: pointer;
+}
+
+.appareil {
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  mask: url('../../../assets/ui/appareil-photo.svg') center / contain no-repeat;
+}
+
+.fichier {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* La croix à l'encre (le fichier est blanc) : peinte en masque. */
 .croix {
   width: 12px;
@@ -237,7 +304,8 @@
   .filtreBugs,
   .filtreCompagnie,
   .enBas,
-  .ecrit {
+  .ecrit,
+  .apercu {
     transition: none;
   }
 }

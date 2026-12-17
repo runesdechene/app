@@ -112,7 +112,7 @@ test('une autre gélule ouvre son canal ; on y écrit, le champ se vide', async 
   const champ = screen.getByRole('textbox', { name: 'Signaler un bug, proposer une idée' })
   await userEvent.type(champ, '  Merci !  ')
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
-  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Merci !', [], null)
+  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Merci !', [], null, null)
   expect(champ).toHaveValue('')
 })
 
@@ -223,6 +223,7 @@ test('« @ » puis le début d’un nom propose des Explorateurs ; le choisir le
     'general',
     'Salut @Gautier de Bilskimir tu as vu ?',
     ['u2'],
+    null,
     null,
   )
 })
@@ -335,7 +336,7 @@ test('?canal=campement : qui y a sa place écrit au camp', async () => {
   expect(await screen.findByRole('button', { name: 'Campement' })).toBeInTheDocument()
   const champ = screen.getByRole('textbox', { name: 'Écrire au camp' })
   await userEvent.type(champ, 'Bonsoir le camp{Enter}')
-  expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [], null)
+  expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [], null, null)
 })
 
 test('les 50 derniers messages d’abord ; les précédents en remontant', async () => {
@@ -369,7 +370,7 @@ test('répondre à un message : sa citation sur la barre, la réponse part avec 
     'Je regarde',
   )
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
-  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Je regarde', [], 2)
+  expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Je regarde', [], 2, null)
   expect(screen.queryByText(/Répondre à/)).toBeNull()
 })
 

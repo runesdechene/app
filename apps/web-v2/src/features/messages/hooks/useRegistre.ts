@@ -64,8 +64,13 @@ export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
   }, [dernier, ouvert, queryClient])
 
   const envoi = useMutation({
-    mutationFn: (m: { canal: Canal; texte: string; mentions: string[]; repondA: number | null }) =>
-      ecrire(m.canal, m.texte, m.mentions, m.repondA),
+    mutationFn: (m: {
+      canal: Canal
+      texte: string
+      mentions: string[]
+      repondA: number | null
+      photo: string | null
+    }) => ecrire(m.canal, m.texte, m.mentions, m.repondA, m.photo),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: registreKey })
     },
@@ -94,8 +99,13 @@ export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
     // Sans eux, le Registre reste entier : un passage manqué ne vaut pas une alerte.
     passages: passages.data ?? [],
     erreur: query.isError,
-    ecrire: (canal: Canal, texte: string, mentions: string[] = [], repondA: number | null = null) =>
-      envoi.mutateAsync({ canal, texte, mentions, repondA }),
+    ecrire: (
+      canal: Canal,
+      texte: string,
+      mentions: string[] = [],
+      repondA: number | null = null,
+      photo: string | null = null,
+    ) => envoi.mutateAsync({ canal, texte, mentions, repondA, photo }),
     echecEnvoi: envoi.isError,
   }
 }

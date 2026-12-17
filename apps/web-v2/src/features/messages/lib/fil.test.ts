@@ -19,6 +19,7 @@ function message(id: number, quand: string): Message {
     emotions: { compte: {}, mienne: null },
     cite: null,
     repond: null,
+    photo: null,
   }
 }
 

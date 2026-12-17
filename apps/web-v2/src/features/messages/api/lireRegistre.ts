@@ -12,7 +12,8 @@ export type Canal = string // 'general', 'bugs' ou 'campement' (mig 620)
 export type Message = {
   id: number
   canal: Canal
-  texte: string | null // null : retiré par son auteur
+  texte: string | null // null : retiré par son auteur ; '' : une photo seule
+  photo: string | null // la photo envoyée avec (migration 642)
   modifie: boolean
   quand: string
   auteur: { id: string; nom: string; avatar: string | null }
@@ -98,6 +99,7 @@ function lireMessage(v: unknown): Message {
     id: nombre(m.id),
     canal: chaine(m.canal),
     texte: ouNull(chaine)(m.texte),
+    photo: ouNull(chaine)(m.photo ?? null), // absente avant la migration 642
     modifie: m.modifie === true, // absent avant la migration 502
     quand: chaine(m.quand),
     auteur: { id: chaine(a.id), nom: chaine(a.nom), avatar: ouNull(chaine)(a.avatar) },

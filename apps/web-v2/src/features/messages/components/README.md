@@ -12,4 +12,5 @@ Supabase (ESLint le refuse) : les données arrivent par `../hooks/`, qui passe p
 - `FeuilleMessage` — modifier son message (15 minutes) ou le retirer, au Registre comme aux Murmures.
 - `BarreEcrire` — la barre pour écrire, partagée par le Registre et les Murmures.
 - `ListeMentions` — les Explorateurs à mentionner quand on tape « @ ».
+- `PhotoEnGrand` — la photo d'un message en plein écran (`?photo=<id>`), refermée par le retour arrière.
 - `Menu.module.css` — le style du menu des mentions.

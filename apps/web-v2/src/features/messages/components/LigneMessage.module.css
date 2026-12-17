@@ -99,6 +99,40 @@
   text-decoration: none;
 }
 
+/* La photo envoyée avec le message, en haut de la bulle : sa vignette, à ses proportions. */
+.photo {
+  position: relative;
+  display: block;
+  margin: 2px -6px 6px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  cursor: zoom-in;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+.heureSurPhoto {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-ombre) 45%, transparent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--micro-size);
+  font-variant-numeric: tabular-nums;
+}
+
 .texte {
   margin: 0;
   color: var(--color-texte);

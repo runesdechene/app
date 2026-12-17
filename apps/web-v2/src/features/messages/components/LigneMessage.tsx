@@ -17,10 +17,11 @@
  *            Une réponse à un mot du coin du feu le cite dans la bulle (migration 629), avec l'émotion que
  *            son auteur y a mise, telle qu'elle est maintenant (632). Une réponse à un message le cite
  *            aussi, et la citation remonte au message (636) : on répond par le menu, ou en glissant le
- *            message vers la gauche au doigt (17/12).
+ *            message vers la gauche au doigt (17/12). Une photo envoyée avec (migration 642) se pose en
+ *            haut de la bulle ; touchée, elle s'ouvre en grand.
  */
 import { Fragment, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import copier from '@/assets/ui/copier.svg'
 import corbeille from '@/assets/ui/corbeille.svg'
 import repondre from '@/assets/ui/fleche-retour.svg'
@@ -28,6 +29,7 @@ import plume from '@/assets/ui/plume.svg'
 import { Palette, PastilleEmotions, Signe } from '@/shared/ui/Emotions'
 import { total, type CleReaction } from '@/shared/lib/emotions'
 import { useEnvols } from '@/shared/hooks/useEnvols'
+import { aLaTaille } from '@/shared/lib/image'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Envols } from '@/shared/ui/Envols'
 import { Feuille } from '@/shared/ui/Feuille'
@@ -39,6 +41,7 @@ import { heureDe } from '../lib/jour'
 import { decouper } from '../lib/mentions'
 import { encoreModifiable } from '../lib/retouche'
 import { FeuilleMessage } from './FeuilleMessage'
+import { PhotoEnGrand } from './PhotoEnGrand'
 import styles from './LigneMessage.module.css'
 
 // Deux touchers plus rapprochés que ça : un double toucher.
@@ -83,6 +86,10 @@ export function LigneMessage({
         }
       : null,
   )
+  // La photo en grand vit dans l'adresse : le retour arrière la ferme.
+  const [adresse, setAdresse] = useSearchParams()
+  const navigate = useNavigate()
+  const enGrand = m.photo !== null && adresse.get('photo') === String(m.id)
   const reagi = m.emotions.mienne !== null
   const nombre = total(m.emotions)
 
@@ -161,17 +168,40 @@ export function LigneMessage({
               {m.cite.texte ?? 'un vocal'}
             </span>
           )}
-          <p className={styles.texte}>
-            {texte === null ? (
-              <span className={styles.retire}>Message retiré</span>
-            ) : (
-              <TexteAvecMentions texte={texte} mentions={m.mentions} />
-            )}
-            {m.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
-            <time className={styles.heure} dateTime={m.quand}>
-              {heureDe(m.quand)}
-            </time>
-          </p>
+          {m.photo && (
+            <button
+              type="button"
+              className={styles.photo}
+              aria-label={`Voir la photo de ${m.auteur.nom}`}
+              onClick={() => {
+                setAdresse((a) => {
+                  a.set('photo', String(m.id))
+                  return a
+                })
+              }}
+            >
+              <img src={aLaTaille(m.photo, 260)} alt="" loading="lazy" />
+              {/* Une photo seule porte son heure, comme une messagerie. */}
+              {texte === '' && (
+                <time className={styles.heureSurPhoto} dateTime={m.quand}>
+                  {heureDe(m.quand)}
+                </time>
+              )}
+            </button>
+          )}
+          {texte !== '' && (
+            <p className={styles.texte}>
+              {texte === null ? (
+                <span className={styles.retire}>Message retiré</span>
+              ) : (
+                <TexteAvecMentions texte={texte} mentions={m.mentions} />
+              )}
+              {m.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
+              <time className={styles.heure} dateTime={m.quand}>
+                {heureDe(m.quand)}
+              </time>
+            </p>
+          )}
         </div>
 
         {nombre > 0 && (
@@ -282,6 +312,15 @@ export function LigneMessage({
           onRetirer={() => onRetirer(m.id)}
           onFermer={() => {
             setActions(null)
+          }}
+        />
+      )}
+
+      {enGrand && m.photo && (
+        <PhotoEnGrand
+          url={m.photo}
+          onFermer={() => {
+            void navigate(-1)
           }}
         />
       )}
