@@ -202,8 +202,13 @@
   overflow-y: auto;
 }
 
+/* Le titre et sa phrase passent sur l'entrelac : un halo de parchemin clair les détache. */
 .haut {
-  padding: calc(env(safe-area-inset-top) + 52px) var(--space-4) 12px;
+  --ombre-parchemin:
+    0 0 2px var(--color-fond), 0 0 4px var(--color-fond), 0 0 8px var(--color-fond),
+    0 0 14px var(--color-fond);
+
+  padding: calc(env(safe-area-inset-top) + 14px) var(--space-4) 12px; /* sur l'entrelac du parchemin (Uriel, 17/12) */
   border-bottom: 1px solid var(--color-sable);
 }
 
@@ -226,12 +231,14 @@
   font-size: var(--titre-section-size);
   font-weight: var(--weight-normal);
   line-height: 1;
+  text-shadow: var(--ombre-parchemin);
 }
 
 .compte {
   margin: 3px 0 0;
   color: var(--color-texte-doux);
   font-size: var(--legende-size);
+  text-shadow: var(--ombre-parchemin);
 }
 
 /* Fermé : le tchat repart vers la droite, la bande s'efface avec lui. */
