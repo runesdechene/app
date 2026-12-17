@@ -27,7 +27,7 @@
       color-mix(in srgb, var(--color-nuit) 80%, transparent) 75%,
       var(--color-nuit) 100%
     ),
-    url('../../../assets/ui/camp-feu.webp') 50% bottom / auto 100% no-repeat,
+    url('../../../assets/ui/camp-feu-portrait.webp') center bottom / cover no-repeat,
     var(--color-nuit);
   color: var(--color-sur-accent);
 }
