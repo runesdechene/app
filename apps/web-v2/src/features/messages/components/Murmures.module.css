@@ -172,7 +172,7 @@
 }
 
 /* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite à
-   la crème des pastilles ; le coin pointu va vers qui parle, serré dans un groupe. */
+   rose pâle ; le coin pointu va vers qui parle, serré dans un groupe. */
 .bulle {
   justify-self: start;
   max-width: 80%;
@@ -192,7 +192,7 @@
 .bulle[data-moi] {
   justify-self: end;
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
-  background: var(--color-pastille);
+  background: var(--color-rose);
   box-shadow: none;
   -webkit-touch-callout: none; /* l'appui long ouvre les actions, pas le menu du téléphone */
 }

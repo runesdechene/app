@@ -1,7 +1,7 @@
 /*
  * QUOI     — un message du Registre en bulle (maquette du 17/12) : les autres à gauche sur le
  *            parchemin clair, leur portrait sous la dernière bulle du groupe ; les miennes à droite,
- *            à la crème des pastilles. Le coin pointu va vers qui parle, sur la dernière bulle.
+ *            en rose pâle, pour ne pas se fondre dans le parchemin (17/12). Le coin pointu va vers qui parle, sur la dernière bulle.
  *            L'heure dans la bulle ; les émotions posées sur son bord.
  */
 .ligne {
@@ -81,7 +81,7 @@
 
 .ligne[data-moi] .bulle {
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
-  background: color-mix(in srgb, var(--color-pastille) 70%, transparent);
+  background: color-mix(in srgb, var(--color-rose) 70%, transparent);
   box-shadow: none;
 }
 
