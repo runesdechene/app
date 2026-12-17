@@ -56,7 +56,7 @@ export function CoinDuFeu({
   // Les réponses aux mots se lisent au Registre, sur le canal du Campement.
   const allerAuRegistre = () => {
     if (surOrdinateur) void navigate('/messages?canal=campement')
-    else setAdresse({ tchat: REGISTRE, canal: 'campement' })
+    else setAdresse({ tchat: REGISTRE })
   }
   const replie = !deplie && coin.length > SEUIL
   const autres = auCoin - (replie ? VISIBLES : coin.length)

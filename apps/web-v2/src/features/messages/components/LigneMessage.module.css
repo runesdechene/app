@@ -15,7 +15,9 @@
   /* Le doigt fait défiler à la verticale ; vers la gauche, il glisse le message pour y répondre.
      Le double toucher salue, il ne zoome pas. */
   touch-action: pan-y;
-  transform: translateX(calc(-1 * var(--glisse, 0px))); /* pas `translate` : l'apparition s'en sert */
+  transform: translateX(
+    calc(-1 * var(--glisse, 0px))
+  ); /* pas `translate` : l'apparition s'en sert */
 }
 
 /* La suite d'un même auteur : collée au message d'avant (le gap de la liste, moins presque tout). */
@@ -45,12 +47,6 @@
   font-size: var(--corps-size);
   line-height: var(--dense-leading);
   overflow-wrap: anywhere;
-}
-
-/* Le texte d'un message de « Bugs & suggestions » prend l'encre de sa gélule (Uriel, 05/10). */
-.message[data-canal='bugs'] .texte,
-.suite[data-canal='bugs'] .texte {
-  color: var(--color-canal-bugs-texte);
 }
 
 .nom {
@@ -97,20 +93,6 @@ button.cite {
 
 .cite strong {
   color: var(--color-texte);
-}
-
-.prefixe {
-  color: var(--color-canal-bugs-texte);
-  font-size: var(--sous-titre-size);
-  font-weight: var(--weight-gras);
-}
-
-/* Le message d'une Compagnie : à son encre, la couleur mêlée à l'encre du site (mig 422). */
-.message[data-canal='compagnie'] .texte,
-.suite[data-canal='compagnie'] .texte,
-.message[data-canal='compagnie'] .prefixe,
-.suite[data-canal='compagnie'] .prefixe {
-  color: var(--encre-compagnie);
 }
 
 /* Les émotions : sous le texte, les portraits de qui a réagi, puis la pastille (migration 630). */

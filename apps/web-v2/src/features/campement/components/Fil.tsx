@@ -11,11 +11,12 @@ import type { Recit as LeRecit } from '../api/lireCampement'
 import { Camp } from './Camp'
 import { EnTete, type NonLus } from './EnTete'
 import styles from './Fil.module.css'
+import { REGISTRE } from './TchatDuFeu'
 
 export function Fil({ recits, nonLus }: { recits: LeRecit[]; nonLus: NonLus }) {
   const [, setAdresse] = useSearchParams()
   const ouvrirTchat = () => {
-    setAdresse({ tchat: 'feu' })
+    setAdresse({ tchat: REGISTRE })
   }
   const balayer = useBalayer({ gauche: ouvrirTchat })
 

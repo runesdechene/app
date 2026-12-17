@@ -26,7 +26,6 @@ import plume from '@/assets/ui/plume.svg'
 import { Palette, PastilleEmotions, Signe } from '@/shared/ui/Emotions'
 import { total, type CleReaction } from '@/shared/lib/emotions'
 import { useEnvols } from '@/shared/hooks/useEnvols'
-import { teinteCompagnie } from '@/shared/lib/teinte'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Envols } from '@/shared/ui/Envols'
 import { Feuille } from '@/shared/ui/Feuille'
@@ -47,7 +46,6 @@ const PORTRAITS = 3
 export function LigneMessage({
   message: m,
   suite,
-  prefixe,
   onReagir,
   onRepondre,
   onModifier,
@@ -55,7 +53,6 @@ export function LigneMessage({
 }: {
   message: Message
   suite: boolean // la suite d'un même auteur : ni portrait ni nom
-  prefixe: string | null // « [Bug & Suggestions] », « [Le Lys de Fer] » devant le texte
   onReagir: (id: number, emotion: CleReaction | null) => void
   onRepondre: (m: Message) => void
   onModifier: (id: number, texte: string) => Promise<void>
@@ -98,9 +95,7 @@ export function LigneMessage({
       className={[suite ? styles.suite : styles.message, m.mentionneMoi && styles.mentionne]
         .filter(Boolean)
         .join(' ')}
-      data-canal={m.canalCouleur === null ? m.canal : 'compagnie'}
       style={{
-        ...(m.canalCouleur !== null && teinteCompagnie(m.canalCouleur)),
         '--glisse': `${String(glisse.decalage)}px`,
       }}
       onContextMenu={appui.onContextMenu}
@@ -142,7 +137,6 @@ export function LigneMessage({
             </Link>{' '}
           </>
         )}
-        {prefixe && <span className={styles.prefixe}>{prefixe} </span>}
         {m.repond && (
           <button
             type="button"

@@ -39,7 +39,7 @@ import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/ho
 import { useFils } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
-import { MURMURES, REGISTRE } from '@/features/campement/components/TchatDuFeu'
+import { MURMURES } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -98,8 +98,8 @@ function CampementAvecSonTchat() {
   usePrechargerRegistre()
   return (
     <CampementScreen
-      tchat={(sur) => {
-        if (sur === REGISTRE) return <Registre />
+      tchat={(sur, canal) => {
+        if (canal) return <Registre canal={canal} />
         if (sur === MURMURES) return <ListeMurmures lien={(id) => `?tchat=${id}`} titre={false} />
         return <Conversation key={sur} avec={sur} />
       }}

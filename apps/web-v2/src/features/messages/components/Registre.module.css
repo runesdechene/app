@@ -1,7 +1,7 @@
 /*
- * QUOI     — le Registre (maquette 45:278) : les pastilles de canaux (crème, et violette pour
- *            « Bugs & suggestions »), une colonne dense (heure pâle, portrait, nom gris, texte
- *            16 px), puis la barre d'écriture arrondie, le canal choisi posé sur son bord.
+ * QUOI     — le Registre (maquette 45:278) : les gélules des canaux, une seule choisie (crème, violette pour
+ *            « Bugs & suggestions », brune pour le camp), une colonne dense (heure pâle, portrait, nom gris, texte
+ *            16 px), puis la barre d'écriture arrondie.
  */
 .registre {
   display: flex;
@@ -21,7 +21,6 @@
 
 .filtre,
 .filtreBugs,
-.filtreActivite,
 .filtreCompagnie {
   display: inline-flex;
   align-items: center;
@@ -47,12 +46,6 @@
   color: var(--color-canal-bugs-texte);
 }
 
-/* « Activité » (les nouveaux comptes…) : un ocre de parchemin, on la lit sans y écrire. */
-.filtreActivite {
-  background: var(--color-canal-activite);
-  color: var(--color-canal-activite-texte);
-}
-
 /* Le Campement : sa couleur en voile, son nom à son encre, mêlée à l'encre du site pour rester lisible
    même si la couleur est très claire (mig 422). */
 .filtreCompagnie {
@@ -62,7 +55,6 @@
 
 .filtre[aria-pressed='false'],
 .filtreBugs[aria-pressed='false'],
-.filtreActivite[aria-pressed='false'],
 .filtreCompagnie[aria-pressed='false'] {
   opacity: 0.45;
 }
@@ -172,7 +164,7 @@
 @media (prefers-reduced-motion: reduce) {
   .filtre,
   .filtreBugs,
-  .filtreActivite {
+  .filtreCompagnie {
     transition: none;
   }
 }

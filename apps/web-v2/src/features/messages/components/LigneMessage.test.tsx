@@ -29,8 +29,6 @@ function message(autres: Personne[], mienne: CleReaction | null, moi = false): M
   return {
     id: 7,
     canal: 'general',
-    canalNom: null,
-    canalCouleur: null,
     texte: 'Belle balade hier.',
     modifie: false,
     quand: '2026-09-28T07:12:00Z',
@@ -58,7 +56,6 @@ function monter(m: Message) {
           <LigneMessage
             message={m}
             suite={false}
-            prefixe={null}
             onReagir={onReagir}
             onRepondre={onRepondre}
             onModifier={onModifier}
@@ -134,25 +131,6 @@ test('mon propre message se touche aussi (ça peut arriver)', async () => {
   const onReagir = monter(message([], null, true))
   await userEvent.click(screen.getByRole('button', { name: 'Applaudir le message de Gautier' }))
   expect(onReagir).toHaveBeenCalledWith(7, 'applaudir')
-})
-
-test('chaque message porte son canal : celui des bugs prend la couleur de sa gélule', () => {
-  render(
-    <MemoryRouter>
-      <ul>
-        <LigneMessage
-          message={{ ...message([], null), canal: 'bugs' }}
-          suite={false}
-          prefixe="[Bug & Suggestions]"
-          onReagir={vi.fn()}
-          onRepondre={vi.fn()}
-          onModifier={onModifier}
-          onRetirer={onRetirer}
-        />
-      </ul>
-    </MemoryRouter>,
-  )
-  expect(screen.getByRole('listitem')).toHaveAttribute('data-canal', 'bugs')
 })
 
 test('retiré : « Message retiré » à sa place, sans geste', () => {

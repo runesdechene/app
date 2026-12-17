@@ -1,6 +1,6 @@
 /**
  * QUOI     — la forme d'un message du Registre, lue depuis le JSON de la migration 371 (son canal :
- *            le général, les bugs, ou une Compagnie, migration 422) ; et celle
+ *            le général, les bugs ou le Campement, migration 620) ; et celle
  *            d'une arrivée (quelqu'un a rejoint EXPLORE), migrations 408 et 411. Un message retiré
  *            n'a plus de texte (`null`), un message modifié le dit (migration 502).
  * POURQUOI — rien n'est supposé : un canal ou un passage inconnu est refusé, pas deviné.
@@ -8,12 +8,10 @@
 import { estReaction, lireEmotions, type CleReaction, type Emotions } from '@/shared/lib/emotions'
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
 
-export type Canal = string // 'general', 'bugs', ou l'id d'une Compagnie (mig 422)
+export type Canal = string // 'general', 'bugs' ou 'campement' (mig 620)
 export type Message = {
   id: number
   canal: Canal
-  canalNom: string | null // une Compagnie : son nom et sa couleur
-  canalCouleur: string | null
   texte: string | null // null : retiré par son auteur
   modifie: boolean
   quand: string
@@ -99,9 +97,6 @@ function lireMessage(v: unknown): Message {
   return {
     id: nombre(m.id),
     canal: chaine(m.canal),
-    // Absents avant la migration 422 : le général et les bugs n'en ont pas.
-    canalNom: ouNull(chaine)(m.canalNom ?? null),
-    canalCouleur: ouNull(chaine)(m.canalCouleur ?? null),
     texte: ouNull(chaine)(m.texte),
     modifie: m.modifie === true, // absent avant la migration 502
     quand: chaine(m.quand),

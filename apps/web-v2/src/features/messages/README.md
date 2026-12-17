@@ -25,7 +25,7 @@ dans `chat_messages` : la V1 n'en voit rien.
   ouvre les actions sur son message.
 - `components/` — `MessagesScreen` (les deux onglets), `Registre`, `LignePassage`, `ListeMurmures`,
   `Conversation`, `FeuilleMessage` (modifier ou retirer son message, des deux côtés),
-  `BarreEcrire` (la barre d'écriture, la même partout), `ChoixCanal` et `ListeMentions` (les deux
-  menus, au style commun `Menu.module.css`).
+  `BarreEcrire` (la barre d'écriture, la même partout) et `ListeMentions` (le menu des
+  mentions, au style `Menu.module.css`).
 - À venir : la pastille de non-lus sur l'onglet ; le menhir dessiné par Uriel pour une conversation
   vide.

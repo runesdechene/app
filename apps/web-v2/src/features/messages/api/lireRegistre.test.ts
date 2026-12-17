@@ -18,21 +18,6 @@ const MESSAGE = {
   mienne: null,
 }
 
-test('un message du canal général se lit, sans nom ni couleur de canal', () => {
-  expect(lireRegistre([MESSAGE])[0]).toMatchObject({
-    canal: 'general',
-    canalNom: null,
-    canalCouleur: null,
-  })
-})
-
-test('un message de Compagnie se lit, avec le nom et la couleur de son canal', () => {
-  const [m] = lireRegistre([
-    { ...MESSAGE, canal: 'f-abc', canalNom: 'Le Lys de Fer', canalCouleur: '#5f6f86' },
-  ])
-  expect(m).toMatchObject({ canal: 'f-abc', canalNom: 'Le Lys de Fer', canalCouleur: '#5f6f86' })
-})
-
 test('une citation dit l’émotion mise sur le mot ; inconnue ou absente, aucune', () => {
   const cite = { auteur: 'u1', nom: 'Luna', texte: 'lit Pline', voix: null, mot_le: 'x' }
   const lire = (c: object) => lireRegistre([{ ...MESSAGE, cite: c }])[0]?.cite?.emotion
