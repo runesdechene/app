@@ -8,9 +8,7 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
-    no-repeat;
-  color: var(--color-texte);
+  color: var(--color-texte); /* sans fond : le parchemin de l'appli, le même que « Mon profil » (Uriel, 17/12) */
 }
 
 /* La tête : sombre en haut sous le titre du fil, la nuit pleine en bas pour lire. */
