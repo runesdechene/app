@@ -24,6 +24,7 @@ import { useGlisser } from '@/shared/hooks/useGlisser'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
+import { useEnRemontant } from '../hooks/useEnRemontant'
 import { useMentions } from '../hooks/useMentions'
 import {
   CAMPEMENT,
@@ -124,6 +125,9 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
     messages?.[0]?.quand,
   )
 
+  // Les 50 dernières lignes d'abord ; les précédentes en remontant.
+  const pages = useEnRemontant(fil.length)
+
   const basculer = (f: Filtre) => {
     const apres = new Set(coches)
     if (apres.has(f)) apres.delete(f)
@@ -168,8 +172,9 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
       </div>
 
       {erreur && <p className={styles.alerte}>Le Registre n’a pas pu être lu.</p>}
-      <ol ref={coller} className={styles.messages} aria-label="Registre">
-        {fil.map((ligne, i) => {
+      <ol ref={coller} onScroll={pages.onScroll} className={styles.messages} aria-label="Registre">
+        {fil.slice(pages.debut).map((ligne, rang) => {
+          const i = pages.debut + rang
           const nouveauJour = autreJour(fil[i - 1]?.quand, ligne.quand)
           const jour = nouveauJour && (
             <li role="separator" aria-label={jourDe(ligne.quand)} className={styles.jour}>

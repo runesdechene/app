@@ -393,3 +393,21 @@ test('?canal=campement : qui y a sa place écrit au camp', async () => {
   await userEvent.type(champ, 'Bonsoir le camp{Enter}')
   expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [])
 })
+
+test('les 50 derniers messages d’abord ; les précédents en remontant', async () => {
+  const base = balade([], false)
+  api.fetchRegistre.mockResolvedValue(
+    Array.from({ length: 60 }, (_, i) => ({
+      ...base,
+      id: i + 1,
+      texte: `Message ${String(i + 1)}`,
+    })),
+  )
+  monter()
+  const registre = await screen.findByRole('list', { name: 'Registre' })
+  expect(await within(registre).findByText('Message 60')).toBeInTheDocument()
+  expect(within(registre).getByText('Message 20')).toBeInTheDocument()
+  expect(within(registre).queryByText('Message 1')).toBeNull()
+  fireEvent.scroll(registre, { target: { scrollTop: 0 } })
+  expect(await within(registre).findByText('Message 1')).toBeInTheDocument()
+})

@@ -78,6 +78,7 @@
   overflow-y: auto;
   scrollbar-width: none; /* on défile sans barre, comme partout dans l'app */
   list-style: none;
+  overflow-anchor: none; /* useEnRemontant garde la place lui-même */
 }
 
 .messages::-webkit-scrollbar {
