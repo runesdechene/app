@@ -145,7 +145,7 @@
   min-height: 0;
   padding-bottom: env(safe-area-inset-bottom); /* la barre partie, le bas de l'iPhone revient ici */
   border-radius: 18px 0 0 18px; /* maquette */
-  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') top center / 100% auto
     no-repeat;
   animation: glisse var(--duree-douce) var(--courbe-douce);
 }

@@ -60,7 +60,7 @@
   display: flex;
   align-items: center;
   padding: calc(env(safe-area-inset-top) + 230px) 36px 100px; /* la légende en haut */
-  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') top center / 100% auto
     no-repeat;
   color: var(--color-encre);
 }

@@ -113,7 +113,7 @@
   right: 0;
   z-index: -1;
   aspect-ratio: 390 / 732;
-  background: url('../../../assets/ui/fond-parchemin.webp') center top / 100% auto no-repeat;
+  background: url('@runes/da/fond-parchemin.webp') center top / 100% auto no-repeat;
   pointer-events: none;
 }
 

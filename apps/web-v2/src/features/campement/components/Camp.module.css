@@ -56,6 +56,7 @@
 
 .portrait {
   position: relative;
+  display: grid; /* pas de ligne de texte autour de l'avatar : sinon 6 px de plus en bas, et l'anneau ovale */
   flex: none;
   padding: 2px;
   border: 2px solid transparent;
@@ -76,13 +77,13 @@
 }
 
 /*
- * Un conteur de la semaine : un anneau de braise immobile dont le halo bat comme un cœur ; un
+ * Un conteur de la semaine : un anneau de braise immobile dont le halo monte et redescend doucement ; un
  * toucher lit ses récits. L'anneau est un dégradé conique évidé en son centre par un masque.
  * Il ne tourne plus : en tournant, il paraissait se déformer (Uriel, 17/12).
  */
 .portrait[data-conteur] {
   box-shadow: 0 0 12px color-mix(in srgb, var(--color-braise) 45%, transparent);
-  animation: halo 1.6s ease-in-out infinite;
+  animation: halo 3s ease-in-out infinite;
 }
 
 .portrait[data-conteur]::before {
@@ -102,15 +103,10 @@
     linear-gradient(var(--color-nuit) 0 0);
 }
 
-/* Deux battements rapprochés, puis un repos. */
+/* Une respiration : le halo monte doucement, puis redescend. */
 @keyframes halo {
-  15%,
-  45% {
-    box-shadow: 0 0 18px color-mix(in srgb, var(--color-braise) 80%, transparent);
-  }
-
-  30% {
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-braise) 45%, transparent);
+  50% {
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-braise) 75%, transparent);
   }
 }
 
@@ -362,7 +358,7 @@
 }
 
 .vignette[data-genre='texte'] {
-  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') center / cover;
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') center / cover;
 }
 
 .vignette[data-genre='voix'] {

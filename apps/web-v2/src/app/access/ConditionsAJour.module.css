@@ -6,7 +6,7 @@
   place-items: center;
   min-height: 100dvh;
   padding: var(--space-6);
-  background: var(--color-fond) url('../../assets/ui/fond-parchemin.webp') center top / 100% auto
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') center top / 100% auto
     no-repeat;
 }
 

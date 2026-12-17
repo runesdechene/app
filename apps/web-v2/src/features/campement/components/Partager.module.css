@@ -41,7 +41,7 @@
   margin-top: -48px;
   padding: var(--space-6) 20px 110px;
   border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
-  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') top center / 100% auto
     no-repeat;
   position: relative;
 }
@@ -329,7 +329,7 @@
   margin: 0;
   padding: 10px var(--space-3);
   border-radius: 3px var(--radius) var(--radius) var(--radius);
-  background: var(--color-fond) url('../../../assets/ui/fond-parchemin.webp') top center / 100% auto
+  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') top center / 100% auto
     no-repeat;
   color: var(--color-encre);
   font-size: var(--flux-size);

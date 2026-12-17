@@ -11,7 +11,7 @@
   box-sizing: border-box;
   padding: var(--space-2) 28px calc(env(safe-area-inset-bottom) + var(--space-6));
   background:
-    url('../../../assets/ui/fond-parchemin.webp') center top / 100% auto no-repeat,
+    url('@runes/da/fond-parchemin.webp') center top / 100% auto no-repeat,
     var(--color-fond);
 }
 

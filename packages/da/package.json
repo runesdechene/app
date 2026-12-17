@@ -6,6 +6,7 @@
   "exports": {
     "./tokens.css": "./tokens.css",
     "./global.css": "./global.css",
+    "./fond-parchemin.webp": "./fond-parchemin.webp",
     "./polices": "./polices.ts"
   },
   "dependencies": {
