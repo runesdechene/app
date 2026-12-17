@@ -22,7 +22,8 @@ import styles from './Emotions.module.css'
 const CHOIX_PX = 36
 const BORD_PX = 6 // le tour de la palette
 const MARGE_PX = 8
-const MENU_PX = 180
+const ECART_PX = 4 // entre la palette et le menu
+const BORD_MENU_PX = 4
 const LIGNE_PX = 44
 
 export function Signe({ cle }: { cle: string }) {
@@ -43,11 +44,17 @@ export function Palette({
   onFermer: () => void
   menu?: { nom: string; icone: string; faire: () => void }[] // sous l'objet : copier, modifier…
 }) {
-  // Centrée au-dessus du bouton, sans sortir de l'écran.
+  // Centrée au-dessus du bouton, le menu collé dessous (comme Telegram : ils cachent l'objet s'il le
+  // faut), le tout sans sortir de l'écran.
   const largeur = REACTIONS.length * CHOIX_PX + 2 * BORD_PX
+  const hauteur = CHOIX_PX + 2 * BORD_PX
+  const sousMenu = menu.length > 0 ? ECART_PX + menu.length * LIGNE_PX + 2 * BORD_MENU_PX : 0
   const centre = ancre.left + ancre.width / 2 - largeur / 2
   const left = Math.max(MARGE_PX, Math.min(centre, window.innerWidth - largeur - MARGE_PX))
-  const top = Math.max(MARGE_PX, ancre.top - CHOIX_PX - 2 * BORD_PX - MARGE_PX)
+  const top = Math.max(
+    MARGE_PX,
+    Math.min(ancre.top - hauteur - MARGE_PX, window.innerHeight - hauteur - sousMenu - MARGE_PX),
+  )
   return createPortal(
     <>
       <button
@@ -83,8 +90,8 @@ export function Palette({
           role="menu"
           className={styles.menu}
           style={{
-            '--x': `${String(Math.max(MARGE_PX, Math.min(ancre.left, window.innerWidth - MENU_PX - MARGE_PX)))}px`,
-            '--y': `${String(Math.min(ancre.bottom + MARGE_PX, window.innerHeight - menu.length * LIGNE_PX - 3 * MARGE_PX))}px`,
+            '--x': `${String(left)}px`,
+            '--y': `${String(top + hauteur + ECART_PX)}px`,
           }}
         >
           {menu.map((action) => (
