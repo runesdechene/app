@@ -15,7 +15,7 @@
  *            Une réponse à un mot du coin du feu le cite sous le nom (migration 629), avec l'émotion que
  *            son auteur y a mise, telle qu'elle est maintenant (632). Une réponse à un message le cite
  *            aussi, et la citation remonte au message (636) : on répond par le menu, ou en glissant le
- *            message vers la droite au doigt (17/12).
+ *            message vers la gauche au doigt (17/12).
  */
 import { Fragment, useRef, useState } from 'react'
 import { Link } from 'react-router'

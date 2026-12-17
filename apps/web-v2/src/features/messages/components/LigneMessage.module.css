@@ -12,10 +12,10 @@
   gap: var(--space-2);
   animation: apparaitre var(--duree-douce) var(--courbe-douce);
 
-  /* Le doigt fait défiler à la verticale ; à l'horizontale, il glisse le message pour y répondre.
+  /* Le doigt fait défiler à la verticale ; vers la gauche, il glisse le message pour y répondre.
      Le double toucher salue, il ne zoome pas. */
   touch-action: pan-y;
-  translate: var(--glisse, 0) 0;
+  transform: translateX(calc(-1 * var(--glisse, 0px))); /* pas `translate` : l'apparition s'en sert */
 }
 
 /* La suite d'un même auteur : collée au message d'avant (le gap de la liste, moins presque tout). */
@@ -26,7 +26,7 @@
 /* Lâché, le message revient à sa place ; pendant le geste, il suit le doigt sans retard. */
 .message:not([data-glisse]),
 .suite:not([data-glisse]) {
-  transition: translate var(--duree-douce) var(--courbe-douce);
+  transition: transform var(--duree-douce) var(--courbe-douce);
 }
 
 .heure {
