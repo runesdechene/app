@@ -13,6 +13,12 @@ test('ni des lieux pas encore arrivés, ni le reste de l’app', () => {
   expect(aGarderSurLAppareil(['carte', 'lieux'], 'error', undefined)).toBe(false)
   expect(aGarderSurLAppareil(['carte', 'filtres'], 'success', undefined)).toBe(false)
   expect(aGarderSurLAppareil(['registre'], 'success', undefined)).toBe(false)
+  expect(aGarderSurLAppareil(['campement'], 'success', undefined)).toBe(false)
+})
+
+test('le camp, chargé, se garde sur l’appareil', () => {
+  expect(aGarderSurLAppareil(['campement', 'camp'], 'success', {})).toBe(true)
+  expect(aGarderSurLAppareil(['campement', 'camp'], 'error', undefined)).toBe(false)
 })
 
 test('l’accès accordé se garde ; un refus ou une erreur jamais', () => {
