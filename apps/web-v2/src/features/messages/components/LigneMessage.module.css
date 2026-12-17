@@ -1,15 +1,15 @@
 /*
- * QUOI     — un message du Registre (maquette 45:278) : heure pâle, portrait, nom gris, texte
- *            16 px ; sous le texte, qui a réagi et la pastille des émotions, les mains qui remplacent
- *            l'heure au survol sur PC, et la liste de qui a réagi.
+ * QUOI     — un message du Registre en bulle (maquette du 17/12) : les autres à gauche sur le
+ *            parchemin clair, leur portrait sous la dernière bulle du groupe ; les miennes à droite,
+ *            à la crème des pastilles. Le coin pointu va vers qui parle, sur la dernière bulle.
+ *            L'heure dans la bulle ; les émotions posées sur son bord.
  */
-.message,
-.suite {
-  display: grid;
-  user-select: none; /* l'appui long ouvre le menu : « Copier » y est */
-  grid-template-columns: 22px 1fr auto;
-  align-items: start;
+.ligne {
+  display: flex;
+  align-items: flex-end;
   gap: var(--space-2);
+  margin-top: 2px; /* les bulles d'un même groupe se suivent serrées */
+  user-select: none; /* l'appui long ouvre le menu : « Copier » y est */
   animation: apparaitre var(--duree-douce) var(--courbe-douce);
 
   /* Le doigt fait défiler à la verticale ; vers la gauche, il glisse le message pour y répondre.
@@ -20,40 +20,99 @@
   ); /* pas `translate` : l'apparition s'en sert */
 }
 
-/* La suite d'un même auteur : collée au message d'avant (le gap de la liste, moins presque tout). */
-.suite {
-  margin-top: calc(var(--space-1) - var(--space-4));
+/* Un nouveau groupe respire. */
+.ligne:not([data-suite]) {
+  margin-top: var(--space-3);
+}
+
+/* Les miennes à droite : la rangée se lit à l'envers, les mains passent à gauche de la bulle. */
+.ligne[data-moi] {
+  flex-direction: row-reverse;
 }
 
 /* Lâché, le message revient à sa place ; pendant le geste, il suit le doigt sans retard. */
-.message:not([data-glisse]),
-.suite:not([data-glisse]) {
+.ligne:not([data-glisse]) {
   transition: transform var(--duree-douce) var(--courbe-douce);
 }
 
-.heure {
-  padding-top: 2px;
-  color: var(--color-texte-pale);
+/* La place du portrait, sous les bulles qui ne sont pas les dernières du groupe. */
+.place {
+  flex: none;
+  width: 22px;
+}
+
+.colonne {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 80%;
+}
+
+.ligne[data-moi] .colonne {
+  align-items: flex-end;
+}
+
+.bulle {
+  min-width: 0;
+  padding: 6px 11px 7px;
+  border-radius: var(--radius-carte) var(--radius-carte) var(--radius-carte) var(--radius-vignette);
+  background: var(--color-sur-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-bord) 55%, transparent);
+  -webkit-touch-callout: none; /* l'appui long ouvre les émotions et le menu, pas ceux du téléphone */
+}
+
+/* Dans un groupe, le coin pointu reste du côté de qui parle, du haut en bas. */
+.ligne[data-suite] .bulle {
+  border-top-left-radius: var(--radius-vignette);
+}
+
+/* Un message qui me mentionne : la bulle prend un voile rouge et un filet rouge à gauche — le rouge
+   de la pastille, pour ce qui m'est adressé (Uriel, 30/09). */
+.ligne[data-mentionne] .bulle {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-sur-accent));
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.ligne[data-moi] .bulle {
+  border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
+  background: var(--color-pastille);
+  box-shadow: none;
+}
+
+.ligne[data-moi][data-suite] .bulle {
+  border-top-right-radius: var(--radius-vignette);
+}
+
+.nom {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--color-texte-doux);
   font-family: var(--font-corps);
-  font-size: var(--legende-size);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  text-decoration: none;
 }
 
 .texte {
   margin: 0;
-  -webkit-touch-callout: none; /* l'appui long ouvre les émotions et le menu, pas ceux du téléphone */
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--corps-size);
   line-height: var(--dense-leading);
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.nom {
-  color: var(--color-texte-doux);
-  font-size: var(--sous-titre-size);
-  font-weight: var(--weight-gras);
-  text-decoration: none;
+/* L'heure à la fin du texte, poussée en bas à droite ; si la ligne est pleine, elle passe dessous. */
+.heure {
+  float: right;
+  position: relative;
+  top: 6px;
+  margin-left: var(--space-3);
+  color: var(--color-texte-pale);
+  font-size: var(--micro-size);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Une mention : le nom en gras, à l'encre, vers son profil. */
@@ -63,28 +122,24 @@
   text-decoration: none;
 }
 
-/* Un message qui me mentionne : un voile rouge translucide et un filet rouge à gauche — le rouge
-   de la pastille, pour ce qui m'est adressé (Uriel, 30/09 : le beige ne se voyait pas). */
-.mentionne {
-  margin-inline: calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-petit);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  box-shadow: inset 3px 0 0 var(--color-accent);
-}
-
-/* Le mot du coin du feu, ou le message, auquel il répond : entre le nom et le texte (mig 629, 636). */
+/* Le mot du coin du feu, ou le message, auquel il répond : en haut de la bulle (mig 629, 636). */
 .cite {
   display: block;
+  max-width: 100%;
+  margin: 2px 0 6px;
+  padding: 5px 8px;
+  overflow: hidden;
   border: none;
-  text-align: left;
-  margin: 2px 0 4px;
-  padding: 6px 10px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-sable) 60%, transparent);
+  border-radius: var(--radius-petit);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  background: color-mix(in srgb, var(--color-encre) 6%, transparent);
   color: var(--color-texte-doux);
+  font-family: var(--font-corps);
   font-size: var(--legende-size);
   line-height: var(--dense-leading);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 button.cite {
@@ -95,14 +150,14 @@ button.cite {
   color: var(--color-texte);
 }
 
-/* Les émotions : sous le texte, les portraits de qui a réagi, puis la pastille (migration 630). */
+/* Les émotions : posées sur le bord bas de la bulle, les portraits de qui a réagi puis la pastille
+   (migration 630). */
 .reactions {
+  position: relative;
   display: inline-flex;
-  grid-column: 2;
-  justify-self: start;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: calc(-1 * var(--space-1));
+  gap: var(--space-1);
+  margin: -6px var(--space-2) 0;
   color: var(--color-texte-doux);
 }
 
@@ -120,19 +175,17 @@ button.cite {
   margin-left: -8px;
 }
 
-/* Sans émotion encore : sur PC, les mains prennent la place de l'heure au survol ; au téléphone,
+/* Sans émotion encore : sur PC, les mains attendent au survol, à côté de la bulle ; au téléphone,
    le double toucher applaudit. Toujours là pour le clavier. */
 .aimer {
   position: relative;
   display: none;
-  grid-row: 1;
-  grid-column: 3;
-  justify-self: end;
+  flex: none;
+  align-self: center;
   justify-content: center;
   align-items: center;
   min-width: 26px; /* une cible qu'on attrape, plus grande que les mains */
-  min-height: 20px;
-  margin-right: calc(-1 * var(--space-1));
+  min-height: 26px;
   padding: 0;
   border: none;
   background: none;
@@ -140,10 +193,6 @@ button.cite {
   cursor: pointer;
   opacity: 0;
   transition: opacity var(--duree-douce) var(--courbe-douce);
-}
-
-.aimer:hover {
-  color: var(--color-accent);
 }
 
 .aimer:focus-visible {
@@ -156,20 +205,8 @@ button.cite {
     display: inline-flex;
   }
 
-  .heure {
-    grid-row: 1;
-    grid-column: 3;
-    transition: opacity var(--duree-douce) var(--courbe-douce);
-  }
-
-  .message:hover .aimer,
-  .suite:hover .aimer {
+  .ligne:hover .aimer {
     opacity: 1;
-  }
-
-  .message:hover .heure:has(+ .aimer),
-  .suite:hover .heure:has(+ .aimer) {
-    opacity: 0;
   }
 }
 
@@ -192,6 +229,16 @@ button.cite {
   text-decoration: none;
 }
 
+/* Un message retiré (migration 502) : sa place reste, au crayon pâle ; modifié : à peine dit. */
+.retire,
+.modifie {
+  color: var(--color-texte-pale);
+}
+
+.modifie {
+  font-size: var(--legende-size);
+}
+
 @keyframes apparaitre {
   from {
     opacity: 0;
@@ -200,24 +247,11 @@ button.cite {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .message,
-  .suite {
+  .ligne {
     animation: none;
   }
 
-  .aimer,
-  .heure {
+  .aimer {
     transition: none;
   }
-}
-
-/* Un message retiré (migration 502) : sa place reste, en italique pâle ; modifié : à peine dit. */
-.retire,
-.modifie {
-  color: var(--color-texte-pale);
-  font-style: italic;
-}
-
-.modifie {
-  font-size: var(--legende-size);
 }

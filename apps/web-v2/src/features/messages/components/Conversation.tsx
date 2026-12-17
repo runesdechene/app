@@ -1,11 +1,12 @@
 /**
- * QUOI     — une conversation de Murmures (maquettes 264:162 et 264:185) : pas de bulles, les mots
- *            flottent sur le parchemin — les siens à gauche, les miens à droite ; le moment
- *            (« hier soir », « ce matin ») ne s'écrit qu'après une heure de silence ; un « lu » à
- *            peine visible sous mon dernier murmure. Vide : « Rien n'a encore été dit. »
- *            Un murmure né d'un mot du camp le cite au-dessus de lui (migration 622).
- * POURQUOI — Uriel, 28/09 : du slow life sans cérémonie — on écrit aussi vite qu'un chat, sans
- *            « en train d'écrire » ni « en ligne ». La barre est celle du Registre.
+ * QUOI     — une conversation de Murmures, en bulles comme une messagerie (maquette du 17/12) : les
+ *            siennes à gauche, les miennes à droite, serrées quand elles se suivent ; l'heure dans la
+ *            bulle, le jour en petite pastille au milieu ; un « lu » à peine visible sous mon dernier
+ *            murmure. Vide : « Rien n'a encore été dit. »
+ *            Un murmure né d'un mot du camp le cite en haut de sa bulle (migration 622).
+ * POURQUOI — Uriel, 17/12 : « ressembler à une vraie messagerie », les mêmes bulles que le Registre,
+ *            à deux, sans nom ni portrait. On écrit aussi vite qu'un chat, sans « en train
+ *            d'écrire ». La barre est celle du Registre.
  *            Mon murmure s'ouvre d'un appui long (ou d'un clic droit) : le modifier dans ses 15
  *            minutes, le retirer — il disparaît aussi chez l'autre (11/10, migration 502).
  */
@@ -14,7 +15,7 @@ import type { Murmure } from '../api/lireMurmures'
 import { useAppuiLong } from '@/shared/hooks/useAppuiLong'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useConversation } from '../hooks/useMurmures'
-import { apresUnSilence, moment } from '../lib/moment'
+import { autreJour, heureDe, jourDe } from '../lib/jour'
 import { encoreModifiable } from '../lib/retouche'
 import { BarreEcrire } from './BarreEcrire'
 import { FeuilleMessage } from './FeuilleMessage'
@@ -37,16 +38,21 @@ export function Conversation({ avec }: { avec: string }) {
             <p className={styles.unMot}>Un mot suffit : un lieu, une idée, un bonjour.</p>
           </div>
         )}
-        {murmures?.map((m, i) => (
-          <Ligne
-            key={m.id}
-            murmure={m}
-            momentAvant={apresUnSilence(murmures[i - 1]?.quand, m.quand)}
-            lu={m === dernierDeMoi && m.luLe !== null}
-            onModifier={(t) => modifier(m.id, t)}
-            onRetirer={() => retirer(m.id)}
-          />
-        ))}
+        {murmures?.map((m, i) => {
+          const avant = murmures[i - 1]
+          const nouveauJour = autreJour(avant?.quand, m.quand)
+          return (
+            <Ligne
+              key={m.id}
+              murmure={m}
+              nouveauJour={nouveauJour}
+              suite={!nouveauJour && avant?.deMoi === m.deMoi}
+              lu={m === dernierDeMoi && m.luLe !== null}
+              onModifier={(t) => modifier(m.id, t)}
+              onRetirer={() => retirer(m.id)}
+            />
+          )
+        })}
       </div>
       {echecEnvoi && (
         <p role="alert" className={styles.alerte}>
@@ -64,13 +70,15 @@ export function Conversation({ avec }: { avec: string }) {
 
 function Ligne({
   murmure,
-  momentAvant,
+  nouveauJour,
+  suite,
   lu,
   onModifier,
   onRetirer,
 }: {
   murmure: Murmure
-  momentAvant: boolean
+  nouveauJour: boolean
+  suite: boolean // la suite d'une même personne : serrée
   lu: boolean
   onModifier: (texte: string) => Promise<void>
   onRetirer: () => Promise<void>
@@ -86,21 +94,27 @@ function Ligne({
   )
   return (
     <>
-      {momentAvant && (
-        <p className={styles.moment}>
-          <span>{moment(murmure.quand)}</span>
+      {nouveauJour && <p className={styles.jour}>{jourDe(murmure.quand)}</p>}
+      <div
+        className={styles.bulle}
+        data-moi={murmure.deMoi || undefined}
+        data-suite={suite || undefined}
+        {...appui}
+      >
+        {murmure.cite && (
+          <span className={styles.cite}>
+            <strong>{murmure.deMoi ? 'Son' : 'Ton'} mot au camp</strong>{' '}
+            {murmure.cite.texte ?? 'Un vocal'}
+          </span>
+        )}
+        <p className={styles.texte}>
+          {texte === null ? <span className={styles.retire}>Message retiré</span> : texte}
+          {murmure.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
+          <time className={styles.heure} dateTime={murmure.quand}>
+            {heureDe(murmure.quand)}
+          </time>
         </p>
-      )}
-      {murmure.cite && (
-        <p className={murmure.deMoi ? styles.citeDeMoi : styles.cite}>
-          <span className={styles.citeQui}>{murmure.deMoi ? 'Son' : 'Ton'} mot au camp</span>
-          {murmure.cite.texte ?? 'Un vocal'}
-        </p>
-      )}
-      <p className={murmure.deMoi ? styles.deMoi : styles.deLui} {...appui}>
-        {texte === null ? <em className={styles.retire}>Message retiré</em> : texte}
-        {murmure.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
-      </p>
+      </div>
       {actions && texte !== null && (
         <FeuilleMessage
           texte={texte}

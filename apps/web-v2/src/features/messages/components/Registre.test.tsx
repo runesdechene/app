@@ -165,11 +165,11 @@ test('les messages d’affilée d’une même personne se groupent : ni portrait
   monter()
   const registre = await screen.findByRole('list', { name: 'Registre' })
   const [premier, suite, apresUnSilence] = await within(registre).findAllByRole('listitem')
-  expect(premier).toHaveTextContent('Gautier Toujours.')
+  expect(premier).toHaveTextContent(/Gautier.*Toujours\./)
   expect(suite).toHaveTextContent('J’en ai marre.')
   expect(suite).not.toHaveTextContent('Gautier')
   // Vingt-cinq minutes plus tard : un nouveau bloc, avec son nom.
-  expect(apresUnSilence).toHaveTextContent('Gautier Plus tard.')
+  expect(apresUnSilence).toHaveTextContent(/Gautier.*Plus tard\./)
 })
 
 test('un séparateur à chaque nouveau jour ; minuit coupe un groupe', async () => {
@@ -197,7 +197,7 @@ test('un séparateur à chaque nouveau jour ; minuit coupe un groupe', async () 
   const jours = within(registre).getAllByRole('separator')
   expect(jours.map((j) => j.textContent)).toEqual(['Hier', 'Aujourd’hui'])
   // Quatre minutes d'écart, mais pas le même jour : le nom revient.
-  expect(within(registre).getAllByRole('listitem')[1]).toHaveTextContent('Gautier Ah non')
+  expect(within(registre).getAllByRole('listitem')[1]).toHaveTextContent(/Gautier.*Ah non/)
   vi.useRealTimers()
 })
 
@@ -286,7 +286,7 @@ test('une mention s’affiche en lien vers le profil ; un message qui me mention
   monter()
   const lien = await screen.findByRole('link', { name: '@Uriel' })
   expect(lien).toHaveAttribute('href', '/messages/explorateur/u1')
-  expect(lien.closest('li')?.className).toMatch(/mentionne/)
+  expect(lien.closest('li')).toHaveAttribute('data-mentionne')
 })
 
 test('le canal ouvert est lu : son marqueur avance', async () => {

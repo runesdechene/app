@@ -56,6 +56,7 @@ function monter(m: Message) {
           <LigneMessage
             message={m}
             suite={false}
+            fin
             onReagir={onReagir}
             onRepondre={onRepondre}
             onModifier={onModifier}
@@ -195,6 +196,6 @@ test('le menu d’un message y répond', async () => {
 test('une réponse cite le message, tel qu’il est maintenant', () => {
   monter({ ...message([], null), repond: { id: 3, nom: 'Luna', texte: null } })
   expect(screen.getByRole('button', { name: 'Voir le message de Luna' })).toHaveTextContent(
-    'Luna · Message retiré',
+    'Luna Message retiré',
   )
 })

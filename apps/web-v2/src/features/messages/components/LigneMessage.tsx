@@ -1,18 +1,20 @@
 /**
- * QUOI     — un message du Registre : le portrait, le nom, le texte et ses « @Nom », l'heure à
- *            droite ; et ses émotions — une par personne, et l'on voit qui a réagi (migration 630).
- * POURQUOI — Uriel, 02/10 : « un seul like, mais on voit qui a liké — plus fort », et on peut le
- *            retirer ; 17/12 : « une émotion partout, l'applaudissement par défaut ». La colonne
- *            reste dense : sur PC, les mains remplacent l'heure au survol — sur chaque message, tant
- *            que je n'ai pas réagi (05/10) ; au téléphone, un double toucher sur le message applaudit
- *            (il ne retire jamais : on ne retire pas en tapotant). Sous le texte, les portraits de qui
- *            a réagi (ils ouvrent la liste), puis la pastille : un toucher applaudit ou retire, un
- *            appui long choisit une autre émotion. Jamais « 0 ». Son propre message se touche aussi :
+ * QUOI     — un message du Registre, en bulle comme une messagerie (maquette du 17/12) : celles
+ *            des autres à gauche, leur portrait sous la dernière de leur groupe et leur nom sur la
+ *            première ; les miennes à droite. L'heure dans la bulle, en bas à droite ; dessous, les
+ *            émotions — une par personne, et l'on voit qui a réagi (migration 630).
+ * POURQUOI — Uriel, 17/12 : « ressembler à une vraie messagerie ». 02/10 : « un seul like, mais on
+ *            voit qui a liké — plus fort », et on peut le retirer ; 17/12 : « une émotion partout,
+ *            l'applaudissement par défaut ». Sur PC, les mains attendent au survol à côté de la bulle,
+ *            tant que je n'ai pas réagi (05/10) ; au téléphone, un double toucher applaudit (il ne
+ *            retire jamais : on ne retire pas en tapotant). Sous la bulle, les portraits de qui a réagi
+ *            (ils ouvrent la liste), puis la pastille : un toucher applaudit ou retire, un appui long
+ *            choisit une autre émotion. Jamais « 0 ». Son propre message se touche aussi :
  *            « ça peut arriver » (05/10).
  *            Un appui long sur le message (ou un clic droit) ouvre les émotions au-dessus et un petit
  *            menu dessous, comme Telegram (17/12) : copier ; sur le sien, le modifier dans ses
  *            15 minutes, le supprimer (11/10, migration 502). Retiré, il laisse « Message retiré », sans cœur.
- *            Une réponse à un mot du coin du feu le cite sous le nom (migration 629), avec l'émotion que
+ *            Une réponse à un mot du coin du feu le cite dans la bulle (migration 629), avec l'émotion que
  *            son auteur y a mise, telle qu'elle est maintenant (632). Une réponse à un message le cite
  *            aussi, et la citation remonte au message (636) : on répond par le menu, ou en glissant le
  *            message vers la gauche au doigt (17/12).
@@ -46,13 +48,15 @@ const PORTRAITS = 3
 export function LigneMessage({
   message: m,
   suite,
+  fin,
   onReagir,
   onRepondre,
   onModifier,
   onRetirer,
 }: {
   message: Message
-  suite: boolean // la suite d'un même auteur : ni portrait ni nom
+  suite: boolean // la suite d'un même auteur : sans son nom
+  fin: boolean // la dernière bulle d'un groupe : le portrait se pose à côté
   onReagir: (id: number, emotion: CleReaction | null) => void
   onRepondre: (m: Message) => void
   onModifier: (id: number, texte: string) => Promise<void>
@@ -91,10 +95,11 @@ export function LigneMessage({
     <li
       ref={ligne}
       id={idDuMessage(m.id)}
+      className={styles.ligne}
+      data-moi={m.moi || undefined}
+      data-suite={suite || undefined}
+      data-mentionne={m.mentionneMoi || undefined}
       data-glisse={glisse.decalage > 0 ? true : undefined}
-      className={[suite ? styles.suite : styles.message, m.mentionneMoi && styles.mentionne]
-        .filter(Boolean)
-        .join(' ')}
       style={{
         '--glisse': `${String(glisse.decalage)}px`,
       }}
@@ -124,49 +129,80 @@ export function LigneMessage({
         }
       }}
     >
-      {suite ? (
-        <span aria-hidden="true" />
-      ) : (
-        <Avatar url={m.auteur.avatar} nom={m.auteur.nom} taille="mini" />
-      )}
-      <p className={styles.texte}>
-        {!suite && (
-          <>
+      {/* Le portrait des autres, sous la dernière bulle de leur groupe. */}
+      {!m.moi &&
+        (fin ? (
+          <Avatar url={m.auteur.avatar} nom={m.auteur.nom} taille="mini" />
+        ) : (
+          <span className={styles.place} aria-hidden="true" />
+        ))}
+      <div className={styles.colonne}>
+        <div className={styles.bulle}>
+          {!suite && !m.moi && (
             <Link className={styles.nom} to={`/messages/explorateur/${m.auteur.id}`}>
               {m.auteur.nom}
-            </Link>{' '}
-          </>
-        )}
-        {m.repond && (
-          <button
-            type="button"
-            className={styles.cite}
-            aria-label={`Voir le message de ${m.repond.nom}`}
-            onClick={() => {
-              if (m.repond) allerAuMessage(m.repond.id)
-            }}
-          >
-            <strong>{m.repond.nom}</strong> · {m.repond.texte ?? 'Message retiré'}
-          </button>
-        )}
-        {m.cite && (
-          <span className={styles.cite}>
-            {m.cite.emotion && <Signe cle={m.cite.emotion} />} <strong>{m.cite.nom}</strong> ·{' '}
-            {m.cite.texte ?? 'un vocal'}
-          </span>
-        )}
-        {texte === null ? (
-          <em className={styles.retire}>Message retiré</em>
-        ) : (
-          <TexteAvecMentions texte={texte} mentions={m.mentions} />
-        )}
-        {m.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
-      </p>
-      <time className={styles.heure} dateTime={m.quand}>
-        {heureDe(m.quand)}
-      </time>
+            </Link>
+          )}
+          {m.repond && (
+            <button
+              type="button"
+              className={styles.cite}
+              aria-label={`Voir le message de ${m.repond.nom}`}
+              onClick={() => {
+                if (m.repond) allerAuMessage(m.repond.id)
+              }}
+            >
+              <strong>{m.repond.nom}</strong> {m.repond.texte ?? 'Message retiré'}
+            </button>
+          )}
+          {m.cite && (
+            <span className={styles.cite}>
+              {m.cite.emotion && <Signe cle={m.cite.emotion} />} <strong>{m.cite.nom}</strong>{' '}
+              {m.cite.texte ?? 'un vocal'}
+            </span>
+          )}
+          <p className={styles.texte}>
+            {texte === null ? (
+              <span className={styles.retire}>Message retiré</span>
+            ) : (
+              <TexteAvecMentions texte={texte} mentions={m.mentions} />
+            )}
+            {m.modifie && texte !== null && <span className={styles.modifie}> (modifié)</span>}
+            <time className={styles.heure} dateTime={m.quand}>
+              {heureDe(m.quand)}
+            </time>
+          </p>
+        </div>
 
-      {/* Sur PC, au survol, les mains prennent la place de l'heure — tant que je n'ai pas réagi. */}
+        {nombre > 0 && (
+          <div className={styles.reactions}>
+            <button
+              type="button"
+              className={styles.qui}
+              aria-label={`Voir qui a réagi (${String(nombre)})`}
+              title={m.reactions.map((p) => p.nom).join(', ')}
+              onClick={() => {
+                setListe(true)
+              }}
+            >
+              {m.reactions.slice(0, PORTRAITS).map((p) => (
+                <Avatar key={p.id} url={p.avatar} nom={p.nom} taille="mini" />
+              ))}
+            </button>
+            <PastilleEmotions
+              emotions={m.emotions}
+              nom={`le message de ${m.auteur.nom}`}
+              {...(texte !== null && {
+                onChoisir: (emotion: CleReaction | null) => {
+                  onReagir(m.id, emotion)
+                },
+              })}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Sur PC, au survol, les mains à côté de la bulle — tant que je n'ai pas réagi. */}
       {!reagi && texte !== null && (
         <button
           type="button"
@@ -177,33 +213,6 @@ export function LigneMessage({
           <span aria-hidden="true">👏</span>
           <Envols envols={envols} onFin={finir} />
         </button>
-      )}
-
-      {nombre > 0 && (
-        <div className={styles.reactions}>
-          <button
-            type="button"
-            className={styles.qui}
-            aria-label={`Voir qui a réagi (${String(nombre)})`}
-            title={m.reactions.map((p) => p.nom).join(', ')}
-            onClick={() => {
-              setListe(true)
-            }}
-          >
-            {m.reactions.slice(0, PORTRAITS).map((p) => (
-              <Avatar key={p.id} url={p.avatar} nom={p.nom} taille="mini" />
-            ))}
-          </button>
-          <PastilleEmotions
-            emotions={m.emotions}
-            nom={`le message de ${m.auteur.nom}`}
-            {...(texte !== null && {
-              onChoisir: (emotion: CleReaction | null) => {
-                onReagir(m.id, emotion)
-              },
-            })}
-          />
-        </div>
       )}
 
       {ancre && (

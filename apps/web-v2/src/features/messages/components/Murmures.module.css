@@ -1,7 +1,7 @@
 /*
- * QUOI     — les Murmures, version zen (maquettes 264:128, 264:162, 264:185) : beaucoup d'air, des
- *            filets au pinceau qui s'effacent aux deux bouts, les noms et les moments en IM Fell,
- *            un lavis de montagnes très pâle au pied de l'écran.
+ * QUOI     — les Murmures : la liste (maquette 264:128), des filets au pinceau qui s'effacent aux deux
+ *            bouts, les noms en IM Fell ; la conversation en bulles (maquette du 17/12) ; un lavis
+ *            de montagnes très pâle au pied de l'écran.
  */
 
 /* Le lavis : des montagnes à peine posées, sous le reste. */
@@ -45,7 +45,6 @@
   color: var(--color-texte-doux);
   font-family: var(--font-corps);
   font-size: var(--sous-titre-size);
-  font-style: italic;
 }
 
 .fils {
@@ -109,7 +108,6 @@
   color: var(--color-texte-pale);
   font-family: var(--font-inscription);
   font-size: var(--legende-size);
-  font-style: italic;
 }
 
 .dernier {
@@ -138,7 +136,6 @@
   color: var(--color-texte-doux);
   font-family: var(--font-corps);
   font-size: var(--sous-titre-size);
-  font-style: italic;
   line-height: var(--corps-leading);
 }
 
@@ -153,8 +150,7 @@
 .murmures {
   display: grid;
   align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-8) var(--space-6);
+  padding: var(--space-3) var(--space-3) var(--space-4);
   overflow-y: auto;
   scrollbar-width: none; /* on défile sans barre, comme partout dans l'app */
 }
@@ -163,96 +159,93 @@
   display: none;
 }
 
-.moment {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-4) auto var(--space-1);
-  color: var(--color-texte-pale);
-  font-family: var(--font-inscription);
-  font-size: var(--legende-size);
-  font-style: italic;
-}
-
-.moment::before,
-.moment::after {
-  content: '';
-  width: 48px;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, var(--color-encre) 20%, transparent)
-  );
-}
-
-.moment::after {
-  rotate: 180deg;
-}
-
-.deLui,
-.deMoi {
-  max-width: 82%;
-  margin: 0;
+/* Le jour : une petite pastille au milieu, comme au Registre. */
+.jour {
+  justify-self: center;
+  margin: var(--space-4) 0 var(--space-1);
+  padding: 3px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-encre) 7%, transparent);
+  color: var(--color-texte-doux);
   font-family: var(--font-corps);
-  font-size: var(--corps-size);
-  line-height: var(--corps-leading);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+  font-size: var(--legende-size);
+}
+
+/* Une bulle (maquette du 17/12) : la sienne à gauche sur le parchemin clair, la mienne à droite à
+   la crème des pastilles ; le coin pointu va vers qui parle, serré dans un groupe. */
+.bulle {
+  justify-self: start;
+  max-width: 80%;
+  margin-top: var(--space-3);
+  padding: 6px 11px 7px;
+  border-radius: var(--radius-carte) var(--radius-carte) var(--radius-carte) var(--radius-vignette);
+  background: var(--color-sur-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-bord) 55%, transparent);
   animation: apparaitre var(--duree-douce) var(--courbe-douce);
 }
 
-/* Le mot du camp qu'un murmure cite, au-dessus de lui (migration 622). */
-.cite,
-.citeDeMoi {
-  display: grid;
-  gap: 2px;
-  max-width: 82%;
+.bulle[data-suite] {
+  margin-top: 2px;
+  border-top-left-radius: var(--radius-vignette);
+}
+
+.bulle[data-moi] {
+  justify-self: end;
+  border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
+  background: var(--color-pastille);
+  box-shadow: none;
+  -webkit-touch-callout: none; /* l'appui long ouvre les actions, pas le menu du téléphone */
+}
+
+.bulle[data-moi][data-suite] {
+  border-top-right-radius: var(--radius-vignette);
+}
+
+.texte {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-carte);
-  background: color-mix(in srgb, var(--color-sable) 60%, transparent);
-  color: var(--color-encre);
-  font-family: var(--font-inscription);
+  color: var(--color-texte);
+  font-family: var(--font-corps);
   font-size: var(--corps-size);
+  line-height: var(--dense-leading);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* L'heure à la fin du texte, en bas à droite ; si la ligne est pleine, elle passe dessous. */
+.heure {
+  float: right;
+  position: relative;
+  top: 6px;
+  margin-left: var(--space-3);
+  color: var(--color-texte-pale);
+  font-size: var(--micro-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Le mot du camp qu'un murmure cite, en haut de sa bulle (migration 622). */
+.cite {
+  display: block;
+  margin: 2px 0 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius-petit);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+  background: color-mix(in srgb, var(--color-encre) 6%, transparent);
+  color: var(--color-texte-doux);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
   line-height: var(--dense-leading);
   overflow-wrap: anywhere;
 }
 
-.cite {
-  justify-self: start;
-}
-
-.citeDeMoi {
-  justify-self: end;
-}
-
-.citeQui {
-  color: var(--color-texte-doux);
-  font-family: var(--font-condensee);
-  font-size: var(--legende-size);
-  font-weight: var(--weight-gras);
-  letter-spacing: var(--pilule-tracking);
-  text-transform: uppercase;
-}
-
-.deLui {
-  justify-self: start;
+.cite strong {
   color: var(--color-texte);
 }
 
-.deMoi {
-  justify-self: end;
-  color: var(--color-encre);
-  text-align: right;
-  -webkit-touch-callout: none; /* l'appui long ouvre les actions, pas le menu du téléphone */
-}
-
-/* Un murmure retiré (migration 502) : sa place reste, en italique pâle ; modifié : à peine dit. */
+/* Un murmure retiré (migration 502) : sa place reste, au crayon pâle ; modifié : à peine dit. */
 .retire,
 .modifie {
   color: var(--color-texte-pale);
-  font-style: italic;
 }
 
 .modifie {
@@ -261,11 +254,10 @@
 
 .lu {
   justify-self: end;
-  margin: calc(-1 * var(--space-2)) 0 0;
+  margin: 2px var(--space-1) 0;
   color: var(--color-texte-pale);
-  font-family: var(--font-inscription);
-  font-size: var(--legende-size);
-  font-style: italic;
+  font-family: var(--font-corps);
+  font-size: var(--micro-size);
 }
 
 .silence {
@@ -280,7 +272,6 @@
   color: var(--color-encre);
   font-family: var(--font-inscription);
   font-size: var(--titre-carte-size);
-  font-style: italic;
 }
 
 .unMot {
@@ -312,8 +303,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .deLui,
-  .deMoi,
+  .bulle,
   .sceau {
     animation: none;
   }

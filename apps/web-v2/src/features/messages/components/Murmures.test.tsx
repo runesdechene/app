@@ -88,12 +88,12 @@ test('la liste : le sceau sur les murmures pas lus, « Toi : » quand j’ai par
   expect(router.state.location.pathname).toBe('/messages/murmures/u2')
 })
 
-test('une conversation : le moment après un silence, « lu » sous mon dernier murmure', async () => {
+test('une conversation : le jour à chaque nouveau jour, « lu » sous mon dernier murmure', async () => {
   monter(<Conversation avec="u2" />)
   expect(await screen.findByText('J’ai trouvé ton menhir.')).toBeInTheDocument()
-  // Deux moments : avant le premier, puis après la nuit ; pas entre deux murmures rapprochés.
+  // Deux jours : celui du premier murmure, puis le lendemain ; pas entre deux murmures du même jour.
   expect(
-    screen.getAllByText(/^(hier|ce |cet |le |lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/),
+    screen.getAllByText(/^(Hier|Aujourd’hui|Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi|Dimanche)/),
   ).toHaveLength(2)
   const lus = screen.getAllByText('lu')
   expect(lus).toHaveLength(1)

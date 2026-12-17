@@ -29,9 +29,3 @@ export function moment(quand: string, maintenant = new Date()): string {
   if (ecartJours < 7) return JOUR_SEMAINE.format(d)
   return `le ${DATE.format(d)}`
 }
-
-// Un moment se pose avant le premier murmure, et après une heure de silence.
-export function apresUnSilence(precedent: string | undefined, quand: string): boolean {
-  if (!precedent) return true
-  return new Date(quand).getTime() - new Date(precedent).getTime() >= HEURE
-}

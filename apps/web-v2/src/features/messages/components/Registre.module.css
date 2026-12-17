@@ -64,9 +64,8 @@
   flex: 1;
   min-height: 0;
   align-content: start;
-  gap: var(--space-4);
   margin: 0;
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   overflow-y: auto;
   scrollbar-width: none; /* on défile sans barre, comme partout dans l'app */
   list-style: none;
@@ -77,32 +76,16 @@
   display: none;
 }
 
-/* Le jour : un filet au pinceau de part et d'autre, comme les moments des Murmures. */
+/* Le jour : une petite pastille au milieu, comme dans une messagerie. */
 .jour {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  color: var(--color-texte-pale);
-  font-family: var(--font-inscription);
+  justify-self: center;
+  margin: var(--space-4) 0 var(--space-1);
+  padding: 3px 10px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-encre) 7%, transparent);
+  color: var(--color-texte-doux);
+  font-family: var(--font-corps);
   font-size: var(--legende-size);
-  font-style: italic;
-}
-
-.jour::before,
-.jour::after {
-  content: '';
-  width: 48px;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in srgb, var(--color-encre) 20%, transparent)
-  );
-}
-
-.jour::after {
-  rotate: 180deg;
 }
 
 /* Le message auquel on répond, posé sur la barre ; la croix l'abandonne. */

@@ -1,22 +1,22 @@
 /*
- * QUOI     — les arrivées dans le Registre, alignées sur la conversation (la grille des messages :
- *            icône | texte | heure), petites et au crayon pâle (Uriel, 05/10).
+ * QUOI     — les arrivées dans le Registre : une petite ligne au milieu, entre les bulles, au crayon
+ *            pâle (Uriel, 05/10 ; messagerie du 17/12).
  */
 .arrivees {
-  display: grid;
-  grid-template-columns: 22px 1fr auto;
-  align-items: start;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
+  text-align: center;
   color: var(--color-texte-pale);
   font-family: var(--font-corps);
   font-size: var(--legende-size);
   animation: apparaitre var(--duree-douce) var(--courbe-douce);
 }
 
-/* L'icône d'arrivée, centrée dans la colonne des portraits. */
 .icone {
-  justify-self: center;
-  margin-top: 1px;
+  flex: none;
 }
 
 .texte {
@@ -44,10 +44,6 @@
 .qui:hover,
 .qui:focus-visible {
   text-decoration: underline;
-}
-
-.heure {
-  font-variant-numeric: tabular-nums;
 }
 
 /* La liste des nouveaux venus, dans la feuille. */

@@ -138,14 +138,18 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
           const m = ligne.message
           const avant = fil[i - 1]
           const precedent = avant?.sorte === 'message' ? avant.message : undefined
-          // La suite d'un même auteur : ni portrait ni nom, juste le texte et l'heure, serrés.
+          // La suite d'un même auteur : sans son nom, serrée ; la fin du groupe porte son portrait.
           const suite = !nouveauJour && estLaSuite(precedent, m)
+          const apres = fil[i + 1]
+          const suivant = apres?.sorte === 'message' ? apres.message : undefined
+          const fin = !suivant || autreJour(m.quand, suivant.quand) || !estLaSuite(m, suivant)
           return (
             <Fragment key={m.id}>
               {jour}
               <LigneMessage
                 message={m}
                 suite={suite}
+                fin={fin}
                 onReagir={reagir}
                 onRepondre={(cible) => {
                   setReponse(cible)
