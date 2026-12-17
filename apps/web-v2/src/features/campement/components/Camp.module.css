@@ -317,8 +317,10 @@
 .ronds {
   display: flex;
   gap: var(--space-3);
-  margin: 0 calc(-1 * var(--space-4));
-  padding: 0 var(--space-4) var(--space-1);
+  /* 12 px de plus en haut : le défilé coupe tout ce qui dépasse, et le halo d'un récit pas vu
+     dépasse de 12 px (Uriel, 17/12). La marge négative garde la place d'avant. */
+  margin: -12px calc(-1 * var(--space-4)) 0;
+  padding: 12px var(--space-4) var(--space-1);
   overflow-x: auto;
   list-style: none;
   scrollbar-width: none;
