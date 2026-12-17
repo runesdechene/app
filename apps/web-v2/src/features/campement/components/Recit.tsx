@@ -9,7 +9,7 @@
  *            seul ; un sondage, une énigme, une voix ou une vidéo l'arrête : on y répond, on l'écoute.
  *            Le cœur se donne de son bouton : il bat, des cœurs s'envolent, un clic (Uriel, 16/12).
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import coeur from '@/assets/ui/coeur.svg'
 import coeurPlein from '@/assets/ui/coeur-plein.svg'
@@ -30,6 +30,7 @@ import { useGestesDuRecit } from '../hooks/useCampement'
 import { useMinuteur } from '../hooks/useMinuteur'
 import { enPages, lecture } from '../lib/pages'
 import { jusquA } from '../lib/sondage'
+import { marquerRecitVu } from '../lib/recitsVus'
 import { Enigme } from './Enigme'
 import { Pages } from './Pages'
 import { Sondage } from './Sondage'
@@ -73,6 +74,10 @@ export function Recit({
   const [trinque, setTrinque] = useState(0)
   const { envols, lancer, finir } = useEnvols()
   const [retirer, setRetirer] = useState(false)
+  // Ouvert, il est vu : l'anneau de son conteur s'éteint (Uriel, 17/12).
+  useEffect(() => {
+    marquerRecitVu(r.id)
+  }, [r.id])
   const emotion = emotionDe(r.emotion)
   // Un récit tout en texte, trop long pour un écran, se lit page par page.
   const pages = seulementDuTexte(r) ? enPages(r.texte ?? '') : []
