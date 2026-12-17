@@ -4,7 +4,10 @@
  *            choix du canal), `dessus` ce qui s'ouvre au-dessus (les Explorateurs à mentionner).
  * POURQUOI — Uriel, 28/09 : le même champ partout dans la messagerie, pas un composant de plus
  *            par écran. Le champ se vide quand le message est parti, jamais avant.
- * ATTENTION — `saisie` rend le texte à qui le tient (le Registre, pour les mentions) : il suit
+ * ATTENTION — une zone de texte d'une ligne, pas un `input` : sur Android, Chrome pose sa barre de mots
+ *            de passe, cartes et adresses au-dessus du clavier pour tout `input`, même avec
+ *            `autocomplete="off"` (Uriel, 17/12). Entrée envoie, comme avant.
+ *            `saisie` rend le texte à qui le tient (le Registre, pour les mentions) : il suit
  *            alors aussi le curseur. Sans elle, la barre tient son texte seule (les Murmures).
  */
 import { useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
@@ -15,8 +18,8 @@ type Saisie = {
   texte: string
   changer: (texte: string, curseur: number) => void
   // Les touches, avant la barre : la liste des mentions s'en sert (flèches, Entrée, Échap).
-  clavier?: (e: KeyboardEvent<HTMLInputElement>) => void
-  champ: RefObject<HTMLInputElement | null>
+  clavier?: (e: KeyboardEvent<HTMLTextAreaElement>) => void
+  champ: RefObject<HTMLTextAreaElement | null>
 }
 
 export function BarreEcrire({
@@ -55,23 +58,27 @@ export function BarreEcrire({
     >
       {dessus}
       {avant}
-      <input
+      <textarea
         ref={saisie?.champ}
         className={styles.champ}
+        rows={1}
         aria-label={invite}
         placeholder={`${invite}…`}
         maxLength={maximum}
-        // Sans lui, Chrome sur Android pose sa barre de mots de passe, cartes et adresses au-dessus
-        // du clavier (Uriel, 17/12).
-        autoComplete="off"
         enterKeyHint="send"
         value={texte}
         onChange={(e) => {
-          changer(e.target.value, e.target.selectionStart ?? e.target.value.length)
+          changer(e.target.value, e.target.selectionStart)
         }}
-        onKeyDown={saisie?.clavier}
+        onKeyDown={(e) => {
+          saisie?.clavier?.(e)
+          // Entrée envoie (la liste des mentions l'a peut-être déjà prise) ; Maj+Entrée va à la ligne.
+          if (e.key !== 'Enter' || e.shiftKey || e.defaultPrevented) return
+          e.preventDefault()
+          e.currentTarget.form?.requestSubmit()
+        }}
         onSelect={(e) => {
-          changer(e.currentTarget.value, e.currentTarget.selectionStart ?? texte.length)
+          changer(e.currentTarget.value, e.currentTarget.selectionStart)
         }}
       />
       <button

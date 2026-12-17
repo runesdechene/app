@@ -22,6 +22,10 @@
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--sous-titre-size);
+  line-height: var(--dense-leading);
+  resize: none;
+  field-sizing: content; /* une ligne, puis elle grandit avec le texte */
+  max-height: 6lh;
 }
 
 .envoyer {

@@ -106,7 +106,7 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
   const ouverte = compagnieDe(canal)
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
   const coller = useColleEnBas()
-  const champ = useRef<HTMLInputElement>(null)
+  const champ = useRef<HTMLTextAreaElement>(null)
   const [texte, setTexte] = useState('')
   const [curseur, setCurseur] = useState(0)
   const mentions = useMentions(texte, curseur)
