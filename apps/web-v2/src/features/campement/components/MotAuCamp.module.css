@@ -1,0 +1,182 @@
+/*
+ * Mon mot au camp : au bout de ma ligne du coin du feu, un + qui se déplie en deux choix,
+ * la plume (écrire) et le micro (parler), chacun ouvrant sa feuille (maquette du 17/12).
+ */
+.choix {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.rond,
+.plus {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.rond::before,
+.plus::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* Les deux choix sortent de derrière le +, l'un après l'autre. */
+.rond {
+  border: 1px solid color-mix(in srgb, var(--color-braise) 60%, transparent);
+  background: color-mix(in srgb, var(--color-braise) 18%, transparent);
+  color: var(--color-braise);
+  animation: sortir 0.38s var(--courbe-elan) backwards;
+}
+
+.rond:first-child {
+  animation-delay: 0.06s;
+}
+
+@keyframes sortir {
+  from {
+    opacity: 0;
+    transform: translateX(46px) scale(0.4);
+  }
+}
+
+.plus {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--color-sur-accent);
+}
+
+/* Le rond du + : 32 px dans une cible de 44. */
+.plus::before {
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
+  border-radius: 50%;
+  background:
+    var(--icone) center / 15px no-repeat,
+    color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
+  mask: none;
+  transition: transform var(--duree-douce) var(--courbe-elan);
+}
+
+.plus[aria-expanded='true']::before {
+  transform: rotate(45deg);
+}
+
+/* Les feuilles : sur le crème, à l'encre. */
+.titre {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-titre);
+  font-size: var(--titre-section-size);
+  font-weight: var(--weight-normal);
+  color: var(--color-encre);
+}
+
+.champ {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-3);
+  border: 2px solid var(--color-sable);
+  border-radius: var(--radius-carte);
+  background: var(--color-fond);
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size); /* 16 px au moins : sinon Safari zoome sur le champ */
+  line-height: var(--corps-leading);
+  resize: none;
+  outline: none;
+}
+
+.champ::placeholder {
+  color: var(--color-texte-doux);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.parler {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.micro {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 1px solid var(--color-sable);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sable) 45%, transparent);
+  color: var(--color-encre);
+  box-shadow: var(--ombre-bouton);
+  cursor: pointer;
+  transition:
+    background var(--duree-douce) var(--courbe-douce),
+    transform var(--duree-douce) var(--courbe-elan);
+}
+
+.micro::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* En train d'enregistrer : le rouge qui respire, « touche pour envoyer ». */
+.micro[aria-pressed='true'] {
+  border: 3px solid var(--color-accent-clair);
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+  transform: scale(1.08);
+  animation: respirer 1.2s ease-in-out infinite;
+}
+
+@keyframes respirer {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.indice {
+  margin: 0;
+  font-size: var(--flux-size);
+  color: var(--color-texte-doux);
+}
+
+.micro[aria-pressed='true'] + .indice {
+  color: var(--color-accent);
+}
+
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rond,
+  .micro[aria-pressed='true'] {
+    animation: none;
+  }
+}

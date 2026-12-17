@@ -39,49 +39,6 @@
   color: color-mix(in srgb, var(--color-sur-accent) 70%, transparent);
 }
 
-/* « Au coin du feu » à gauche, le + pour poser mon mot à droite (Uriel, 17/12). */
-.ligneDuFeu {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-2);
-}
-
-.ligneDuFeu .surtitre {
-  margin: 0;
-}
-
-.ajouterMot {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-sur-accent) 35%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
-  color: var(--color-sur-accent);
-  cursor: pointer;
-}
-
-.ajouterMot::before {
-  content: '';
-  display: block;
-  width: 16px;
-  height: 16px;
-  margin: auto;
-  background: currentcolor;
-  mask: var(--icone) center / contain no-repeat;
-}
-
-/* La feuille de mon mot : sur le crème, à l'encre. */
-.titreFeuille {
-  margin: 0;
-  font-family: var(--font-titre);
-  font-size: var(--titre-section-size);
-  font-weight: var(--weight-normal);
-  color: var(--color-encre);
-}
-
 .coin {
   display: grid;
   gap: 10px; /* maquette */
@@ -109,8 +66,7 @@
 }
 
 /* Au camp, l'avatar sans anneau rose ni ombre (maquette). */
-.portrait > :first-child,
-.monMot > :first-child {
+.portrait > :first-child {
   border: none;
   box-shadow: none;
 }
@@ -211,99 +167,6 @@
   margin: var(--space-2) 0 0;
   font-size: var(--flux-size);
   color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
-}
-
-/* Ma place : un cadre en pointillés, mon portrait, mon mot, le micro. */
-.monMot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-sable);
-  border-radius: var(--radius-carte);
-}
-
-.ecrire {
-  flex: 1;
-  min-width: 0;
-}
-
-.champ {
-  width: 100%;
-  min-height: 36px;
-  border: none;
-  background: none;
-  color: var(--color-texte);
-  font-family: var(--font-corps);
-  font-size: var(--corps-size); /* 16 px au moins : sinon Safari zoome sur le champ */
-  outline: none;
-}
-
-.champ::placeholder {
-  color: var(--color-texte-doux);
-}
-
-.monTexte {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--flux-size);
-  color: var(--color-texte);
-}
-
-.lienClair {
-  min-height: 36px;
-  border: none;
-  background: none;
-  color: var(--color-texte-doux);
-  font-family: var(--font-corps);
-  font-size: var(--legende-size);
-  font-weight: var(--weight-gras);
-  cursor: pointer;
-}
-
-.micro {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--color-sable);
-  border-radius: 50%;
-  background: none;
-  color: var(--color-encre);
-  cursor: pointer;
-  transition: background var(--duree-douce) var(--courbe-douce);
-}
-
-.micro::before {
-  content: '';
-  display: block;
-  width: 15px;
-  height: 15px;
-  margin: auto;
-  background: currentcolor;
-  mask: var(--icone) center / contain no-repeat;
-}
-
-/* En train d'enregistrer : le rouge qui respire, « touche pour envoyer ». */
-.micro[aria-pressed='true'] {
-  border: 2px solid var(--color-accent-clair);
-  background: var(--color-accent);
-  color: var(--color-sur-accent);
-  animation: respirer 1.2s ease-in-out infinite;
-}
-
-@keyframes respirer {
-  50% {
-    opacity: 0.6;
-  }
-}
-
-.cache {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
 }
 
 /* Le parchemin : les rubriques, comme celles de l'Accueil. minmax(0, 1fr) : le rail des
@@ -687,10 +550,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .portrait[data-conteur] {
-    animation: none;
-  }
-
-  .micro[aria-pressed='true'] {
     animation: none;
   }
 }

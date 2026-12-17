@@ -53,9 +53,7 @@ export function Camp({
               coin={ouvert.coin}
               auCoin={ouvert.auCoin}
               moi={moi}
-              ajouter={
-                <MotAuCamp monMot={ouvert.monMot} moi={ouvert.coin.find((p) => p.id === moi)} />
-              }
+              ajouter={<MotAuCamp monMot={ouvert.monMot} />}
             />
           </>
         ) : (

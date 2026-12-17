@@ -4,7 +4,7 @@
  *            leur dernier récit n'a pas été vu, gris pâle ensuite ; un
  *            toucher lit leurs récits à la suite, `?conteur=<id>`) ; sous chaque nom, son mot du
  *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
- *            feuille (maquette du 15/12).
+ *            feuille (maquette du 15/12). Au bout de ma ligne, le + pour poser le mien.
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState, type ReactNode } from 'react'
@@ -31,7 +31,7 @@ export function CoinDuFeu({
   coin: AuFeu[]
   auCoin: number
   moi: string | undefined
-  ajouter: ReactNode // à droite de « Au coin du feu » : le + pour poser mon mot
+  ajouter: ReactNode // au bout de ma ligne : le + pour poser mon mot
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [, setAdresse] = useSearchParams()
@@ -40,10 +40,7 @@ export function CoinDuFeu({
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
   return (
     <section aria-label="Au coin du feu">
-      <div className={styles.ligneDuFeu}>
-        <p className={styles.surtitre}>Au coin du feu · {auCoin}</p>
-        {ajouter}
-      </div>
+      <p className={styles.surtitre}>Au coin du feu · {auCoin}</p>
       <ul className={styles.coin}>
         {coin.map((p) => {
           const ouvrir = () => {
@@ -81,6 +78,7 @@ export function CoinDuFeu({
                 </div>
                 {(p.mot ?? p.motVoix) && <Reactions au={p} aMoi={p.id === moi} onOuvrir={ouvrir} />}
               </div>
+              {p.id === moi && ajouter}
             </li>
           )
         })}
