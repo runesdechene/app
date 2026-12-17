@@ -153,6 +153,14 @@
   background: none;
 }
 
+/* La croix à l'encre (le fichier est blanc) : peinte en masque. */
+.croix {
+  width: 12px;
+  height: 12px;
+  background: var(--color-encre);
+  mask: url('../../../assets/ui/croix.svg') center / contain no-repeat;
+}
+
 .alerte {
   margin: 0;
   padding: 0 var(--space-6) var(--space-2);

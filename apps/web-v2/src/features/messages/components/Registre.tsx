@@ -21,7 +21,6 @@ import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import coche from '@/assets/ui/coche-canal.svg'
-import croix from '@/assets/ui/croix.svg'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
@@ -233,7 +232,7 @@ function Fil({ compagnies, demande }: { compagnies: CanalCompagnie[]; demande: s
               setReponse(null)
             }}
           >
-            <img src={croix} alt="" width={12} height={12} />
+            <span className={styles.croix} aria-hidden="true" />
           </button>
         </div>
       )}
