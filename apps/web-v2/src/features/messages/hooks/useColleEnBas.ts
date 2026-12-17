@@ -8,6 +8,7 @@
  *            lire : alors on ne tire personne vers le bas.
  *            Chrome, en affichant la liste, envoie un défilement « en haut » avant qu'on la
  *            mesure : c'est pourquoi l'apparition décide seule, sans écouter ce défilement.
+ *            Remonté, on le sait (`enBas`) : le Registre montre alors « ↓ », qui redescend (`descendre`).
  * ATTENTION — le hook rend une ref à poser sur la liste qui défile (`<ol ref={coller}>`).
  */
 import { useEffect, useState } from 'react'
@@ -15,8 +16,9 @@ import { useEffect, useState } from 'react'
 // En deçà, on est « en bas » : un reste d'arrondi ou un demi-message ne compte pas.
 const SEUIL_PX = 40
 
-export function useColleEnBas(): (liste: HTMLElement | null) => void {
+export function useColleEnBas() {
   const [liste, setListe] = useState<HTMLElement | null>(null)
+  const [enBasVu, setEnBasVu] = useState(true)
 
   useEffect(() => {
     if (!liste) return
@@ -29,12 +31,17 @@ export function useColleEnBas(): (liste: HTMLElement | null) => void {
     // La liste change de taille : si elle vient d'apparaître (0, puis une hauteur), en bas.
     function redimensionne() {
       if (!liste) return
-      if (hauteur === 0 && liste.clientHeight > 0) enBas = true
+      if (hauteur === 0 && liste.clientHeight > 0) {
+        enBas = true
+        setEnBasVu(true)
+      }
       hauteur = liste.clientHeight
       descendre()
     }
     function suivre() {
-      if (liste) enBas = liste.scrollHeight - liste.scrollTop - liste.clientHeight < SEUIL_PX
+      if (!liste) return
+      enBas = liste.scrollHeight - liste.scrollTop - liste.clientHeight < SEUIL_PX
+      setEnBasVu(enBas)
     }
 
     // Un ResizeObserver prévient dès qu'il commence à observer : c'est la descente d'ouverture.
@@ -51,5 +58,9 @@ export function useColleEnBas(): (liste: HTMLElement | null) => void {
     }
   }, [liste])
 
-  return setListe
+  return {
+    coller: setListe,
+    enBas: enBasVu,
+    descendre: () => liste?.scrollTo({ top: liste.scrollHeight, behavior: 'smooth' }),
+  }
 }

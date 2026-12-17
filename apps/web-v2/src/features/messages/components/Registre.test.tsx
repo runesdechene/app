@@ -79,12 +79,12 @@ beforeEach(() => {
   api.ecrire.mockResolvedValue(undefined)
 })
 
-function monter(adresse = '/messages', registre = <Registre />) {
+function monter(adresse = '/messages', registre = <Registre />, client = new QueryClient()) {
   const router = createMemoryRouter([{ path: '*', element: registre }], {
     initialEntries: [adresse],
   })
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
@@ -371,4 +371,23 @@ test('répondre à un message : sa citation sur la barre, la réponse part avec 
   await userEvent.click(screen.getByRole('button', { name: 'Envoyer' }))
   expect(api.ecrire).toHaveBeenCalledWith('bugs', 'Je regarde', [], 2)
   expect(screen.queryByText(/Répondre à/)).toBeNull()
+})
+
+test('« Nouveaux messages » avant le premier non lu de l’ouverture', async () => {
+  const client = new QueryClient()
+  client.setQueryData(['registre', 'nonLus'], { messages: 1, mentions: 0, canaux: { general: 1 } })
+  const quand = new Date().toISOString()
+  const deGautier = (id: number, texte: string) => ({
+    ...balade([], false),
+    id,
+    texte,
+    quand,
+  })
+  api.fetchRegistre.mockResolvedValue([deGautier(1, 'Déjà lu.'), deGautier(2, 'Pas encore lu.')])
+  monter('/messages', <Registre />, client)
+  const registre = await screen.findByRole('list', { name: 'Registre' })
+  await within(registre).findByText('Pas encore lu.')
+  const repere = within(registre).getByText('Nouveaux messages')
+  expect(repere.nextElementSibling).toHaveTextContent('Pas encore lu.')
+  expect(within(registre).getByText('Déjà lu.').closest('li')?.nextElementSibling).toBe(repere)
 })

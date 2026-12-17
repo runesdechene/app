@@ -18,12 +18,18 @@ import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import { useGlisser } from '@/shared/hooks/useGlisser'
+import { Pastille } from '@/shared/ui/Pastille'
 import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useEnRemontant } from '../hooks/useEnRemontant'
 import { useMentions } from '../hooks/useMentions'
-import { CAMPEMENT, useCanauxDuRegistre, useRegistre } from '../hooks/useRegistre'
+import {
+  CAMPEMENT,
+  useCanauxDuRegistre,
+  useNonLusALouverture,
+  useRegistre,
+} from '../hooks/useRegistre'
 import { entremeler } from '../lib/fil'
 import { autreJour, jourDe } from '../lib/jour'
 import { estLaSuite } from '../lib/suite'
@@ -90,7 +96,23 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
   )
   const [reponse, setReponse] = useState<Message | null>(null)
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
-  const coller = useColleEnBas()
+  const { coller, enBas, descendre } = useColleEnBas()
+  // Les messages des autres dans ce canal : ce sont eux qu'on n'a pas lus.
+  const deLaCommunaute = (messages ?? []).filter(
+    (m) => m.canal === canal && !m.moi && m.texte !== null,
+  )
+  // « Nouveaux messages » : avant le premier non lu à l'ouverture, figé une fois les messages lus.
+  const nonLus = useNonLusALouverture(canal)
+  const [premierNonLu, setPremierNonLu] = useState<number | null>()
+  if (premierNonLu === undefined && messages) {
+    setPremierNonLu(nonLus > 0 ? (deLaCommunaute.at(-nonLus)?.id ?? null) : null)
+  }
+  // Remonté lire : ce qui arrive depuis se compte sur « ↓ ».
+  const dernierId = deLaCommunaute.at(-1)?.id ?? 0
+  const [vuJusqua, setVuJusqua] = useState<number>()
+  if (enBas && vuJusqua !== undefined) setVuJusqua(undefined)
+  if (!enBas && vuJusqua === undefined) setVuJusqua(dernierId)
+  const arrives = deLaCommunaute.filter((m) => m.id > (vuJusqua ?? dernierId)).length
   const champ = useRef<HTMLTextAreaElement>(null)
   const [texte, setTexte] = useState('')
   const [curseur, setCurseur] = useState(0)
@@ -118,50 +140,75 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
   return (
     <>
       {erreur && <p className={styles.alerte}>Le Registre n’a pas pu être lu.</p>}
-      <ol ref={coller} onScroll={pages.onScroll} className={styles.messages} aria-label="Registre">
-        {fil.slice(pages.debut).map((ligne, rang) => {
-          const i = pages.debut + rang
-          const nouveauJour = autreJour(fil[i - 1]?.quand, ligne.quand)
-          const jour = nouveauJour && (
-            <li role="separator" aria-label={jourDe(ligne.quand)} className={styles.jour}>
-              {jourDe(ligne.quand)}
-            </li>
-          )
-          if (ligne.sorte === 'arrivees') {
+      <div className={styles.defile}>
+        <ol
+          ref={coller}
+          onScroll={pages.onScroll}
+          className={styles.messages}
+          aria-label="Registre"
+        >
+          {fil.slice(pages.debut).map((ligne, rang) => {
+            const i = pages.debut + rang
+            const nouveauJour = autreJour(fil[i - 1]?.quand, ligne.quand)
+            const jour = nouveauJour && (
+              <li role="separator" aria-label={jourDe(ligne.quand)} className={styles.jour}>
+                {jourDe(ligne.quand)}
+              </li>
+            )
+            if (ligne.sorte === 'arrivees') {
+              return (
+                <Fragment key={ligne.passages[0]?.id ?? ligne.quand}>
+                  {jour}
+                  <LignePassage passages={ligne.passages} />
+                </Fragment>
+              )
+            }
+            const m = ligne.message
+            const avant = fil[i - 1]
+            const precedent = avant?.sorte === 'message' ? avant.message : undefined
+            // La suite d'un même auteur : sans son nom, serrée ; la fin du groupe porte son portrait.
+            const suite = !nouveauJour && estLaSuite(precedent, m)
+            const apres = fil[i + 1]
+            const suivant = apres?.sorte === 'message' ? apres.message : undefined
+            const fin = !suivant || autreJour(m.quand, suivant.quand) || !estLaSuite(m, suivant)
             return (
-              <Fragment key={ligne.passages[0]?.id ?? ligne.quand}>
+              <Fragment key={m.id}>
                 {jour}
-                <LignePassage passages={ligne.passages} />
+                {m.id === premierNonLu && (
+                  <li role="separator" className={styles.nouveaux}>
+                    Nouveaux messages
+                  </li>
+                )}
+                <LigneMessage
+                  message={m}
+                  suite={suite}
+                  fin={fin}
+                  onReagir={reagir}
+                  onRepondre={(cible) => {
+                    setReponse(cible)
+                    champ.current?.focus()
+                  }}
+                  onModifier={modifier}
+                  onRetirer={retirer}
+                />
               </Fragment>
             )
-          }
-          const m = ligne.message
-          const avant = fil[i - 1]
-          const precedent = avant?.sorte === 'message' ? avant.message : undefined
-          // La suite d'un même auteur : sans son nom, serrée ; la fin du groupe porte son portrait.
-          const suite = !nouveauJour && estLaSuite(precedent, m)
-          const apres = fil[i + 1]
-          const suivant = apres?.sorte === 'message' ? apres.message : undefined
-          const fin = !suivant || autreJour(m.quand, suivant.quand) || !estLaSuite(m, suivant)
-          return (
-            <Fragment key={m.id}>
-              {jour}
-              <LigneMessage
-                message={m}
-                suite={suite}
-                fin={fin}
-                onReagir={reagir}
-                onRepondre={(cible) => {
-                  setReponse(cible)
-                  champ.current?.focus()
-                }}
-                onModifier={modifier}
-                onRetirer={retirer}
-              />
-            </Fragment>
-          )
-        })}
-      </ol>
+          })}
+        </ol>
+        {!enBas && (
+          <button
+            type="button"
+            className={styles.enBas}
+            aria-label="Revenir aux derniers messages"
+            onClick={descendre}
+          >
+            <span className={styles.chevron} aria-hidden="true" />
+            <span className={styles.arrives}>
+              <Pastille count={arrives} />
+            </span>
+          </button>
+        )}
+      </div>
 
       {reponse && (
         <div className={styles.reponse}>

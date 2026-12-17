@@ -25,7 +25,7 @@ import styles from './Murmures.module.css'
 export function Conversation({ avec }: { avec: string }) {
   const { murmures, correspondant, envoyer, echecEnvoi, modifier, retirer } = useConversation(avec)
   // Le dernier murmure en vue ; seul le fil défile, l'en-tête et la barre restent fixes.
-  const coller = useColleEnBas()
+  const { coller } = useColleEnBas()
 
   // Le « lu » se pose sous mon dernier murmure, s'il a été lu.
   const dernierDeMoi = murmures?.filter((m) => m.deMoi).at(-1)

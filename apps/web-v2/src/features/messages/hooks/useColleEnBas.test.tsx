@@ -37,7 +37,7 @@ afterEach(() => {
 })
 
 function Liste({ messages }: { messages: string[] }) {
-  const coller = useColleEnBas()
+  const { coller } = useColleEnBas()
   return (
     <ol ref={coller} data-testid="liste">
       {messages.map((m) => (

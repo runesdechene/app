@@ -45,7 +45,8 @@ const murmures = vi.hoisted(() => ({
 vi.mock('@/features/messages/api/murmures', () => murmures)
 // La communauté : rien de raté, sauf là où un test le dit.
 const registre = vi.hoisted(() => ({
-  fetchRegistreNonLus: vi.fn<() => Promise<{ messages: number; mentions: number }>>(),
+  fetchRegistreNonLus:
+    vi.fn<() => Promise<{ messages: number; mentions: number; canaux: Record<string, number> }>>(),
   ecouterRegistre: () => () => undefined,
   fetchRegistre: () => Promise.resolve([]),
   marquerRegistreLu: () => Promise.resolve(),
@@ -75,7 +76,7 @@ beforeEach(() => {
   ecran.pc = false
   moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false, essaiDuCamp: false })
   murmures.fetchFils.mockResolvedValue([])
-  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 0, mentions: 0 })
+  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 0, mentions: 0, canaux: {} })
 })
 
 function renderAt(path: string | string[]) {
@@ -175,7 +176,7 @@ test('l’onglet Messages porte le nombre de murmures non lus', async () => {
 })
 
 test('sans murmure, des messages ratés de la communauté : un point discret, sans nombre', async () => {
-  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0 })
+  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0, canaux: {} })
   renderAt('/codex')
   expect(
     await screen.findByRole('button', { name: /^Messages ?Nouveaux messages$/ }),
@@ -184,14 +185,14 @@ test('sans murmure, des messages ratés de la communauté : un point discret, sa
 
 test('des murmures et des messages ratés : le rouge des murmures l’emporte', async () => {
   murmures.fetchFils.mockResolvedValue([{ nonLus: 1 }])
-  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0 })
+  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0, canaux: {} })
   renderAt('/codex')
   expect(await screen.findByRole('button', { name: /^Messages ?1 non lus$/ })).toBeInTheDocument()
 })
 
 test('mentionné dans la communauté : du rouge, comme un murmure, et les deux s’additionnent', async () => {
   murmures.fetchFils.mockResolvedValue([{ nonLus: 1 }])
-  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 2 })
+  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 2, canaux: {} })
   renderAt('/codex')
   expect(await screen.findByRole('button', { name: /^Messages ?3 non lus$/ })).toBeInTheDocument()
 })

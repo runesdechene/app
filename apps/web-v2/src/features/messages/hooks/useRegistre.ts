@@ -12,7 +12,7 @@
  *            relit, chez tous par le temps réel. Le canal du Campement, lui, suit le signal du camp.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { canauxKey, registreKey } from '@/shared/lib/cles'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { choisir, type CleReaction } from '@/shared/lib/emotions'
@@ -116,6 +116,14 @@ export function useRegistreNonLus() {
     [avecLeCamp, queryClient],
   )
   return useQuery({ queryKey: nonLusKey, queryFn: fetchRegistreNonLus }).data ?? RIEN
+}
+
+// Les non-lus d'un canal au moment où on l'ouvre : ouvrir le marque lu, le repère « Nouveaux
+// messages » garde ce compte tant que le canal reste ouvert. Lu dans le cache, sans relecture.
+export function useNonLusALouverture(canal: Canal) {
+  const queryClient = useQueryClient()
+  const [n] = useState(() => queryClient.getQueryData<typeof RIEN>(nonLusKey)?.canaux[canal] ?? 0)
+  return n
 }
 
 // Un canal en plus des fixes : le Campement, à l'encre de la carte.
