@@ -21,6 +21,12 @@ Deno.test('une mention ouvre les Messages', () => {
   assertEquals(p?.url, '/messages')
 })
 
+Deno.test('une réponse à mon message ouvre les Messages', () => {
+  const p = formatPayload('reponse_message', { actorName: 'Luna', extrait: 'Je regarde' })
+  assertEquals(p?.title, 'Luna t’a répondu sur Runes de Chêne')
+  assertEquals(p?.url, '/messages')
+})
+
 Deno.test('un salut de message ouvre les Messages, un salut de visite le lieu', () => {
   assertEquals(formatPayload('salut', { evenement: 'message:42' })?.url, '/messages')
   assertEquals(formatPayload('salut', { evenement: 'visite:p1:u2', placeId: 'p1' })?.url, '/accueil/lieu/p1')

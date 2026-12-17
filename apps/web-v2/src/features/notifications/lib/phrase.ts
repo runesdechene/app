@@ -68,6 +68,8 @@ export function phraseDe(n: Notification): Morceau[] {
     case 'mention':
       // « Registre » ne parle qu'à l'équipe (Uriel, 05/11).
       return [qui, t(` t’a mentionné sur Runes de Chêne : « ${n.extrait ?? ''} »`)]
+    case 'reponse_message': // mig 637
+      return [qui, t(` t’a répondu sur Runes de Chêne : « ${n.extrait ?? ''} »`)]
     case 'enigme_acceptee':
       return [
         t('Ta réponse à l’énigme '),

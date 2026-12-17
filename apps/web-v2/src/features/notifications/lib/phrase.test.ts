@@ -50,6 +50,9 @@ test('une mention cite le message ; un salut dit ce qui est salué', () => {
   expect(texte({ ...base, type: 'mention', lieu: null, extrait: 'tu passes samedi ?' })).toBe(
     'Kelpie t’a mentionné sur Runes de Chêne : « tu passes samedi ? »',
   )
+  expect(texte({ ...base, type: 'reponse_message', lieu: null, extrait: 'Je regarde' })).toBe(
+    'Kelpie t’a répondu sur Runes de Chêne : « Je regarde »',
+  )
   expect(texte({ ...base, type: 'salut', evenement: 'visite' })).toBe(
     'Kelpie a salué ta visite de Château de Jonjeac',
   )

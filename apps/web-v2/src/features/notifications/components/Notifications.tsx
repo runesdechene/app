@@ -54,7 +54,7 @@ export function Notifications() {
 // Où mène une notification : le lieu, le Registre pour une mention ou un message aimé, les
 // Nouveautés pour une mise à jour, « Les énigmes » pour une réponse acceptée, nulle part sinon.
 function cibleDe(n: Notification) {
-  if (n.type === 'mention') return '/messages'
+  if (n.type === 'mention' || n.type === 'reponse_message') return '/messages'
   if (n.type === 'salut' && n.evenement === 'message') return '/messages'
   if (n.type === 'salut' && n.evenement === 'recit') return '/campement'
   // Une mise à jour, ou ce qu'on en dit (mig 478).

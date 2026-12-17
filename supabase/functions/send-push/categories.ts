@@ -17,6 +17,7 @@ export const CATEGORY_BY_TYPE: Record<string, Category> = {
   new_photo: 'important',
   place_position_edited: 'important',
   mention: 'important',
+  reponse_message: 'important', // mig 637 : on répond à ton message du Registre
   salut: 'important',
   demande_compagnie: 'important',
   demande_acceptee: 'important',

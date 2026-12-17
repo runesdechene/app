@@ -79,6 +79,12 @@ export function formatPayload(type: string, data: Data): PushPayload | null {
         body: texte(data.extrait, 'Dans les messages.').slice(0, 120),
         url: '/messages',
       }
+    case 'reponse_message': // mig 637 : on répond à ton message du Registre
+      return {
+        title: `${qui} t’a répondu sur Runes de Chêne`,
+        body: texte(data.extrait, 'Dans les messages.').slice(0, 120),
+        url: '/messages',
+      }
     case 'salut': {
       const evenement = texte(data.evenement).split(':')[0]
       if (evenement === 'message') {
