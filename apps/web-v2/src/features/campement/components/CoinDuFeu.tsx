@@ -1,14 +1,16 @@
 /**
  * QUOI     — le coin du feu (maquette du camp, 14/12) : ceux qui sont là (point vert), ceux passés
  *            dans la journée (plus pâles), ceux qui ont raconté cette semaine (anneau de braise tant que
- *            leur dernier récit n'a pas été vu, gris pâle ensuite ; un
- *            toucher lit leurs récits à la suite, `?conteur=<id>`) ; sous chaque nom, son mot du
+ *            leur dernier récit n'a pas été vu, gris pâle ensuite). Toucher un portrait à l'anneau de
+ *            braise lit ses récits à la suite (`?conteur=<id>`) ; tout autre portrait ouvre ses
+ *            Murmures (Uriel, 17/12 : le récit seulement s'il y a la couleur). Sous chaque nom, son mot du
  *            jour, et sous le mot qui y a réagi (portrait et émotion). Toucher un mot ouvre sa
  *            feuille (maquette du 15/12). Au bout de ma ligne, le + pour poser le mien.
  * POURQUOI — on voit qui est au camp sans classement : l'ordre dit seulement qui est là maintenant.
  */
 import { useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { ilYA } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { AuFeu } from '../api/lireCamp'
@@ -35,6 +37,13 @@ export function CoinDuFeu({
 }) {
   const [ouvert, setOuvert] = useState<string | null>(null)
   const [, setAdresse] = useSearchParams()
+  const navigate = useNavigate()
+  const surOrdinateur = useSurOrdinateur()
+  // Au téléphone, les Murmures s'ouvrent à côté du camp ; sur ordinateur, dans Messages.
+  const murmurer = (id: string) => {
+    if (surOrdinateur) void navigate(`/messages/murmures/${id}`)
+    else setAdresse({ tchat: id })
+  }
   const autres = auCoin - coin.length
   // Le camp est en direct : la feuille suit le camp, et se ferme si le mot est parti.
   const auMot = coin.find((p) => p.id === ouvert && (p.mot ?? p.motVoix))
@@ -46,6 +55,8 @@ export function CoinDuFeu({
           const ouvrir = () => {
             setOuvert(p.id)
           }
+          const recitNeuf = p.recit !== null && !recitVu(p.recit)
+          const moiMeme = p.id === moi
           return (
             <li key={p.id} className={styles.present}>
               <button
@@ -54,10 +65,17 @@ export function CoinDuFeu({
                 data-conteur={p.recit ? true : undefined}
                 data-vu={p.recit && recitVu(p.recit) ? true : undefined}
                 data-loin={!p.enLigne && !p.recit ? true : undefined}
-                disabled={!p.recit}
-                aria-label={p.recit ? `Lire les récits de ${p.nom}` : p.nom}
+                disabled={moiMeme && !recitNeuf}
+                aria-label={
+                  recitNeuf
+                    ? `Lire les récits de ${p.nom}`
+                    : moiMeme
+                      ? p.nom
+                      : `Murmurer à ${p.nom}`
+                }
                 onClick={() => {
-                  if (p.recit) setAdresse({ conteur: p.id })
+                  if (recitNeuf) setAdresse({ conteur: p.id })
+                  else murmurer(p.id)
                 }}
               >
                 <Avatar url={p.avatar} nom={p.nom} taille="petit" />
