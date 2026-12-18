@@ -1,7 +1,7 @@
 /**
  * QUOI     — la page « Le camp » (maquette du camp, 14/12) : en tête marron, le coin
  *            du feu et ma place ; sur parchemin, les récits de la semaine, trois chiffres, les
- *            sondages, les hauts faits, « Partager une découverte » et « Tous les récits ».
+ *            sondages, les hauts faits, « Créer un récit » et « Tous les récits ».
  * POURQUOI — la vie du camp, d'où l'on ouvre les récits.
  * ATTENTION — `onRevoir` ouvre un récit (son rang dans `recits`). Sur ordinateur, le
  *            camp prend la place de la carte : `entete` porte alors le titre dans la bande marron.
@@ -126,7 +126,7 @@ export function Camp({
 
         <Link to={PARTAGER} className={styles.partager}>
           <span className={styles.plus} style={{ '--icone': `url("${ajouter}")` }} />
-          Partager une découverte
+          Créer un récit
         </Link>
       </div>
     </article>

@@ -1,5 +1,5 @@
 /**
- * QUOI     — /<onglet>/partager : partager une découverte au Campement ; /<onglet>/recits : tous
+ * QUOI     — /<onglet>/partager : créer un récit au Campement ; /<onglet>/recits : tous
  *            les récits qui ont quitté le fil.
  * POURQUOI — la zone ne connaît pas la coquille (règle ESLint) : c'est ici que ses pages reçoivent
  *            le cadre de détail. La page d'ajout commence par l'image du camp (`surImage`).
@@ -10,7 +10,7 @@ import { DetailPane } from '../shell/DetailPane'
 
 export function RoutePartager() {
   return (
-    <DetailPane title="Partager une découverte" surImage monte>
+    <DetailPane title="Créer un récit" surImage monte>
       <Partager />
     </DetailPane>
   )

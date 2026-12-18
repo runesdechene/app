@@ -25,13 +25,7 @@ export function CampSurPC({ recits }: { recits: LeRecit[] }) {
   }
 
   if (!ouvert) {
-    return (
-      <Camp
-        recits={recits}
-        entete={<EnTete className={styles.entete} partager="Partager une découverte" />}
-        onRevoir={ouvrir}
-      />
-    )
+    return <Camp recits={recits} entete={<EnTete className={styles.entete} />} onRevoir={ouvrir} />
   }
   return (
     <section className={styles.scene} aria-label={`Le récit de ${ouvert.auteur.nom}`}>

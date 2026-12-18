@@ -1,7 +1,7 @@
 /**
- * QUOI     — l'en-tête du Campement : « Le Campement », qui est au coin du feu, et « Partager ».
+ * QUOI     — l'en-tête du Campement : « Le Campement », qui est au coin du feu, et « Créer un récit ».
  * POURQUOI — le même en haut du fil (téléphone) et dans la bande marron du camp (ordinateur) ;
- *            le parent le place (`className`), et dit ce que promet le bouton. Au téléphone, une
+ *            le parent le place (`className`). Au téléphone, une
  *            bulle déborde sur le bord droit : elle ouvre le Registre à côté du camp (`tchat`), et porte
  *            ses non-lus comme l'onglet Messages (un chiffre rouge si on m'a mentionné).
  */
@@ -15,11 +15,9 @@ import styles from './EnTete.module.css'
 
 export function EnTete({
   className,
-  partager,
   tchat,
 }: {
   className?: string | undefined
-  partager: string
   tchat?: { nonLus: NonLus; ouvrir: () => void }
 }) {
   const { camp } = useCamp()
@@ -35,7 +33,7 @@ export function EnTete({
       </div>
       <Link to={PARTAGER} className={styles.partager}>
         <span className={styles.icone} style={{ '--icone': `url("${ajouter}")` }} />
-        {partager}
+        Créer un récit
       </Link>
       {tchat && <BulleDuTchat {...tchat} />}
     </header>

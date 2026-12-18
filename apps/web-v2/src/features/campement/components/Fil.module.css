@@ -1,5 +1,5 @@
 /*
- * QUOI     — le camp au téléphone : la page qui défile, le titre et « Partager » sur le voile
+ * QUOI     — le camp au téléphone : la page qui défile, le titre et « Créer un récit » sur le voile
  *            du haut (maquette du fil, 14/12).
  */
 .fil {
@@ -17,7 +17,7 @@
   display: none;
 }
 
-/* Le haut du fil : un voile de nuit sous le titre et « Partager », pour les lire sur la photo. */
+/* Le haut du fil : un voile de nuit sous le titre et « Créer un récit », pour les lire sur la photo. */
 .tete {
   position: absolute;
   inset: 0 0 auto;
