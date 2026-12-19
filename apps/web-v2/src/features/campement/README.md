@@ -3,7 +3,7 @@
 La zone des Porteurs (spec `docs/superpowers/specs/2026-10-22-campement-design.md`). Tranche 1 :
 la porte et les récits (migrations 613-615). Tranche 2 : la page « Le camp », au bout du fil
 (migration 616). Tranche 3 : une seule entrée (`_au_camp`) et le sondage d'un récit
-(migration 617 ; signé Runes de Chêne par l'équipe, 646), l'énigme (618), la vidéo et « Sur la Carte » (619). Tranche 4 : l'ordinateur, le
+(migration 617 ; signé Runes de Chêne par l'équipe, 646 ; seul, sans récit, 647), l'énigme (618), la vidéo et « Sur la Carte » (619). Tranche 4 : l'ordinateur, le
 camp à la place de la carte et le récit en grand. Puis réagir au mot d'un autre, devant le camp ou
 en murmure (migration 622) ; répondre à un mot au Registre, canal du Campement (migration 629).
 

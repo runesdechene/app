@@ -73,9 +73,10 @@ export function Camp({
               Tous les récits
             </Link>
           </div>
-          {recits.length > 0 ? (
+          {recits.some((r) => !r.seul) ? (
             <ul className={styles.ronds}>
               {recits.map((r, rang) => {
+                if (r.seul) return null // un sondage seul a sa carte plus bas
                 // Sans photo ni vidéo, le rond montre qui raconte (Uriel, 16/12).
                 const qui = signataire(r)
                 const image = r.photos[0] ?? (r.video ? null : qui.avatar)

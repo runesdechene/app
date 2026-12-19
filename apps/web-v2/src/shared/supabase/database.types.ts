@@ -5288,7 +5288,7 @@ export type Database = {
           masque: boolean
           photos: string[]
           texte: string | null
-          titre: string
+          titre: string | null
           video: string | null
           voix: string | null
           zone_lat: number | null
@@ -5306,7 +5306,7 @@ export type Database = {
           masque?: boolean
           photos?: string[]
           texte?: string | null
-          titre: string
+          titre?: string | null
           video?: string | null
           voix?: string | null
           zone_lat?: number | null
@@ -5323,7 +5323,7 @@ export type Database = {
           masque?: boolean
           photos?: string[]
           texte?: string | null
-          titre?: string
+          titre?: string | null
           video?: string | null
           voix?: string | null
           zone_lat?: number | null

@@ -21,7 +21,7 @@ export async function fetchCampement(archive = false, avant?: string) {
 }
 
 export type RecitAPartager = {
-  titre: string
+  titre: string // vide pour un sondage seul (mig 647)
   texte: string
   photos: File[]
   voix: Blob | null

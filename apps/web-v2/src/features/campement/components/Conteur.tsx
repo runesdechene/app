@@ -27,7 +27,7 @@ export function Conteur({ recits }: { recits: LeRecit[] }) {
   const nom = recits[0]?.auteur.nom ?? ''
   const r = recits[lu]
   // Le texte se lit sur le parchemin : la flèche passe à l'encre.
-  const surParchemin = r !== undefined && r.photos.length === 0 && !r.video && !r.voix
+  const surParchemin = r !== undefined && !r.seul && r.photos.length === 0 && !r.video && !r.voix
   const vue = (
     <section className={styles.conteur} aria-label={`Les récits de ${nom}`}>
       <div className={styles.ecran}>

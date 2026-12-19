@@ -16,6 +16,7 @@ const recit = (id: string, question: string | null, officiel = false): Recit => 
   quand: '2026-12-18T12:00:00Z',
   auteur: { id: 'a', nom: 'Luna', avatar: null },
   titre: `Récit ${id}`,
+  seul: false,
   texte: null,
   photos: [],
   voix: null,

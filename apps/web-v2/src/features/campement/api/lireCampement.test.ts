@@ -10,6 +10,7 @@ const RECIT = {
   quand: '2026-12-14T20:00:00Z',
   auteur: { id: 'u1', nom: 'Luna', avatar: null },
   titre: 'Le four à chaux de Roquefortière',
+  seul: false,
   texte: null,
   photos: ['https://x/storage/v1/object/public/place-images/places/u1/a.webp'],
   voix: null,

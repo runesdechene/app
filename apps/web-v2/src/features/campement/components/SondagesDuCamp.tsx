@@ -1,11 +1,12 @@
 /**
  * QUOI     — « Les sondages » de la page du camp (maquette du 18/12) : ceux de la semaine en cartes
- *            qu'on fait défiler, chacune sur la photo de son récit ; « Officiel » quand l'équipe le
+ *            qu'on fait défiler, chacune sur sa photo (sinon l'image du camp) ; « Officiel » quand l'équipe le
  *            signe Runes de Chêne. Une carte ouvre son récit, où l'on vote.
- * POURQUOI — les sondages vivent dans les récits ; ici, on les retrouve d'un coup d'œil. La rubrique
+ * POURQUOI — un sondage vit seul ou dans un récit ; ici, on les retrouve d'un coup d'œil. La rubrique
  *            reste là même vide : c'est par elle qu'on lance le sien.
  */
 import { Link } from 'react-router'
+import feu from '@/assets/ui/entree-campement.webp'
 import sectionNouvelles from '@/assets/ui/section-nouvelles.png'
 import { aLaTaille } from '@/shared/lib/image'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -78,9 +79,12 @@ function Carte({
       aria-label={`Ouvrir le sondage : ${s.question}`}
       onClick={onOuvrir}
     >
-      {r.photos[0] && (
-        <img className={styles.fond} src={aLaTaille(r.photos[0], LARGEUR)} alt="" loading="lazy" />
-      )}
+      <img
+        className={styles.fond}
+        src={aLaTaille(r.photos[0] ?? feu, LARGEUR)}
+        alt=""
+        loading="lazy"
+      />
       <span className={styles.qui}>
         <Avatar url={qui.avatar} nom={qui.nom} taille="mini" />
         <span className={styles.auteur}>{qui.nom}</span>

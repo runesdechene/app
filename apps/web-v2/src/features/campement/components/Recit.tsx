@@ -3,6 +3,7 @@
  *            le texte sur parchemin), en haut qui, ce que ça lui fait, le titre, ce que ça lui
  *            évoque (avec un sondage, sa question prend la place du titre) ; en bas son sondage ou son énigme, à droite son émotion, et pour son auteur
  *            « Retirer ».
+ *            Un sondage seul s'ouvre pareil, sur sa photo ou sur l'image du camp.
  * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en haut. Toucher
  *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
  *            `onPrecedent` (le récit d'à côté). Dans la lecture d'un conteur, un minuteur avance
@@ -12,6 +13,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import feu from '@/assets/ui/entree-campement.webp'
 import corbeille from '@/assets/ui/corbeille.svg'
 import lieuIcone from '@/assets/ui/lieu.svg'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -89,6 +91,7 @@ export function Recit({
   }, [r.id])
   const emotion = emotionDe(r.emotion)
   const qui = signataire(r)
+  const photos = r.seul && r.photos.length === 0 ? [feu] : r.photos
   // Un récit tout en texte, trop long pour un écran, se lit page par page.
   const pages = seulementDuTexte(r) ? enPages(r.texte ?? '') : []
   const enPagesMultiples = pages.length > 1
@@ -129,9 +132,9 @@ export function Recit({
         .join(' ')}
       {...balayer}
     >
-      {r.photos.length > 0 ? (
+      {photos.length > 0 ? (
         <div className={styles.photos} style={{ '--rang': String(etape) }}>
-          {r.photos.map((p) => (
+          {photos.map((p) => (
             <img key={p} src={aLaTaille(p, 400)} alt="" className={styles.photo} />
           ))}
         </div>
@@ -213,7 +216,7 @@ export function Recit({
               onClick={() => {
                 setRetirer(true)
               }}
-              aria-label="Retirer mon récit"
+              aria-label={r.seul ? 'Retirer mon sondage' : 'Retirer mon récit'}
             >
               <span className={styles.rond} style={{ '--icone': `url("${corbeille}")` }} />
             </button>
@@ -231,7 +234,7 @@ export function Recit({
             </span>
           </p>
           <h2 className={styles.titre}>{r.sondage?.question ?? r.titre}</h2>
-          {r.sondage && <p className={styles.sousTitre}>{r.titre}</p>}
+          {r.sondage && !r.seul && <p className={styles.sousTitre}>{r.titre}</p>}
           {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
           <p className={styles.meta}>{meta(r)}</p>
         </div>
@@ -252,8 +255,12 @@ export function Recit({
 
       {retirer && (
         <Question
-          titre="Retirer ton récit ?"
-          explication="Il quitte le camp et n’apparaîtra plus dans Tous les récits."
+          titre={r.seul ? 'Retirer ton sondage ?' : 'Retirer ton récit ?'}
+          explication={
+            r.seul
+              ? 'Il quitte le camp, avec ses votes.'
+              : 'Il quitte le camp et n’apparaîtra plus dans Tous les récits.'
+          }
           onFermer={() => {
             setRetirer(false)
           }}

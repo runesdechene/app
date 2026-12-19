@@ -41,9 +41,22 @@
   margin-top: -48px;
   padding: var(--space-6) 20px 110px;
   border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
-  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') top center / 100% auto
-    no-repeat;
+  background: var(--color-fond);
   position: relative;
+  isolation: isolate;
+}
+
+/* Le parchemin s'efface vers le bas : la page est plus longue que lui, il ne doit pas finir net. */
+.feuille::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  aspect-ratio: 990 / 1631; /* celui de l'image */
+  max-height: 100%;
+  border-radius: inherit;
+  background: url('@runes/da/fond-parchemin.webp') top center / 100% auto no-repeat;
+  mask: linear-gradient(var(--color-nuit) 30%, transparent 85%);
 }
 
 .etape {

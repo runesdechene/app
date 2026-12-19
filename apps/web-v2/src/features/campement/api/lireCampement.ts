@@ -11,6 +11,7 @@ export type Recit = {
   quand: string
   auteur: { id: string; nom: string; avatar: string | null }
   titre: string
+  seul: boolean // un sondage sans récit (mig 647) : son titre est sa question
   texte: string | null
   photos: string[]
   voix: string | null
@@ -95,6 +96,7 @@ const lireRecit = (v: unknown): Recit => {
       avatar: ouNull(chaine)(a.avatar),
     },
     titre: chaine(r.titre),
+    seul: booleen(r.seul),
     texte: ouNull(chaine)(r.texte),
     photos: liste(chaine)(r.photos),
     voix: ouNull(chaine)(r.voix),
