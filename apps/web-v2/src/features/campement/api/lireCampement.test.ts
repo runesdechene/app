@@ -8,7 +8,7 @@ import { lireCampement } from './lireCampement'
 const RECIT = {
   id: 'r1',
   quand: '2026-12-14T20:00:00Z',
-  auteur: { id: 'u1', nom: 'Luna', avatar: null, equipe: false },
+  auteur: { id: 'u1', nom: 'Luna', avatar: null },
   titre: 'Le four à chaux de Roquefortière',
   texte: null,
   photos: ['https://x/storage/v1/object/public/place-images/places/u1/a.webp'],
@@ -53,6 +53,7 @@ test('un sondage se lit, ses voix cachées tant qu’on n’a pas voté', () => 
   const sondage = {
     question: 'Carnac ?',
     choix: ['Oui', 'Non'],
+    officiel: true,
     mon_vote: null,
     votants: 3,
     voix: null,
@@ -60,7 +61,15 @@ test('un sondage se lit, ses voix cachées tant qu’on n’a pas voté', () => 
   const c = lireCampement({ porteur: true, recits: [{ ...RECIT, sondage }] })
   expect(c).toMatchObject({
     recits: [
-      { sondage: { question: 'Carnac ?', choix: ['Oui', 'Non'], monVote: null, voix: null } },
+      {
+        sondage: {
+          question: 'Carnac ?',
+          choix: ['Oui', 'Non'],
+          officiel: true,
+          monVote: null,
+          voix: null,
+        },
+      },
     ],
   })
 })

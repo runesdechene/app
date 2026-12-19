@@ -5940,17 +5940,20 @@ export type Database = {
       sondages: {
         Row: {
           choix: string[]
+          officiel: boolean
           question: string
           recit: string
         }
         ComputedFields: never
         Insert: {
           choix: string[]
+          officiel?: boolean
           question: string
           recit: string
         }
         Update: {
           choix?: string[]
+          officiel?: boolean
           question?: string
           recit?: string
         }
@@ -9897,6 +9900,7 @@ export type Database = {
           p_enigme?: string
           p_evocation?: string
           p_lieu?: string
+          p_officiel?: boolean
           p_photos?: string[]
           p_question?: string
           p_reponses?: string[]

@@ -9,7 +9,7 @@ test('un sondage commencé se finit', () => {
   const b = { ...BROUILLON_VIDE, genre: 'Un sondage' as const, question: 'Où ?' }
   expect(versCouche({ ...b, choix: ['Carnac', ''] })).toBeUndefined()
   expect(versCouche({ ...b, choix: [' Carnac', '', 'Bibracte'] })).toEqual({
-    sondage: { question: 'Où ?', choix: ['Carnac', 'Bibracte'] },
+    sondage: { question: 'Où ?', choix: ['Carnac', 'Bibracte'], officiel: false },
   })
 })
 

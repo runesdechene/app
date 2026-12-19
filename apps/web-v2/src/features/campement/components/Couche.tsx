@@ -1,9 +1,13 @@
 /**
  * QUOI     — l'étape 3 du partage (maquette du 14/12) : « Par-dessus, si tu veux », rien, un
  *            sondage ou une énigme. Le sondage : une question, deux à quatre choix. L'énigme : une
- *            question, deux à quatre réponses, et on touche la bonne.
+ *            question, deux à quatre réponses, et on touche la bonne. L'équipe peut signer son
+ *            sondage « Runes de Chêne » : il devient officiel.
  * POURQUOI — la page garde le brouillon (`lib/couche.ts`) ; ici, seulement l'écrire.
  */
+import embleme from '@/assets/ui/embleme.png'
+import { useMoi } from '@/shared/hooks/useMoi'
+import { Interrupteur } from '@/shared/ui/Interrupteur'
 import { CHOIX_MAX, GENRES, type Brouillon } from '../lib/couche'
 import styles from './Partager.module.css'
 
@@ -15,6 +19,7 @@ export function Couche({
   onChange: (b: Brouillon) => void
 }) {
   const enigme = b.genre === 'Une énigme'
+  const equipe = useMoi()?.admin === true
   return (
     <>
       <h2 className={styles.etape}>
@@ -88,6 +93,22 @@ export function Couche({
             >
               {enigme ? '+ Une réponse de plus' : '+ Un choix de plus'}
             </button>
+          )}
+          {!enigme && equipe && (
+            <div className={styles.signature}>
+              <img className={styles.embleme} src={embleme} alt="" />
+              <p className={styles.signe}>
+                Au nom de Runes de Chêne
+                <span className={styles.aide}>Le sondage devient officiel.</span>
+              </p>
+              <Interrupteur
+                libelle="Au nom de Runes de Chêne"
+                actif={b.officiel}
+                onChange={(officiel) => {
+                  onChange({ ...b, officiel })
+                }}
+              />
+            </div>
           )}
           {enigme && (
             <p className={styles.aide}>

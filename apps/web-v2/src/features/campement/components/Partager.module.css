@@ -314,6 +314,81 @@
   cursor: pointer;
 }
 
+/* L'équipe signe un sondage « Runes de Chêne ». */
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-pastille) 55%, transparent);
+}
+
+.embleme {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.signe {
+  flex: 1;
+  margin: 0;
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  color: var(--color-encre);
+}
+
+.signe .aide {
+  display: block;
+  font-weight: var(--weight-normal);
+}
+
+/* L'aperçu du sondage : sur la photo, sous un voile brun ; sans photo, le brun seul. */
+.apercuSondage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin-top: var(--space-2);
+  padding: 60px 14px 0;
+  border-radius: var(--radius-carte);
+  background: var(--color-carte-encre);
+  color: var(--color-sur-accent);
+}
+
+.apercuSondage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 30%, transparent),
+    color-mix(in srgb, var(--color-nuit) 90%, transparent)
+  );
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.signataire {
+  margin: 0;
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+}
+
+.question {
+  margin: var(--space-1) 0 var(--space-3);
+  font-family: var(--font-titre);
+  font-size: var(--titre-carte-size);
+  line-height: var(--titre-leading);
+}
+
 /* L'aperçu : comme le camp l'entendra, une bulle de parchemin sur le brun du feu. */
 .apercu {
   display: flex;

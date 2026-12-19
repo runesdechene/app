@@ -19,6 +19,7 @@ import type { Recit } from '../api/lireCampement'
 import { useCamp, useGestesDuCamp } from '../hooks/useCamp'
 import { CoinDuFeu } from './CoinDuFeu'
 import { recitVu } from '../lib/recitsVus'
+import { signataire } from '../lib/signataire'
 import { HautsFaits } from './HautsFaits'
 import { MotAuCamp } from './MotAuCamp'
 import { SondagesDuCamp } from './SondagesDuCamp'
@@ -76,13 +77,14 @@ export function Camp({
             <ul className={styles.ronds}>
               {recits.map((r, rang) => {
                 // Sans photo ni vidéo, le rond montre qui raconte (Uriel, 16/12).
-                const image = r.photos[0] ?? (r.video ? null : r.auteur.avatar)
+                const qui = signataire(r)
+                const image = r.photos[0] ?? (r.video ? null : qui.avatar)
                 return (
                   <li key={r.id}>
                     <button
                       type="button"
                       className={styles.rondRecit}
-                      aria-label={`Revoir le récit de ${r.auteur.nom} : ${r.titre}`}
+                      aria-label={`Revoir le récit de ${qui.nom} : ${r.titre}`}
                       onClick={() => {
                         onRevoir(rang)
                       }}
@@ -96,7 +98,7 @@ export function Camp({
                         <span className={styles.titreRecit}>{r.titre}</span>
                       </span>
                       <span className={styles.auteurRond}>
-                        {r.auteur.nom}
+                        {qui.nom}
                         <span className={styles.reste}>encore {resteJours(r.quand)} j</span>
                       </span>
                     </button>
@@ -121,7 +123,7 @@ export function Camp({
           </ul>
         )}
 
-        <SondagesDuCamp recits={recits} />
+        <SondagesDuCamp recits={recits} onOuvrir={onRevoir} />
         {ouvert && <HautsFaits faits={ouvert.hautsFaits} moi={moi} onReagir={reagirAuFait} />}
 
         <Link to={PARTAGER} className={styles.partager}>

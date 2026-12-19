@@ -53,10 +53,25 @@
 
 .part {
   font-size: var(--flux-size);
+  white-space: nowrap;
 }
 
 .mien {
   border-color: var(--color-accent-clair);
+}
+
+/* Après le vote : un clin d'œil, et combien de voix. */
+.clin,
+.votants {
+  margin: 0;
+  font-size: var(--flux-size);
+  font-weight: var(--weight-semi);
+  line-height: var(--corps-leading);
+  color: var(--color-accent-clair);
+}
+
+.votants {
+  color: color-mix(in srgb, var(--color-sur-accent) 75%, transparent);
 }
 
 /* L'énigme : son badge, puis le verdict. */

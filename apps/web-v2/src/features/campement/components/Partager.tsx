@@ -2,11 +2,11 @@
  * QUOI     — partager une découverte (maquette de la page d'ajout, 14/12) : 1. ce qu'on a découvert
  *            (un texte, des photos ou sa voix) et son titre ; 2. ce que ça nous fait (une émotion,
  *            ce que ça évoque) ; 3. par-dessus, s'il veut, un sondage ou une énigme (`Couche`) ;
- *            puis « Partager mon récit ».
+ *            puis « Partager mon récit ». `?sondage` (« Lancer le tien ») arrive sondage choisi.
  * POURQUOI — en bas, « Sur la Carte » (un lieu ou une zone) et l'aperçu tel que le camp l'entendra.
  */
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import ajouter from '@/assets/ui/ajouter.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
@@ -14,10 +14,11 @@ import { partager } from '../api/campement'
 import { useCamp } from '../hooks/useCamp'
 import { campementKey } from '../hooks/useCampement'
 import { useEnregistreur } from '../hooks/useEnregistreur'
-import { BROUILLON_VIDE, versCouche } from '../lib/couche'
+import { BROUILLON_VIDE, versCouche, type Brouillon } from '../lib/couche'
 import { EMOTIONS, type CleEmotion } from '@/shared/lib/emotions'
 import { refusVideo, VIDEO_TYPES } from '../lib/video'
 import { Apercu } from './Apercu'
+import { ApercuSondage } from './ApercuSondage'
 import { Couche } from './Couche'
 import { SurLaCarte, type Ancrage } from './SurLaCarte'
 import styles from './Partager.module.css'
@@ -28,6 +29,7 @@ const PHOTOS_MAX = 4
 
 export function Partager() {
   const navigate = useNavigate()
+  const [adresse] = useSearchParams()
   const queryClient = useQueryClient()
   const micro = useEnregistreur()
   const [format, setFormat] = useState<Format>('Photos')
@@ -36,7 +38,10 @@ export function Partager() {
   const [photos, setPhotos] = useState<{ fichier: File; apercu: string }[]>([])
   const [emotion, setEmotion] = useState<CleEmotion | null>(null)
   const [evocation, setEvocation] = useState('')
-  const [couche, setCouche] = useState(BROUILLON_VIDE)
+  const [couche, setCouche] = useState<Brouillon>({
+    ...BROUILLON_VIDE,
+    genre: adresse.has('sondage') ? 'Un sondage' : 'Rien',
+  })
   const [video, setVideo] = useState<{ fichier: File; apercu: string } | null>(null)
   const [refus, setRefus] = useState<string | null>(null)
   const [ancrage, setAncrage] = useState<Ancrage>({ genre: 'Nulle part', lieu: null })
@@ -255,6 +260,14 @@ export function Partager() {
         <Couche brouillon={couche} onChange={setCouche} />
 
         <SurLaCarte ancrage={ancrage} onChange={setAncrage} />
+
+        {couche.genre === 'Un sondage' && (
+          <ApercuSondage
+            brouillon={couche}
+            photo={format === 'Photos' ? (photos[0]?.apercu ?? null) : null}
+            nom={moiAuFeu?.nom ?? 'Toi'}
+          />
+        )}
 
         <Apercu moi={moiAuFeu} emotion={emotion} titre={titre} genre={couche.genre} />
 

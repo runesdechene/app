@@ -9,7 +9,7 @@ import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
 export type Recit = {
   id: string
   quand: string
-  auteur: { id: string; nom: string; avatar: string | null; equipe: boolean }
+  auteur: { id: string; nom: string; avatar: string | null }
   titre: string
   texte: string | null
   photos: string[]
@@ -30,6 +30,7 @@ export type Recit = {
 export type Sondage = {
   question: string
   choix: string[]
+  officiel: boolean // signé « Runes de Chêne » par l'équipe (mig 646)
   monVote: number | null
   votants: number
   voix: number[] | null
@@ -60,6 +61,7 @@ const lireSondage = (v: unknown): Sondage => {
   return {
     question: chaine(s.question),
     choix: liste(chaine)(s.choix),
+    officiel: booleen(s.officiel),
     monVote: ouNull(nombre)(s.mon_vote),
     votants: nombre(s.votants),
     voix: ouNull(liste(nombre))(s.voix),
@@ -91,7 +93,6 @@ const lireRecit = (v: unknown): Recit => {
       id: chaine(a.id),
       nom: chaine(a.nom),
       avatar: ouNull(chaine)(a.avatar),
-      equipe: booleen(a.equipe),
     },
     titre: chaine(r.titre),
     texte: ouNull(chaine)(r.texte),

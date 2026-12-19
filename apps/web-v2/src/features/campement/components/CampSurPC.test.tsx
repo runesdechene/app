@@ -16,7 +16,7 @@ vi.mock('./Recit', () => ({ Recit: ({ recit }: { recit: Recit }) => <h2>{recit.t
 const recit = (id: string): Recit => ({
   id,
   quand: '2026-12-14T12:00:00Z',
-  auteur: { id: 'a', nom: 'Luna', avatar: null, equipe: false },
+  auteur: { id: 'a', nom: 'Luna', avatar: null },
   titre: `Récit ${id}`,
   texte: null,
   photos: [],

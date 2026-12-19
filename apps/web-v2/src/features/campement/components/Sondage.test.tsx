@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { Sondage } from './Sondage'
 
-const SONDAGE = { question: 'Prochaine veillée ?', choix: ['Carnac', 'Bibracte'] }
+const SONDAGE = { question: 'Prochaine veillée ?', choix: ['Carnac', 'Bibracte'], officiel: false }
 
 test('avant de voter, on touche un choix', async () => {
   const onVoter = vi.fn()
@@ -26,4 +26,5 @@ test('après, les parts se voient et mon vote est marqué', () => {
   expect(screen.getByRole('button', { name: /Carnac/ })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByText('75 %')).toBeInTheDocument()
   expect(screen.getByText('25 %')).toBeInTheDocument()
+  expect(screen.getByText('« Carnac » mène, et tu en es.')).toBeInTheDocument()
 })

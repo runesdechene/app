@@ -30,7 +30,7 @@ export type RecitAPartager = {
   evocation: string
   // Par-dessus, un sondage ou une énigme (la bonne réponse : son rang, de 1 à n).
   couche:
-    | { sondage: { question: string; choix: string[] } }
+    | { sondage: { question: string; choix: string[]; officiel: boolean } }
     | { enigme: { question: string; reponses: string[]; bonne: number } }
     | null
   // Sur la Carte : un lieu précis (dévoilé à qui l'a découvert) ou son coin, sur la Carte.
@@ -87,7 +87,11 @@ export async function partager(r: RecitAPartager): Promise<string> {
     p_evocation: r.evocation,
     ...(r.couche &&
       ('sondage' in r.couche
-        ? { p_question: r.couche.sondage.question, p_choix: r.couche.sondage.choix }
+        ? {
+            p_question: r.couche.sondage.question,
+            p_choix: r.couche.sondage.choix,
+            p_officiel: r.couche.sondage.officiel,
+          }
         : {
             p_enigme: r.couche.enigme.question,
             p_reponses: r.couche.enigme.reponses,

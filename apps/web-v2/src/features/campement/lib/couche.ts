@@ -10,12 +10,19 @@ export const GENRES = ['Rien', 'Un sondage', 'Une énigme'] as const
 export type Genre = (typeof GENRES)[number]
 export const CHOIX_MAX = 4 // deux à quatre (migs 617, 618)
 
-export type Brouillon = { genre: Genre; question: string; choix: string[]; bonne: number | null }
+export type Brouillon = {
+  genre: Genre
+  question: string
+  choix: string[]
+  bonne: number | null
+  officiel: boolean // le sondage, signé « Runes de Chêne » (l'équipe seule, mig 646)
+}
 export const BROUILLON_VIDE: Brouillon = {
   genre: 'Rien',
   question: '',
   choix: ['', ''],
   bonne: null,
+  officiel: false,
 }
 
 export function versCouche(b: Brouillon): RecitAPartager['couche'] | undefined {
@@ -25,7 +32,8 @@ export function versCouche(b: Brouillon): RecitAPartager['couche'] | undefined {
   const choix = b.choix.map((c) => c.trim())
   const remplis = choix.filter((c) => c !== '')
   if (question === '' || remplis.length < 2) return undefined
-  if (b.genre === 'Un sondage') return { sondage: { question, choix: remplis } }
+  if (b.genre === 'Un sondage')
+    return { sondage: { question, choix: remplis, officiel: b.officiel } }
   const bonne = b.bonne === null ? '' : (choix[b.bonne] ?? '')
   if (bonne === '') return undefined
   return { enigme: { question, reponses: remplis, bonne: remplis.indexOf(bonne) + 1 } }

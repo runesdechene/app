@@ -1,7 +1,7 @@
 /**
  * QUOI     — un récit en plein écran (maquette du fil, 14/12) : son fond (les photos, la voix, ou
  *            le texte sur parchemin), en haut qui, ce que ça lui fait, le titre, ce que ça lui
- *            évoque ; en bas son sondage ou son énigme, à droite son émotion, et pour son auteur
+ *            évoque (avec un sondage, sa question prend la place du titre) ; en bas son sondage ou son énigme, à droite son émotion, et pour son auteur
  *            « Retirer ».
  * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en haut. Toucher
  *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
@@ -31,6 +31,7 @@ import { useReagir } from '@/shared/hooks/useReagir'
 import { enPages, lecture } from '../lib/pages'
 import { jusquA } from '../lib/sondage'
 import { marquerRecitVu } from '../lib/recitsVus'
+import { signataire } from '../lib/signataire'
 import { Palette } from '@/shared/ui/Emotions'
 import { Enigme } from './Enigme'
 import { Pages } from './Pages'
@@ -41,7 +42,13 @@ import styles from './Recit.module.css'
 
 // La ligne du bas : ce qui se pose par-dessus (sinon le format), quand, et où.
 function meta(r: LeRecit) {
-  const quoi = r.sondage ? 'Sondage' : r.enigme ? 'Énigme' : format(r)
+  const quoi = r.sondage
+    ? r.sondage.officiel
+      ? 'Sondage officiel'
+      : 'Sondage'
+    : r.enigme
+      ? 'Énigme'
+      : format(r)
   const quand = r.sondage ? jusquA(r.quand) : ilYA(r.quand)
   const ou = r.lieu ? `relié à ${r.lieu.nom}` : r.zone?.nom
   return [quoi, quand, ou].filter(Boolean).join(' · ')
@@ -81,6 +88,7 @@ export function Recit({
     marquerRecitVu(r.id)
   }, [r.id])
   const emotion = emotionDe(r.emotion)
+  const qui = signataire(r)
   // Un récit tout en texte, trop long pour un écran, se lit page par page.
   const pages = seulementDuTexte(r) ? enPages(r.texte ?? '') : []
   const enPagesMultiples = pages.length > 1
@@ -214,15 +222,16 @@ export function Recit({
 
         <div className={styles.haut}>
           <p className={styles.qui}>
-            <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
+            <Avatar url={qui.avatar} nom={qui.nom} taille="petit" />
             <span>
-              <strong>{r.auteur.nom}</strong>
+              <strong>{qui.nom}</strong>
               {emotion && (
                 <span className={styles.emotion}> · {`${emotion.emoji} ${emotion.nom}`}</span>
               )}
             </span>
           </p>
-          <h2 className={styles.titre}>{r.titre}</h2>
+          <h2 className={styles.titre}>{r.sondage?.question ?? r.titre}</h2>
+          {r.sondage && <p className={styles.sousTitre}>{r.titre}</p>}
           {r.evocation && <p className={styles.evocation}>{r.evocation}</p>}
           <p className={styles.meta}>{meta(r)}</p>
         </div>

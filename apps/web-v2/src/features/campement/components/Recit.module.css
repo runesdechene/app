@@ -170,7 +170,8 @@
 }
 
 .couvert .parchemin {
-  padding-bottom: 480px;
+  padding-top: calc(env(safe-area-inset-top) + 290px); /* la question, puis le titre du récit */
+  padding-bottom: 370px;
 }
 
 .gestes {
@@ -324,12 +325,27 @@
   line-height: var(--titre-leading);
 }
 
+/* Avec un sondage, le titre du récit passe sous la question. */
+.sousTitre {
+  margin: 0 0 var(--space-1);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+}
+
 .evocation {
   margin: 0;
   font-family: var(--font-inscription);
   font-size: var(--corps-size);
   line-height: var(--corps-leading);
   color: color-mix(in srgb, var(--color-sur-accent) 90%, transparent);
+}
+
+/* Les choix prennent le bas de l'écran : l'évocation s'arrête avant eux. */
+.couvert .evocation {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .meta {

@@ -1,6 +1,6 @@
 /*
- * QUOI     — « Les sondages » du camp (maquette du 14/12) : des cartes qu'on fait défiler, sable
- *            pour un sondage officiel, crème pour un sondage du camp ; la feuille qui s'ouvre.
+ * QUOI     — « Les sondages » du camp (maquette du 18/12) : des cartes qu'on fait défiler, la photo
+ *            du récit au fond sous un voile de nuit ; sans photo, le brun du camp.
  */
 .cartes {
   display: flex;
@@ -15,63 +15,62 @@
 }
 
 .carte {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   width: 250px;
-  min-height: 150px;
+  min-height: 168px;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-2);
   padding: 14px;
-  border: 1px solid var(--color-sable);
+  border: none;
   border-radius: var(--radius-carte);
-  background: var(--color-surface);
+  background: var(--color-carte-encre);
+  color: var(--color-sur-accent);
   text-align: left;
   scroll-snap-align: start;
   cursor: pointer;
 }
 
-.carte[data-officiel] {
-  border-color: var(--color-pastille);
-  background: var(--color-pastille);
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carte::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 35%, transparent),
+    color-mix(in srgb, var(--color-nuit) 88%, transparent)
+  );
 }
 
 .qui {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  width: 100%;
-}
-
-.embleme {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.initiale {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-brun);
-  color: var(--color-sur-accent);
-  font-size: var(--legende-size);
-  font-weight: var(--weight-gras);
 }
 
 .auteur {
   flex: 1;
   font-size: var(--legende-size);
   font-weight: var(--weight-gras);
-  color: var(--color-encre);
 }
 
 .badge {
   padding: 3px 9px;
   border-radius: var(--radius-rond);
-  background: var(--color-sable);
-  color: var(--color-texte-doux);
+  background: var(--color-accent);
   font-family: var(--font-condensee);
   font-size: var(--pilule-size);
   font-weight: var(--weight-gras);
@@ -79,103 +78,25 @@
   text-transform: uppercase;
 }
 
-.carte[data-officiel] .badge,
-.feuille[data-officiel] .badge {
-  background: var(--color-accent);
-  color: var(--color-sur-accent);
-}
-
 .question {
+  margin-top: auto;
   font-family: var(--font-titre);
   font-size: var(--titre-detail-size);
   line-height: var(--titre-leading);
-  color: var(--color-encre);
 }
 
 .resume {
   display: flex;
   gap: 6px;
-  width: 100%;
-  margin-top: auto;
   font-size: var(--legende-size);
   font-weight: var(--weight-semi);
-  color: var(--color-texte-doux);
+  color: color-mix(in srgb, var(--color-sur-accent) 75%, transparent);
 }
 
 .appel {
   margin-left: auto;
-  color: var(--color-accent);
+  color: var(--color-braise-pale);
   font-weight: var(--weight-gras);
-}
-
-/* La feuille d'un sondage. */
-.feuille {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.grandeQuestion {
-  margin: var(--space-1) 0;
-  font-family: var(--font-titre);
-  font-size: var(--titre-carte-size);
-  line-height: var(--titre-leading);
-  color: var(--color-encre);
-}
-
-.option {
-  position: relative;
-  overflow: hidden;
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-desactive-bord);
-  border-radius: var(--radius-rond);
-  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
-  color: var(--color-texte);
-  font-family: var(--font-corps);
-  font-size: var(--sous-titre-size);
-  font-weight: var(--weight-semi);
-  text-align: left;
-  cursor: pointer;
-}
-
-.option[aria-pressed='true'] {
-  border: 1.5px solid var(--color-accent);
-  color: var(--color-encre);
-}
-
-.part {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--part);
-  background: color-mix(in srgb, var(--color-brun) 22%, transparent);
-  transition: width 0.9s var(--courbe-douce);
-}
-
-.option[aria-pressed='true'] .part {
-  background: color-mix(in srgb, var(--color-accent) 20%, transparent);
-}
-
-.nom {
-  position: relative;
-}
-
-.clin {
-  margin: 0;
-  font-size: var(--flux-size);
-  font-weight: var(--weight-semi);
-  line-height: var(--corps-leading);
-  color: var(--color-accent);
-}
-
-.meta {
-  margin: 0;
-  font-size: var(--legende-size);
-  color: var(--color-texte-doux);
 }
 
 /* Sur ordinateur, ils ont la place : les uns sous les autres, toute la largeur de leur colonne. */
@@ -189,6 +110,5 @@
 
   .carte {
     width: 100%;
-    min-height: 0;
   }
 }
