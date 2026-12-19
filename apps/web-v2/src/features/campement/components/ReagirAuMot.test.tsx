@@ -28,6 +28,7 @@ const LUNA: AuFeu = {
   enLigne: true,
   recit: null,
   recitTitre: null,
+  recitSondage: false,
   mot: 'lit « La Guerre des Gaules »',
   motVoix: null,
   reactions: [

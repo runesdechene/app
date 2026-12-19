@@ -44,9 +44,9 @@ export function CampementScreen({
   if (!campement.porteur) {
     return <Porte porteurs={campement.porteurs} avatars={campement.avatars} />
   }
-  // Ses récits de la semaine, du plus ancien au plus récent : le dernier venu s'ajoute au bout.
+  // Ses récits et ses sondages de la semaine (un sondage officiel seul n'est pas de lui), du plus ancien au plus récent : le dernier venu s'ajoute au bout.
   const conteur = campement.recits
-    .filter((r) => !r.seul && r.auteur.id === adresse.get('conteur'))
+    .filter((r) => !(r.seul && r.sondage?.officiel) && r.auteur.id === adresse.get('conteur'))
     .sort((a, b) => a.quand.localeCompare(b.quand))
   const choisi = surOrdinateur ? [] : campement.recits.filter((r) => r.id === adresse.get('recit'))
   const lecture = conteur.length > 0 ? conteur : choisi

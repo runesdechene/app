@@ -1,6 +1,6 @@
 /**
  * QUOI     — le coin du feu (maquette du camp, 14/12) : ceux qui sont là (point vert), ceux passés
- *            dans la journée (plus pâles), ceux qui ont raconté cette semaine (anneau de braise tant que
+ *            dans la journée (plus pâles), ceux qui ont publié cette semaine, récit ou sondage (anneau de braise tant que
  *            leur dernier récit n'a pas été vu, gris pâle ensuite). Toucher un portrait à l'anneau de
  *            braise lit ses récits à la suite (`?conteur=<id>`) ; tout autre portrait ouvre ses
  *            Murmures (Uriel, 17/12 : le récit seulement s'il y a la couleur). Sous chaque nom, son mot du
@@ -190,7 +190,7 @@ export function CoinDuFeu({
 
 function Statut({ au }: { au: AuFeu }) {
   const statut = au.recitTitre
-    ? `a raconté « ${au.recitTitre} »`
+    ? `${au.recitSondage ? 'demande' : 'a raconté'} « ${au.recitTitre} »`
     : au.enLigne || !au.vuA
       ? 'au coin du feu'
       : `de passage ${ilYA(au.vuA)}`

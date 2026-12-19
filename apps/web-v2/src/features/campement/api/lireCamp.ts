@@ -14,8 +14,9 @@ export type AuFeu = {
   avatar: string | null
   vuA: string | null
   enLigne: boolean
-  recit: string | null // son dernier récit de la semaine : il est conteur
+  recit: string | null // son dernier récit ou sondage de la semaine : il est conteur
   recitTitre: string | null
+  recitSondage: boolean // c'est un sondage seul (mig 648) : son titre est sa question
   mot: string | null
   motVoix: string | null
   reactions: ReactionAuMot[]
@@ -64,6 +65,7 @@ const lireAuFeu = (v: unknown): AuFeu => {
     enLigne: booleen(c.en_ligne),
     recit: ouNull(chaine)(c.recit),
     recitTitre: ouNull(chaine)(c.recit_titre),
+    recitSondage: c.recit_sondage === true, // `null` pour qui n'a rien publié
     mot: ouNull(chaine)(c.mot),
     motVoix: ouNull(chaine)(c.mot_voix),
     reactions: liste(lireReaction)(c.reactions),

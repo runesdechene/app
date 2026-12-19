@@ -31,6 +31,7 @@ const au = (id: string, nom: string, recit: string | null): AuFeu => ({
   enLigne: true,
   recit,
   recitTitre: null,
+  recitSondage: false,
   mot: null,
   motVoix: null,
   reactions: [],
@@ -66,6 +67,15 @@ test('sans récit, ou son récit déjà vu, le portrait ouvre ses Murmures', asy
   expect(screen.getByTestId('adresse').textContent).toBe('?tchat=luna')
   await userEvent.click(screen.getByRole('button', { name: 'Murmurer à Tom' }))
   expect(screen.getByTestId('adresse').textContent).toBe('?tchat=tom')
+})
+
+test('un sondage seul se lit sous le nom, comme un récit', () => {
+  ouvrir([
+    { ...au('malo', 'Malo', 'r1'), recitTitre: 'Alésia ?', recitSondage: true },
+    { ...au('luna', 'Luna', 'r2'), recitTitre: 'Le four à chaux' },
+  ])
+  expect(screen.getByText('demande « Alésia ? »')).toBeInTheDocument()
+  expect(screen.getByText('a raconté « Le four à chaux »')).toBeInTheDocument()
 })
 
 test('mon propre portrait ne murmure pas', () => {
