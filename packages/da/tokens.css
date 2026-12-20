@@ -106,6 +106,7 @@
   --color-nuit: #1c1510;
   --color-braise: #f2b35a;
   --color-braise-pale: #f2c98a;
+  --color-camp-filet: #d9c39b; /* le filet des cartes de nouvelles et des feuilles du camp (20/12) */
 
   /* Le Registre (Figma 45:278) : le canal « Bugs & suggestions » a sa couleur */
   --color-canal-bugs: #c4baeb;
@@ -156,6 +157,9 @@
   --camp-porte-size: 2.375rem; /* « Un lieu », « Un récit » sur leur photo : Bebas 38 px (20/12) */
   --camp-porte-texte-size: 0.9375rem; /* la phrase sous le nom d'une porte : Cabin 15 px (20/12) */
   --camp-porte-texte-leading: 1.3;
+  --camp-reliure-size: 1.0625rem; /* le début d'un récit sur sa reliure : IM Fell 17 px (20/12) */
+  --camp-carte-leading: 1.35; /* les phrases des cartes de nouvelles (20/12) */
+  --camp-surtitre-tracking: 0.05em; /* « Nouveau château », « Nouveau récit » : Bebas espacé (20/12) */
   --geste-feu-size: 1.3125rem; /* les gros gestes rouges du camp : Rejoindre, Partager une découverte */ /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
   --inscription-tracking: 0.02em;
   --pilule-size: 0.6875rem; /* le nom sur une pilule de revendication : 11 px (Figma 229:188) */

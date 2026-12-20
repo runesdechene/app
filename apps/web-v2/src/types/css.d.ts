@@ -33,6 +33,7 @@ declare module 'react' {
     '--ombre-force'?: string
     // Une énigme touchée : l'endroit du doigt (le sceau y pivote) et la couleur de sa culture.
     '--x'?: string
+    '--pointe'?: string
     '--y'?: string
     '--couleur-culture'?: string
     // La frise des époques : le nombre d'époques et la plage choisie (rangs de la première et de la dernière).

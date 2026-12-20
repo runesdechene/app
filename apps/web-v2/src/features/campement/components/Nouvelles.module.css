@@ -1,0 +1,382 @@
+/*
+ * QUOI     — le carrousel des nouvelles (maquette « Tour du feu », 20/12) : des cartes de 284 px de
+ *            haut, une au centre, qui s'éclairent en passant au milieu.
+ */
+.nouvelles {
+  display: flex;
+}
+
+.liste {
+  display: flex;
+  flex: 1;
+  gap: 38px;
+  margin: 0;
+  padding: 0 calc(50% - 145px) 8px 16px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.liste::-webkit-scrollbar {
+  display: none;
+}
+
+.element {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 6px;
+  scroll-snap-align: center;
+}
+
+.element:first-child {
+  scroll-snap-align: start;
+  scroll-margin-left: 16px;
+}
+
+@supports (animation-timeline: view()) {
+  .element {
+    animation: brume linear both;
+    animation-timeline: view(inline);
+  }
+}
+
+@keyframes brume {
+  0%,
+  12% {
+    opacity: 0.4;
+    filter: saturate(0.25);
+  }
+
+  44%,
+  56% {
+    opacity: 1;
+    filter: saturate(1);
+  }
+
+  88%,
+  100% {
+    opacity: 0.4;
+    filter: saturate(0.25);
+  }
+}
+
+/* Les cartes : parchemin, filet, 20 px d'arrondi. */
+.lieuNeuf,
+.hautFait,
+.porteurNeuf,
+.photoNeuve,
+.recitNeuf {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 284px;
+  padding: 18px;
+  border: 1px solid var(--color-camp-filet);
+  border-radius: var(--radius-feuille);
+  overflow: hidden;
+  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / cover;
+  background-blend-mode: multiply;
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  text-align: left;
+  box-shadow: var(--ombre-flottante);
+  transition: scale var(--duree-douce) var(--courbe-douce);
+}
+
+/* Un lieu ajouté : sa photo redessinée en haut, le nom dessous. */
+.lieuNeuf {
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 7px;
+  width: 290px;
+  cursor: pointer;
+}
+
+/* La photo du lieu, fondue dans le parchemin comme une gravure. */
+.photo {
+  position: absolute;
+  inset: -8px 0 auto;
+  z-index: -1;
+  width: 100%;
+  aspect-ratio: 966 / 660;
+  object-fit: cover;
+  filter: saturate(0.6);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(var(--color-encre) 60%, transparent);
+}
+
+.surtitre {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-accent);
+  font-family: var(--font-titre);
+  font-size: var(--rubrique-size);
+  letter-spacing: var(--camp-surtitre-tracking);
+  line-height: 1;
+}
+
+.picto {
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.titreLieu {
+  font-family: var(--font-titre);
+  font-size: var(--titre-section-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-texte);
+  font-size: var(--surtitre-size);
+  line-height: 1;
+}
+
+/* Un haut fait : la coupe dans un soleil qui tourne. */
+.hautFait {
+  align-items: center;
+  width: 228px;
+  border-color: var(--color-rarete-rare);
+  text-align: center;
+}
+
+.hautFait::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  z-index: -1;
+  width: 620px;
+  height: 620px;
+  margin: -310px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--color-rarete-rare) 34%, transparent) 0deg 5deg,
+    transparent 9deg 18deg
+  );
+  mask-image: radial-gradient(circle, var(--color-encre) 25%, transparent 70%);
+  animation: tourne 90s linear infinite;
+}
+
+@keyframes tourne {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.coupe {
+  width: 96px;
+  height: 96px;
+  background: linear-gradient(160deg, var(--color-rarete-rare-lueur), var(--color-rarete-rare));
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.titreHautFait,
+.titrePorteur {
+  margin: 8px 0;
+  font-family: var(--font-titre);
+  font-size: var(--titre-ecran-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.phrase {
+  margin: 4px 0 0;
+  color: var(--color-texte);
+  font-size: var(--surtitre-size);
+  line-height: var(--camp-carte-leading);
+}
+
+/* Un nouveau Porteur : son portrait sur la gravure du Fragment. */
+.porteurNeuf {
+  justify-content: flex-end;
+  align-items: center;
+  width: 212px;
+  padding-bottom: 40px;
+  text-align: center;
+}
+
+.porteurNeuf::before {
+  content: '';
+  position: absolute;
+  inset: 8px 8px auto;
+  z-index: -1;
+  aspect-ratio: 640 / 909;
+  background: url('@/assets/ui/camp-porteur-neuf.webp') center / 100% no-repeat;
+  opacity: 0.34;
+  mask-image: linear-gradient(var(--color-encre) 35%, transparent 72%);
+}
+
+.bienvenue {
+  min-height: var(--cible-tactile);
+  padding: 0 18px;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+}
+
+/* Un récit en photo : sa photo, un voile, le titre. */
+.photoNeuve {
+  justify-content: flex-end;
+  gap: 9px;
+  width: 240px;
+  border: none;
+  background: var(--color-ombre);
+  color: var(--color-sur-accent);
+  cursor: pointer;
+}
+
+.photoNeuve::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-ombre) 92%, transparent),
+    color-mix(in srgb, var(--color-ombre) 62%, transparent) 38%,
+    transparent 70%
+  );
+}
+
+.tirage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.72);
+  animation: travelling 14s ease-in-out infinite alternate;
+}
+
+@keyframes travelling {
+  to {
+    scale: 1.08;
+  }
+}
+
+.qui {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-titre);
+  font-size: var(--rubrique-size);
+  letter-spacing: var(--camp-surtitre-tracking);
+  line-height: 1;
+}
+
+.photoNeuve .qui {
+  color: var(--color-braise-pale);
+}
+
+.recitNeuf .qui {
+  color: var(--color-accent);
+}
+
+.auteur {
+  display: block;
+  max-width: 132px;
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.titreRecit {
+  padding-right: 20px;
+  font-family: var(--font-titre);
+  font-size: var(--titre-ecran-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+/* Un récit sans photo : sa reliure. */
+.recitNeuf {
+  align-items: flex-start;
+  width: 284px;
+  padding: 16px 28px 16px 32px;
+  border-radius: 7px 10px 10px 7px;
+  cursor: pointer;
+}
+
+.titreReliure {
+  margin-top: 8px;
+  font-family: var(--font-titre);
+  font-size: var(--camp-feuille-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.debut {
+  flex: 1;
+  min-height: 0;
+  margin: 7px 0 0;
+  overflow: hidden;
+  color: var(--color-pilule-texte);
+  font-family: var(--font-inscription);
+  font-size: var(--camp-reliure-size);
+  line-height: var(--camp-carte-leading);
+  mask-image: linear-gradient(var(--color-encre) 35%, transparent 96%);
+}
+
+/* Sous la carte : écrire et réagir. */
+.gestes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-encre);
+}
+
+.ecrire {
+  display: grid;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+
+.ecrire .picto {
+  width: 20px;
+  height: 20px;
+  opacity: 0.7;
+}
+
+.lieuNeuf:active,
+.photoNeuve:active,
+.recitNeuf:active {
+  scale: 0.98;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .element,
+  .tirage,
+  .hautFait::before {
+    animation: none;
+  }
+}

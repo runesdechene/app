@@ -13,8 +13,11 @@ pendant l'essai, le camp devient l'accueil au téléphone : la goutte du Registr
   `reagir_au_fait` ; `lireCamp` prouve la forme reçue.
 - `hooks/` — le fil et les gestes sur un récit (`useCampement`), l'archive par pages
   (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et sa réaction (`useCamp`).
-- `lib/fil.ts` — nouvelles et sondages mêlés, la une, le rangement par jour.
-- `components/` — `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
+- `lib/fil.ts` — nouvelles et sondages mêlés, la une, le rangement par jour. `lib/nouvelles.ts` — le carrousel
+  de la scène et qui a raconté cette semaine.
+- `components/` — au téléphone, `Fil` pose `Scene` (plan du 20/12, tranche 2) : `Nouvelles` (le carrousel),
+  `AutourDuFeu` (les têtes et leur bulle), le décor (`assets/ui/camp-decor.svg`, deux paysages), `QuestionDuCamp`
+  (le panneau « ? ») et `AujourdhuiAuCamp` (le feu). `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
   `Conteur`, un récit en plein écran ; au téléphone, `TchatDuFeu`, le Registre à côté d'une bande de
   portraits, posé par la coquille), `EnTete`, `Porte`, `Fil`, `Recit` (plein écran, et `Voix`),
   `Partager` (la page d'ajout), `Decouverte` (la feuille du « + » de la barre : un lieu ou un récit),

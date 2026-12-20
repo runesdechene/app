@@ -1,0 +1,174 @@
+/**
+ * QUOI     — les nouvelles du camp en carrousel (maquette « Tour du feu », 20/12) : une carte au
+ *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
+ *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
+ *            reliure). Sous chaque carte, écrire et réagir.
+ * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
+ * ATTENTION — « écrire » ouvre le Registre du camp ; le `@Nom` déjà posé dans le champ vient avec
+ *            le Registre du camp (tranche 3).
+ */
+import { useNavigate, useSearchParams } from 'react-router'
+import coupe from '@/assets/ui/coupe.svg'
+import lieu from '@/assets/ui/lieu.svg'
+import ecrire from '@/assets/ui/onglet-messages.svg'
+import { ilYA } from '@/shared/lib/ilYA'
+import { aLaTaille } from '@/shared/lib/image'
+import { PastilleEmotions } from '@/shared/ui/Emotions'
+import { Avatar } from '@/shared/ui/Avatar'
+import type { Nouvelle } from '../api/lireCamp'
+import type { Recit } from '../api/lireCampement'
+import { useGestesDuRecit } from '../hooks/useCampement'
+import type { UneNouvelle } from '../lib/nouvelles'
+import { ReagirALaNouvelle } from './ReagirALaNouvelle'
+import { REGISTRE } from './TchatDuFeu'
+import styles from './Nouvelles.module.css'
+
+export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
+  if (nouvelles.length === 0) return null
+  return (
+    <section className={styles.nouvelles} aria-label="Les nouvelles">
+      <ul className={styles.liste}>
+        {nouvelles.map((n) => (
+          <li key={n.cle} className={styles.element}>
+            {'recit' in n ? (
+              <CarteRecit recit={n.recit} />
+            ) : (
+              <CarteNouvelle nouvelle={n.nouvelle} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
+  const navigate = useNavigate()
+  const [, setAdresse] = useSearchParams()
+  switch (n.genre) {
+    case 'ajout':
+      return (
+        <>
+          <button
+            type="button"
+            className={styles.lieuNeuf}
+            onClick={() => void navigate(`/campement/lieu/${n.lieu ?? ''}`)}
+          >
+            {n.images[0] && (
+              <img className={styles.photo} src={aLaTaille(n.images[0], 580)} alt="" />
+            )}
+            <small className={styles.surtitre}>
+              <i className={styles.picto} style={{ '--icone': `url("${lieu}")` }} />
+              Nouveau lieu
+            </small>
+            <b className={styles.titreLieu}>{n.sujet}</b>
+            <span className={styles.signature}>
+              <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
+              {n.qui.nom} a ajouté ce lieu {ilYA(n.quand)}
+            </span>
+          </button>
+          <Gestes nom={n.qui.nom}>
+            <ReagirALaNouvelle nouvelle={n} />
+          </Gestes>
+        </>
+      )
+    case 'lieux':
+      return (
+        <>
+          <div className={styles.hautFait}>
+            <i className={styles.coupe} style={{ '--icone': `url("${coupe}")` }} />
+            <b className={styles.titreHautFait}>{n.nombre} lieux découverts</b>
+            <span className={styles.signature}>
+              <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
+              {n.qui.nom}, {ilYA(n.quand)}
+            </span>
+            {n.sujet && <p className={styles.phrase}>Jusqu’à {n.sujet}</p>}
+          </div>
+          <Gestes nom={n.qui.nom}>
+            <ReagirALaNouvelle nouvelle={n} />
+          </Gestes>
+        </>
+      )
+    case 'fragment':
+      return (
+        <>
+          <div className={styles.porteurNeuf}>
+            <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="grand" />
+            <b className={styles.titrePorteur}>{n.qui.nom}</b>
+            {n.sujet && <small className={styles.phrase}>Nouveau Porteur de {n.sujet}</small>}
+          </div>
+          <button
+            type="button"
+            className={styles.bienvenue}
+            onClick={() => {
+              setAdresse({ tchat: n.qui.id })
+            }}
+          >
+            Souhaiter la bienvenue
+          </button>
+        </>
+      )
+    case 'decouvertes':
+      return null // lues au feu
+  }
+}
+
+function CarteRecit({ recit: r }: { recit: Recit }) {
+  const [, setAdresse] = useSearchParams()
+  const { reagir } = useGestesDuRecit(r.id)
+  const ouvrir = () => {
+    setAdresse({ recit: r.id })
+  }
+  const photo = r.photos[0]
+  const surtitre = (
+    <span className={styles.qui}>
+      <Avatar url={r.auteur.avatar} nom={r.auteur.nom} taille="petit" />
+      <span>
+        Nouveau récit <em className={styles.auteur}>de {r.auteur.nom}</em>
+      </span>
+    </span>
+  )
+  return (
+    <>
+      {photo ? (
+        <button type="button" className={styles.photoNeuve} onClick={ouvrir}>
+          <img className={styles.tirage} src={aLaTaille(photo, 480)} alt="" />
+          {surtitre}
+          <b className={styles.titreRecit}>{r.titre}</b>
+        </button>
+      ) : (
+        <button type="button" className={styles.recitNeuf} onClick={ouvrir}>
+          {surtitre}
+          <b className={styles.titreReliure}>{r.titre}</b>
+          {r.texte && <p className={styles.debut}>{r.texte}</p>}
+        </button>
+      )}
+      <Gestes nom={r.auteur.nom}>
+        <PastilleEmotions
+          emotions={r.emotions}
+          nom={r.auteur.nom}
+          {...(!r.moi && { onChoisir: reagir })}
+        />
+      </Gestes>
+    </>
+  )
+}
+
+function Gestes({ nom, children }: { nom: string; children: React.ReactNode }) {
+  const [, setAdresse] = useSearchParams()
+  return (
+    <div className={styles.gestes}>
+      <button
+        type="button"
+        className={styles.ecrire}
+        aria-label={`Écrire à ${nom}`}
+        onClick={() => {
+          setAdresse({ tchat: REGISTRE })
+        }}
+      >
+        <i className={styles.picto} style={{ '--icone': `url("${ecrire}")` }} />
+      </button>
+      {children}
+    </div>
+  )
+}

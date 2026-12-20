@@ -1,0 +1,86 @@
+/*
+ * QUOI     — la bulle de la question du camp : parchemin, pointe vers le panneau « ? ».
+ */
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-nuit) 66%, transparent);
+  animation: apparait var(--duree-douce) var(--courbe-douce);
+}
+
+.question {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 148px;
+  z-index: 3;
+  box-sizing: border-box;
+  border-radius: var(--radius-feuille);
+  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / cover;
+  transform-origin: 78px calc(100% + 24px);
+  animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.question::after {
+  content: '';
+  position: absolute;
+  left: 69px;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--color-feuille);
+  transform: rotate(45deg);
+}
+
+.affiche {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
+  object-fit: cover;
+}
+
+.corps {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.titre {
+  margin: 0;
+  color: var(--color-encre);
+  font-family: var(--font-titre);
+  font-size: var(--titre-section-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--titre-leading);
+  text-wrap: balance;
+}
+
+.reste {
+  margin: 0;
+  color: var(--color-texte-doux);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tombe {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voile,
+  .question {
+    animation: none;
+  }
+}

@@ -79,6 +79,7 @@ export const COLOR_TOKENS = [
   '--color-nuit',
   '--color-braise',
   '--color-braise-pale',
+  '--color-camp-filet',
   '--color-canal-bugs',
   '--color-canal-bugs-texte',
   '--color-ajoute',

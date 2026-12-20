@@ -47,6 +47,7 @@ const PASSED_INLINE = new Set([
   '--part', // la part d'une barre du Codex (portés, scannés)
   '--teinte-collection', // la couleur d'une collection, ou l'ocre (SectionCollection.module.css)
   '--photo', // la photo d'une porte de l'entrée (Entree.module.css)
+  '--pointe', // où la pointe d'une bulle du camp vise la tête touchée (AutourDuFeu)
   '--cadrage', // où se cadre la photo d'une porte (« Partager une découverte »)
   '--teinte', // la couleur d'un insigne de rareté, posée par sa rareté (Insigne.module.css)
 ])
