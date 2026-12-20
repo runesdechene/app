@@ -4,13 +4,14 @@
  *            panneau « ? » ouvre la question du camp ; le feu, « Aujourd'hui au camp ».
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — tout ce qui est posé dans le décor glisse d'un bloc d'un paysage à l'autre
- *            (`data-loin`). Le second paysage (tableau, râtelier) prend vie aux tranches 5 et 7.
+ *            (`data-loin`). Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse.
  *            Glisser du doigt change de paysage sur le décor seulement.
  */
 import { useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
 import chevron from '@/assets/ui/chevron.svg'
 import panneau from '@/assets/ui/camp-panneau.svg'
+import sablier from '@/assets/ui/sablier.svg'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
@@ -19,12 +20,14 @@ import { AutourDuFeu } from './AutourDuFeu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
 import { Nouvelles } from './Nouvelles'
 import { QuestionDuCamp } from './QuestionDuCamp'
+import { Ratelier } from './Ratelier'
+import { Tableau } from './Tableau'
 import styles from './Scene.module.css'
 
 export function Scene({ recits }: { recits: Recit[] }) {
   const camp = useCamp()
   const [loin, setLoin] = useState(false)
-  const [ouvert, setOuvert] = useState<'question' | 'feu' | null>(null)
+  const [ouvert, setOuvert] = useState<'question' | 'feu' | 'tableau' | 'ratelier' | null>(null)
   const balayer = useBalayer({
     gauche: () => {
       setLoin(true)
@@ -80,6 +83,26 @@ export function Scene({ recits }: { recits: Recit[] }) {
               setOuvert('feu')
             }}
           />
+          <button
+            type="button"
+            className={styles.tableau}
+            aria-label="Le tableau de quêtes"
+            tabIndex={loin ? 0 : -1}
+            onClick={() => {
+              setOuvert('tableau')
+            }}
+          />
+          <button
+            type="button"
+            className={styles.ratelier}
+            aria-label="Le râtelier"
+            tabIndex={loin ? 0 : -1}
+            onClick={() => {
+              setOuvert('ratelier')
+            }}
+          >
+            <i className={styles.sablier} style={{ '--icone': `url("${sablier}")` }} />
+          </button>
         </div>
         <button
           type="button"
@@ -96,6 +119,8 @@ export function Scene({ recits }: { recits: Recit[] }) {
       {ouvert === 'question' && question?.sondage && (
         <QuestionDuCamp recit={question} sondage={question.sondage} onFermer={fermer} />
       )}
+      {ouvert === 'tableau' && <Tableau onFermer={fermer} />}
+      {ouvert === 'ratelier' && <Ratelier onFermer={fermer} />}
       {ouvert === 'feu' && camp && (
         <AujourdhuiAuCamp nouvelles={camp.nouvelles} onFermer={fermer} />
       )}

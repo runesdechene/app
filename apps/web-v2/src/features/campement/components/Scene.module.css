@@ -54,7 +54,9 @@
 }
 
 .panneau,
-.feu {
+.feu,
+.tableau,
+.ratelier {
   position: absolute;
   padding: 0;
   border: none;
@@ -82,6 +84,48 @@
   width: 112px;
   height: 112px;
   border-radius: 50%;
+}
+
+/* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus). */
+.tableau {
+  left: 430px;
+  bottom: 118px;
+  width: 136px;
+  height: 114px;
+}
+
+.ratelier {
+  left: 620px;
+  bottom: 112px;
+  width: 136px;
+  height: 124px;
+}
+
+.sablier {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+}
+
+.sablier::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: var(--color-encre);
+  opacity: 0.6;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.tableau:active,
+.ratelier:active {
+  scale: 0.96;
 }
 
 .passage {

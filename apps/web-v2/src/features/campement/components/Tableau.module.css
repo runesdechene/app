@@ -1,0 +1,604 @@
+/*
+ * QUOI     — la bulle du tableau de quêtes et ses vues (une quête, ma quête, les archives) : parchemin,
+ *            pointe vers le tableau du second paysage. Valeurs de la maquette « Tour du feu » (20/12).
+ *            Tout ce qui se pose sur le parchemin est translucide (sur-accent à 50 %), sans filet.
+ */
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-nuit) 66%, transparent);
+  animation: apparait var(--duree-douce) var(--courbe-douce);
+}
+
+.bulle {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 250px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 262px);
+  box-sizing: border-box;
+  border-radius: var(--radius-feuille);
+  color: var(--color-encre);
+  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / auto 190%;
+  transform-origin: 85px calc(100% + 24px);
+  animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.defile {
+  min-height: 0;
+  padding-bottom: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.bulle::after {
+  content: '';
+  position: absolute;
+  left: 76px;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--color-feuille);
+  transform: rotate(45deg);
+}
+
+.entete,
+.enteteQuete {
+  position: relative;
+  padding: 16px 18px 0;
+}
+
+.enteteQuete {
+  padding: 2px 4px 0;
+}
+
+.titre {
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--camp-feuille-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
+.sousTitre {
+  margin: 3px 0 0;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--dense-leading);
+}
+
+.versArchives {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+}
+
+.liste {
+  display: grid;
+  gap: 8px;
+  max-height: 248px;
+  margin: 12px 14px;
+  padding: 0;
+  overflow-y: auto;
+  border-radius: var(--radius-carte);
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.liste[data-archives] {
+  max-height: 356px;
+  margin: 14px 0 0;
+}
+
+.ligne {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  overflow: hidden;
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+}
+
+.ligne[data-mienne],
+.ligne[data-bilan] {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.ligne[data-bilan] {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  padding-bottom: 10px;
+}
+
+/* Une quête avec photo : la photo en fond sous un voile sombre, le titre en blanc par-dessus. */
+.ligne[data-photo] {
+  align-items: flex-end;
+  min-height: 122px;
+  padding: 16px;
+  color: var(--color-sur-accent);
+}
+
+.ligne[data-photo]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-ombre) 92%, transparent),
+    color-mix(in srgb, var(--color-ombre) 55%, transparent) 50%,
+    color-mix(in srgb, var(--color-ombre) 12%, transparent) 85%
+  );
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.8);
+}
+
+.embleme {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.nom {
+  display: block;
+  font-family: var(--font-inscription);
+  font-size: var(--camp-quete-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--dense-leading);
+  text-wrap: balance;
+}
+
+.ligne[data-photo] .nom {
+  font-size: var(--camp-quete-photo-size);
+  line-height: var(--titre-leading);
+}
+
+.signature {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  line-height: var(--dense-leading);
+}
+
+.ligne[data-photo] .signature {
+  color: inherit;
+}
+
+/* Le titre est le bouton ; sa zone couvre toute la ligne, le geste « écrire » passe au-dessus. */
+.lire {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.lire::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-carte);
+}
+
+.ecrire {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  cursor: pointer;
+}
+
+.ecrire:active {
+  scale: 0.97;
+}
+
+.ligne[data-photo] .ecrire {
+  align-self: flex-start;
+}
+
+.picto {
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  opacity: 0.7;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* L'issue : une icône au trait, marron foncé, petite, dans la phrase. */
+.issue {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 4px;
+  vertical-align: -3px;
+  background: var(--color-pilule-texte);
+  mask: url('../../../assets/ui/coche.svg') center / contain no-repeat;
+}
+
+.issue[data-issue='echouee'] {
+  mask-image: url('../../../assets/ui/croix.svg');
+}
+
+.choix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+
+.choix button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: none;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+}
+
+.choix button:active {
+  scale: 0.97;
+}
+
+.lancer {
+  display: block;
+  width: calc(100% - 28px);
+  min-height: 48px;
+  margin: 0 14px;
+  border: none;
+  border-radius: 24px;
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--camp-quete-size);
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+  transition: opacity var(--duree-douce) var(--courbe-douce);
+}
+
+.lancer:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Les vues dans la bulle : une quête, ma quête, les archives. */
+.feuille {
+  position: relative;
+  padding: 14px 14px 0;
+  animation: apparait 0.3s ease-out;
+}
+
+.feuille .lancer {
+  width: 100%;
+  margin: 18px 0 0;
+}
+
+.lancer:active:not(:disabled) {
+  scale: 0.97;
+}
+
+.retour {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-texte);
+  cursor: pointer;
+}
+
+.retour .picto {
+  width: 16px;
+  height: 16px;
+}
+
+.paysage {
+  display: block;
+  width: 100%;
+  height: 170px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-carte);
+  object-fit: cover;
+}
+
+.titreQuete {
+  margin: 0 4px;
+  font-family: var(--font-inscription);
+  font-size: var(--camp-quete-feuille-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--titre-leading);
+  text-wrap: balance;
+}
+
+.titreQuete[data-seul] {
+  margin: 6px 54px 0 4px;
+}
+
+.qui {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 4px 0;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+}
+
+.description {
+  margin: 14px 4px 0;
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  line-height: var(--corps-leading);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Ma quête : le formulaire. */
+.photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 78px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  cursor: pointer;
+}
+
+.photo:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+}
+
+.apercu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.champ {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: none;
+  color: var(--color-encre);
+  font-family: var(--font-titre);
+  font-size: var(--camp-quete-size);
+}
+
+.legende {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.saisie,
+.saisieTitre {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: none;
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  resize: none;
+}
+
+.saisieTitre {
+  font-family: var(--font-inscription);
+  font-size: var(--camp-quete-size);
+}
+
+.saisie:focus-visible,
+.saisieTitre:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.saisie::placeholder,
+.saisieTitre::placeholder {
+  color: var(--color-texte);
+  opacity: 0.55;
+}
+
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dates .saisie {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.dates span,
+.regle,
+.erreur {
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+}
+
+.regle,
+.erreur {
+  margin: 10px 4px 0;
+  line-height: var(--dense-leading);
+}
+
+.erreur {
+  color: var(--color-accent);
+}
+
+.retirer {
+  display: block;
+  margin: 12px auto 0;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Les archives : un souvenir se touche, et s'ouvre en grand dans la bulle. */
+.souvenir {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.souvenir > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ajouter {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px 0;
+  cursor: pointer;
+}
+
+.ajouter .picto {
+  opacity: 0.5;
+}
+
+.grand {
+  position: relative;
+  display: grid;
+  min-height: 300px;
+  padding: 14px;
+}
+
+.grand > :is(img, video) {
+  width: 100%;
+  max-height: 60vh;
+  border-radius: var(--radius-carte);
+  object-fit: cover;
+}
+
+.grand > audio {
+  align-self: center;
+  width: 100%;
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tombe {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voile,
+  .bulle,
+  .feuille {
+    animation: none;
+  }
+
+  .lancer {
+    transition: none;
+  }
+}

@@ -1,0 +1,76 @@
+/*
+ * QUOI     — la bulle du râtelier : parchemin, pointe vers le râtelier (maquette « Ratelier », 20/12).
+ */
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: color-mix(in srgb, var(--color-nuit) 66%, transparent);
+  animation: apparait var(--duree-douce) var(--courbe-douce);
+}
+
+.bulle {
+  position: absolute;
+  right: 20px;
+  bottom: 262px;
+  z-index: 3;
+  width: 262px;
+  box-sizing: border-box;
+  padding: 18px 20px 19px;
+  border-radius: var(--radius-feuille);
+  color: var(--color-encre);
+  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / cover;
+  text-align: center;
+  transform-origin: 191px calc(100% + 24px);
+  animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.bulle::after {
+  content: '';
+  position: absolute;
+  left: 182px;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--color-feuille);
+  transform: rotate(45deg);
+}
+
+.titre {
+  display: block;
+  font-family: var(--font-inscription);
+  font-size: var(--camp-quete-photo-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--dense-leading);
+  text-wrap: balance;
+}
+
+.phrase {
+  margin: 7px 0 0;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-porte-texte-leading);
+  text-wrap: balance;
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tombe {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voile,
+  .bulle {
+    animation: none;
+  }
+}

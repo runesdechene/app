@@ -10554,6 +10554,23 @@ export type Database = {
       validate_emoji_throw: { Args: { p_emoji: string }; Returns: Json }
       version_du_lieu: { Args: { p_version: number }; Returns: Json }
       vie_du_camp: { Args: Record<PropertyKey, never>; Returns: Json }
+      tableau_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
+      archives_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
+      poser_quete: {
+        Args: {
+          p_debut?: string
+          p_description?: string
+          p_fin?: string
+          p_id?: string
+          p_photo?: string
+          p_quand?: string
+          p_titre: string
+        }
+        Returns: string
+      }
+      retirer_quete: { Args: { p_id: string }; Returns: undefined }
+      bilan_de_quete: { Args: { p_id: string; p_issue: string }; Returns: undefined }
+      souvenir_de_quete: { Args: { p_id: string; p_souvenir: string }; Returns: undefined }
       visit_place_gps: {
         Args: {
           p_place_id: string

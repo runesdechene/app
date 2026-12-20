@@ -1,0 +1,199 @@
+/**
+ * QUOI     — le tableau de quêtes, ouvert depuis le second paysage du camp (maquette « Tour du feu »,
+ *            20/12) : une bulle de parchemin dont la pointe descend vers le tableau. Les quêtes en
+ *            cours (la marque épinglée en haut), mon bilan à faire en tête, « Lancer ma quête ».
+ *            Toucher une quête ouvre sa feuille ; « Archives » montre les quêtes passées.
+ * POURQUOI — une seule bulle, plusieurs vues : le tableau, une quête, ma quête, les archives.
+ * ATTENTION — « écrire » ouvre le Registre du camp, « @Nom » déjà écrit (`?mention`), comme les nouvelles.
+ */
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import ecrire from '@/assets/ui/onglet-messages.svg'
+import { aLaTaille } from '@/shared/lib/image'
+import type { Quete } from '../api/quetes'
+import { useGestesDesQuetes, useTableau } from '../hooks/useQuetes'
+import { signature } from '../lib/quetes'
+import { ArchivesDesQuetes } from './ArchivesDesQuetes'
+import { FeuilleDeQuete } from './FeuilleDeQuete'
+import { MaQuete } from './MaQuete'
+import { REGISTRE } from './TchatDuFeu'
+import { Visage } from './Visage'
+import styles from './Tableau.module.css'
+
+type Vue =
+  | { nom: 'tableau' }
+  | { nom: 'quete'; quete: Quete }
+  | { nom: 'ma-quete'; quete: Quete | null }
+  | { nom: 'archives' }
+
+export function Tableau({ onFermer }: { onFermer: () => void }) {
+  const tableau = useTableau()
+  const [vue, setVue] = useState<Vue>({ nom: 'tableau' })
+  const [, setAdresse] = useSearchParams()
+  const revenir = () => {
+    setVue({ nom: 'tableau' })
+  }
+  const ecrireA = (q: Quete) => {
+    setAdresse({ tchat: REGISTRE, mention: q.auteur.id })
+  }
+
+  useEffect(() => {
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onFermer()
+    }
+    document.addEventListener('keydown', surTouche)
+    return () => {
+      document.removeEventListener('keydown', surTouche)
+    }
+  }, [onFermer])
+
+  // Ma quête (pas celles que je pose pour la marque) : le bouton la modifie au lieu d'en lancer une autre.
+  const mienne = tableau?.quetes.find((q) => q.mienne && !q.marque) ?? null
+  return (
+    <>
+      <div className={styles.voile} onClick={onFermer} />
+      <section className={styles.bulle} role="dialog" aria-label="Le tableau de quêtes">
+        {/* Le contenu défile dans la bulle ; la pointe, dehors, reste visible. */}
+        <div className={styles.defile}>
+          {vue.nom === 'quete' && (
+            <FeuilleDeQuete
+              quete={vue.quete}
+              onRetour={revenir}
+              onAgir={() => {
+                if (vue.quete.mienne) setVue({ nom: 'ma-quete', quete: vue.quete })
+                else ecrireA(vue.quete)
+              }}
+            />
+          )}
+          {vue.nom === 'ma-quete' && <MaQuete quete={vue.quete} onRetour={revenir} />}
+          {vue.nom === 'archives' && <ArchivesDesQuetes onRetour={revenir} />}
+          {vue.nom === 'tableau' && (
+            <>
+              <header className={styles.entete}>
+                <h2 className={styles.titre}>Tableau de Quêtes</h2>
+                <p className={styles.sousTitre}>Entre Porteurs, on s’entraide et on se motive</p>
+                <button
+                  type="button"
+                  className={styles.versArchives}
+                  onClick={() => {
+                    setVue({ nom: 'archives' })
+                  }}
+                >
+                  Archives
+                </button>
+              </header>
+              <ul className={styles.liste}>
+                {tableau?.bilan && (
+                  <Bilan
+                    quete={tableau.bilan}
+                    onFait={() => {
+                      setVue({ nom: 'archives' })
+                    }}
+                  />
+                )}
+                {tableau?.quetes.map((q) => (
+                  <Ligne
+                    key={q.id}
+                    quete={q}
+                    onLire={() => {
+                      setVue({ nom: 'quete', quete: q })
+                    }}
+                    onEcrire={() => {
+                      ecrireA(q)
+                    }}
+                  />
+                ))}
+              </ul>
+              <button
+                type="button"
+                className={styles.lancer}
+                onClick={() => {
+                  setVue({ nom: 'ma-quete', quete: mienne })
+                }}
+              >
+                {mienne ? 'Modifier ma quête' : 'Lancer ma quête'}
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+    </>
+  )
+}
+
+function Ligne({
+  quete: q,
+  onLire,
+  onEcrire,
+}: {
+  quete: Quete
+  onLire: () => void
+  onEcrire: () => void
+}) {
+  return (
+    <li
+      className={styles.ligne}
+      data-photo={q.photo ? true : undefined}
+      data-mienne={q.mienne || undefined}
+    >
+      {q.photo && <img className={styles.fond} src={aLaTaille(q.photo, 720)} alt="" />}
+      <Visage quete={q} />
+      <div className={styles.texte}>
+        <b className={styles.nom}>
+          <button type="button" className={styles.lire} onClick={onLire}>
+            {q.titre}
+          </button>
+        </b>
+        <span className={styles.signature}>{signature(q)}</span>
+      </div>
+      {!q.mienne && (
+        <button
+          type="button"
+          className={styles.ecrire}
+          aria-label={`Écrire à ${q.marque ? 'Runes de Chêne' : q.auteur.nom}`}
+          onClick={onEcrire}
+        >
+          <i className={styles.picto} style={{ '--icone': `url("${ecrire}")` }} />
+        </button>
+      )}
+    </li>
+  )
+}
+
+function Bilan({ quete: q, onFait }: { quete: Quete; onFait: () => void }) {
+  const { bilan } = useGestesDesQuetes()
+  const repondre = (issue: 'reussie' | 'echouee') => {
+    bilan.mutate({ id: q.id, issue }, { onSuccess: onFait })
+  }
+  return (
+    <li className={styles.ligne} data-bilan>
+      <Visage quete={q} />
+      <div className={styles.texte}>
+        <b className={styles.nom}>{q.titre}</b>
+        <span className={styles.signature}>C’était hier. Ta quête a réussi ?</span>
+      </div>
+      <p className={styles.choix}>
+        <button
+          type="button"
+          disabled={bilan.isPending}
+          onClick={() => {
+            repondre('reussie')
+          }}
+        >
+          <i className={styles.issue} data-issue="reussie" />
+          Réussie
+        </button>
+        <button
+          type="button"
+          disabled={bilan.isPending}
+          onClick={() => {
+            repondre('echouee')
+          }}
+        >
+          <i className={styles.issue} data-issue="echouee" />
+          Échouée
+        </button>
+      </p>
+    </li>
+  )
+}

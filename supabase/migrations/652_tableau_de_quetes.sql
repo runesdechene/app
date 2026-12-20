@@ -94,8 +94,8 @@ $$;
 
 -- Lancer (p_id nul) ou modifier ma quête. La fin : la date, la fin de la période, ou un mois.
 CREATE OR REPLACE FUNCTION poser_quete(
-  p_id uuid, p_titre text, p_description text, p_photo text,
-  p_quand text, p_debut date, p_fin date
+  p_titre text, p_id uuid DEFAULT NULL, p_description text DEFAULT NULL, p_photo text DEFAULT NULL,
+  p_quand text DEFAULT NULL, p_debut date DEFAULT NULL, p_fin date DEFAULT NULL
 ) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $$
 DECLARE
@@ -184,8 +184,8 @@ $$;
 
 REVOKE ALL ON FUNCTION _mon_fichier(text, text), _quete_json(quetes, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION tableau_des_quetes(), archives_des_quetes(),
-  poser_quete(uuid, text, text, text, text, date, date), retirer_quete(uuid),
+  poser_quete(text, uuid, text, text, text, date, date), retirer_quete(uuid),
   bilan_de_quete(uuid, text), souvenir_de_quete(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION tableau_des_quetes(), archives_des_quetes(),
-  poser_quete(uuid, text, text, text, text, date, date), retirer_quete(uuid),
+  poser_quete(text, uuid, text, text, text, date, date), retirer_quete(uuid),
   bilan_de_quete(uuid, text), souvenir_de_quete(uuid, text) TO authenticated;
