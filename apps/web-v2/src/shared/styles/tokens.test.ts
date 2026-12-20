@@ -14,6 +14,8 @@ import { ENCRE, FOND } from '../lib/teinte'
 const SRC = path.resolve(import.meta.dirname, '../..')
 const PASSED_INLINE = new Set([
   '--avatar',
+  '--motif', // l'illustration d'un Fragment (Panthéon)
+  '--k', // le rang d'une carte dans l'éventail du Panthéon
   '--nuance',
   '--mesure',
   '--icone',

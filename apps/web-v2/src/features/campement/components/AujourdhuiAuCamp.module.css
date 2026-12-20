@@ -1,13 +1,14 @@
 /*
- * QUOI     — la feuille « Aujourd'hui au camp » : un titre, des lignes à nu sur le parchemin.
+ * QUOI     — la feuille « Aujourd'hui au camp »  : deux onglets, des lignes à nu sur le parchemin.
  */
-.titre {
+.onglets {
   margin: 0 4px 14px;
-  color: var(--color-encre);
-  font-family: var(--font-titre);
-  font-size: var(--camp-feuille-titre-size);
-  font-weight: var(--weight-normal);
-  line-height: 1;
+}
+
+.suite {
+  max-height: min(600px, 70dvh);
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .liste {

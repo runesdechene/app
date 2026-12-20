@@ -10555,6 +10555,7 @@ export type Database = {
       version_du_lieu: { Args: { p_version: number }; Returns: Json }
       vie_du_camp: { Args: Record<PropertyKey, never>; Returns: Json }
       tableau_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
+      pantheon: { Args: Record<PropertyKey, never>; Returns: Json }
       archives_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
       poser_quete: {
         Args: {

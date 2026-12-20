@@ -41,6 +41,8 @@ declare module 'react' {
     '--de'?: string
     '--a'?: string
     '--icone'?: string // l'icône d'une culture, en masque peint à sa couleur
+    '--motif'?: string // l'illustration d'un Fragment, sur une carte du Panthéon
+    '--k'?: string // le rang d'une carte dans l'éventail du Panthéon, depuis le milieu
     '--duree'?: string // le temps d'une page qui se lit seule (le trait se remplit)
   }
 }

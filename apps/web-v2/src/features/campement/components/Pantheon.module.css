@@ -1,0 +1,191 @@
+/*
+ * QUOI     — le Panthéon (maquette « Tour du feu », 20/12) : le grand nombre de Porteurs, l'éventail
+ *            des motifs du premier, son portrait cerclé, puis les rangs à nu sur le parchemin.
+ */
+.pantheon {
+  padding: 0 4px 12px;
+  color: var(--color-encre);
+  text-align: center;
+}
+
+.combien {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 9px;
+  margin: 6px 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--inscription-size);
+  line-height: 1;
+}
+
+.nombre {
+  color: var(--color-accent);
+  font-size: var(--camp-pantheon-nombre-size);
+  font-weight: var(--weight-normal);
+}
+
+/* L'éventail : chaque carte pivote autour d'un même point, loin sous elle. */
+.eventail {
+  position: relative;
+  height: 136px;
+  margin-top: 10px;
+}
+
+.feuillet {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 62px;
+  height: 88px;
+  margin-left: -31px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-camp-filet);
+  border-radius: 6px;
+  background: var(--color-feuille) var(--motif) center / 84% 90% no-repeat;
+  transform-origin: 50% 420px;
+  rotate: calc(var(--k) * 3.1deg);
+  animation: deploie 0.6s var(--courbe-douce) backwards;
+}
+
+.feuillet[data-manque] {
+  border: 1.5px dashed var(--color-accent);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+}
+
+.premier {
+  position: relative;
+  margin-top: -34px;
+}
+
+.premier[data-trois] {
+  margin-top: 40px;
+}
+
+.medaille {
+  display: inline-grid;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--color-feuille),
+    0 0 0 5px var(--color-camp-filet);
+}
+
+.medaille > * {
+  width: 74px;
+  height: 74px;
+}
+
+.trois {
+  display: inline-flex;
+}
+
+.trois > :nth-child(n + 2) {
+  margin-left: -8px;
+}
+
+.trois > :nth-child(2) {
+  position: relative;
+  z-index: 1;
+}
+
+.nom {
+  margin: 10px 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--camp-pantheon-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
+.phrase {
+  max-width: 270px;
+  margin: 4px auto 0;
+  color: var(--color-pilule-texte);
+  font-family: var(--font-inscription);
+  font-size: var(--question-apprise-size);
+  line-height: var(--camp-porte-texte-leading);
+  text-wrap: balance;
+}
+
+.ligneDePhrase {
+  display: block;
+}
+
+.liste {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.rang {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 66px;
+  box-sizing: border-box;
+  padding: 6px 12px 6px 8px;
+  border-radius: var(--radius-carte);
+}
+
+.rang[data-moi] {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.numero {
+  flex: none;
+  width: 18px;
+  color: var(--color-pilule-texte);
+  font-family: var(--font-titre);
+  font-size: var(--titre-carte-size);
+  text-align: center;
+}
+
+.qui {
+  flex: 1;
+  min-width: 0;
+}
+
+.prenom {
+  display: block;
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+  font-weight: var(--weight-semi);
+  line-height: var(--dense-leading);
+}
+
+.valeur {
+  color: var(--color-accent);
+  font-family: var(--font-titre);
+  font-size: var(--titre-section-size);
+  font-weight: var(--weight-normal);
+}
+
+.cartes {
+  display: flex;
+  margin-top: 4px;
+}
+
+.carte {
+  width: 20px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-camp-filet);
+  border-radius: 3px;
+  background: var(--color-feuille) var(--motif) center / 86% 90% no-repeat;
+}
+
+.carte + .carte {
+  margin-left: -3px;
+}
+
+@keyframes deploie {
+  from {
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feuillet {
+    animation: none;
+  }
+}
