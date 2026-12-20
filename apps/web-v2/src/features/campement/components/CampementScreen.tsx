@@ -15,6 +15,7 @@ import { CampSurPC } from './CampSurPC'
 import { Conteur } from './Conteur'
 import { Fil } from './Fil'
 import { Porte } from './Porte'
+import { Scene } from './Scene'
 import { TchatDuFeu, type NonLus } from './TchatDuFeu'
 import styles from './CampementScreen.module.css'
 
@@ -40,7 +41,12 @@ export function CampementScreen({
     )
   }
   if (!campement.porteur) {
-    return <Porte porteurs={campement.porteurs} avatars={campement.avatars} />
+    // Au téléphone, le visiteur voit le camp de devant ; sur ordinateur, la porte reste seule.
+    return surOrdinateur ? (
+      <Porte porteurs={campement.porteurs} avatars={campement.avatars} />
+    ) : (
+      <Scene recits={[]} visiteur={campement} />
+    )
   }
   const choisi = campement.recits.find((r) => r.id === adresse.get('recit'))
   return (

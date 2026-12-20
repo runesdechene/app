@@ -17,6 +17,36 @@
   text-align: center;
 }
 
+/* Ouverte depuis le camp, la porte couvre l'écran par-dessus le décor. */
+.porte[data-fenetre] {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  animation: entrer 0.35s ease-out;
+}
+
+@keyframes entrer {
+  from {
+    opacity: 0;
+  }
+}
+
+.fermer {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 14px);
+  right: 14px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 20%, transparent);
+  color: var(--color-sur-accent);
+}
+
 .photo {
   position: absolute;
   inset: -6px;
@@ -208,6 +238,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .porte[data-fenetre] {
+    animation: none;
+  }
+
   .braise {
     animation: none;
   }
