@@ -1,6 +1,6 @@
 -- WHY: le Campement est ouvert à tous (Uriel, 21/12/2026) : sans Fragment, on lit le camp (nouvelles,
--- Autour du feu) et on réagit aux nouvelles. Seule la connexion est exigée ; l'essai (équipe et
--- testeurs, _essai_du_camp) reste la porte. Définitions live, seul le contrôle _au_camp change.
+-- Autour du feu) et on réagit aux nouvelles. L'essai (équipe et testeurs,
+-- _essai_du_camp) reste la seule porte, pour lire comme pour réagir. Définitions live, seul le contrôle _au_camp change.
 
 CREATE OR REPLACE FUNCTION public.vie_du_camp()
  RETURNS json
@@ -14,9 +14,6 @@ BEGIN
   -- L'essai, c'est l'équipe et ses testeurs (621).
   IF NOT _essai_du_camp(v_moi) THEN
     RETURN json_build_object('bientot', true);
-  END IF;
-  IF v_moi IS NULL THEN
-    RAISE EXCEPTION 'connexion' USING ERRCODE = '42501';
   END IF;
 
   RETURN (
@@ -67,8 +64,8 @@ AS $function$
 DECLARE
   v_moi text := (auth.uid())::text;
 BEGIN
-  IF v_moi IS NULL THEN
-    RAISE EXCEPTION 'connexion' USING ERRCODE = '42501';
+  IF NOT _essai_du_camp(v_moi) THEN
+    RAISE EXCEPTION 'bientot' USING ERRCODE = '42501';
   END IF;
   IF NOT EXISTS (SELECT 1 FROM _nouvelles_du_camp() h WHERE h.fait = p_fait) THEN
     RAISE EXCEPTION 'Introuvable' USING ERRCODE = 'P0002';
