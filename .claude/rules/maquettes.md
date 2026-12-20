@@ -18,6 +18,9 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   sous un voile, un grand titre, un peu de mouvement (braises). Pas des blocs empilés comme un
   formulaire. Partir des pages qui existent déjà (l'entrée de l'appli, ses photos) avant d'en
   inventer. Alléger, c'est retirer le bruit, pas ce qui fait envie (aperçus, gains).
+- **La DA est douce** (Uriel, 20/12, « tu oublies constamment cette règle ») : tout ce qui se pose sur le décor
+  ou le parchemin est translucide (`--color-sur-accent` à 50 %), icône estompée, sans ombre dure. Jamais de
+  pastille opaque, de blanc plein ni de bloc sombre. À relire sur chaque capture avant de la montrer.
 - **Jamais d'italique** (Uriel, 14/12), ni en Cabin ni en IM Fell : citations et récits restent droits.
 - Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
   et la vraie barre (`app/shell/TabBar.module.css`).
