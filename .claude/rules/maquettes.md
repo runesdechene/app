@@ -21,3 +21,7 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
 - **Jamais d'italique** (Uriel, 14/12), ni en Cabin ni en IM Fell : citations et récits restent droits.
 - Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
   et la vraie barre (`app/shell/TabBar.module.css`).
+- **Une nouvelle bulle du Campement part d'une bulle déjà validée** (Uriel, 20/12, après cinq versions
+  refusées du tableau de quêtes) : un objet du décor s'ouvre en bulle avec sa pointe, comme le
+  sondage, sur parchemin. Chaque élément a son fond, `--color-sur-accent` à 50 % (jamais un blanc
+  opaque), sans lignes de séparation. Pas de défilement horizontal ajouté, pas de décor inventé.
