@@ -1,7 +1,8 @@
 /**
  * QUOI     — « La vie du camp » (maquette du 20/12) : un seul fil, rangé par jour, où se mêlent les
- *            lieux ajoutés, les découvertes, les nouveaux Porteurs, les paliers et les sondages. On
- *            vote sur place ; un toucher applaudit, un appui long choisit une autre émotion.
+ *            lieux ajoutés, les découvertes, les nouveaux Porteurs et les paliers. En tête, les
+ *            sondages : on vote sur place, et ils y restent leurs sept jours, comme un récit. Un
+ *            toucher applaudit, un appui long choisit une autre émotion.
  * POURQUOI — Uriel, 20/12 : ce qu'on vient voir au camp, c'est l'activité de la plateforme. Les
  *            photos portent ce qui donne envie (un lieu, un sondage), le reste tient en une ligne.
  */
@@ -37,6 +38,10 @@ export function VieDuCamp({
   onOuvrir: (recit: Recit) => void
 }) {
   const [tout, setTout] = useState(false)
+  const sondages = lignes.filter((l) => l.genre === 'sondage')
+  const nouvelles = lignes.filter((l) => l.genre === 'nouvelle')
+  const jours = parJour(tout ? nouvelles : nouvelles.slice(0, D_ABORD))
+  if (sondages.length > 0) jours.unshift({ jour: 'Sondages en cours', lignes: sondages })
   return (
     <section aria-label="La vie du camp">
       <h2 className={camp.rubrique}>
@@ -44,7 +49,7 @@ export function VieDuCamp({
         La vie du camp
       </h2>
       {lignes.length === 0 && <p className={camp.vide}>Rien d’autre cette semaine.</p>}
-      {parJour(tout ? lignes : lignes.slice(0, D_ABORD)).map(({ jour, lignes: duJour }) => (
+      {jours.map(({ jour, lignes: duJour }) => (
         <div key={jour} className={styles.jour}>
           <h3 className={styles.nomDuJour}>{jour}</h3>
           <ul className={styles.fil}>
@@ -60,7 +65,7 @@ export function VieDuCamp({
           </ul>
         </div>
       ))}
-      {!tout && lignes.length > D_ABORD && (
+      {!tout && nouvelles.length > D_ABORD && (
         <button
           type="button"
           className={styles.tout}

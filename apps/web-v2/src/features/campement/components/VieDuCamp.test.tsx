@@ -75,10 +75,10 @@ test('chaque nouvelle se dit à sa façon ; pas de bouton sur la mienne', () => 
   expect(screen.queryByRole('button', { name: /^Applaudir Uriel/ })).toBeNull()
 })
 
-test('on vote au sondage sans quitter le fil', async () => {
-  const recit = {
+const avecSondage = (quand: string) =>
+  ({
     id: 's1',
-    quand: new Date().toISOString(),
+    quand,
     auteur: { id: 'tom', nom: 'Tom', avatar: null },
     photos: [] as string[],
     sondage: {
@@ -89,7 +89,10 @@ test('on vote au sondage sans quitter le fil', async () => {
       votants: 3,
       voix: null,
     },
-  } as Recit
+  }) as Recit
+
+test('on vote au sondage sans quitter le fil', async () => {
+  const recit = avecSondage(new Date().toISOString())
   ouvrir(<VieDuCamp lignes={lignesDuFil([], [recit])} onOuvrir={vi.fn()} />)
   await userEvent.click(screen.getByRole('button', { name: 'Les Éduens' }))
   expect(voter).toHaveBeenCalledWith('s1', 2)
@@ -101,6 +104,14 @@ test('au-delà de huit, le reste se déplie', async () => {
   expect(screen.getAllByRole('listitem')).toHaveLength(8)
   await userEvent.click(screen.getByRole('button', { name: 'Voir toute l’activité' }))
   expect(screen.getAllByRole('listitem')).toHaveLength(12)
+})
+
+test('un sondage reste en tête du fil, même plus ancien que les nouvelles', () => {
+  const nouvelles = Array.from({ length: 12 }, (_, i) => nouvelle(String(i), {}))
+  const hier = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  ouvrir(<VieDuCamp lignes={lignesDuFil(nouvelles, [avecSondage(hier)])} onOuvrir={vi.fn()} />)
+  expect(screen.getAllByRole('listitem')).toHaveLength(9)
+  expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Quel peuple ?')
 })
 
 test('toucher quelqu’un dans « Qui est là » ouvre ses Murmures, pas les miens', async () => {
