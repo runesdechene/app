@@ -13,14 +13,9 @@ import { campementKey } from './useCampement'
 // Sous la clé du Campement : un récit partagé ou retiré fait relire le camp aussi.
 export const campKey = [...campementKey, 'camp'] as const
 
-// `null` tant qu'il n'est pas lu, ou s'il est fermé à cette personne (un visiteur ne le lit pas).
-export function useCamp(lire = true) {
-  const { data } = useQuery({
-    queryKey: campKey,
-    queryFn: fetchCamp,
-    refetchInterval: 60_000,
-    enabled: lire,
-  })
+// `null` tant qu'il n'est pas lu, ou s'il est fermé à cette personne.
+export function useCamp() {
+  const { data } = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 60_000 })
   return data && !data.bientot ? data : null
 }
 

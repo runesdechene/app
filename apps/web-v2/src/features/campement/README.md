@@ -18,9 +18,9 @@ pendant l'essai, le camp devient l'accueil au téléphone : la goutte du Registr
   de la scène et qui a raconté cette semaine.
 - `components/` — au téléphone, `Fil` pose `Scene` (plan du 20/12, tranche 2) : `Nouvelles` (le carrousel),
   `AutourDuFeu` (les têtes et leur bulle), le décor (`assets/ui/camp-decor.svg`, deux paysages), `QuestionDuCamp`
-  (le panneau « ? ») et `AujourdhuiAuCamp` (le feu). `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
+  (le panneau « ? ») et `AujourdhuiAuCamp` (le feu). `CampementScreen` (ouvert à tous, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
   `Conteur`, un récit en plein écran ; au téléphone, `TchatDuFeu`, le Registre à côté d'une bande de
-  portraits, posé par la coquille), `EnTete`, `Porte`, `Fil`, `Recit` (plein écran, et `Voix`),
+  portraits, posé par la coquille), `EnTete`, `Fil`, `Recit` (plein écran, et `Voix`),
   `Partager` (la page d'ajout), `Decouverte` (la feuille du « + » de la barre : un lieu ou un récit),
   `TousLesRecits` ; `Camp` (la page du camp) avec `Une` (la nouvelle du
   moment et `Presence`, qui est là) et `VieDuCamp` (le fil).
