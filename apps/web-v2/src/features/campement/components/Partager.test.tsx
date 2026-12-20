@@ -10,17 +10,18 @@ import { partager } from '../api/campement'
 import { Partager } from './Partager'
 
 vi.mock('../api/campement', () => ({ partager: vi.fn(() => Promise.resolve('id')) }))
-vi.mock('../hooks/useCamp', () => ({ useCamp: () => ({ camp: undefined }) }))
+vi.mock('../hooks/useCamp', () => ({ useCamp: () => null }))
 vi.mock('@/shared/hooks/useMoi', () => ({ useMoi: () => ({ id: 'a', admin: false }) }))
 
-test('« Lancer le tien » ouvre un sondage seul, qui part sans titre', async () => {
+test('un sondage seul part sans titre', async () => {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter initialEntries={['/campement/partager?sondage']}>
+      <MemoryRouter initialEntries={['/campement/partager']}>
         <Partager />
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  await userEvent.click(screen.getByRole('button', { name: 'Sondage' }))
   expect(screen.queryByLabelText('TON TITRE')).toBeNull()
   const lancer = screen.getByRole('button', { name: 'Lancer mon sondage' })
   expect(lancer).toBeDisabled()

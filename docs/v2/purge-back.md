@@ -29,6 +29,7 @@
 | `mes_noms_d_expedition()` | plus aucun client depuis « Plante ton étendard » (21/10) : les pastilles proposent mon nom et mes Compagnies, plus les anciens noms d'expédition | DROP, vérifié à la main en prod | quand on voudra | spec 2026-10-21-revendiquer-gps |
 | `codex_collections.titre` | vide depuis sa création ; le nom du titre d’une collection vit dans `titles` (mig 580) | supprimer à la main (`ALTER TABLE codex_collections DROP COLUMN titre`) | quand Uriel veut | Codex 02/11 |
 | `marquer_registre_lu()` (sans argument) | remplacée par `marquer_registre_lu(p_canal)` (mig 639) : le repère se pose canal par canal ; seuls les appareils pas encore en 1.132 l'appellent | DROP, vérifié à la main en prod | une semaine après le 1.132 | bulles du camp 17/12 |
+| `le_camp()`, `poser_mot`, `retirer_mot`, `reagir_au_mot`, `repondre_au_mot`, `repondre_au_registre`, `lever_chope_fait` et la table des mots du camp | le coin du feu, ses mots et ses statuts ont quitté le Campement ; `vie_du_camp()` (mig 649) les remplace. `passer_au_feu` et `au_feu` restent (qui est en ligne) ; les réponses déjà écrites au Registre citent encore un mot | DROP, vérifié à la main en prod | une semaine après le 1.149 | Campement 20/12 |
 
 ## 1bis. En sommeil — ne PAS supprimer
 

@@ -1,88 +1,54 @@
 /**
- * QUOI     — la page « Le camp » se lit entière (coin du feu, mot et ses réactions, chiffres, hauts faits), fermée
- *            elle dit « bientôt », et un haut fait mal formé est refusé.
+ * QUOI     — la page « Le camp » se lit entière (présents, chiffres, nouvelles) ; fermée, elle dit
+ *            « bientôt » ; une nouvelle d'un genre inconnu est refusée.
  */
 import { expect, test } from 'vitest'
 import { lireCamp } from './lireCamp'
 
+const NOUVELLE = {
+  fait: 'decouvertes:u2:2026-12-20',
+  genre: 'decouvertes',
+  quand: '2026-12-20T12:00:00Z',
+  qui: { id: 'u2', nom: 'Tom', avatar: null },
+  sujet: null,
+  nombre: 12,
+  lieu: null,
+  region: null,
+  images: ['https://x/a.webp'],
+  emotions: { applaudir: 5 },
+  mienne: 'applaudir',
+}
 const CAMP = {
-  porteur: true,
-  coin: [
-    {
-      id: 'u1',
-      nom: 'Luna',
-      avatar: null,
-      vu_a: '2026-12-15T20:00:00Z',
-      en_ligne: true,
-      recit: 'r1',
-      recit_titre: 'Le four à chaux',
-      mot: 'Je lis la Guerre des Gaules',
-      mot_voix: null,
-      reactions: [
-        { qui: 'u3', nom: 'Tom', avatar: null, emotion: 'emerveille', note: 'César !', moi: false },
-      ],
-      emotions: { emerveille: 1 },
-      mienne: null,
-      reponses: 2,
-    },
-  ],
-  au_coin: 14,
-  mon_mot: { texte: null, voix: 'https://x/v.webm', created_at: '2026-12-15T20:00:00Z' },
-  chiffres: { recits: 23, emotions: 412, nouveaux: 3 },
-  hauts_faits: [
-    {
-      fait: 'lieux:u2:50',
-      qui: 'u2',
-      nom: 'Tom',
-      avatar: null,
-      genre: 'lieux',
-      sujet: 'Château de Jonjeac',
-      palier: 50,
-      quand: '2026-12-14T20:00:00Z',
-      emotions: { applaudir: 8, merci: 1 },
-      mienne: 'applaudir',
-    },
-  ],
+  presents: [{ id: 'u1', nom: 'Luna', avatar: null, en_ligne: true }],
+  en_ligne: 1,
+  passes: 15,
+  chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },
+  nouvelles: [NOUVELLE],
 }
 
 test('le camp se lit entier', () => {
   expect(lireCamp(CAMP)).toMatchObject({
     bientot: false,
-    coin: [
+    presents: [{ id: 'u1', nom: 'Luna', avatar: null, enLigne: true }],
+    enLigne: 1,
+    passes: 15,
+    chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },
+    nouvelles: [
       {
-        nom: 'Luna',
-        enLigne: true,
-        recit: 'r1',
-        mot: 'Je lis la Guerre des Gaules',
-        reactions: [{ nom: 'Tom', emotion: 'emerveille', note: 'César !', moi: false }],
-        emotions: { compte: { emerveille: 1 }, mienne: null },
-        reponses: 2,
-      },
-    ],
-    auCoin: 14,
-    monMot: { texte: null, voix: 'https://x/v.webm' },
-    chiffres: { recits: 23, emotions: 412, nouveaux: 3 },
-    hautsFaits: [
-      {
-        fait: 'lieux:u2:50',
+        genre: 'decouvertes',
         qui: { nom: 'Tom' },
-        genre: 'lieux',
-        palier: 50,
-        emotions: { compte: { applaudir: 8, merci: 1 }, mienne: 'applaudir' },
+        nombre: 12,
+        images: ['https://x/a.webp'],
+        emotions: { compte: { applaudir: 5 }, mienne: 'applaudir' },
       },
     ],
   })
-})
-
-test('sans mot, mon mot est vide', () => {
-  expect(lireCamp({ ...CAMP, mon_mot: null })).toMatchObject({ monMot: null })
 })
 
 test('fermé, le camp dit « bientôt »', () => {
   expect(lireCamp({ bientot: true })).toEqual({ bientot: true })
 })
 
-test('un haut fait sans émotions est refusé', () => {
-  const [fait] = CAMP.hauts_faits
-  expect(() => lireCamp({ ...CAMP, hauts_faits: [{ ...fait, emotions: null }] })).toThrow()
+test('une nouvelle d’un genre inconnu est refusée', () => {
+  expect(() => lireCamp({ ...CAMP, nouvelles: [{ ...NOUVELLE, genre: 'autre' }] })).toThrow()
 })

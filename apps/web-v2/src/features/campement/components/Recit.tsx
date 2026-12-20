@@ -6,7 +6,7 @@
  *            Un sondage seul s'ouvre pareil, sur sa photo ou sur l'image du camp.
  * POURQUOI — il se lit comme une story (Uriel, 16/12) : ses photos, ses pages, la légende toujours en haut. Toucher
  *            à droite ou glisser vers la gauche avance, l'inverse revient ; au-delà, `onSuivant` et
- *            `onPrecedent` (le récit d'à côté). Dans la lecture d'un conteur, un minuteur avance
+ *            `onPrecedent` (le récit d'à côté). Au téléphone (`Conteur`), un minuteur avance
  *            seul ; un sondage, une énigme, une voix ou une vidéo l'arrête : on y répond, on l'écoute.
  *            L'émotion se donne de son bouton : un toucher applaudit, un appui long choisit (Uriel,
  *            17/12) ; le bouton bat, des cœurs s'envolent, un clic (16/12).
@@ -85,7 +85,7 @@ export function Recit({
   const [applaudi, setApplaudi] = useState(false) // le dernier geste : les mains montent à l'écran
   const { envols, lancer, finir } = useEnvols()
   const [retirer, setRetirer] = useState(false)
-  // Ouvert, il est vu : l'anneau de son conteur s'éteint (Uriel, 17/12).
+  // Ouvert, il est vu : son anneau s'éteint (Uriel, 17/12).
   useEffect(() => {
     marquerRecitVu(r.id)
   }, [r.id])

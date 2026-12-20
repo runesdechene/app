@@ -3,9 +3,9 @@
  *            par-dessus, le camp se resserre en une bande à gauche et le tchat prend le reste. En haut
  *            de la bande, une bulle par canal du Registre (maquette du 17/12 : Tout le monde, Bugs, le
  *            Campement, ouvert d'office), chacune avec ses messages ratés, puis le rond des Murmures (la liste des conversations) ; dessous, les portraits
- *            du coin du feu : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
+ *            des présents : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
  *            qui est ouvert. Un Murmure non lu met sa pastille rouge sur le portrait de qui l'a écrit, ou
- *            sur le rond des Murmures s'il n'est pas au coin du feu. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
+ *            sur le rond des Murmures s'il n'est pas dans la bande. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
  * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12), et l'instinct d'un Discord : la bande choisit
  *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=campement`, `general` ou `bugs` un canal,
  *            `?tchat=murmures` leur liste, `?tchat=<id>` une conversation) : le retour du navigateur ramène au camp. Le contenu
@@ -26,7 +26,7 @@ import styles from './TchatDuFeu.module.css'
 const BULLES = [
   { canal: 'general', nom: 'Tout le monde', mot: null, sous: 'Toute la communauté d’Explore' },
   { canal: 'bugs', nom: 'Bugs & suggestions', mot: 'BUGS', sous: 'Ce qui coince, ce qui manque' },
-  { canal: 'campement', nom: 'Le Campement', mot: 'CAMP', sous: null }, // dessous, qui est au coin du feu
+  { canal: 'campement', nom: 'Le Campement', mot: 'CAMP', sous: null }, // dessous, qui est là
 ]
 export const REGISTRE = 'campement' // le camp s'ouvre sur son canal
 export const MURMURES = 'murmures'
@@ -40,7 +40,7 @@ export function TchatDuFeu({
   canaux: Record<string, number> // les messages ratés de chaque canal
   murmures: Record<string, number>
 }) {
-  const { camp } = useCamp()
+  const camp = useCamp()
   const moi = useMoi()?.id
   const [adresse, setAdresse] = useSearchParams()
   const ouvertSur = adresse.get('tchat') ?? REGISTRE
@@ -59,14 +59,12 @@ export function TchatDuFeu({
   // change l'adresse en transition, et attendait le Registre entier avant de montrer quoi que ce
   // soit (une seconde au téléphone, Uriel 15/12).
   const dessine = useDeferredValue(true, false)
-  const ouvert = camp && !camp.bientot ? camp : null
-  const enLigne = ouvert?.coin.filter((p) => p.enLigne).length ?? 0
-  const correspondant = ouvert?.coin.find((p) => p.id === avec)
-  // Des Murmures avec quelqu'un qui n'est pas au coin du feu : ouverts depuis la liste, elle garde le trait.
+  const correspondant = camp?.presents.find((p) => p.id === avec)
+  // Des Murmures avec quelqu'un qui n'est pas dans la bande : ouverts depuis la liste, elle garde le trait.
   const dansLesMurmures = ouvertSur === MURMURES || (avec !== null && !correspondant)
-  const auCoin = new Set(ouvert?.coin.map((p) => p.id))
-  const horsDuCoin = Object.entries(murmures)
-    .filter(([id]) => !auCoin.has(id))
+  const dansLaBande = new Set(camp?.presents.map((p) => p.id))
+  const horsDeLaBande = Object.entries(murmures)
+    .filter(([id]) => !dansLaBande.has(id))
     .reduce((total, [, n]) => total + n, 0)
 
   // Le trait de braise se pose sur ce qui est ouvert : sa place se mesure, il y glisse.
@@ -76,7 +74,7 @@ export function TchatDuFeu({
   useLayoutEffect(() => {
     const actif = bande.current?.querySelector<HTMLElement>('[aria-current="true"]')
     setMarque(actif ? { haut: actif.offsetTop, hauteur: actif.offsetHeight } : null)
-  }, [ouvertSur, ouvert])
+  }, [ouvertSur, camp])
 
   return (
     <div
@@ -88,7 +86,7 @@ export function TchatDuFeu({
         if (ferme && e.target === e.currentTarget) setAdresse({}, { replace: true })
       }}
     >
-      <nav ref={bande} className={styles.bande} aria-label="Au coin du feu">
+      <nav ref={bande} className={styles.bande} aria-label="Le tchat du camp">
         <button
           type="button"
           className={styles.retour}
@@ -134,12 +132,12 @@ export function TchatDuFeu({
           style={{ '--icone': `url("${murmure}")` }}
         >
           <span className={styles.pastille}>
-            <Pastille count={horsDuCoin} />
+            <Pastille count={horsDeLaBande} />
           </span>
         </button>
         <span className={styles.filet} />
         <ul className={styles.portraits}>
-          {ouvert?.coin.map((p) => (
+          {camp?.presents.map((p) => (
             <li key={p.id}>
               {p.id === moi ? (
                 <span className={styles.portrait} data-loin={!p.enLigne || undefined}>
@@ -172,9 +170,9 @@ export function TchatDuFeu({
         <header className={styles.haut}>
           <h2 className={styles.titre}>{bulle?.nom ?? titreDe(ouvertSur, correspondant?.nom)}</h2>
           {bulle?.sous && <p className={styles.compte}>{bulle.sous}</p>}
-          {ouvertSur === REGISTRE && ouvert && (
+          {ouvertSur === REGISTRE && camp && (
             <p className={styles.compte}>
-              {ouvert.auCoin} au coin du feu · {enLigne} en ligne
+              {camp.enLigne} en ligne · {camp.passes} passés aujourd’hui
             </p>
           )}
           {ouvertSur === MURMURES && <p className={styles.compte}>Ce qu’on se dit à voix basse.</p>}

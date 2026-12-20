@@ -1,8 +1,6 @@
 /*
- * QUOI     — la page « Le camp » (maquette du camp, 14/12) : une tête marron sur le porteur d’étendard,
- *            arrondie en bas (le coin du feu, ma place), puis le parchemin (les récits de la
- *            semaine, trois chiffres, les hauts faits, « Partager une découverte »).
- *            Les lignes des hauts faits reprennent « Sur les chemins », à même le parchemin.
+ * QUOI     — la page « Le camp » (maquette du 20/12) : sous la une (Une.module.css), le parchemin : les
+ *            récits de la semaine, trois chiffres, la vie du camp, « Créer un récit ».
  */
 .camp {
   min-height: 100%;
@@ -13,191 +11,8 @@
   ); /* sans fond : le parchemin de l'appli, le même que « Mon profil » (Uriel, 17/12) */
 }
 
-/* La tête : sombre en haut sous le titre du fil, la nuit pleine en bas pour lire. */
-.tete {
-  display: grid;
-  gap: var(--space-4);
-  padding: calc(env(safe-area-inset-top) + 96px) 20px 26px;
-  border-radius: 0 0 var(--radius-feuille) var(--radius-feuille);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-nuit) 45%, transparent) 0%,
-      color-mix(in srgb, var(--color-nuit) 82%, transparent) 38%,
-      var(--color-nuit) 62%
-    ),
-    url('../../../assets/ui/camp-etendard.webp') 30% top / 160% auto no-repeat,
-    var(--color-nuit);
-  color: var(--color-sur-accent);
-}
-
-.surtitre {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-condensee);
-  font-size: var(--legende-size);
-  font-weight: var(--weight-gras);
-  letter-spacing: var(--pilule-tracking);
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-sur-accent) 70%, transparent);
-}
-
-.coin {
-  display: grid;
-  gap: 10px; /* maquette */
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* La rangée s'aligne en haut : les réactions s'ajoutent sous le nom sans le faire monter. */
-.present {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.portrait {
-  position: relative;
-  display: grid; /* pas de ligne de texte autour de l'avatar : sinon 6 px de plus en bas, et l'anneau ovale */
-  flex: none;
-  padding: 2px;
-  border: 2px solid transparent;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-}
-
-/* Au camp, l'avatar sans anneau rose ni ombre (maquette). */
-.portrait > :first-child {
-  border: none;
-  box-shadow: none;
-}
-
-.portrait:disabled {
-  cursor: default;
-}
-
-/*
- * Un conteur de la semaine : un anneau de braise immobile dont le halo monte et redescend doucement ; un
- * toucher lit ses récits. L'anneau est un dégradé conique évidé en son centre par un masque.
- * Il ne tourne plus : en tournant, il paraissait se déformer (Uriel, 17/12).
- */
-.portrait[data-conteur] {
-  box-shadow: 0 0 12px color-mix(in srgb, var(--color-braise) 45%, transparent);
-  animation: halo 3s ease-in-out infinite;
-}
-
-.portrait[data-conteur]::before {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  padding: 3px;
-  border-radius: 50%;
-  background: conic-gradient(
-    var(--color-braise),
-    var(--color-accent),
-    var(--color-braise-pale),
-    var(--color-braise)
-  );
-  mask:
-    linear-gradient(var(--color-nuit) 0 0) content-box exclude,
-    linear-gradient(var(--color-nuit) 0 0);
-}
-
-/* Une respiration : le halo monte doucement, puis redescend. */
-@keyframes halo {
-  50% {
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-braise) 75%, transparent);
-  }
-}
-
-/* Son dernier récit vu : l'anneau reste, gris et pâle, immobile (Uriel, 17/12). */
-.portrait[data-conteur][data-vu] {
-  box-shadow: none;
-  animation: none;
-}
-
-.portrait[data-conteur][data-vu]::before {
-  background: color-mix(in srgb, var(--color-sur-accent) 30%, transparent);
-}
-
-.portrait[data-loin] {
-  opacity: 0.55;
-}
-
-.enLigne {
-  position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--color-nuit);
-  border-radius: 50%;
-  background: var(--color-succes);
-}
-
-.quoi {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: var(--sous-titre-size);
-  line-height: var(--dense-leading);
-}
-
-/* Le nom et son mot, centrés sur le portrait (44 px avec son anneau). */
-.nomEtMot {
-  display: grid;
-  align-content: center;
-  min-width: 0;
-  min-height: 44px;
-}
-
-.statut {
-  overflow: hidden;
-  font-size: var(--legende-size);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: color-mix(in srgb, var(--color-sur-accent) 72%, transparent);
-}
-
-.statut[data-loin] {
-  color: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
-}
-
-.autres {
-  margin: var(--space-2) 0 0;
-  font-size: var(--flux-size);
-  color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
-}
-
-/* Au-delà de huit au feu : leurs portraits empilés, une ligne qui déplie le reste. */
-.deplier {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  padding: 0;
-  border: none;
-  background: none;
-  font-size: var(--flux-size);
-  color: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
-}
-
-.empiles {
-  display: flex;
-}
-
-.empiles > * {
-  outline: 2px solid var(--color-nuit);
-}
-
-.empiles > * + * {
-  margin-left: -7px;
-}
-
 /* Le parchemin : les rubriques, comme celles de l'Accueil. minmax(0, 1fr) : le rail des
-   sondages défile dedans au lieu d'élargir la colonne. */
+   récits défile dedans au lieu d'élargir la colonne. */
 .parchemin {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -365,54 +180,6 @@
   color: var(--color-encre);
 }
 
-/* Les hauts faits : comme « Sur les chemins », la pastille des émotions. */
-.faits {
-  display: grid;
-  gap: var(--space-4);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fait {
-  display: grid;
-  grid-template-columns: 16px auto 1fr auto;
-  align-items: start;
-  gap: 10px;
-}
-
-.picto {
-  width: 16px;
-  height: 16px;
-  margin-top: 4px;
-  background: var(--color-ocre);
-  mask: var(--icone) center / contain no-repeat;
-}
-
-.texteFait {
-  margin: 0;
-  font-size: var(--flux-size);
-  line-height: var(--dense-leading);
-  color: var(--color-texte-doux);
-}
-
-.quiFait {
-  color: var(--color-encre);
-}
-
-.sujet {
-  color: var(--color-ocre);
-  font-weight: var(--weight-semi);
-}
-
-.quand {
-  display: block;
-  margin-top: 2px;
-  font-size: var(--legende-size);
-  font-weight: var(--weight-semi);
-  color: var(--color-texte-pale);
-}
-
 /* « Partager une découverte » : le rouge très doux du parchemin, sans halo. */
 .partager {
   display: flex;
@@ -441,44 +208,11 @@
   display: none;
 }
 
-/* Sur ordinateur (maquette PC, 14/12), le camp prend la place de la carte : en haut la bande
-   marron, le coin du feu sur trois colonnes ; dessous, au clair, les récits en cartes, puis les
-   sondages et les hauts faits côte à côte. */
+/* Sur ordinateur, le camp prend la place de la carte : les récits en cartes. */
 @container app (width >= 1024px) {
-  .tete {
-    padding: 34px 48px 30px 56px;
-    border-radius: 0 0 26px 26px;
-    background:
-      linear-gradient(
-        90deg,
-        color-mix(in srgb, var(--color-nuit) 82%, transparent) 0%,
-        color-mix(in srgb, var(--color-nuit) 55%, transparent) 45%,
-        color-mix(in srgb, var(--color-nuit) 20%, transparent) 100%
-      ),
-      linear-gradient(
-        180deg,
-        transparent 40%,
-        color-mix(in srgb, var(--color-nuit) 70%, transparent)
-      ),
-      url('../../../assets/ui/camp-etendard.webp') center 35% / cover no-repeat,
-      var(--color-nuit);
-  }
-
-  .coin {
-    grid-template-columns: repeat(3, minmax(0, 260px));
-    gap: 6px 22px;
-  }
-
   .parchemin {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 34px 40px;
+    gap: 34px;
     padding: 30px 48px 40px 56px;
-  }
-
-  .parchemin > section:first-child,
-  .chiffres,
-  .partager {
-    grid-column: 1 / -1;
   }
 
   .ronds {
@@ -535,11 +269,5 @@
 
   .auteurRond {
     text-align: left;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .portrait[data-conteur] {
-    animation: none;
   }
 }

@@ -4,17 +4,17 @@ La zone des Porteurs (spec `docs/superpowers/specs/2026-10-22-campement-design.m
 la porte et les récits (migrations 613-615). Tranche 2 : la page « Le camp », au bout du fil
 (migration 616). Tranche 3 : une seule entrée (`_au_camp`) et le sondage d'un récit
 (migration 617 ; signé Runes de Chêne par l'équipe, 646 ; seul, sans récit, 647), l'énigme (618), la vidéo et « Sur la Carte » (619). Tranche 4 : l'ordinateur, le
-camp à la place de la carte et le récit en grand. Puis réagir au mot d'un autre, devant le camp ou
-en murmure (migration 622) ; répondre à un mot au Registre, canal du Campement (migration 629).
+camp à la place de la carte et le récit en grand. Le 20/12, le coin du feu, les
+mots et les statuts laissent la place à la vie du camp (migration 649).
 
 - `api/` — `campement()` (le fil, l'archive, ou la porte), `partager_recit`, `lever_chope`,
-  `retirer_recit` ; `lireCampement` prouve la forme reçue. `camp.ts` : `le_camp()`, `passer_au_feu`,
-  `poser_mot`, `retirer_mot`, `lever_chope_fait`, `reagir_au_mot`, `repondre_au_mot`, `repondre_au_registre` (mig 629) ; `lireCamp` prouve la forme reçue.
+  `retirer_recit` ; `lireCampement` prouve la forme reçue. `camp.ts` : `vie_du_camp()`, `passer_au_feu`,
+  `reagir_au_fait` ; `lireCamp` prouve la forme reçue.
 - `hooks/` — le fil et les gestes sur un récit (`useCampement`), l'archive par pages
-  (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et ses gestes (`useCamp`).
+  (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et sa réaction (`useCamp`).
+- `lib/fil.ts` — nouvelles et sondages mêlés, la une, le rangement par jour.
 - `components/` — `CampementScreen` (porte, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
-  `Conteur`, les récits de la semaine d'un conteur lus à la suite ; au téléphone, `TchatDuFeu`, le
-  Registre à côté d'une bande de portraits, posé par la coquille),
-  `EnTete`, `Porte`, `Fil`, `Recit` (plein écran, et `Voix`), `Partager` (la page d'ajout),
-  `TousLesRecits` ; `Camp` (la page du camp) avec `CoinDuFeu` (et la feuille d'un mot,
-  `ReagirAuMot` ; `MotVoix`), `MotAuCamp`, `SondagesDuCamp` et `HautsFaits`.
+  `Conteur`, un récit en plein écran ; au téléphone, `TchatDuFeu`, le Registre à côté d'une bande de
+  portraits, posé par la coquille), `EnTete`, `Porte`, `Fil`, `Recit` (plein écran, et `Voix`),
+  `Partager` (la page d'ajout), `TousLesRecits` ; `Camp` (la page du camp) avec `Une` (la nouvelle du
+  moment et `Presence`, qui est là) et `VieDuCamp` (le fil).

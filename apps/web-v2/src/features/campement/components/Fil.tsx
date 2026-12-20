@@ -1,7 +1,6 @@
 /**
- * QUOI     — le Campement au téléphone : la page « Le camp », avec en haut « Le Campement », qui
- *            est au coin du feu, et « Créer un récit » sur un voile. Un récit ne s'ouvre en plein écran
- *            que touché : au coin du feu (`?conteur`) ou dans les récits de la semaine (`?recit`).
+ * QUOI     — le Campement au téléphone : la page « Le camp », avec en haut « Le Campement »
+ *            et « Créer un récit » sur un voile. Un récit ne s'ouvre en plein écran que touché (`?recit`).
  *            La bulle à droite de l'en-tête, ou glisser vers la gauche, ouvre le Registre (`?tchat`).
  * POURQUOI — Uriel (16/12) : on arrive au camp, pas sur un récit ; on lit celui qu'on choisit.
  */

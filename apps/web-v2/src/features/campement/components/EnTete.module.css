@@ -1,35 +1,14 @@
 /*
- * QUOI     — l'en-tête du Campement : le titre, qui est au coin du feu, et « Partager ».
+ * QUOI     — l'en-tête du Campement : le titre, « Créer un récit » et la bulle du tchat.
  */
-.titres {
-  flex: 1;
-}
-
 .titre {
+  flex: 1;
   margin: 0;
   font-family: var(--font-titre);
   font-size: var(--scan-titre-size);
   font-weight: var(--weight-normal);
   line-height: 1;
   letter-spacing: var(--titre-tracking);
-}
-
-/* Le point rose de la maquette : la lueur du feu, pas un voyant. */
-.presence {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: var(--space-1) 0 0;
-  font-size: var(--legende-size);
-  color: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
-}
-
-.presence::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-accent-clair);
 }
 
 /* Le verre clair de la maquette, sans halo ni braise (Uriel, 14/12). */
@@ -123,9 +102,5 @@
 @container app (width >= 1024px) {
   .titre {
     font-size: var(--camp-titre-pc-size);
-  }
-
-  .presence {
-    font-size: var(--sous-titre-size);
   }
 }

@@ -8253,6 +8253,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      _nouvelles_du_camp: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          fait: string
+          genre: string
+          images: Json
+          lieu: string
+          nombre: number
+          quand: string
+          qui: string
+          region: string
+          sujet: string
+        }[]
+      }
       _photos_du_lieu: { Args: { p_id: string }; Returns: Json }
       _pick_defi: {
         Args: { p_cadence: string; p_scope: string }
@@ -10539,6 +10553,7 @@ export type Database = {
       }
       validate_emoji_throw: { Args: { p_emoji: string }; Returns: Json }
       version_du_lieu: { Args: { p_version: number }; Returns: Json }
+      vie_du_camp: { Args: Record<PropertyKey, never>; Returns: Json }
       visit_place_gps: {
         Args: {
           p_place_id: string

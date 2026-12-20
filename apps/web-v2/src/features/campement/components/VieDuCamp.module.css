@@ -1,0 +1,326 @@
+/*
+ * QUOI     — le fil du camp (maquette du 20/12) : un nom de jour en ocre, puis des cartes photo (un
+ *            lieu, un sondage), la carte claire d'un nouveau Porteur, et des lignes à même le parchemin.
+ */
+.jour {
+  margin-top: var(--space-3);
+}
+
+.jour + .jour {
+  margin-top: var(--space-6);
+}
+
+.nomDuJour {
+  margin: 0 0 var(--space-3);
+  color: var(--color-brun);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--pilule-tracking);
+  text-transform: uppercase;
+}
+
+.fil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px; /* maquette */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.element {
+  animation: apparaitre var(--duree-douce) var(--courbe-douce);
+}
+
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Une ligne : le pictogramme, le portrait, la phrase, la pastille ; dessous, les photos. */
+.phrase {
+  display: grid;
+  grid-template-columns: 16px auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  color: var(--color-texte-doux);
+}
+
+.picto {
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  background: var(--color-ocre);
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.texte {
+  margin: 0;
+  font-size: var(--sous-titre-size);
+  line-height: var(--dense-leading);
+}
+
+.qui {
+  color: var(--color-encre);
+  font-weight: var(--weight-gras);
+  text-decoration: none;
+}
+
+.sujet {
+  color: var(--color-brun);
+  font-weight: var(--weight-gras);
+  text-decoration: none;
+}
+
+.quand {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--legende-size);
+}
+
+.vignettes {
+  display: flex;
+  grid-column: 3 / -1;
+  gap: 6px;
+}
+
+.vignettes > img {
+  width: 62px;
+  height: 46px;
+  border-radius: var(--radius-petit);
+  object-fit: cover;
+}
+
+.enPlus {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-petit);
+  background: var(--color-pilule);
+  color: var(--color-brun);
+  font-family: var(--font-titre);
+  font-size: var(--rangee-size);
+}
+
+.titre {
+  margin: 0;
+  font-family: var(--font-titre);
+  font-size: var(--titre-detail-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--titre-leading);
+  overflow-wrap: anywhere;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--flux-size);
+}
+
+.signature > button {
+  position: relative; /* au-dessus du lien qui couvre la carte */
+}
+
+.auteur {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+  font-family: var(--font-condensee);
+  font-size: var(--pilule-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--pilule-tracking);
+  text-transform: uppercase;
+}
+
+/* Une carte photo : le voile de nuit est plus dense en bas, où l'on lit. */
+.carte {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px;
+  border-radius: var(--radius-carte);
+  background: var(--color-carte-encre);
+  color: var(--color-sur-accent);
+}
+
+.carte::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 35%, transparent) 0%,
+    transparent 35%,
+    color-mix(in srgb, var(--color-nuit) 90%, transparent) 100%
+  );
+}
+
+.carte > .titre {
+  font-size: var(--recit-titre-size);
+  line-height: 1;
+}
+
+.carte[data-genre='lieu'] {
+  min-height: 220px;
+}
+
+.carte[data-genre='lieu'] > .titre {
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.carte[data-genre='sondage']::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 40%, transparent),
+    color-mix(in srgb, var(--color-nuit) 88%, transparent) 60%
+  );
+}
+
+.carte[data-genre='sondage'] > .titre {
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.fond {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lien {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lien::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.question {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reste {
+  margin: calc(-1 * var(--space-3)) 0 0; /* le sondage garde sa marge du bas (Sondage.module.css) */
+  font-size: var(--legende-size);
+  color: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
+}
+
+/* Un nouveau Porteur : son portrait, scellé d'une feuille de chêne. */
+.porteur {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--space-4) 14px;
+  border-radius: var(--radius-carte);
+  background: var(--color-pilule);
+  color: var(--color-encre);
+}
+
+.porteur .qui {
+  font-weight: inherit;
+}
+
+.portrait {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.portrait > :first-child {
+  border: none;
+  box-shadow: none;
+}
+
+.cire {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--color-pilule);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.cire::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: var(--color-sur-accent);
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.accueil {
+  flex: 1;
+  min-width: 0;
+}
+
+.fragment {
+  margin: 4px 0 0;
+  font-size: var(--flux-size);
+  line-height: var(--dense-leading);
+  color: var(--color-texte);
+}
+
+.tout {
+  display: block;
+  min-height: var(--cible-tactile);
+  margin: var(--space-3) auto 0;
+  padding: 0 var(--space-4);
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-family: var(--font-corps);
+  font-size: var(--sous-titre-size);
+  font-weight: var(--weight-gras);
+  cursor: pointer;
+}
+
+/* Sur ordinateur, le jour se lit sur deux colonnes : pas une grille, elle laisserait des trous. */
+@container app (width >= 1024px) {
+  .fil {
+    display: block;
+    columns: 2;
+    column-gap: 40px;
+  }
+
+  .element {
+    break-inside: avoid;
+    padding-bottom: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .element {
+    animation: none;
+  }
+}

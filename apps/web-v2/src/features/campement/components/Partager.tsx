@@ -3,11 +3,11 @@
  *            (un texte, des photos ou sa voix) et son titre ; 2. ce que ça nous fait (une émotion,
  *            ce que ça évoque) ; 3. par-dessus, s'il veut, un sondage ou une énigme (`Couche`) ;
  *            puis « Partager mon récit ». Ou un sondage seul, sans récit : sa
- *            question, ses choix, une photo en fond s'il veut. `?sondage` (« Lancer le tien ») l'ouvre.
+ *            question, ses choix, une photo en fond s'il veut.
  * POURQUOI — en bas, « Sur la Carte » (un lieu ou une zone) et l'aperçu tel que le camp l'entendra.
  */
 import { useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import ajouter from '@/assets/ui/ajouter.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
@@ -30,10 +30,9 @@ const PHOTOS_MAX = 4
 
 export function Partager() {
   const navigate = useNavigate()
-  const [adresse] = useSearchParams()
   const queryClient = useQueryClient()
   const micro = useEnregistreur()
-  const [format, setFormat] = useState<Format>(adresse.has('sondage') ? 'Sondage' : 'Photos')
+  const [format, setFormat] = useState<Format>('Photos')
   const [titre, setTitre] = useState('')
   const [texte, setTexte] = useState('')
   const [photos, setPhotos] = useState<{ fichier: File; apercu: string }[]>([])
@@ -43,10 +42,9 @@ export function Partager() {
   const [video, setVideo] = useState<{ fichier: File; apercu: string } | null>(null)
   const [refus, setRefus] = useState<string | null>(null)
   const [ancrage, setAncrage] = useState<Ancrage>({ genre: 'Nulle part', lieu: null })
-  const { camp } = useCamp()
+  const camp = useCamp()
   const moi = useMoi()?.id
-  const ouvert = camp && !camp.bientot ? camp : null
-  const moiAuFeu = ouvert?.coin.find((p) => p.id === moi)
+  const moiAuCamp = camp?.presents.find((p) => p.id === moi)
   // Une adresse par enregistrement, pas une par rendu : sinon le lecteur recharge à chaque lettre.
   const ecoute = useMemo(() => micro.voix && URL.createObjectURL(micro.voix), [micro.voix])
 
@@ -97,8 +95,7 @@ export function Partager() {
     <div className={styles.page}>
       <div className={styles.bandeau}>
         <p className={styles.accueil}>
-          Tu prends place au coin du feu.
-          {ouvert && ouvert.auCoin > 1 && ` ${String(ouvert.auCoin)} Porteurs t’écoutent.`}
+          {seul ? 'Ton sondage' : 'Ton récit'} reste sept jours au camp.
         </p>
       </div>
 
@@ -196,7 +193,7 @@ export function Partager() {
         )}
         {format === 'Vidéo' && (
           <p className={styles.aide} role={refus ? 'alert' : undefined}>
-            {refus ?? 'Une minute au plus : au coin du feu, on écoute.'}
+            {refus ?? 'Une minute au plus.'}
           </p>
         )}
 
@@ -282,11 +279,11 @@ export function Partager() {
           <ApercuSondage
             brouillon={brouillon}
             photo={format === 'Photos' || seul ? (visibles[0]?.apercu ?? null) : null}
-            nom={moiAuFeu?.nom ?? 'Toi'}
+            nom={moiAuCamp?.nom ?? 'Toi'}
           />
         )}
 
-        {!seul && <Apercu moi={moiAuFeu} emotion={emotion} titre={titre} genre={couche.genre} />}
+        {!seul && <Apercu moi={moiAuCamp} emotion={emotion} titre={titre} genre={couche.genre} />}
 
         {envoi.isError && (
           <p className={styles.erreur} role="alert">

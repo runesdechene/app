@@ -159,7 +159,7 @@
   cursor: pointer;
 }
 
-/* Au camp, l'avatar sans anneau rose ni ombre (comme au coin du feu). */
+/* Au camp, l'avatar sans anneau rose ni ombre. */
 .portrait > :first-child {
   transition: opacity var(--duree-douce) var(--courbe-douce);
   border: none;

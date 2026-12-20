@@ -1,0 +1,170 @@
+/*
+ * QUOI     — la une du camp (maquette du 20/12) : la photo avance lentement sous le voile, quelques
+ *            braises montent ; en haut qui est là, en bas le titre et son geste.
+ */
+.une {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(env(safe-area-inset-top) + 420px);
+
+  /* Au téléphone, « Le Campement » est posé par-dessus (Fil.module.css) : la présence vient dessous. */
+  padding: calc(env(safe-area-inset-top) + 62px) var(--space-4) var(--space-6);
+  border-radius: 0 0 var(--radius-feuille) var(--radius-feuille);
+  background: var(--color-nuit);
+  color: var(--color-sur-accent);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--photo) center / cover no-repeat;
+  animation:
+    paraitre var(--duree-douce) var(--courbe-douce),
+    travelling 16s ease-in-out infinite alternate;
+}
+
+/* La photo du feu se cadre par le bas : le visage et les flammes. */
+.photo[data-feu] {
+  background-position: bottom;
+}
+
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-nuit) 78%, transparent) 0%,
+    color-mix(in srgb, var(--color-nuit) 15%, transparent) 34%,
+    color-mix(in srgb, var(--color-nuit) 25%, transparent) 48%,
+    color-mix(in srgb, var(--color-nuit) 94%, transparent) 86%
+  );
+}
+
+/* Comme à la porte : chaque braise tire de son rang sa place et son rythme. */
+.braise {
+  position: absolute;
+  bottom: 130px;
+  left: calc(8% + mod(var(--rang) * 41, 84) * 1%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-braise);
+  box-shadow: 0 0 6px var(--color-braise);
+  opacity: 0;
+  pointer-events: none;
+  animation: monter 4s ease-out calc(var(--rang) * 0.8s) infinite;
+}
+
+@keyframes paraitre {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes travelling {
+  to {
+    scale: 1.08;
+  }
+}
+
+@keyframes monter {
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 14px -90px;
+  }
+}
+
+.annonce {
+  margin-top: auto;
+  padding-top: var(--space-8);
+  animation: paraitre var(--duree-douce) var(--courbe-douce);
+}
+
+.haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+  font-family: var(--font-condensee);
+  font-size: var(--pilule-size);
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--pilule-tracking);
+  text-transform: uppercase;
+}
+
+.titre {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--etendard-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.bas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-3);
+}
+
+.phrase {
+  flex: 1;
+  margin: 0;
+  font-size: var(--sous-titre-size);
+  line-height: var(--dense-leading);
+  color: color-mix(in srgb, var(--color-sur-accent) 88%, transparent);
+}
+
+.geste {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0 var(--space-6);
+  border: none;
+  border-radius: var(--radius-rond);
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-titre);
+  font-size: var(--rangee-size);
+  letter-spacing: var(--bandeau-titre-tracking);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Sur ordinateur, le titre du camp est dans la une (`entete`). */
+@container app (width >= 1024px) {
+  .une {
+    min-height: 440px;
+    padding: 34px 48px 34px 56px;
+    border-radius: 0 0 26px 26px;
+  }
+
+  .titre {
+    font-size: var(--camp-titre-pc-size);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo,
+  .braise,
+  .annonce {
+    animation: none;
+  }
+}

@@ -50,7 +50,7 @@ export function Porte({ porteurs, avatars }: { porteurs: number; avatars: string
           </span>
           <span className={styles.nombre}>
             <span className={styles.point} />
-            {porteurs} Porteurs au coin du feu
+            {porteurs} Porteurs au camp
           </span>
         </div>
       </div>

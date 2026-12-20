@@ -1,7 +1,7 @@
 /**
  * QUOI     — l'instance TanStack Query partagée par toute l'app, et ce qu'elle garde sur
  *            l'appareil entre deux ouvertures : les lieux de la carte, l'accès accordé, les
- *            empreintes du scan, et le camp (Uriel, 17/12 : le coin du feu tardait à chaque ouverture).
+ *            empreintes du scan, et le camp (Uriel, 17/12 : il tardait à chaque ouverture).
  * POURQUOI — un seul cache : deux écrans qui demandent la même donnée ne la chargent qu'une fois.
  *            Les lieux gardés (Uriel, 02/10 : « oui pour garder les lieux ») : la carte s'affiche
  *            dès l'ouverture, puis se met à jour derrière. Dans IndexedDB (~1,5 Mo) : le

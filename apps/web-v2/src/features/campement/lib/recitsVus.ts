@@ -1,6 +1,6 @@
 /**
- * QUOI     — les récits déjà ouverts sur cet appareil : l'anneau de braise d'un conteur ne brille
- *            que tant que son dernier récit n'a pas été vu (Uriel, 17/12).
+ * QUOI     — les récits déjà ouverts sur cet appareil : l'anneau de braise d'un récit ne brille
+ *            que tant qu'il n'a pas été vu (Uriel, 17/12).
  * ATTENTION — gardé sur l'appareil, pas en base : sur un autre téléphone, l'anneau revient une fois.
  *            S'il ne peut pas l'être (navigation privée), l'anneau reste, sans plus.
  */

@@ -1,0 +1,117 @@
+/*
+ * QUOI     — la ligne de présence sur la une (portraits qui se chevauchent, point vert), et la liste
+ *            « Qui est là » sur sa feuille de parchemin.
+ */
+.presence {
+  position: relative;
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: var(--cible-tactile);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-sur-accent);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  cursor: pointer;
+}
+
+/* Le premier passe devant, son point vert reste visible sur le suivant. */
+.portraits {
+  display: flex;
+  isolation: isolate;
+}
+
+.portrait {
+  position: relative;
+  display: grid;
+  flex: none;
+  border-radius: 50%;
+}
+
+/* Au camp, l'avatar sans anneau rose ni ombre (maquette). */
+.portrait > :first-child {
+  border: none;
+  box-shadow: none;
+}
+
+.portraits > .portrait {
+  outline: 2px solid var(--color-nuit);
+}
+
+.portraits > .portrait > :first-child {
+  width: 28px;
+  height: 28px;
+  font-size: var(--flux-size);
+}
+
+.portraits > .portrait + .portrait {
+  margin-left: -7px;
+}
+
+.portraits > .portrait:nth-child(1) {
+  z-index: 4;
+}
+
+.portraits > .portrait:nth-child(2) {
+  z-index: 3;
+}
+
+.portraits > .portrait:nth-child(3) {
+  z-index: 2;
+}
+
+.portraits > .portrait:nth-child(4) {
+  z-index: 1;
+}
+
+.enLigne {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--color-nuit);
+  border-radius: 50%;
+  background: var(--color-succes);
+}
+
+.liste {
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.personne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-texte-doux);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  text-align: left;
+  cursor: pointer;
+}
+
+.personne:disabled {
+  cursor: default;
+}
+
+.personne .enLigne {
+  border-color: var(--color-fond);
+}
+
+.nom {
+  flex: 1;
+  color: var(--color-encre);
+  font-size: var(--sous-titre-size);
+}
