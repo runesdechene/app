@@ -112,10 +112,6 @@
 }
 
 /* Les Murmures : un rond sombre, en retrait du Registre. */
-.rondSombre {
-  composes: rond;
-  background: color-mix(in srgb, var(--color-sur-accent) 14%, transparent);
-}
 
 /* Un Murmure non lu : la pastille rouge, en haut à droite du rond ou du portrait. */
 .pastille {

@@ -11,8 +11,9 @@ import type { Mention } from '../api/lireRegistre'
 import { chercherExplorateurs } from '../api/registre'
 import { insererMention, mentionEnCours } from '../lib/mentions'
 
-export function useMentions(texte: string, curseur: number) {
-  const [choisies, setChoisies] = useState<Mention[]>([])
+// `depart` : quelqu'un déjà mentionné à l'ouverture (« écrire » sur une nouvelle du camp).
+export function useMentions(texte: string, curseur: number, depart?: Mention) {
+  const [choisies, setChoisies] = useState<Mention[]>(depart ? [depart] : [])
   // La proposition en surbrillance (flèches), et la recherche qu'Échap a fermée.
   const [actif, setActif] = useState(0)
   const [fermeePour, setFermeePour] = useState<string | null>(null)

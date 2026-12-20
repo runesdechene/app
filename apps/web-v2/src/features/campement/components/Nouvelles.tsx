@@ -4,8 +4,7 @@
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
  *            reliure). Sous chaque carte, écrire et réagir.
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
- * ATTENTION — « écrire » ouvre le Registre du camp ; le `@Nom` déjà posé dans le champ vient avec
- *            le Registre du camp (tranche 3).
+ * ATTENTION — « écrire » ouvre le Registre du camp, « @Nom » déjà écrit dans le champ (`?mention`).
  */
 import { useNavigate, useSearchParams } from 'react-router'
 import coupe from '@/assets/ui/coupe.svg'
@@ -67,7 +66,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
               {n.qui.nom} a ajouté ce lieu {ilYA(n.quand)}
             </span>
           </button>
-          <Gestes nom={n.qui.nom}>
+          <Gestes qui={n.qui}>
             <ReagirALaNouvelle nouvelle={n} />
           </Gestes>
         </>
@@ -84,7 +83,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
             </span>
             {n.sujet && <p className={styles.phrase}>Jusqu’à {n.sujet}</p>}
           </div>
-          <Gestes nom={n.qui.nom}>
+          <Gestes qui={n.qui}>
             <ReagirALaNouvelle nouvelle={n} />
           </Gestes>
         </>
@@ -144,7 +143,7 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
           {r.texte && <p className={styles.debut}>{r.texte}</p>}
         </button>
       )}
-      <Gestes nom={r.auteur.nom}>
+      <Gestes qui={r.auteur}>
         <PastilleEmotions
           emotions={r.emotions}
           nom={r.auteur.nom}
@@ -155,16 +154,22 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
   )
 }
 
-function Gestes({ nom, children }: { nom: string; children: React.ReactNode }) {
+function Gestes({
+  qui,
+  children,
+}: {
+  qui: { id: string; nom: string }
+  children: React.ReactNode
+}) {
   const [, setAdresse] = useSearchParams()
   return (
     <div className={styles.gestes}>
       <button
         type="button"
         className={styles.ecrire}
-        aria-label={`Écrire à ${nom}`}
+        aria-label={`Écrire à ${qui.nom}`}
         onClick={() => {
-          setAdresse({ tchat: REGISTRE })
+          setAdresse({ tchat: REGISTRE, mention: qui.id })
         }}
       >
         <i className={styles.picto} style={{ '--icone': `url("${ecrire}")` }} />

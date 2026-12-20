@@ -47,9 +47,7 @@ export function CampementScreen({
     <div className={styles.ecran}>
       {surOrdinateur ? <CampSurPC recits={campement.recits} /> : <Fil recits={campement.recits} />}
       {!surOrdinateur && choisi && <Conteur key={choisi.id} recit={choisi} />}
-      {!surOrdinateur && adresse.has('tchat') && (
-        <TchatDuFeu tchat={tchat} canaux={nonLus.canaux} murmures={nonLus.murmures} />
-      )}
+      {!surOrdinateur && adresse.has('tchat') && <TchatDuFeu tchat={tchat} nonLus={nonLus} />}
     </div>
   )
 }

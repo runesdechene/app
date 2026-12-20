@@ -21,11 +21,12 @@ import { useSearchParams } from 'react-router'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { Pastille } from '@/shared/ui/Pastille'
 import { teinteCompagnie } from '@/shared/lib/teinte'
-import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
+import { CANAUX_FIXES, type Canal, type Mention, type Message } from '../api/lireRegistre'
 import { envoyerUnePhoto } from '../api/registre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useEnRemontant } from '../hooks/useEnRemontant'
 import { useMentions } from '../hooks/useMentions'
+import { useCorrespondant } from '../hooks/useMurmures'
 import { useQuiEcrit } from '../hooks/useQuiEcrit'
 import {
   CAMPEMENT,
@@ -63,8 +64,13 @@ export function Registre({ canal }: { canal?: Canal }) {
   const canaux = useCanauxDuRegistre()
   const [adresse, setAdresse] = useSearchParams()
   const glisser = useGlisser()
+  // `?mention=<id>` : le champ s'ouvre avec « @Nom » déjà écrit (« écrire » sur une nouvelle du camp).
+  const mentionne = adresse.get('mention')
+  const qui = useCorrespondant(mentionne)
+  const depart = qui ? { id: qui.id, nom: qui.nom } : undefined
   // On attend de savoir si j'ai le canal du camp : le fil se lit d'un coup, avec lui.
-  if (canaux === null) return <div className={styles.registre} aria-busy="true" />
+  if (canaux === null || (mentionne && !depart))
+    return <div className={styles.registre} aria-busy="true" />
   const ids = [...CANAUX_FIXES, ...canaux.map((c) => c.id)]
   const ouvert = canal ?? ids.find((id) => id === adresse.get('canal')) ?? 'general'
   return (
@@ -88,12 +94,20 @@ export function Registre({ canal }: { canal?: Canal }) {
         </div>
       )}
       {/* Un autre canal repart d'un champ vide, sans réponse en cours. */}
-      <Fil key={ouvert} canaux={ids} canal={ouvert} />
+      <Fil key={ouvert} canaux={ids} canal={ouvert} depart={depart} />
     </div>
   )
 }
 
-function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
+function Fil({
+  canaux,
+  canal,
+  depart,
+}: {
+  canaux: Canal[]
+  canal: Canal
+  depart: Mention | undefined
+}) {
   const {
     messages,
     passages,
@@ -136,9 +150,9 @@ function Fil({ canaux, canal }: { canaux: Canal[]; canal: Canal }) {
   if (!enBas && vuJusqua === undefined) setVuJusqua(dernierId)
   const arrives = deLaCommunaute.filter((m) => m.id > (vuJusqua ?? dernierId)).length
   const champ = useRef<HTMLTextAreaElement>(null)
-  const [texte, setTexte] = useState('')
-  const [curseur, setCurseur] = useState(0)
-  const mentions = useMentions(texte, curseur)
+  const [texte, setTexte] = useState(depart ? `@${depart.nom} ` : '')
+  const [curseur, setCurseur] = useState(texte.length)
+  const mentions = useMentions(texte, curseur, depart)
   const placer = (apres: { texte: string; curseur: number }) => {
     // Le texte s'écrit tout de suite, puis le curseur se pose après « @Nom » : une lettre tapée
     // aussitôt ne le voit jamais revenir en arrière.

@@ -33,13 +33,16 @@ import { JaugeEnergie } from '@/features/energie/components/JaugeEnergie'
 import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
 import { Conversation } from '@/features/messages/components/Conversation'
-import { ListeMurmures } from '@/features/messages/components/ListeMurmures'
 import { Registre } from '@/features/messages/components/Registre'
-import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
+import {
+  useCanauxDuRegistre,
+  usePrechargerRegistre,
+  useRegistreNonLus,
+} from '@/features/messages/hooks/useRegistre'
 import { useFils, useNonLus } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
-import { MURMURES, REGISTRE } from '@/features/campement/components/TchatDuFeu'
+import { REGISTRE } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -89,14 +92,15 @@ const SCREENS: Record<TabId, () => ReactNode> = {
 function CampementAvecSonTchat() {
   const { canaux } = useRegistreNonLus()
   const fils = useFils().fils ?? []
-  // La bande du tchat : les messages ratés de chaque canal, les Murmures non lus de chacun.
-  const nonLus = { canaux, murmures: Object.fromEntries(fils.map((f) => [f.avec.id, f.nonLus])) }
+  const auCamp = (useCanauxDuRegistre() ?? []).length > 0
+  // La bande du tchat : les messages ratés de chaque canal, et ceux avec qui on a déjà parlé.
+  const conversations = fils.map((f) => ({ ...f.avec, nonLus: f.nonLus, quand: f.dernier.quand }))
+  const nonLus = { canaux, conversations, auCamp }
   usePrechargerRegistre()
   return (
     <CampementScreen
       tchat={(sur, canal) => {
         if (canal) return <Registre canal={canal} />
-        if (sur === MURMURES) return <ListeMurmures lien={(id) => `?tchat=${id}`} titre={false} />
         return <Conversation key={sur} avec={sur} />
       }}
       nonLus={nonLus}

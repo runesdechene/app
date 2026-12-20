@@ -13,6 +13,7 @@ pendant l'essai, le camp devient l'accueil au téléphone : la goutte du Registr
   `reagir_au_fait` ; `lireCamp` prouve la forme reçue.
 - `hooks/` — le fil et les gestes sur un récit (`useCampement`), l'archive par pages
   (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et sa réaction (`useCamp`).
+- `lib/bande.ts` — qui est dans la bande du Registre du camp (ceux avec qui on a parlé, non-lus en tête).
 - `lib/fil.ts` — nouvelles et sondages mêlés, la une, le rangement par jour. `lib/nouvelles.ts` — le carrousel
   de la scène et qui a raconté cette semaine.
 - `components/` — au téléphone, `Fil` pose `Scene` (plan du 20/12, tranche 2) : `Nouvelles` (le carrousel),

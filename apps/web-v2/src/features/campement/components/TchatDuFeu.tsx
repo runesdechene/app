@@ -2,24 +2,23 @@
  * QUOI     — le tchat du feu ouvert dans le camp (maquette du 15/12, « façon Discord ») : rien ne passe
  *            par-dessus, le camp se resserre en une bande à gauche et le tchat prend le reste. En haut
  *            de la bande, une bulle par canal du Registre (maquette du 17/12 : Tout le monde, Bugs, le
- *            Campement, ouvert d'office), chacune avec ses messages ratés, puis le rond des Murmures (la liste des conversations) ; dessous, les portraits
- *            des présents : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
- *            qui est ouvert. Un Murmure non lu met sa pastille rouge sur le portrait de qui l'a écrit, ou
- *            sur le rond des Murmures s'il n'est pas dans la bande. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
+ *            Campement, ouvert d'office), chacune avec ses messages ratés ; sous le filet, les gens avec qui
+ *            on a déjà parlé (plan du 20/12, tranche 3), non-lus en tête : en toucher un ouvre ses Murmures. Un trait de braise glisse jusqu'à ce
+ *            qui est ouvert. Un Murmure non lu met sa pastille rouge sur le portrait de qui l'a écrit. La flèche en haut de la bande, ou glisser vers la droite, ramène au camp.
  * POURQUOI — un seul tchat dans l'appli (Uriel, 15/12), et l'instinct d'un Discord : la bande choisit
  *            la conversation, elle ne ferme rien. C'est une adresse (`?tchat=campement`, `general` ou `bugs` un canal,
- *            `?tchat=murmures` leur liste, `?tchat=<id>` une conversation) : le retour du navigateur ramène au camp. Le contenu
+ *            `?tchat=<id>` une conversation) : le retour du navigateur ramène au camp. Le contenu
  *            vient de la zone Messages (`tchat`, posé par la coquille).
  */
 import { useDeferredValue, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import flecheRetour from '@/assets/ui/fleche-retour-claire.svg'
-import murmure from '@/assets/ui/murmure.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Pastille } from '@/shared/ui/Pastille'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import { laBande, type Conversation } from '../lib/bande'
 import styles from './TchatDuFeu.module.css'
 
 // Les canaux du Registre, en bulles : leur nom en titre, une phrase dessous.
@@ -29,29 +28,29 @@ const BULLES = [
   { canal: 'campement', nom: 'Le Campement', mot: 'CAMP', sous: null }, // dessous, qui est là
 ]
 export const REGISTRE = 'campement' // le camp s'ouvre sur son canal
-export const MURMURES = 'murmures'
 
-// Les non-lus de la bande, comptés par la zone Messages (la coquille les passe).
+// La bande, lue par la zone Messages (la coquille la passe).
 export type NonLus = {
   canaux: Record<string, number> // les messages ratés, canal par canal (les bulles)
-  murmures: Record<string, number> // les Murmures non lus de chacun (par id)
+  conversations: Conversation[] // ceux avec qui on a déjà parlé
+  auCamp: boolean // sans Fragment, pas de bulle CAMP : on arrive sur « Tout le monde »
 }
 
 export function TchatDuFeu({
   tchat,
-  canaux,
-  murmures,
+  nonLus: { canaux, conversations, auCamp },
 }: {
   tchat: (ouvertSur: string, canal: string | null) => ReactNode // canal : une bulle du Registre
-  canaux: Record<string, number> // les messages ratés de chaque canal
-  murmures: Record<string, number>
+  nonLus: NonLus
 }) {
   const camp = useCamp()
   const moi = useMoi()?.id
   const [adresse, setAdresse] = useSearchParams()
-  const ouvertSur = adresse.get('tchat') ?? REGISTRE
-  const bulle = BULLES.find((b) => b.canal === ouvertSur)
-  const avec = bulle || ouvertSur === MURMURES ? null : ouvertSur
+  const bulles = auCamp ? BULLES : BULLES.filter((b) => b.canal !== REGISTRE)
+  const demande = adresse.get('tchat') ?? REGISTRE
+  const ouvertSur = !auCamp && demande === REGISTRE ? 'general' : demande
+  const bulle = bulles.find((b) => b.canal === ouvertSur)
+  const avec = bulle ? null : ouvertSur
   const ouvrir = (sur: string) => {
     setAdresse({ tchat: sur }, { replace: true }) // le retour arrière ramène au camp, pas d'un portrait à l'autre
   }
@@ -65,13 +64,14 @@ export function TchatDuFeu({
   // change l'adresse en transition, et attendait le Registre entier avant de montrer quoi que ce
   // soit (une seconde au téléphone, Uriel 15/12).
   const dessine = useDeferredValue(true, false)
-  const correspondant = camp?.presents.find((p) => p.id === avec)
-  // Des Murmures avec quelqu'un qui n'est pas dans la bande : ouverts depuis la liste, elle garde le trait.
-  const dansLesMurmures = ouvertSur === MURMURES || (avec !== null && !correspondant)
-  const dansLaBande = new Set(camp?.presents.map((p) => p.id))
-  const horsDeLaBande = Object.entries(murmures)
-    .filter(([id]) => !dansLaBande.has(id))
-    .reduce((total, [, n]) => total + n, 0)
+  // Qui est en ligne : ceux qui passent au camp.
+  const enLigne = new Set(camp?.presents.filter((p) => p.enLigne).map((p) => p.id))
+  // Quelqu'un de nouveau (« Lui écrire ») : son nom vient de qui passe, ou des nouvelles.
+  const connu =
+    camp?.presents.find((p) => p.id === avec) ?? camp?.nouvelles.find((n) => n.qui.id === avec)?.qui
+  const nouveau = connu ? { ...connu, nonLus: 0, quand: '' } : null
+  const gens = laBande(conversations, nouveau)
+  const correspondant = gens.find((g) => g.id === avec)
 
   // Le trait de braise se pose sur ce qui est ouvert : sa place se mesure, il y glisse.
   const bande = useRef<HTMLElement>(null)
@@ -80,7 +80,7 @@ export function TchatDuFeu({
   useLayoutEffect(() => {
     const actif = bande.current?.querySelector<HTMLElement>('[aria-current="true"]')
     setMarque(actif ? { haut: actif.offsetTop, hauteur: actif.offsetHeight } : null)
-  }, [ouvertSur, camp])
+  }, [ouvertSur, gens.length])
 
   return (
     <div
@@ -107,7 +107,7 @@ export function TchatDuFeu({
             style={{ '--y': `${String(marque.haut)}px`, '--mesure': `${String(marque.hauteur)}px` }}
           />
         )}
-        {BULLES.map((b) => (
+        {bulles.map((b) => (
           <button
             key={b.canal}
             type="button"
@@ -127,70 +127,46 @@ export function TchatDuFeu({
             )}
           </button>
         ))}
-        <button
-          type="button"
-          className={styles.rondSombre}
-          aria-label="Les murmures"
-          aria-current={dansLesMurmures}
-          onClick={() => {
-            ouvrir(MURMURES)
-          }}
-          style={{ '--icone': `url("${murmure}")` }}
-        >
-          <span className={styles.pastille}>
-            <Pastille count={horsDeLaBande} />
-          </span>
-        </button>
         <span className={styles.filet} />
         <ul className={styles.portraits}>
-          {camp?.presents.map((p) => (
-            <li key={p.id}>
-              {p.id === moi ? (
-                <span className={styles.portrait} data-loin={!p.enLigne || undefined}>
-                  <Avatar url={p.avatar} nom={p.nom} taille="petit" />
-                </span>
-              ) : (
+          {gens
+            .filter((g) => g.id !== moi)
+            .map((g) => (
+              <li key={g.id}>
                 <button
                   type="button"
                   className={styles.portrait}
-                  aria-label={`Murmurer à ${p.nom}`}
-                  aria-current={p.id === avec}
-                  data-loin={(!p.enLigne && p.id !== avec) || undefined}
+                  aria-label={`Murmurer à ${g.nom}`}
+                  aria-current={g.id === avec}
+                  data-loin={(!enLigne.has(g.id) && g.id !== avec) || undefined}
                   onClick={() => {
-                    ouvrir(p.id)
+                    ouvrir(g.id)
                   }}
                 >
-                  <Avatar url={p.avatar} nom={p.nom} taille="petit" />
-                  {p.enLigne && <span className={styles.enLigne} aria-label="en ligne" />}
+                  <Avatar url={g.avatar} nom={g.nom} taille="petit" />
+                  {enLigne.has(g.id) && <span className={styles.enLigne} aria-label="en ligne" />}
                   <span className={styles.pastille}>
-                    <Pastille count={murmures[p.id] ?? 0} />
+                    <Pastille count={g.nonLus} />
                   </span>
                 </button>
-              )}
-            </li>
-          ))}
+              </li>
+            ))}
         </ul>
       </nav>
 
       <section className={styles.fenetre} aria-label={avec ? 'Murmures' : 'Le Registre'}>
         <header className={styles.haut}>
-          <h2 className={styles.titre}>{bulle?.nom ?? titreDe(ouvertSur, correspondant?.nom)}</h2>
+          <h2 className={styles.titre}>{bulle?.nom ?? correspondant?.nom ?? 'Murmures'}</h2>
           {bulle?.sous && <p className={styles.compte}>{bulle.sous}</p>}
           {ouvertSur === REGISTRE && camp && (
             <p className={styles.compte}>
               {camp.enLigne} en ligne · {camp.passes} passés aujourd’hui
             </p>
           )}
-          {ouvertSur === MURMURES && <p className={styles.compte}>Ce qu’on se dit à voix basse.</p>}
-          {correspondant?.enLigne && <p className={styles.compte}>en ligne</p>}
+          {avec && enLigne.has(avec) && <p className={styles.compte}>en ligne</p>}
         </header>
         <div className={styles.contenu}>{dessine && tchat(ouvertSur, bulle?.canal ?? null)}</div>
       </section>
     </div>
   )
-}
-
-function titreDe(ouvertSur: string, nom: string | undefined) {
-  if (ouvertSur === MURMURES) return 'Les murmures'
-  return nom ?? 'Murmures'
 }

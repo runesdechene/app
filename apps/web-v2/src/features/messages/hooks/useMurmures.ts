@@ -44,11 +44,12 @@ export function useNonLus() {
   return (fils ?? []).reduce((total, f) => total + f.nonLus, 0)
 }
 
-// L'en-tête d'une conversation : la route le lit pour le cadre de détail.
-export function useCorrespondant(avec: string) {
+// L'en-tête d'une conversation : la route le lit pour le cadre de détail. `null` : personne.
+export function useCorrespondant(avec: string | null) {
   return useQuery({
     queryKey: [...murmuresKey, 'correspondant', avec],
-    queryFn: () => fetchCorrespondant(avec),
+    queryFn: () => fetchCorrespondant(avec ?? ''),
+    enabled: avec !== null,
   }).data
 }
 
