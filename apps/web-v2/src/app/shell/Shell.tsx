@@ -1,6 +1,6 @@
 /**
  * QUOI     — la coquille : logotype, le scanner (téléphone) et la cloche (et sur PC les énigmes, la coupe, la boutique, l'engrenage, la
- *            sortie), barre d'onglets, les cinq écrans
+ *            sortie ; au camp, sur téléphone, la goutte du Registre), barre d'onglets, les cinq écrans
  *            racines, le détail, et sur desktop le tiroir et son bouton pour le replier.
  * POURQUOI — les cinq écrans restent MONTÉS : leur état et leur défilement survivent au
  *            changement d'onglet sans aucun code de restauration. Sur mobile, seul l'actif est
@@ -36,10 +36,10 @@ import { Conversation } from '@/features/messages/components/Conversation'
 import { ListeMurmures } from '@/features/messages/components/ListeMurmures'
 import { Registre } from '@/features/messages/components/Registre'
 import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
-import { useFils } from '@/features/messages/hooks/useMurmures'
+import { useFils, useNonLus } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
-import { MURMURES } from '@/features/campement/components/TchatDuFeu'
+import { MURMURES, REGISTRE } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -57,6 +57,7 @@ import embleme from '@/assets/ui/embleme.png'
 import engrenage from '@/assets/ui/engrenage.svg'
 import enigmes from '@/assets/ui/menu-enigmes.svg'
 import logotype from '@/assets/ui/logotype.webp'
+import messages from '@/assets/ui/onglet-messages.svg'
 import replier from '@/assets/ui/replier.svg'
 import scanner from '@/assets/ui/scanner.svg'
 import sortie from '@/assets/ui/sortie.svg'
@@ -86,15 +87,10 @@ const SCREENS: Record<TabId, () => ReactNode> = {
 // Le Campement et le tchat à côté (le Registre, ou les Murmures d'un portrait) : un seul tchat dans
 // l'appli, celui de la zone Messages.
 function CampementAvecSonTchat() {
-  const registre = useRegistreNonLus()
+  const { canaux } = useRegistreNonLus()
   const fils = useFils().fils ?? []
-  // La bulle compte en rouge, comme l'onglet, ce qui m'est adressé : mentions et Murmures (16/12) ;
-  // la bande du tchat, les Murmures de chacun.
-  const nonLus = {
-    ...registre,
-    mentions: registre.mentions + fils.reduce((total, f) => total + f.nonLus, 0),
-    murmures: Object.fromEntries(fils.map((f) => [f.avec.id, f.nonLus])),
-  }
+  // La bande du tchat : les messages ratés de chaque canal, les Murmures non lus de chacun.
+  const nonLus = { canaux, murmures: Object.fromEntries(fils.map((f) => [f.avec.id, f.nonLus])) }
   usePrechargerRegistre()
   return (
     <CampementScreen
@@ -120,8 +116,11 @@ const BoutonAPortee = lazy(() =>
 
 // La carte de la coquille : la jauge d'énergie sous la recherche, soi (portrait, nom, titres
 // portés ; le toucher ouvre son profil), et le « + »
-// qui ouvre l'ajout (Uriel, 05/10 : le seul « + », sur la carte, téléphone comme PC).
+// qui ouvre l'ajout (Uriel, 05/10 : le seul « + », sur la carte, téléphone comme PC). Pendant l'essai
+// du camp, au téléphone, il est descendu dans la barre (20/12).
 function CarteDeLaCoquille() {
+  const surOrdinateur = useSurOrdinateur()
+  const plusDansLaBarre = useMoi()?.essaiDuCamp === true && !surOrdinateur
   const monId = useMonIdentifiant()
   const { profil } = useExplorateur(monId)
   const ouvrir = useOuvrir()
@@ -179,9 +178,13 @@ function CarteDeLaCoquille() {
               }
             : null
         }
-        onAjouter={() => {
-          ouvrir('ajouter')
-        }}
+        onAjouter={
+          plusDansLaBarre
+            ? undefined
+            : () => {
+                ouvrir('ajouter')
+              }
+        }
       />
     </Suspense>
   )
@@ -257,6 +260,10 @@ export function Shell() {
   // admins et à leurs testeurs pendant l'essai : sinon /accueil et /campement mènent à la carte.
   if (surOrdinateur && (active === 'accueil' || (active === 'campement' && !essai)))
     return <Navigate to="/carte" replace />
+  // Pendant l'essai, au téléphone, le camp est l'accueil (Uriel, 20/12) : l'entrée à trois portes
+  // mène au camp ; ce qui s'ouvre par-dessus elle (/accueil/lieu/…) reste où il est.
+  if (!surOrdinateur && essai && pathname === '/accueil')
+    return <Navigate to="/campement" replace />
 
   return (
     <RacineDesFeuilles value={racine}>
@@ -265,7 +272,6 @@ export function Shell() {
         className={styles.shell}
         data-tiroir={tiroirVisible ? 'open' : undefined}
         data-accueil={active === 'accueil' ? true : undefined}
-        data-campement={active === 'campement' ? true : undefined}
         data-tchat={tchatOuvert ? true : undefined}
       >
         {/* Desktop seulement (le CSS le cache sur mobile), comme la V1. */}
@@ -343,6 +349,7 @@ export function Shell() {
               <Pastille count={nonLues} />
             </span>
           </button>
+          {active === 'campement' && !surOrdinateur && <GoutteDuRegistre />}
           {surOrdinateur && (
             <>
               {/* La boutique à portée de clic, comme dans la V1 (Uriel, 05/11). */}
@@ -421,5 +428,33 @@ export function Shell() {
         )}
       </div>
     </RacineDesFeuilles>
+  )
+}
+
+// Au camp, sur téléphone : la goutte du Registre, après la cloche (maquette du 20/12). Elle porte
+// les non-lus comme l'onglet Messages : le rouge pour moi (Murmures, mentions), sinon un point brun
+// si la communauté a parlé.
+function GoutteDuRegistre() {
+  const [, setAdresse] = useSearchParams()
+  const registre = useRegistreNonLus()
+  const pourMoi = useNonLus() + registre.mentions
+  return (
+    <button
+      type="button"
+      className={styles.action}
+      aria-label="Ouvrir le Registre"
+      onClick={() => {
+        setAdresse({ tchat: REGISTRE })
+      }}
+    >
+      <img src={messages} alt="" />
+      <span className={styles.nonLues}>
+        {pourMoi > 0 ? (
+          <Pastille count={pourMoi} />
+        ) : (
+          <Pastille count={registre.messages} discrete />
+        )}
+      </span>
+    </button>
   )
 }

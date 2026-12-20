@@ -152,6 +152,10 @@
   --inscription-size: 1.875rem;
   --recit-titre-size: 1.875rem; /* le titre d'un récit du Campement (14/12) */
   --camp-titre-pc-size: 3.25rem; /* « Le Campement » sur ordinateur : Bebas 52 px (maquette PC, 14/12) */
+  --camp-feuille-titre-size: 1.75rem; /* « Partager une découverte », en tête de feuille : Bebas 28 px (20/12) */
+  --camp-porte-size: 2.375rem; /* « Un lieu », « Un récit » sur leur photo : Bebas 38 px (20/12) */
+  --camp-porte-texte-size: 0.9375rem; /* la phrase sous le nom d'une porte : Cabin 15 px (20/12) */
+  --camp-porte-texte-leading: 1.3;
   --geste-feu-size: 1.3125rem; /* les gros gestes rouges du camp : Rejoindre, Partager une découverte */ /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
   --inscription-tracking: 0.02em;
   --pilule-size: 0.6875rem; /* le nom sur une pilule de revendication : 11 px (Figma 229:188) */

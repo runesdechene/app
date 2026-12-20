@@ -31,6 +31,12 @@ const BULLES = [
 export const REGISTRE = 'campement' // le camp s'ouvre sur son canal
 export const MURMURES = 'murmures'
 
+// Les non-lus de la bande, comptés par la zone Messages (la coquille les passe).
+export type NonLus = {
+  canaux: Record<string, number> // les messages ratés, canal par canal (les bulles)
+  murmures: Record<string, number> // les Murmures non lus de chacun (par id)
+}
+
 export function TchatDuFeu({
   tchat,
   canaux,

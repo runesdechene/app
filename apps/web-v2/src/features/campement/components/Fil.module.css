@@ -1,6 +1,5 @@
 /*
- * QUOI     — le camp au téléphone : la page qui défile, le titre et « Créer un récit » sur le voile
- *            du haut (maquette du fil, 14/12).
+ * QUOI     — le camp au téléphone : la page qui défile.
  */
 .fil {
   position: relative;
@@ -15,22 +14,4 @@
 
 .defile::-webkit-scrollbar {
   display: none;
-}
-
-/* Le haut du fil : un voile de nuit sous le titre et « Créer un récit », pour les lire sur la photo. */
-.tete {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: calc(env(safe-area-inset-top) + var(--space-4)) 12px var(--space-8) var(--space-4);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-nuit) 85%, transparent),
-    transparent
-  );
-  color: var(--color-sur-accent);
-  pointer-events: none;
 }

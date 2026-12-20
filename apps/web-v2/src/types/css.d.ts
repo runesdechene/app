@@ -13,6 +13,7 @@ declare module 'react' {
     '--icone'?: string
     '--glisse'?: string // un message du Registre glissé vers la gauche pour y répondre
     '--photo'?: string // la photo d'une porte de l'entrée
+    '--cadrage'?: string // où la photo d'une porte se cadre (« Partager une découverte »)
     '--nombre'?: string
     '--rang'?: string
     '--couleur'?: string // la couleur d'une Compagnie (gélule, message, fiche — mig 422)

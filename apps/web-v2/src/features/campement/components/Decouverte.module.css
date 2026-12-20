@@ -1,0 +1,94 @@
+/*
+ * QUOI     — « Partager une découverte » : le titre, puis deux portes en photo sous un voile brun,
+ *            le nom et sa phrase posés en bas (maquette du 20/12).
+ * POURQUOI — les portes de l'entrée de l'appli, en plus petit : la photo respire lentement, la
+ *            seconde à contretemps.
+ */
+.titre {
+  margin: 0 4px 4px;
+  color: var(--color-encre);
+  font-family: var(--font-titre);
+  font-size: var(--camp-feuille-titre-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
+.porte {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  height: 180px;
+  padding: var(--space-4) 18px;
+  border: none;
+  border-radius: var(--radius-carte);
+  overflow: hidden;
+  color: var(--color-sur-accent);
+  text-align: left;
+  cursor: pointer;
+  transition: scale var(--duree-douce) var(--courbe-douce);
+}
+
+.porte:active {
+  scale: 0.98;
+}
+
+.porte:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.porte::before,
+.porte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.porte::before {
+  background: var(--photo) var(--cadrage) / cover no-repeat;
+  animation: respire 14s ease-in-out infinite alternate;
+}
+
+.porte + .porte::before {
+  animation-delay: -7s;
+}
+
+/* Le voile : un brun presque noir en bas, là où le texte se pose. */
+.porte::after {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-nuit) 82%, transparent),
+    color-mix(in srgb, var(--color-nuit) 12%, transparent) 65%,
+    transparent
+  );
+}
+
+.nom {
+  font-family: var(--font-titre);
+  font-size: var(--camp-porte-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
+.texte {
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-porte-texte-leading);
+}
+
+@keyframes respire {
+  to {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .porte,
+  .porte::before {
+    animation: none;
+    transition: none;
+  }
+}

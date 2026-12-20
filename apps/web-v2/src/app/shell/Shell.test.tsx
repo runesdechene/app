@@ -152,14 +152,6 @@ test('la barre : Accueil, Carte, Codex, Messages, Compte (Uriel, 05/11)', async 
   expect(libelles).toEqual(['Accueil', 'Carte', 'Codex', 'Messages', 'Compte'])
 })
 
-test('au téléphone, qui a droit au camp a Campement à la place de Messages (Uriel, 15/12)', async () => {
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
-  renderAt('/codex')
-  const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
-  await within(barre).findByRole('button', { name: 'Campement' })
-  expect(within(barre).queryByRole('button', { name: 'Messages' })).toBeNull()
-})
-
 test('l’onglet actif est annoncé', async () => {
   renderAt('/codex')
   expect(await screen.findByRole('button', { name: 'Codex' })).toHaveAttribute(
@@ -270,11 +262,6 @@ test('sur l’Accueil, la carte reste montée derrière le tiroir (desktop)', as
   expect(carte).toHaveAttribute('data-derriere')
   expect(document.querySelector('[data-ecran="messages"]')).toHaveAttribute('hidden')
 })
-
-// Le bouton « Carte » du sélecteur de mode (PC) : la barre en a un autre, caché sur PC.
-function modeCarte() {
-  return within(screen.getByRole('group', { name: 'Mode' })).getByRole('button', { name: 'Carte' })
-}
 
 function coquille() {
   const element = document.querySelector('main')?.parentElement
@@ -417,37 +404,6 @@ test('plus d’onglet Compagnies dans la barre (Uriel, 01/11)', async () => {
   await screen.findByRole('button', { name: 'Messages' })
   const barre = screen.getByRole('navigation', { name: 'Navigation principale' })
   expect(within(barre).queryByRole('button', { name: 'Compagnies' })).toBeNull()
-})
-
-test('sur PC, le segment Campement est fermé : grisé, sans clic, sous « Bientôt » (Uriel, 02/12)', async () => {
-  ecran.pc = true
-  const router = renderAt('/codex')
-  const campement = await screen.findByRole('button', { name: /Campement/ })
-  expect(campement).toBeDisabled()
-  expect(within(campement).getByText('Bientôt')).toBeInTheDocument()
-  expect(modeCarte()).toHaveAttribute('aria-pressed', 'true')
-  await userEvent.click(campement)
-  expect(router.state.location.pathname).toBe('/codex')
-})
-
-test('sur PC, /campement mène à la carte : le Campement n’a pas d’écran (Uriel, 02/12)', async () => {
-  ecran.pc = true
-  const router = renderAt('/campement')
-  await screen.findByRole('group', { name: 'Mode' })
-  expect(router.state.location.pathname).toBe('/carte')
-})
-
-test('sur PC, une testeuse, sans être admin, ouvre le Campement dans le tiroir (Uriel, 15/12)', async () => {
-  ecran.pc = true
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
-  const router = renderAt('/codex')
-  const campement = await screen.findByRole('button', { name: 'Campement' })
-  await vi.waitFor(() => {
-    expect(campement).toBeEnabled()
-  })
-  await userEvent.click(campement)
-  expect(router.state.location.pathname).toBe('/campement')
-  expect(campement).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('sur PC, /accueil mène à la carte, sans entrée (Uriel, 02/12)', async () => {

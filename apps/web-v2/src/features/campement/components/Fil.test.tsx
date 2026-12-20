@@ -22,7 +22,6 @@ vi.mock('./Camp', () => ({
     </button>
   ),
 }))
-vi.mock('./EnTete', () => ({ EnTete: () => null }))
 vi.mock('./Recit', () => ({ Recit: () => <h2>un récit</h2> }))
 
 const recit = (id: string) => ({ id }) as Recit
@@ -34,10 +33,7 @@ function Adresse() {
 test('le camp seul ; un récit touché s’ouvre par son adresse', async () => {
   render(
     <MemoryRouter initialEntries={['/campement']}>
-      <Fil
-        recits={[recit('r1'), recit('r2')]}
-        nonLus={{ messages: 0, mentions: 0, canaux: {}, murmures: {} }}
-      />
+      <Fil recits={[recit('r1'), recit('r2')]} />
       <Adresse />
     </MemoryRouter>,
   )

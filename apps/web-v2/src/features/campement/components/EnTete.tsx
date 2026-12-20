@@ -1,24 +1,15 @@
 /**
- * QUOI     — l'en-tête du Campement : « Le Campement » et « Créer un récit ».
- * POURQUOI — le même en haut du fil (téléphone) et dans la une du camp (ordinateur) ;
- *            le parent le place (`className`). Au téléphone, une
- *            bulle déborde sur le bord droit : elle ouvre le Registre à côté du camp (`tchat`), et porte
- *            ses non-lus comme l'onglet Messages (un chiffre rouge si on m'a mentionné).
+ * QUOI     — l'en-tête du Campement sur ordinateur : « Le Campement » et « Créer un récit ».
+ * POURQUOI — dans la une du camp (`CampSurPC`) ; le parent le place (`className`). Au téléphone, le
+ *            camp n'a plus de titre : la goutte du Registre est dans la coquille, « Créer un récit »
+ *            derrière le « + » de la barre (maquette du 20/12).
  */
 import { Link } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
-import messages from '@/assets/ui/onglet-messages.svg'
-import { Pastille } from '@/shared/ui/Pastille'
 import { PARTAGER } from './Camp'
 import styles from './EnTete.module.css'
 
-export function EnTete({
-  className,
-  tchat,
-}: {
-  className?: string | undefined
-  tchat?: { nonLus: NonLus; ouvrir: () => void }
-}) {
+export function EnTete({ className }: { className?: string | undefined }) {
   return (
     <header className={className}>
       <h1 className={styles.titre}>Le Campement</h1>
@@ -26,33 +17,6 @@ export function EnTete({
         <span className={styles.icone} style={{ '--icone': `url("${ajouter}")` }} />
         Créer un récit
       </Link>
-      {tchat && <BulleDuTchat {...tchat} />}
     </header>
-  )
-}
-
-// Les non-lus, comptés par la zone Messages (la coquille les passe) : `mentions`, ce qui m'est
-// adressé (mentions et Murmures) ; `messages`, ce que la communauté a dit ; `murmures`, les
-// Murmures non lus de chacun (par id).
-export type NonLus = {
-  messages: number
-  mentions: number
-  canaux: Record<string, number> // les messages ratés, canal par canal (les bulles du tchat)
-  murmures: Record<string, number>
-}
-
-function BulleDuTchat({ nonLus, ouvrir }: { nonLus: NonLus; ouvrir: () => void }) {
-  return (
-    <button type="button" className={styles.tchat} aria-label="Ouvrir le Registre" onClick={ouvrir}>
-      <span className={styles.iconeTchat} style={{ '--icone': `url("${messages}")` }} />
-      <span className={styles.nonLus}>
-        {/* Comme l'onglet Messages : le rouge pour moi, sinon un point si la communauté a parlé. */}
-        {nonLus.mentions > 0 ? (
-          <Pastille count={nonLus.mentions} />
-        ) : (
-          <Pastille count={nonLus.messages} discrete />
-        )}
-      </span>
-    </button>
   )
 }

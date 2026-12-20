@@ -14,9 +14,8 @@ import { useCampement } from '../hooks/useCampement'
 import { CampSurPC } from './CampSurPC'
 import { Conteur } from './Conteur'
 import { Fil } from './Fil'
-import type { NonLus } from './EnTete'
 import { Porte } from './Porte'
-import { TchatDuFeu } from './TchatDuFeu'
+import { TchatDuFeu, type NonLus } from './TchatDuFeu'
 import styles from './CampementScreen.module.css'
 
 export function CampementScreen({
@@ -46,11 +45,7 @@ export function CampementScreen({
   const choisi = campement.recits.find((r) => r.id === adresse.get('recit'))
   return (
     <div className={styles.ecran}>
-      {surOrdinateur ? (
-        <CampSurPC recits={campement.recits} />
-      ) : (
-        <Fil recits={campement.recits} nonLus={nonLus} />
-      )}
+      {surOrdinateur ? <CampSurPC recits={campement.recits} /> : <Fil recits={campement.recits} />}
       {!surOrdinateur && choisi && <Conteur key={choisi.id} recit={choisi} />}
       {!surOrdinateur && adresse.has('tchat') && (
         <TchatDuFeu tchat={tchat} canaux={nonLus.canaux} murmures={nonLus.murmures} />

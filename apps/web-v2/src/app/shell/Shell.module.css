@@ -79,14 +79,6 @@
   display: none;
 }
 
-/* Le Campement est plein écran, comme sa maquette : sur téléphone, ni logo, ni scanner, ni cloche. */
-@container app (width < 1024px) {
-  .shell[data-campement] .logo,
-  .shell[data-campement] .actions {
-    display: none;
-  }
-}
-
 /* La pastille des notifications non lues, à cheval sur le coin haut droit de la cloche. */
 .nonLues {
   position: absolute;

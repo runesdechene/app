@@ -82,7 +82,7 @@ export function CarteScreen({
 }: {
   sousLaRecherche?: ReactNode
   soi?: Soi | null
-  onAjouter?: () => void
+  onAjouter?: (() => void) | undefined
 } & PinsDeLaCarte & { surPlace?: SurPlace }) {
   return (
     <CarteVivante
