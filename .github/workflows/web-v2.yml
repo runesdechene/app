@@ -28,7 +28,8 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # La V2 et ses paquets seulement : le Hub dépend d'Écho, un dépôt privé que la CI ne peut pas lire.
+      - run: pnpm install --frozen-lockfile --filter web-v2...
       - run: pnpm --filter web-v2 typecheck
       - run: pnpm --filter web-v2 lint
       - run: pnpm --filter web-v2 format:check
