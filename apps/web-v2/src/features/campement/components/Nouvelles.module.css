@@ -25,9 +25,12 @@
 .element {
   display: grid;
   flex: none;
-  justify-items: center;
-  gap: 6px;
   scroll-snap-align: center;
+}
+
+/* La carte et ses gestes partagent la même place : les gestes se posent sur son bord. */
+.element > * {
+  grid-area: 1 / 1;
 }
 
 .element:first-child {
@@ -204,7 +207,7 @@
   justify-content: flex-end;
   align-items: center;
   width: 212px;
-  padding-bottom: 40px;
+  padding-bottom: 63px;
   text-align: center;
 }
 
@@ -220,16 +223,31 @@
 }
 
 .bienvenue {
-  min-height: var(--cible-tactile);
-  padding: 0 18px;
+  position: relative;
+  z-index: 1;
+  place-self: end center;
+  width: 186px;
+  height: 40px;
+  margin-bottom: 13px;
   border: none;
   border-radius: var(--radius-rond);
-  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
-  color: var(--color-encre);
-  font-family: var(--font-corps);
-  font-size: var(--surtitre-size);
-  font-weight: var(--weight-semi);
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+  font-family: var(--font-condensee);
+  font-size: var(--camp-porte-texte-size);
+  font-weight: var(--weight-gras);
   cursor: pointer;
+}
+
+.numero {
+  margin-top: 8px;
+  padding: 3px 12px;
+  border: 1.5px solid var(--color-rarete-commune);
+  border-radius: var(--radius-rond);
+  color: var(--color-pilule-texte);
+  font-family: var(--font-condensee);
+  font-size: var(--surtitre-size);
+  font-weight: var(--weight-gras);
 }
 
 /* Un récit en photo : sa photo, un voile, le titre. */
@@ -341,22 +359,29 @@
 }
 
 /* Sous la carte : écrire et réagir. */
+
+/* Écrire et réagir, empilés sur le bord droit, à cheval sur le bas de la carte (maquette). */
 .gestes {
+  position: relative;
+  z-index: 1;
+  place-self: end end;
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0 -14px 18px 0;
   color: var(--color-encre);
 }
 
 .ecrire {
   display: grid;
   place-items: center;
-  width: var(--cible-tactile);
-  height: var(--cible-tactile);
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--color-camp-filet);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
   color: inherit;
   cursor: pointer;
 }

@@ -17,7 +17,7 @@ export type Nouvelle = {
   quand: string
   qui: { id: string; nom: string; avatar: string | null }
   sujet: string | null // le lieu ajouté, le Fragment, ou le lieu du palier
-  nombre: number | null // les lieux découverts ce jour-là, ou le palier
+  nombre: number | null // les lieux découverts ce jour-là, le palier, ou le numéro du Porteur (mig 650)
   lieu: string | null // l'id du lieu ajouté
   region: string | null
   images: string[]

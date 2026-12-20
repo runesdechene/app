@@ -96,6 +96,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
             <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="grand" />
             <b className={styles.titrePorteur}>{n.qui.nom}</b>
             {n.sujet && <small className={styles.phrase}>Nouveau Porteur de {n.sujet}</small>}
+            {n.nombre !== null && <span className={styles.numero}>Porteur n° {n.nombre}</span>}
           </div>
           <button
             type="button"

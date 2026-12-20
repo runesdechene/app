@@ -13,7 +13,6 @@
   box-sizing: border-box;
   padding: 12px 0 184px;
   overflow: clip;
-  background: var(--color-fond) url('@runes/da/fond-parchemin.webp') top center / cover no-repeat;
 }
 
 /* Le décor occupe le bas ; son haut, fondu dans le parchemin, passe sous « Autour du feu ». */
