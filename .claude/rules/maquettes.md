@@ -23,7 +23,8 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   pastille opaque, de blanc plein ni de bloc sombre. À relire sur chaque capture avant de la montrer.
 - **Un ajout ne s'empile pas** (Uriel, 20/12, « ça redevient le bordel cette interface ») : une ligne de liste,
   c'est une image et deux lignes de texte. Un état (réussie, échouée) est une icône simple au trait, marron
-  foncé (`--color-pilule-texte`) : ni sceau, ni pastille, ni relief (« pâte à modeler »).
+  foncé (`--color-pilule-texte`) : ni sceau, ni pastille, ni relief (« pâte à modeler »). Elle se place
+  petite, dans la phrase : seule à droite d'une ligne, elle passe pour un bouton.
 - **Jamais d'italique** (Uriel, 14/12), ni en Cabin ni en IM Fell : citations et récits restent droits.
 - Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
   et la vraie barre (`app/shell/TabBar.module.css`).
