@@ -1,6 +1,6 @@
 /**
- * QUOI     — le Campement au téléphone (maquette « Tour du feu », 20/12) : les nouvelles en haut,
- *            « Autour du feu », puis le décor dessiné et ses deux paysages. Dans le décor, le
+ * QUOI     — le Campement au téléphone (maquette « Tour du feu », 20-21/12) : les nouvelles en haut,
+ *            « L'activité », « Autour du feu », puis le décor dessiné et ses deux paysages. Dans le décor, le
  *            panneau « ? » ouvre la question du camp ; le feu, « Aujourd'hui au camp ».
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
@@ -13,6 +13,7 @@ import sablier from '@/assets/ui/sablier.svg'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import { Activite } from './Activite'
 import { AujourdhuiAuCamp } from './AujourdhuiAuCamp'
 import { AutourDuFeu } from './AutourDuFeu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
@@ -44,7 +45,10 @@ export function Scene({ recits }: { recits: Recit[] }) {
     <article ref={scene} className={styles.scene} aria-label="Le camp">
       <Nouvelles nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits)} />
       {camp && (
-        <AutourDuFeu presents={camp.presents} passes={camp.passes} conteurs={conteurs(recits)} />
+        <>
+          <Activite activite={camp.activite} />
+          <AutourDuFeu presents={camp.presents} passes={camp.passes} conteurs={conteurs(recits)} />
+        </>
       )}
 
       {/* Le geste reste au décor : il ne remonte pas jusqu'au Registre. */}

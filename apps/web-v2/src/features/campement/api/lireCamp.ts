@@ -1,7 +1,7 @@
 /**
- * QUOI     — la forme de la page « Le camp » lue depuis `vie_du_camp()` (migration 649) : qui est là,
- *            trois chiffres de la semaine, et les nouvelles (lieux ajoutés, découvertes, nouveaux
- *            Porteurs, paliers).
+ * QUOI     — la forme de la page « Le camp » lue depuis `vie_du_camp()` (migrations 649, 656) : qui
+ *            est passé en deux jours, trois chiffres de la semaine, les nouvelles (lieux ajoutés,
+ *            découvertes, nouveaux Porteurs, paliers) et l'activité (les petits faits de deux jours).
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
@@ -30,6 +30,25 @@ export type Nouvelle = {
   emotions: Emotions
 }
 
+const SORTES = [
+  'visite',
+  'enigmes_reussies',
+  'enigmes_manquees',
+  'decouvertes',
+  'ajout',
+  'quete',
+  'recit',
+] as const
+
+export type Activite = {
+  fait: string
+  sorte: (typeof SORTES)[number]
+  quand: string // pour une visite sur place, arrondi à l'heure par la base (mig 656)
+  qui: { id: string; nom: string }
+  sujet: string | null // le lieu visité ou ajouté
+  nombre: number | null // les énigmes ou les découvertes du jour
+}
+
 export type Camp =
   | { bientot: true }
   | {
@@ -39,6 +58,7 @@ export type Camp =
       passes: number
       chiffres: { lieux: number; decouvertes: number; porteurs: number }
       nouvelles: Nouvelle[]
+      activite: Activite[] // les vingt derniers faits, le plus récent d'abord
     }
 
 const lirePresent = (v: unknown): Present => {
@@ -48,8 +68,7 @@ const lirePresent = (v: unknown): Present => {
     nom: chaine(p.nom),
     avatar: ouNull(chaine)(p.avatar),
     enLigne: booleen(p.en_ligne),
-    // shortcut: tolère son absence tant que la 654 n'est pas appliquée ; obligatoire ensuite.
-    vuA: p.vu_a === undefined ? null : ouNull(chaine)(p.vu_a),
+    vuA: ouNull(chaine)(p.vu_a),
   }
 }
 
@@ -72,6 +91,21 @@ const lireNouvelle = (v: unknown): Nouvelle => {
   }
 }
 
+const lireActivite = (v: unknown): Activite => {
+  const a = objet(v)
+  const qui = objet(a.qui)
+  const sorte = SORTES.find((s) => s === a.sorte)
+  if (!sorte) throw new Error('activité inconnue')
+  return {
+    fait: chaine(a.fait),
+    sorte,
+    quand: chaine(a.quand),
+    qui: { id: chaine(qui.id), nom: chaine(qui.nom) },
+    sujet: ouNull(chaine)(a.sujet),
+    nombre: ouNull(nombre)(a.nombre),
+  }
+}
+
 export function lireCamp(v: unknown): Camp {
   const c = objet(v)
   if (c.bientot === true) return { bientot: true }
@@ -87,5 +121,6 @@ export function lireCamp(v: unknown): Camp {
       porteurs: nombre(chiffres.porteurs),
     },
     nouvelles: liste(lireNouvelle)(c.nouvelles),
+    activite: liste(lireActivite)(c.activite),
   }
 }

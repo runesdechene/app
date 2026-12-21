@@ -1,6 +1,5 @@
 /*
- * QUOI     — « Autour du feu » posé sur le décor, et la petite bulle d'une tête (parchemin, pointe
- *            vers la tête, boutons translucides). Valeurs de la maquette « Tour du feu » (20/12).
+ * QUOI     — « Autour du feu » posé sur le décor. Valeurs de la maquette « Tour du feu » (20/12).
  */
 .presence {
   --avatar-lisere: none;
@@ -86,10 +85,12 @@
   }
 }
 
+/* Passé 24 h, la tête se désature peu à peu, jusqu'au gris à 48 h (Uriel, 21/12). */
 .tete {
   position: relative;
   z-index: 1;
   display: grid;
+  filter: grayscale(var(--gris, 0));
   width: 50px;
   height: 50px;
   padding: 0;
@@ -246,85 +247,8 @@
   font-weight: var(--weight-semi);
 }
 
-.voile {
-  position: fixed;
-  inset: 0;
-  z-index: 6;
-}
-
-.bulle {
-  position: fixed;
-  left: var(--x);
-  top: calc(var(--y) - 12px);
-  z-index: 7;
-  display: grid;
-  gap: 6px;
-  box-sizing: border-box;
-  width: 206px;
-  padding: 12px;
-  border-radius: var(--radius-feuille);
-  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / 390px auto; /* le grain de la page : à 190 % d'une petite bulle, les taches grossissent */
-  color: var(--color-encre);
-  box-shadow: 0 14px 44px color-mix(in srgb, var(--color-ombre) 45%, transparent);
-  translate: 0 -100%;
-  transform-origin: var(--pointe) 100%;
-  animation: ouvre var(--duree-elan) var(--courbe-elan);
-}
-
-.bulle::after {
-  content: '';
-  position: absolute;
-  left: calc(var(--pointe) - 9px);
-  bottom: -8px;
-  width: 18px;
-  height: 18px;
-  border-radius: 3px;
-  background: var(--color-camp-pointe);
-  transform: rotate(45deg);
-}
-
-@keyframes ouvre {
-  from {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-}
-
-.bulleNom {
-  margin: 0 4px 2px;
-  font-family: var(--font-titre);
-  font-size: var(--titre-section-size);
-  font-weight: var(--weight-normal);
-  line-height: 1;
-}
-
-.choix {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: var(--cible-tactile);
-  padding: 0 14px;
-  border: none;
-  border-radius: 15px;
-  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
-  color: var(--color-encre);
-  font-family: var(--font-corps);
-  font-size: var(--camp-porte-texte-size);
-  font-weight: var(--weight-semi);
-  cursor: pointer;
-}
-
-.icone {
-  width: 18px;
-  height: 18px;
-  background: currentcolor;
-  opacity: 0.7;
-  mask: var(--icone) center / contain no-repeat;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .passant,
-  .bulle,
   .point,
   .tete[data-conteur],
   .tete[data-conteur]::before,

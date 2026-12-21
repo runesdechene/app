@@ -309,14 +309,15 @@
   line-height: var(--camp-legende-leading);
 }
 
-/* Un nouveau Porteur : son portrait sur la gravure du Fragment. */
+/* Un nouveau Porteur : son portrait sur la gravure du Fragment, centré dans la carte sans compter
+   le bouton posé en bas (Uriel, 21/12). */
 .porteurNeuf {
   --avatar-taille: 88px;
 
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
   width: 212px;
-  padding: 14px 12px 63px;
+  padding: 14px 12px;
   text-align: center;
 }
 
@@ -331,21 +332,39 @@
   mask-image: linear-gradient(var(--color-encre) 35%, transparent 72%);
 }
 
+/* « Souhaiter la bienvenue » reste discret (Uriel, 21/12) : translucide, un petit cœur, l'encre. */
 .bienvenue {
   position: relative;
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   place-self: end center;
-  width: 186px;
-  height: 40px;
+  height: 34px;
   margin-bottom: 13px;
+  padding: 0 15px 0 12px;
   border: none;
   border-radius: var(--radius-rond);
-  background: var(--color-accent);
-  color: var(--color-sur-accent);
-  font-family: var(--font-condensee);
-  font-size: var(--camp-porte-texte-size);
-  font-weight: var(--weight-gras);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  font-weight: var(--weight-semi);
   cursor: pointer;
+  transition: scale var(--duree-douce) var(--courbe-douce);
+}
+
+.bienvenue::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: var(--color-pilule-texte);
+  opacity: 0.7;
+  mask: url('@/assets/ui/coeur.svg') center / contain no-repeat;
+}
+
+.bienvenue:active {
+  scale: 0.95;
 }
 
 .numero {

@@ -1,12 +1,10 @@
 /**
- * QUOI     — « Autour du feu » (maquette « Tour du feu », 20/12) : les têtes des derniers passés,
- *            depuis quand chacun est passé, un point vert sur qui est en ligne, un anneau autour de qui a
- *            un récit de la semaine : doré tant qu'il n'est pas lu, gris ensuite.
+ * QUOI     — « Autour du feu » (maquette « Tour du feu », 20/12) : les têtes des passés en deux jours
+ *            (pâlies passé 24 h), depuis quand chacun est passé, un point vert sur qui est en ligne, un
+ *            anneau autour de qui a un récit de la semaine : doré tant qu'il n'est pas lu, gris ensuite.
  *            Toucher une tête dorée ouvre son récit (comme une story, Uriel 21/12) ; une autre tête ouvre
  *            sa petite bulle : « Revoir son récit » s'il en a un, « Voir son profil », « Lui écrire ».
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
- * ATTENTION — la bulle se pose en `position: fixed` au-dessus de la tête : la rangée défile en
- *            travers et couperait tout ce qui en dépasse.
  */
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -18,23 +16,13 @@ import { depuis } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { Present } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
+import { gris } from '../lib/passage'
 import { recitVu } from '../lib/recitsVus'
+import { placer, type Place } from '../lib/bulle'
+import { Bulle, Choix } from './Bulle'
 import styles from './AutourDuFeu.module.css'
 
-type Ouverte = { present: Present; gauche: number; pointe: number; haut: number }
-
-const LARGEUR_BULLE = 206
-const MARGE = 12
-
-// La bulle reste dans l'écran ; sa pointe, elle, vise toujours la tête.
-function placer(tete: DOMRect) {
-  const centre = tete.left + tete.width / 2
-  const gauche = Math.min(
-    Math.max(centre - LARGEUR_BULLE / 2, MARGE),
-    window.innerWidth - LARGEUR_BULLE - MARGE,
-  )
-  return { gauche, pointe: centre - gauche, haut: tete.top }
-}
+type Ouverte = { present: Present; place: Place }
 
 export function AutourDuFeu({
   presents,
@@ -54,7 +42,7 @@ export function AutourDuFeu({
       <header className={styles.entete}>
         <h2 className={styles.titre}>Autour du feu</h2>
         <span className={styles.compte}>
-          {passes} passé{passes > 1 ? 's' : ''} aujourd’hui
+          {passes} passé{passes > 1 ? 's' : ''} en deux jours
         </span>
       </header>
       <ul className={styles.liste}>
@@ -62,7 +50,11 @@ export function AutourDuFeu({
           const recit = conteurs.get(p.id)
           const neuf = recit && !recitVu(recit.id)
           return (
-            <li key={p.id} className={styles.passant} style={{ '--rang': String(i) }}>
+            <li
+              key={p.id}
+              className={styles.passant}
+              style={{ '--rang': String(i), '--gris': String(gris(p.vuA)) }}
+            >
               <button
                 type="button"
                 className={styles.tete}
@@ -72,7 +64,10 @@ export function AutourDuFeu({
                 onClick={(e) => {
                   if (neuf) setAdresse({ recit: recit.id })
                   else
-                    setOuverte({ present: p, ...placer(e.currentTarget.getBoundingClientRect()) })
+                    setOuverte({
+                      present: p,
+                      place: placer(e.currentTarget.getBoundingClientRect()),
+                    })
                 }}
               >
                 <Avatar url={p.avatar} nom={p.nom} taille="moyen" />
@@ -89,58 +84,40 @@ export function AutourDuFeu({
         })}
       </ul>
       {ouverte && (
-        <>
-          <div
-            className={styles.voile}
-            onClick={() => {
-              setOuverte(null)
-            }}
-          />
-          <div
-            className={styles.bulle}
-            role="dialog"
-            aria-label={ouverte.present.nom}
-            style={{
-              '--x': `${String(ouverte.gauche)}px`,
-              '--y': `${String(ouverte.haut)}px`,
-              '--pointe': `${String(ouverte.pointe)}px`,
-            }}
-          >
-            <b className={styles.bulleNom}>{ouverte.present.nom}</b>
-            {conteurs.has(ouverte.present.id) && (
-              <button
-                type="button"
-                className={styles.choix}
-                onClick={() => {
-                  setOuverte(null)
-                  setAdresse({ recit: conteurs.get(ouverte.present.id)?.id ?? '' })
-                }}
-              >
-                <i className={styles.icone} style={{ '--icone': `url("${plume}")` }} />
-                Revoir son récit
-              </button>
-            )}
-            <button
-              type="button"
-              className={styles.choix}
-              onClick={() => void navigate(`/campement/explorateur/${ouverte.present.id}`)}
-            >
-              <i className={styles.icone} style={{ '--icone': `url("${profil}")` }} />
-              Voir son profil
-            </button>
-            <button
-              type="button"
-              className={styles.choix}
+        <Bulle
+          nom={ouverte.present.nom}
+          place={ouverte.place}
+          onFermer={() => {
+            setOuverte(null)
+          }}
+        >
+          {conteurs.has(ouverte.present.id) && (
+            <Choix
+              icone={plume}
               onClick={() => {
                 setOuverte(null)
-                setAdresse({ tchat: ouverte.present.id })
+                setAdresse({ recit: conteurs.get(ouverte.present.id)?.id ?? '' })
               }}
             >
-              <i className={styles.icone} style={{ '--icone': `url("${murmure}")` }} />
-              Lui écrire
-            </button>
-          </div>
-        </>
+              Revoir son récit
+            </Choix>
+          )}
+          <Choix
+            icone={profil}
+            onClick={() => void navigate(`/campement/explorateur/${ouverte.present.id}`)}
+          >
+            Voir son profil
+          </Choix>
+          <Choix
+            icone={murmure}
+            onClick={() => {
+              setOuverte(null)
+              setAdresse({ tchat: ouverte.present.id })
+            }}
+          >
+            Lui écrire
+          </Choix>
+        </Bulle>
       )}
     </section>
   )

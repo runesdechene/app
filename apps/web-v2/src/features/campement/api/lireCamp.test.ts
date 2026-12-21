@@ -1,6 +1,6 @@
 /**
- * QUOI     — la page « Le camp » se lit entière (présents, chiffres, nouvelles) ; fermée, elle dit
- *            « bientôt » ; une nouvelle d'un genre inconnu est refusée.
+ * QUOI     — la page « Le camp » se lit entière (présents, chiffres, nouvelles, activité) ; fermée,
+ *            elle dit « bientôt » ; une nouvelle ou une activité d'un genre inconnu est refusée.
  */
 import { expect, test } from 'vitest'
 import { lireCamp } from './lireCamp'
@@ -18,12 +18,21 @@ const NOUVELLE = {
   emotions: { applaudir: 5 },
   mienne: 'applaudir',
 }
+const ACTIVITE = {
+  fait: 'enigmes:u3:true:2026-12-21',
+  sorte: 'enigmes_reussies',
+  quand: '2026-12-21T10:00:00Z',
+  qui: { id: 'u3', nom: 'Reini' },
+  sujet: null,
+  nombre: 3,
+}
 const CAMP = {
   presents: [{ id: 'u1', nom: 'Luna', avatar: null, en_ligne: true, vu_a: '2026-12-20T18:00:00Z' }],
   en_ligne: 1,
   passes: 15,
   chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },
   nouvelles: [NOUVELLE],
+  activite: [ACTIVITE],
 }
 
 test('le camp se lit entier', () => {
@@ -42,6 +51,7 @@ test('le camp se lit entier', () => {
         emotions: { compte: { applaudir: 5 }, mienne: 'applaudir' },
       },
     ],
+    activite: [{ sorte: 'enigmes_reussies', qui: { id: 'u3', nom: 'Reini' }, nombre: 3 }],
   })
 })
 
@@ -51,4 +61,8 @@ test('fermé, le camp dit « bientôt »', () => {
 
 test('une nouvelle d’un genre inconnu est refusée', () => {
   expect(() => lireCamp({ ...CAMP, nouvelles: [{ ...NOUVELLE, genre: 'autre' }] })).toThrow()
+})
+
+test('une activité d’une sorte inconnue est refusée', () => {
+  expect(() => lireCamp({ ...CAMP, activite: [{ ...ACTIVITE, sorte: 'autre' }] })).toThrow()
 })
