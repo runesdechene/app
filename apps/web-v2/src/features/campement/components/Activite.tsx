@@ -1,7 +1,7 @@
 /**
  * QUOI     — « L'activité » (maquette du 21/12) : une ligne de gélules, les petits faits des deux
  *            derniers jours (« Reini a réussi 3 énigmes · 12 min »), sans avatar. Toucher une gélule
- *            ouvre la bulle de la personne : « Voir son profil », « Lui écrire ».
+ *            ouvre la bulle de la personne : « Voir son profil », « @Mentionner », « Murmurer ».
  * POURQUOI — entre les nouvelles et « Autour du feu », le camp montre qu'on y fait des choses.
  */
 import { useGlisser } from '@/shared/hooks/useGlisser'
@@ -14,12 +14,14 @@ import drapeau from '@/assets/ui/drapeau.svg'
 import profil from '@/assets/ui/menu-profil.svg'
 import enigme from '@/assets/ui/menu-enigmes.svg'
 import murmure from '@/assets/ui/murmure.svg'
+import registre from '@/assets/ui/onglet-messages.svg'
 import plume from '@/assets/ui/plume.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import type { Activite as Fait } from '../api/lireCamp'
 import { action, moment } from '../lib/activite'
 import { placer, type Place } from '../lib/bulle'
 import { Bulle, Choix } from './Bulle'
+import { REGISTRE } from './TchatDuFeu'
 import styles from './Activite.module.css'
 
 const ICONE: Record<Fait['sorte'], string> = {
@@ -74,13 +76,22 @@ export function Activite({ activite }: { activite: Fait[] }) {
             Voir son profil
           </Choix>
           <Choix
+            icone={registre}
+            onClick={() => {
+              setOuverte(null)
+              setAdresse({ tchat: REGISTRE, mention: ouverte.qui.id })
+            }}
+          >
+            @Mentionner
+          </Choix>
+          <Choix
             icone={murmure}
             onClick={() => {
               setOuverte(null)
               setAdresse({ tchat: ouverte.qui.id })
             }}
           >
-            Lui écrire
+            Murmurer
           </Choix>
         </Bulle>
       )}

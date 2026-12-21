@@ -75,7 +75,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: var(--cible-tactile);
+  min-height: calc(var(--cible-tactile) - 2px); /* un peu plus serré (Uriel, 22/12) */
   padding: 0 14px;
   border: none;
   border-radius: 15px;
@@ -84,6 +84,7 @@
   font-family: var(--font-corps);
   font-size: var(--camp-porte-texte-size);
   font-weight: var(--weight-semi);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -92,6 +93,15 @@
   height: 18px;
   background: currentcolor;
   opacity: 0.7;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.fin {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  background: currentcolor;
+  opacity: 0.5;
   mask: var(--icone) center / contain no-repeat;
 }
 

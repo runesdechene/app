@@ -50,10 +50,12 @@ export function Bulle({
 
 export function Choix({
   icone,
+  fin,
   onClick,
   children,
 }: {
   icone: string
+  fin?: string // une seconde icône, au bout à droite (le mot qui dure 24 h)
   onClick: () => void
   children: ReactNode
 }) {
@@ -61,6 +63,7 @@ export function Choix({
     <button type="button" className={styles.choix} onClick={onClick}>
       <i className={styles.icone} style={{ '--icone': `url("${icone}")` }} />
       {children}
+      {fin && <i className={styles.fin} style={{ '--icone': `url("${fin}")` }} />}
     </button>
   )
 }

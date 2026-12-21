@@ -4,7 +4,8 @@
  *            anneau autour de qui a un récit de la semaine : doré tant qu'il n'est pas lu, gris ensuite.
  *            Toucher une tête dorée ouvre son récit (comme une story, Uriel 21/12) ; une autre tête ouvre
  *            sa petite bulle : son titre, son niveau, son mot du jour (un texte ou un vocal, sur lequel on
- *            réagit), « Revoir son récit » s'il en a un, « Voir son profil », « Lui écrire ». Dans ma
+ *            réagit), « Revoir son récit » s'il en a un, « Voir son profil », « @Mentionner » (le Registre,
+ *            « @Nom » déjà écrit), « Murmurer ». Dans ma
  *            bulle, écrire ou dire mon mot. Sous l'heure de passage, le début du mot, ou son vocal à écouter.
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
  */
@@ -14,6 +15,8 @@ import { useNavigate, useSearchParams } from 'react-router'
 import profil from '@/assets/ui/menu-profil.svg'
 import micro from '@/assets/ui/micro.svg'
 import murmure from '@/assets/ui/murmure.svg'
+import vingtQuatre from '@/assets/ui/vingt-quatre-heures.svg'
+import registre from '@/assets/ui/onglet-messages.svg'
 import plume from '@/assets/ui/plume.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { depuis } from '@/shared/lib/ilYA'
@@ -28,6 +31,7 @@ import { placer, type Place } from '../lib/bulle'
 import { Bulle, Choix } from './Bulle'
 import { MotAuCamp, type Facon } from './MotAuCamp'
 import { MotVoix } from './MotVoix'
+import { REGISTRE } from './TchatDuFeu'
 import styles from './AutourDuFeu.module.css'
 
 // L'identifiant, pas la personne : la bulle suit le camp relu (une réaction, un mot posé).
@@ -145,21 +149,23 @@ export function AutourDuFeu({
             <>
               <Choix
                 icone={plume}
+                fin={vingtQuatre}
                 onClick={() => {
                   setOuverte(null)
                   setFacon('ecrire')
                 }}
               >
-                Écrire mon mot
+                Note manuscrite
               </Choix>
               <Choix
                 icone={micro}
+                fin={vingtQuatre}
                 onClick={() => {
                   setOuverte(null)
                   setFacon('parler')
                 }}
               >
-                Dire mon mot
+                Note vocale
               </Choix>
             </>
           )}
@@ -182,13 +188,24 @@ export function AutourDuFeu({
           </Choix>
           {!aMoi && (
             <Choix
+              icone={registre}
+              onClick={() => {
+                setOuverte(null)
+                setAdresse({ tchat: REGISTRE, mention: present.id })
+              }}
+            >
+              @Mentionner
+            </Choix>
+          )}
+          {!aMoi && (
+            <Choix
               icone={murmure}
               onClick={() => {
                 setOuverte(null)
                 setAdresse({ tchat: present.id })
               }}
             >
-              Lui écrire
+              Murmurer
             </Choix>
           )}
         </Bulle>
