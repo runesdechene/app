@@ -310,15 +310,19 @@
   font-size: var(--legende-size);
 }
 
-/* Les gélules où l'on écrit : en capitales, grasses, pour se lire d'un coup d'œil. */
+/* Les salons où l'on écrit : en capitales, grasses, pour se lire d'un coup d'œil. Le choisi seul
+   a son fond, les autres un contour en tirets ; le choisi garde un contour invisible, rien ne bouge
+   quand on change. */
 .ecrireA button {
+  border: 1px solid transparent;
   font-weight: var(--weight-gras);
   letter-spacing: var(--libelle-tracking);
   cursor: pointer;
 }
 
-/* Le salon choisi se voit d'un coup d'œil : lui seul a son fond, les autres restent du texte. */
 .ecrireA button[aria-pressed='false'] {
+  border-style: dashed;
+  border-color: currentcolor;
   background: none;
   color: var(--color-texte-doux);
   opacity: 0.55;
