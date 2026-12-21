@@ -145,4 +145,6 @@
 
 .motVoix[data-court] .duree {
   margin-left: 0;
+  font-size: var(--micro-size);
+  font-weight: var(--weight-gras);
 }
