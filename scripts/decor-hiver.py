@@ -1,0 +1,165 @@
+"""QUOI     — fabrique apps/web-v2/src/assets/ui/camp-decor-hiver.svg depuis camp-decor.svg (thème « hiver »).
+POURQUOI — le décor d'hiver suit le décor ordinaire : s'il change, relancer
+           python scripts/decor-hiver.py apps/web-v2/src/assets/ui/camp-decor.svg apps/web-v2/src/assets/ui/camp-decor-hiver.svg
+"""
+import re, sys
+src, dst = sys.argv[1], sys.argv[2]
+s = open(src, encoding='utf-8').read()
+
+# 1. Les couleurs de l'hiver : sol et collines enneigés, sapins plus sombres pour trancher.
+couleurs = {
+    '#ebe0c8': '#ccd3d3',  # montagnes, bleutées (leurs cimes blanchissent au filtre)
+    '#ddd2b6': '#e9eae4',  # collines
+    '#cdc4a6': '#b9c2ba',  # sapins lointains, givrés
+    '#bdb693': '#dfe2dc',  # plaine
+    '#a09d7f': '#8d998e',  # sapins du milieu
+    '#6d6c57': '#4c5a4d',  # sapins proches
+    '#cdbd92': '#d3d8d2',  # le sentier tassé
+    '#4f4c36': '#8f9c9e',  # ombres, bleutées
+}
+for a, b in couleurs.items():
+    s = s.replace(f'fill="{a}"', f'fill="{b}"')
+s = s.replace('<stop offset="0" stop-color="#9c9675"/><stop offset="1" stop-color="#7b775d"/>',
+              '<stop offset="0" stop-color="#f4f3ed"/><stop offset="1" stop-color="#d6dbd6"/>')
+
+# Des montagnes à pics (Uriel, 21/12), à la place des collines arrondies ; un épaulement sur chaque flanc.
+def pics(points):
+    d = f"M{points[0][0]} {points[0][1]}"
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2 + (4 if y1 < y0 else -3)
+        d += f"L{mx:g} {my:g}L{x1} {y1}"
+    return d + "V240H0Z"
+s = s.replace('d="M0 168C22 160 34 142 58 134C74 129 84 141 102 137C126 131 138 108 164 104C184 101 194 122 214 126C238 131 250 112 276 108C302 104 318 128 342 130C362 132 376 122 390 118V240H0Z"',
+              'd="' + pics([(0,160),(30,118),(52,138),(84,88),(112,132),(140,108),(168,140),(200,72),(236,128),(262,102),(290,136),(322,82),(352,126),(375,108),(390,122)]) + '"')
+s = s.replace('d="M0 118C26 110 44 128 72 132C104 136 118 104 152 100C184 97 200 126 232 130C262 133 286 112 318 116C350 120 368 140 390 150V240H0Z"',
+              'd="' + pics([(0,122),(22,98),(48,132),(80,80),(108,124),(140,66),(176,126),(204,96),(232,130),(262,76),(300,128),(330,94),(356,130),(390,150)]) + '"')
+
+# Le sapin de Noël prend la place du grand sapin sombre de gauche (Uriel, 21/12).
+debut = s.index('<path class="vent" style="animation-delay:-5.6s"')
+s = s[:debut] + s[s.index('/>', debut) + 2:]
+
+# 2. La neige posée sur le haut de chaque forme (branches, toile, toits) ; plus épaisse sur les cimes.
+filtres = '''
+ <filter id="givre" x="-5%" y="-5%" width="110%" height="110%">
+  <feOffset in="SourceAlpha" dy="2.4" result="bas"/>
+  <feComposite in="SourceAlpha" in2="bas" operator="out" result="bord"/>
+  <feFlood flood-color="#fbfaf6"/><feComposite in2="bord" operator="in" result="neige"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="neige"/></feMerge>
+ </filter>
+ <filter id="cimes" x="-5%" y="-5%" width="110%" height="110%">
+  <feOffset in="SourceAlpha" dy="13" result="bas"/>
+  <feComposite in="SourceAlpha" in2="bas" operator="out" result="bord"/>
+  <feFlood flood-color="#f8f7f2"/><feComposite in2="bord" operator="in" result="neige"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="neige"/></feMerge>
+ </filter>
+ <radialGradient id="lueur"><stop offset="0" stop-color="#f6cd84" stop-opacity=".9"/><stop offset="1" stop-color="#f6cd84" stop-opacity="0"/></radialGradient>
+</defs>'''
+s = s.replace('</defs>', filtres, 1)
+s = s.replace('fill="#ccd3d3"', 'filter="url(#cimes)" fill="#ccd3d3"')
+for c in ['#b9c2ba', '#8d998e', '#4c5a4d']:
+    s = s.replace(f'fill="{c}"', f'filter="url(#givre)" fill="{c}"')
+s = s.replace('<g class="tente">', '<g class="tente" filter="url(#givre)">')
+# le toit du tableau et le râtelier
+s = s.replace('<path fill="#6b5340" d="M36 182L50 160H154L168 182Z"/>', '<path filter="url(#givre)" fill="#6b5340" d="M36 182L50 160H154L168 182Z"/>')
+s = s.replace('<path stroke="#4b4b4b" stroke-width="6"', '<path filter="url(#givre)" stroke="#4b4b4b" stroke-width="6"')
+s = s.replace('<path fill="#676767" d="M244 202H366V210H244Z"/>', '<path filter="url(#givre)" fill="#676767" d="M244 202H366V210H244Z"/>')
+
+# 3. Les animations de l'hiver : guirlandes qui scintillent, vapeur des grogs.
+anim = '''.scintille{animation:scintille 1.8s ease-in-out infinite alternate}
+.scintille:nth-child(3n){animation-delay:-.6s}.scintille:nth-child(3n+1){animation-delay:-1.2s}
+@keyframes scintille{from{opacity:.45}to{opacity:1}}
+.vapeur path{opacity:0;animation:vapeur 4.5s linear infinite}
+.vapeur path:nth-child(2){animation-delay:-1.5s}.vapeur path:nth-child(3){animation-delay:-3s}
+@keyframes vapeur{0%{opacity:0;transform:translateY(4px)}30%{opacity:.5}100%{opacity:0;transform:translate(3px,-16px)}}
+@media (prefers-reduced-motion:reduce)'''
+s = s.replace('@media (prefers-reduced-motion:reduce)', anim, 1)
+
+def boules(points):
+    teintes = ['#a94842', '#d9a441', '#f3e6c8', '#4f7a4a']
+    return ''.join(f'<circle class="scintille" cx="{x}" cy="{y}" r="{r}" fill="{teintes[i % 4]}"/>' for i, (x, y, r) in enumerate(points))
+
+def buche(x, y, l, a):
+    return (f'<g transform="translate({x} {y}) rotate({a})">'
+            f'<ellipse cx="0" cy="3" rx="{l/2+3}" ry="3" fill="#8f9c9e" opacity=".5"/>'
+            f'<rect x="{-l/2}" y="-6" width="{l}" height="9" rx="4.5" fill="#6b4f38"/>'
+            f'<rect x="{-l/2+2}" y="-6" width="{l-4}" height="3" rx="1.5" fill="#8a6a4c"/>'
+            f'<rect x="{-l/2+1}" y="-7.5" width="{l-2}" height="2.6" rx="1.3" fill="#fbfaf6"/>'
+            f'<ellipse cx="{l/2}" cy="-1.5" rx="3" ry="4.5" fill="#c9a77c"/>'
+            f'<ellipse cx="{l/2}" cy="-1.5" rx="1.6" ry="2.6" fill="none" stroke="#8a6a4c" stroke-width=".7"/></g>')
+
+def houx(x, y, s=1.0, a=0):
+    return (f'<g transform="translate({x} {y}) rotate({a}) scale({s})">'
+            '<path fill="#3f5a3e" d="M0 0C-3 -2 -6 -1 -9 -3C-8 -5 -10 -7 -12 -7C-10 -9 -7 -9 -5 -8C-4 -10 -2 -10 0 -9C-1 -6 1 -3 0 0Z"/>'
+            '<path fill="#4f6d4b" d="M0 0C3 -2 6 -1 9 -3C8 -5 10 -7 12 -7C10 -9 7 -9 5 -8C4 -10 2 -10 0 -9C1 -6 -1 -3 0 0Z"/>'
+            '<circle cx="-1.6" cy="-1" r="1.8" fill="#a94842"/><circle cx="1.6" cy="-1.2" r="1.8" fill="#b9524a"/><circle cx="0" cy="1.4" r="1.8" fill="#a94842"/></g>')
+
+def gui(x, y):
+    return (f'<g transform="translate({x} {y})">'
+            '<path stroke="#a94842" stroke-width=".8" d="M0 -12V0"/>'
+            '<path fill="#a94842" d="M0 -1L-3 -4L-3 1ZM0 -1L3 -4L3 1Z"/>'
+            '<path fill="#7f9563" d="M0 0C-5 1 -8 5 -7 9C-4 7 -1 4 0 0ZM0 0C5 1 8 5 7 9C4 7 1 4 0 0ZM0 0C-2 4 -2 8 0 11C2 8 2 4 0 0Z"/>'
+            '<circle cx="-2" cy="4" r="1.4" fill="#f6f2e4"/><circle cx="2" cy="4.5" r="1.4" fill="#f6f2e4"/><circle cx="0" cy="6.5" r="1.4" fill="#f6f2e4"/></g>')
+
+def grogs(x, y):
+    tasse = lambda dx: (f'<g transform="translate({dx} 0)"><path fill="#8a5a3a" d="M-3.5 -9H3.5V0H-3.5Z"/>'
+                        '<path fill="none" stroke="#8a5a3a" stroke-width="1.3" d="M3.5 -7C6.5 -7 6.5 -2.5 3.5 -2.5"/>'
+                        '<path fill="#c9753f" d="M-3.5 -9H3.5V-7.6H-3.5Z"/></g>')
+    return (f'<g transform="translate({x} {y})">'
+            '<ellipse cx="0" cy="22" rx="30" ry="3" fill="#8f9c9e" opacity=".45"/>'
+            '<path fill="#5d4634" d="M-24 0H-20V21H-24ZM20 0H24V21H20Z"/>'
+            '<rect x="-28" y="-3" width="56" height="5" rx="1.5" fill="#7d5c40"/>'
+            '<rect x="-28" y="-4.5" width="56" height="2.2" rx="1.1" fill="#fbfaf6"/>'
+            + tasse(-14) + tasse(0) + tasse(14) +
+            '<path fill="#5a5a5a" d="M-25 -4V-13C-25 -16 -19 -16 -19 -13V-4Z"/>'
+            '<g class="vapeur" fill="none" stroke="#b8b2a6" stroke-width="1.4" stroke-linecap="round">'
+            '<path d="M-14 -11C-16 -14 -12 -16 -14 -19"/><path d="M0 -11C-2 -14 2 -16 0 -19"/><path d="M14 -11C12 -14 16 -16 14 -19"/></g></g>')
+
+def guirlande(x1, y1, x2, y2, creux, n):
+    pts = []
+    for i in range(1, n):
+        t = i / n
+        x = x1 + (x2 - x1) * t
+        y = y1 + (y2 - y1) * t + creux * 4 * t * (1 - t)
+        pts.append((round(x, 1), round(y + 1.6, 1), 1.5))
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + creux * 2
+    return (f'<path fill="none" stroke="#5f4e3f" stroke-width=".6" d="M{x1} {y1}Q{cx} {cy} {x2} {y2}"/>'
+            f'<g>{boules(pts)}</g>')
+
+def sapin(x, y, e):
+    etages = [(0, 52, 30), (-14, 42, 26), (-27, 32, 22), (-38, 22, 18)]
+    corps = ''.join(f'<path fill="#3f5a40" d="M{-w/2} {b}L0 {b-h}L{w/2} {b}Z"/><path fill="#34493a" d="M0 {b-h}L{w/2} {b}H{w/6}Z"/>' for b, w, h in [(y0, w, h) for y0, w, h in etages])
+    corps = f'<g filter="url(#givre)">{corps}</g>'
+    guir = ''.join(f'<path fill="none" stroke="#d9a441" stroke-width="1" d="M{-w/2+4} {b-4}Q0 {b+2} {w/2-4} {b-9}"/>' for b, w, h in etages[:3])
+    balls = boules([(-14, -3, 2.4), (9, -6, 2.4), (-4, 1, 2.2), (17, 0, 2.2), (-9, -18, 2.2), (8, -20, 2.2), (-1, -14, 2),
+                    (-6, -31, 2), (6, -33, 2), (0, -44, 1.8), (-19, -4, 2), (13, -16, 2)])
+    voeux = ''.join(f'<g transform="translate({vx} {vy}) rotate({va})"><path stroke="#8a6d52" stroke-width=".5" d="M0 -4V0"/><path fill="#fbeccb" d="M-3 0H3V6.5L0 8L-3 6.5Z"/></g>'
+                    for vx, vy, va in [(-20, -8, -6), (12, -25, 5), (-12, -24, -4), (3, -6, 3)])
+    etoile = '<path class="scintille" fill="#e3b65a" d="M0 -66L2.4 -60.6 8 -60 3.8 -56.3 5 -50.6 0 -53.6 -5 -50.6 -3.8 -56.3 -8 -60 -2.4 -60.6Z"/>'
+    return (f'<g transform="translate({x} {y}) scale({e})">'
+            '<ellipse cx="0" cy="4" rx="30" ry="4" fill="#8f9c9e" opacity=".5"/>'
+            '<path fill="#5d4634" d="M-3 -2H3V6H-3Z"/>'
+            f'{corps}{guir}{balls}{voeux}'
+            '<circle cx="0" cy="-58" r="11" fill="url(#lueur)" opacity=".7"/>'
+            f'{etoile}</g>')
+
+# Premier paysage (coordonnées de la page) : bûches, table aux grogs, guirlande de la tente, gui, houx.
+premier = (buche(126, 290, 30, -6) + buche(226, 290, 36, 5) + buche(170, 300, 30, 0)
+           + grogs(346, 272)
+           + guirlande(267, 168, 340, 180, 10, 11) + guirlande(340, 180, 378, 196, 8, 6)
+           + gui(266, 188)
+           + sapin(54, 265, 1.9)
+           + '<ellipse cx="60" cy="296" rx="34" ry="5" fill="#fbfaf6"/><ellipse cx="300" cy="300" rx="40" ry="5" fill="#fbfaf6"/>')
+# Les groupes ajoutés se transforment depuis l'origine du dessin, comme ceux d'origine (la feuille
+# de style du décor met transform-box:fill-box partout).
+VUE = '<g style="transform-box:view-box;transform-origin:0 0" transform="'
+premier = premier.replace('<g transform="', VUE)
+s = s.replace('<svg x="389"', premier + '\n<svg x="389"', 1)
+
+# Second paysage (coordonnées de son cadre) : le tableau décoré et le sapin, entre lui et le râtelier.
+tableau = (guirlande(40, 183, 102, 183, 7, 0) + '<path fill="none" stroke="#3f5a3e" stroke-width="3.6" stroke-linecap="round" d="M40 183Q71 197 102 183Q133 197 164 183"/>'
+           + boules([(55, 189, 1.6), (71, 191.5, 1.6), (87, 189, 1.6), (117, 189, 1.6), (133, 191.5, 1.6), (149, 189, 1.6)])
+           + houx(40, 181, 1.1, -15) + houx(164, 181, 1.1, 15) + gui(158, 196))
+fin = s.rindex('</svg>', 0, s.rindex('</svg>'))  # fin du second paysage
+s = s[:fin] + tableau.replace('<g transform="', VUE) + '<ellipse cx="120" cy="292" rx="46" ry="5" fill="#fbfaf6"/>' + s[fin:]
+open(dst, 'w', encoding='utf-8').write(s)
+print(len(s))
