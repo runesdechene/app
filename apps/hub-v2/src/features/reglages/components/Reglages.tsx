@@ -1,6 +1,6 @@
 /**
  * QUOI     — « Réglages » : ce qui part vers les joueurs. Le texte de partage (compteur, aperçu avec « Abbaye de
- *            Fontenay », « Enregistrer ») et l'image des pages SEO (aperçu, « Remplacer l'image »). Sur téléphone,
+ *            Fontenay », « Enregistrer »), l'image des pages SEO (aperçu, « Remplacer l'image ») et le thème du Campement. Sur téléphone,
  *            les liens « Parler aux joueurs » passent en tête (R7) ; sur PC le menu les porte déjà.
  * POURQUOI — Explore et les pages /lieu/ lisent la même phrase ; {name} devient le nom du lieu. L'image change au
  *            passage de la nuit, pas tout de suite : l'écran le dit. L'image choisie ne part qu'à « Enregistrer l'image ».
@@ -14,13 +14,19 @@ import { verifierFichier, type RegleFichier } from '@/shared/lib/envoi'
 import { pluriel } from '@/shared/lib/texte'
 import { Bloc } from '@/shared/ui/Bloc'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
+import { ChoixSegmente } from '@/shared/ui/ChoixSegmente'
 import { TitreDeSection } from '@/shared/ui/TitreDeSection'
-import type { Reglages as LesReglages } from '../api/reglages'
-import { useEnregistrerPartage, useReglages, useRemplacerImageSeo } from '../hooks/useReglages'
+import type { Reglages as LesReglages, Theme } from '../api/reglages'
+import { useEnregistrerPartage, useEnregistrerTheme, useReglages, useRemplacerImageSeo } from '../hooks/useReglages'
 import { morceauxDApercu, NOM_D_EXEMPLE } from '../lib/partage'
 import styles from './Reglages.module.css'
 
 const REGLE_IMAGE: RegleFichier = { types: ['image/jpeg', 'image/png', 'image/webp'], maxOctets: 5 * 1024 * 1024 }
+
+const THEMES: { valeur: Theme; libelle: string }[] = [
+  { valeur: 'aucun', libelle: 'Ordinaire' },
+  { valeur: 'hiver', libelle: 'Hiver et Noël' },
+]
 
 const LIENS = [
   { chemin: '/joueurs/mises-a-jour', titre: 'Mises à jour', phrase: 'Les notes « Nouveautés » d’Explore' },
@@ -150,6 +156,24 @@ function ImageSeo({ depart }: { depart: LesReglages }) {
   )
 }
 
+// Le choix part dès le clic : Explore le relit dans les dix minutes, sans mise à jour de l'appli.
+function ThemeDuCampement({ depart }: { depart: LesReglages }) {
+  const enregistrer = useEnregistrerTheme()
+  const choisi = enregistrer.isPending ? enregistrer.variables : depart.theme
+  return (
+    <section className={styles.section}>
+      <TitreDeSection titre="Le thème du Campement" icone={sectionNouvelles} />
+      <Bloc>
+        <div className={`${styles.formulaire ?? ''} ${styles.carte ?? ''}`}>
+          <ChoixSegmente nom="Thème" options={THEMES} choisi={choisi} onChoix={(t) => { enregistrer.mutate(t) }} />
+          <p className={styles.aide}>Hiver : la neige tombe sur le camp, qui devient « Le Campement sous la neige ».</p>
+          {enregistrer.isError && <p role="alert" className={styles.erreur}>{enregistrer.error.message}</p>}
+        </div>
+      </Bloc>
+    </section>
+  )
+}
+
 export function Reglages() {
   const { data, error } = useReglages()
   return (
@@ -162,6 +186,7 @@ export function Reglages() {
         <div className={styles.blocs}>
           <TexteDePartage depart={data} />
           <ImageSeo depart={data} />
+          <ThemeDuCampement depart={data} />
         </div>
       )}
     </div>

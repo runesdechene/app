@@ -126,3 +126,13 @@ test('une ancienne image encore utilisée par une autre clé n’est pas effacé
   await screen.findByText('Image enregistrée.')
   expect(mockRetirer).not.toHaveBeenCalled()
 })
+
+test('le thème du Campement part dès le clic, sous la clé campement_theme', async () => {
+  monter()
+  const ordinaire = await screen.findByRole('radio', { name: 'Ordinaire' })
+  expect(ordinaire).toBeChecked()
+  await userEvent.click(screen.getByRole('radio', { name: 'Hiver et Noël' }))
+  await waitFor(() => {
+    expect(mockUpsert).toHaveBeenCalledWith(expect.objectContaining({ key: 'campement_theme', value: 'hiver' }), { onConflict: 'key' })
+  })
+})

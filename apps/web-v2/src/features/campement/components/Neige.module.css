@@ -1,0 +1,33 @@
+/* La neige passe devant le décor sans prendre les touchers ; elle tombe en dérivant un peu. */
+.neige {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size; /* les flocons tombent sur toute sa hauteur (cqh) */
+}
+
+.neige i {
+  position: absolute;
+  top: -8px;
+  left: var(--gauche);
+  width: var(--taille);
+  height: var(--taille);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
+  box-shadow: 0 0 3px color-mix(in srgb, var(--color-sur-accent) 60%, transparent);
+  animation: tomber var(--duree) linear var(--retard) infinite;
+}
+
+@keyframes tomber {
+  to {
+    translate: 24px calc(100cqh + 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neige {
+    display: none;
+  }
+}

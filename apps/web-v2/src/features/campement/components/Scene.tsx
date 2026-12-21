@@ -8,6 +8,7 @@
  *            les deux disent qu'ils sont réservés aux Porteurs (Uriel, 21/12).
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
+ *            Au thème « hiver » (choisi dans le Hub), la neige tombe sur le décor et le titre le dit.
  */
 import { useContext, useEffect, useRef, useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
@@ -17,10 +18,12 @@ import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import { useTheme } from '../hooks/useTheme'
 import { Activite } from './Activite'
 import { AujourdhuiAuCamp } from './AujourdhuiAuCamp'
 import { AutourDuFeu } from './AutourDuFeu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
+import { Neige } from './Neige'
 import { Nouvelles } from './Nouvelles'
 import { QuestionDuCamp } from './QuestionDuCamp'
 import { Annonce } from './Annonce'
@@ -29,6 +32,7 @@ import styles from './Scene.module.css'
 
 export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }) {
   const camp = useCamp()
+  const hiver = useTheme() === 'hiver'
   const [loin, setLoin] = useState(false)
   const [ouvert, setOuvert] = useState<'question' | 'feu' | 'tableau' | 'ratelier' | null>(null)
   const balayer = useBalayer({
@@ -57,7 +61,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
     >
       {surOrdinateur && (
         <header className={styles.titre}>
-          <h1 className={styles.nom}>Le Campement</h1>
+          <h1 className={styles.nom}>{hiver ? 'Le Campement sous la neige' : 'Le Campement'}</h1>
           <p className={styles.phrase}>Ici, on se retrouve entre deux routes.</p>
         </header>
       )}
@@ -83,6 +87,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         }}
       >
         <img className={styles.decor} src={decor} alt="" />
+        {hiver && <Neige />}
         <div className={styles.paysages}>
           {question && (
             <button

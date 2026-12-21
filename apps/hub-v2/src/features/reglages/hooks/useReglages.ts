@@ -1,8 +1,8 @@
 /**
- * QUOI     — les réglages (lecture) et leurs deux écritures, qui relisent la table même si le retrait de l'ancienne image a échoué.
+ * QUOI     — les réglages (lecture) et leurs écritures, qui relisent la table même si le retrait de l'ancienne image a échoué.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { enregistrerPartage, lireReglages, remplacerImageSeo } from '../api/reglages'
+import { enregistrerPartage, enregistrerTheme, lireReglages, remplacerImageSeo } from '../api/reglages'
 
 const CLE = ['hub-reglages']
 
@@ -22,6 +22,14 @@ export function useRemplacerImageSeo() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ fichier, ancienne }: { fichier: File; ancienne: string }) => remplacerImageSeo(fichier, ancienne),
+    onSettled: () => client.invalidateQueries({ queryKey: CLE }),
+  })
+}
+
+export function useEnregistrerTheme() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: enregistrerTheme,
     onSettled: () => client.invalidateQueries({ queryKey: CLE }),
   })
 }
