@@ -132,7 +132,7 @@
   color: var(--color-encre);
   font-family: var(--font-corps);
   text-align: left;
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--color-cuir-ombre) 26%, transparent); /* moins diffuse sur le parchemin foncé (Uriel, 22/12) */
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--color-ombre) 30%, transparent); /* gris brun sombre, resserrée (Uriel, 22/12) */
   transition: scale var(--duree-douce) var(--courbe-douce);
 }
 

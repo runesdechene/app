@@ -253,7 +253,7 @@
     background:
       url('@runes/da/fond-parchemin.webp') center top / cover no-repeat,
       var(--color-fond);
-    box-shadow: 6px 0 24px color-mix(in srgb, var(--color-cuir-ombre) 18%, transparent); /* une ombre brune, pas noire (Uriel, 21/12) */
+    box-shadow: 6px 0 24px color-mix(in srgb, var(--color-ombre) 22%, transparent); /* gris brun sombre, désaturé (Uriel, 22/12) */
     transition: translate var(--duree-douce) var(--courbe-douce);
   }
 
