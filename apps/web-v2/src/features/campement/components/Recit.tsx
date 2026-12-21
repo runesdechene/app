@@ -288,7 +288,7 @@ export function Recit({
 
         {trinque > 0 && applaudi && (
           <span key={trinque} className={styles.trinque} aria-hidden>
-            👏
+            <Signe cle="applaudir" />
           </span>
         )}
 

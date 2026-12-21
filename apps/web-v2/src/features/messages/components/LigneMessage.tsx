@@ -262,7 +262,7 @@ export function LigneMessage({
           aria-label={`Applaudir le message de ${m.auteur.nom}`}
           onClick={applaudir}
         >
-          <span aria-hidden="true">👏</span>
+          <Signe cle="applaudir" />
           <Envols envols={envols} onFin={finir} />
         </button>
       )}
