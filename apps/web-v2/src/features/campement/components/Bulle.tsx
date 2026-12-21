@@ -39,7 +39,7 @@ export function Bulle({
       >
         <b className={styles.bulleNom}>
           {nom}
-          {niveau !== null && <small className={styles.bulleNiveau}>Niveau {niveau}</small>}
+          {niveau !== null && <small className={styles.bulleNiveau}>Niv {niveau}</small>}
         </b>
         {sousTitre && <small className={styles.bulleTitre}>{sousTitre}</small>}
         {children}
