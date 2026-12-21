@@ -30,7 +30,7 @@
   color: var(--color-encre);
   background: var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / 390px auto; /* le parchemin nu, comme la bulle d'une tête (21/12) */
   box-shadow: var(--ombre-bulle);
-  transform-origin: 85px calc(100% + 24px);
+  transform-origin: var(--pointe, 85px) calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
@@ -49,7 +49,7 @@
 .bulle::after {
   content: '';
   position: absolute;
-  left: 76px;
+  left: calc(var(--pointe, 85px) - 9px);
   bottom: -8px;
   width: 18px;
   height: 18px;
@@ -712,13 +712,16 @@
 }
 
 /* Sur ordinateur (maquette PC, 21/12), les deux paysages sont là : la bulle garde la largeur du
-   téléphone et sa pointe vise le tableau (centre à 498 px du décor, pointe à 85 px de son bord). */
+   téléphone et sa pointe vise le tableau (centre à 498 px du décor, haut à 154 px) ; le sapin
+   règle `--vise` et `--haut` sur son objet. */
 [data-ordinateur] .bulle {
-  left: calc(498px * var(--echelle, 1) - 85px);
+  --pointe: 85px;
+
+  left: calc(var(--vise, 498px) * var(--echelle, 1) - var(--pointe));
   right: auto;
   width: 350px;
-  bottom: calc(184px * var(--echelle, 1));
-  max-height: calc(100% - 184px * var(--echelle, 1) - 24px);
+  bottom: calc((var(--haut, 154px) + 30px) * var(--echelle, 1));
+  max-height: calc(100% - (var(--haut, 154px) + 30px) * var(--echelle, 1) - 24px);
 }
 
 @media (prefers-reduced-motion: reduce) {

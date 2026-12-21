@@ -1,0 +1,50 @@
+/*
+ * QUOI     — ce que la bulle du sapin ajoute à celle du tableau de quêtes : sa pointe vise le sapin
+ *            de Noël (centre à 69 px du décor, étoile à 205 px du bas), le champ du vœu, la croix.
+ */
+
+/* Au téléphone, un paysage de 390 px occupe tout l'écran ; la bulle commence à 20 px. */
+.sapin {
+  --pointe: max(30px, calc(69 / 390 * 100vw - 20px));
+  --vise: 69px;
+  --haut: 205px;
+
+  bottom: calc(225px + env(safe-area-inset-bottom));
+  max-height: calc(100% - 233px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+[data-ordinateur] .sapin {
+  --pointe: 44px;
+}
+
+.vide {
+  margin: 14px 18px 0;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+}
+
+.decrocher {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-texte);
+  cursor: pointer;
+}
+
+.accrocher {
+  display: grid;
+  gap: 10px;
+  margin: 0 14px;
+}
+
+.accrocher button {
+  width: 100%;
+  margin: 0;
+}

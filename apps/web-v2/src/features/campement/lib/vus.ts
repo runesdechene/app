@@ -1,12 +1,12 @@
 /**
  * QUOI     — ce qui a déjà été vu sur cet appareil : les récits ouverts (l'anneau de braise ne brille
- *            que tant qu'un récit n'a pas été vu, Uriel, 17/12) et les quêtes du tableau (sa pastille
- *            compte celles qu'on n'a pas encore vues, Uriel, 21/12).
+ *            que tant qu'un récit n'a pas été vu, Uriel, 17/12) les quêtes du tableau et les vœux du sapin
+ *            (leur pastille compte ce qu'on n'a pas encore vu, Uriel, 21/12).
  * ATTENTION — gardé sur l'appareil, pas en base : sur un autre téléphone, l'anneau et la pastille
  *            reviennent une fois. S'ils ne peuvent pas l'être (navigation privée), ils restent, sans plus.
  */
 const RECITS = 'recits-vus-2' // changée le 17/12 : tout redevient « pas vu », pour l'essai d'Uriel
-const QUETES = 'quetes-vues'
+const OBJETS = { quetes: 'quetes-vues', voeux: 'voeux-vus' }
 const GARDES = 200 // un récit dure sept jours, une quête quelques semaines : les plus anciens ne servent plus
 
 function lire(cle: string): string[] {
@@ -37,11 +37,12 @@ export function marquerRecitVu(id: string) {
   marquer(RECITS, [id])
 }
 
-export function quetesPasVues(ids: string[]) {
-  const vues = lire(QUETES)
-  return ids.filter((id) => !vues.includes(id)).length
+// Ce qu'un objet du décor a de neuf pour moi : les quêtes du tableau, les vœux du sapin.
+export function pasVus(objet: keyof typeof OBJETS, ids: string[]) {
+  const vus = lire(OBJETS[objet])
+  return ids.filter((id) => !vus.includes(id)).length
 }
 
-export function marquerQuetesVues(ids: string[]) {
-  marquer(QUETES, ids)
+export function marquerVus(objet: keyof typeof OBJETS, ids: string[]) {
+  marquer(OBJETS[objet], ids)
 }

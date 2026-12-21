@@ -7282,6 +7282,46 @@ export type Database = {
         }
         Relationships: []
       }
+      voeux: {
+        Row: {
+          annee: number
+          auteur: string
+          cree_le: string
+          id: string
+          texte: string
+        }
+        ComputedFields: never
+        Insert: {
+          annee?: number
+          auteur: string
+          cree_le?: string
+          id?: string
+          texte: string
+        }
+        Update: {
+          annee?: number
+          auteur?: string
+          cree_le?: string
+          id?: string
+          texte?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voeux_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voeux_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       votes: {
         Row: {
           choix: number
@@ -8066,6 +8106,17 @@ export type Database = {
       }
     }
     Functions: {
+      _activite_du_camp: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          fait: string
+          nombre: number
+          quand: string
+          qui: string
+          sorte: string
+          sujet: string
+        }[]
+      }
       _announcement_slugify: { Args: { p_title: string }; Returns: string }
       _answer_enigma_internal: {
         Args: { p_answer: string; p_enigma_id: number; p_user_id: string }
@@ -8631,6 +8682,7 @@ export type Database = {
       _xp_epoch: { Args: Record<PropertyKey, never>; Returns: string }
       _xp_for_level: { Args: { p_level: number }; Returns: number }
       accepter_conditions: { Args: { p_version: string }; Returns: undefined }
+      accrocher_voeu: { Args: { p_texte: string }; Returns: string }
       accueil_ajoutes: { Args: { p_limite?: number }; Returns: Json }
       accueil_nouveaute: { Args: Record<PropertyKey, never>; Returns: Json }
       actifs_carte: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -8987,6 +9039,7 @@ export type Database = {
         Args: { p_id: string; p_lat?: number; p_lng?: number }
         Returns: Json
       }
+      decrocher_voeu: { Args: { p_id: string }; Returns: undefined }
       delete_carnet: {
         Args: { p_place_id: string; p_user_id: string }
         Returns: Json
@@ -10797,6 +10850,7 @@ export type Database = {
         Args: { p_id: string; p_lat: number; p_lng: number }
         Returns: Json
       }
+      voeux_du_sapin: { Args: Record<PropertyKey, never>; Returns: Json }
       vote_contribution: {
         Args: { p_contribution_id: number; p_user_id: string; p_vote: number }
         Returns: Json

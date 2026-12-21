@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest'
-import { marquerQuetesVues, marquerRecitVu, quetesPasVues, recitVu } from './vus'
+import { marquerRecitVu, marquerVus, pasVus, recitVu } from './vus'
 
 beforeEach(() => {
   localStorage.clear()
@@ -17,9 +17,10 @@ test('seuls les 200 derniers sont gardés', () => {
   expect(recitVu('r200')).toBe(true)
 })
 
-test('le tableau compte les quêtes pas encore vues, à part des récits', () => {
+test('chaque objet compte ce qu’il n’a pas encore montré, à part des autres', () => {
   marquerRecitVu('q1')
-  expect(quetesPasVues(['q1', 'q2'])).toBe(2)
-  marquerQuetesVues(['q1'])
-  expect(quetesPasVues(['q1', 'q2'])).toBe(1)
+  expect(pasVus('quetes', ['q1', 'q2'])).toBe(2)
+  marquerVus('quetes', ['q1'])
+  expect(pasVus('quetes', ['q1', 'q2'])).toBe(1)
+  expect(pasVus('voeux', ['q1'])).toBe(1)
 })

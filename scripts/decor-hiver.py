@@ -135,21 +135,24 @@ def guirlande(x1, y1, x2, y2, creux, n):
             f'<g>{boules(pts)}</g>')
 
 def sapin(x, y, e):
-    etages = [(0, 52, 30), (-14, 42, 26), (-27, 32, 22), (-38, 22, 18)]
-    corps = ''.join(f'<path fill="#3f5a40" d="M{-w/2} {b}L0 {b-h}L{w/2} {b}Z"/><path fill="#34493a" d="M0 {b-h}L{w/2} {b}H{w/6}Z"/>' for b, w, h in [(y0, w, h) for y0, w, h in etages])
+    k = 1.2  # plus élancé (Uriel, 21/12) : tout ce qui monte s'allonge d'autant
+    etages = [(b * k, w, h * k) for b, w, h in [(0, 52, 30), (-14, 42, 26), (-27, 32, 22), (-38, 22, 18)]]
+    # Des étages aux flancs creusés, pointes tombantes (Uriel, 21/12 : « moins droites, plus courbées »).
+    corps = ''.join(f'<path fill="#3f5a40" d="M{-w/2} {b}Q{-w/5} {b-h*.3} 0 {b-h}Q{w/5} {b-h*.3} {w/2} {b}Q{w/4} {b-4} 0 {b-2}Q{-w/4} {b-4} {-w/2} {b}Z"/>'
+                    f'<path fill="#34493a" d="M0 {b-h}Q{w/5} {b-h*.3} {w/2} {b}Q{w/3} {b-3.4} {w/6} {b-2.6}Z"/>' for b, w, h in etages)
     corps = f'<g filter="url(#givre)">{corps}</g>'
     guir = ''.join(f'<path fill="none" stroke="#d9a441" stroke-width="1" d="M{-w/2+4} {b-4}Q0 {b+2} {w/2-4} {b-9}"/>' for b, w, h in etages[:3])
-    balls = boules([(-14, -3, 2.4), (9, -6, 2.4), (-4, 1, 2.2), (17, 0, 2.2), (-9, -18, 2.2), (8, -20, 2.2), (-1, -14, 2),
-                    (-6, -31, 2), (6, -33, 2), (0, -44, 1.8), (-19, -4, 2), (13, -16, 2)])
+    balls = boules([(bx, by * k, br) for bx, by, br in [(-14, -3, 2.4), (9, -6, 2.4), (-4, 1, 2.2), (17, 0, 2.2), (-9, -18, 2.2), (8, -20, 2.2), (-1, -14, 2),
+                    (-6, -31, 2), (6, -33, 2), (0, -44, 1.8), (-19, -4, 2), (13, -16, 2)]])
     voeux = ''.join(f'<g transform="translate({vx} {vy}) rotate({va})"><path stroke="#8a6d52" stroke-width=".5" d="M0 -4V0"/><path fill="#fbeccb" d="M-3 0H3V6.5L0 8L-3 6.5Z"/></g>'
-                    for vx, vy, va in [(-20, -8, -6), (12, -25, 5), (-12, -24, -4), (3, -6, 3)])
+                    for vx, vy, va in [(-20, -8 * k, -6), (12, -25 * k, 5), (-12, -24 * k, -4), (3, -6 * k, 3)])
     etoile = '<path class="scintille" fill="#e3b65a" d="M0 -66L2.4 -60.6 8 -60 3.8 -56.3 5 -50.6 0 -53.6 -5 -50.6 -3.8 -56.3 -8 -60 -2.4 -60.6Z"/>'
     return (f'<g transform="translate({x} {y}) scale({e})">'
-            '<ellipse cx="0" cy="4" rx="30" ry="4" fill="#8f9c9e" opacity=".5"/>'
+            '<path fill="#8f9c9e" opacity=".4" d="M3 4.5C-10 3 -30 2.5 -50 4.5C-30 7.5 -10 8 3 7Z"/>'  # l'ombre part du pied vers la gauche, à l'opposé du feu
             '<path fill="#5d4634" d="M-3 -2H3V6H-3Z"/>'
             f'{corps}{guir}{balls}{voeux}'
-            '<circle cx="0" cy="-58" r="11" fill="url(#lueur)" opacity=".7"/>'
-            f'{etoile}</g>')
+            f'<g transform="translate(0 {-66 * (k - 1)})"><circle cx="0" cy="-58" r="11" fill="url(#lueur)" opacity=".7"/>'
+            f'{etoile}</g></g>')
 
 # La rune de Runes de Chêne, en discret sur le flanc de la tente (Uriel, 21/12) : la toile un peu foncée.
 rune = re.search(r'd="([^"]+)"', open(src.replace('camp-decor.svg', 'rune.svg'), encoding='utf-8').read()).group(1)
@@ -161,8 +164,8 @@ s = s.replace('<path fill="none" stroke="#a58a66" stroke-width=".9" opacity=".7"
 premier = (rondelle(116, 292, 11) + rondelle(153, 306, 12) + rondelle(196, 306, 12) + rondelle(232, 292, 11)
            + guirlande(267, 168, 340, 180, 10, 11) + guirlande(340, 180, 378, 196, 8, 6)
            + gui(266, 188)
-           + sapin(54, 265, 1.9)
-           + '<ellipse cx="60" cy="296" rx="34" ry="5" fill="#fbfaf6"/><ellipse cx="300" cy="300" rx="40" ry="5" fill="#fbfaf6"/>')
+           + sapin(69, 265, 1.9)
+           + '<ellipse cx="75" cy="296" rx="34" ry="5" fill="#fbfaf6"/><ellipse cx="300" cy="300" rx="40" ry="5" fill="#fbfaf6"/>')
 # Les groupes ajoutés se transforment depuis l'origine du dessin, comme ceux d'origine (la feuille
 # de style du décor met transform-box:fill-box partout).
 VUE = '<g style="transform-box:view-box;transform-origin:0 0" transform="'

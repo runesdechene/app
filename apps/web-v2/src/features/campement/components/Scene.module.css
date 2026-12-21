@@ -211,12 +211,35 @@
   height: 114px;
 }
 
-/* Une quête pas encore vue : la pastille rouge, en haut à droite du tableau ou de la flèche qui y mène. */
+/* En hiver, le sapin de Noël, à gauche du feu (étoile à 205 px du bas du décor, pied à 47). */
+.sapin {
+  position: absolute;
+  left: 15px;
+  bottom: 47px;
+  width: 108px;
+  height: 158px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.sapin:focus-visible {
+  border-radius: 12px;
+  outline: 2px solid var(--color-accent);
+}
+
+/* Du nouveau : la pastille rouge, en haut à droite de l'objet (ou de la flèche qui mène au tableau). */
 .pastille {
   position: absolute;
   top: -4px;
   right: -4px;
   display: flex;
+}
+
+.sapin .pastille {
+  top: 2px;
+  right: 34px; /* sur l'étoile */
 }
 
 .ratelier {

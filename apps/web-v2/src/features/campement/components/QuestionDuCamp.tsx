@@ -17,10 +17,12 @@ import styles from './QuestionDuCamp.module.css'
 export function QuestionDuCamp({
   recit: r,
   sondage,
+  hiver,
   onFermer,
 }: {
   recit: Recit
   sondage: LeSondage
+  hiver: boolean
   onFermer: () => void
 }) {
   const { voter } = useGestesDuRecit(r.id)
@@ -42,6 +44,7 @@ export function QuestionDuCamp({
         role="dialog"
         aria-label="La question du camp"
         data-vote={sondage.monVote !== null || undefined}
+        data-hiver={hiver || undefined}
       >
         {r.photos[0] && <img className={styles.affiche} src={aLaTaille(r.photos[0], 600)} alt="" />}
         <div className={styles.corps}>

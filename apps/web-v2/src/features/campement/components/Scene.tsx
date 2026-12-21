@@ -27,15 +27,17 @@ import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
 import { useTableau } from '../hooks/useQuetes'
+import { useVoeux } from '../hooks/useVoeux'
 import { useTheme } from '../hooks/useTheme'
 import { Activite } from './Activite'
 import { AujourdhuiAuCamp } from './AujourdhuiAuCamp'
 import { AutourDuFeu } from './AutourDuFeu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
-import { marquerQuetesVues, marquerRecitVu, quetesPasVues, recitVu } from '../lib/vus'
+import { marquerRecitVu, marquerVus, pasVus, recitVu } from '../lib/vus'
 import { Neige } from './Neige'
 import { Nouvelles } from './Nouvelles'
 import { QuestionDuCamp } from './QuestionDuCamp'
+import { Sapin } from './Sapin'
 import { Annonce } from './Annonce'
 import { Tableau } from './Tableau'
 import styles from './Scene.module.css'
@@ -44,7 +46,9 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const camp = useCamp()
   const hiver = useTheme() === 'hiver'
   const [loin, setLoin] = useState(false)
-  const [ouvert, setOuvert] = useState<'question' | 'feu' | 'tableau' | 'ratelier' | null>(null)
+  const [ouvert, setOuvert] = useState<
+    'question' | 'feu' | 'tableau' | 'ratelier' | 'sapin' | null
+  >(null)
   const balayer = useBalayer({
     gauche: () => {
       setLoin(true)
@@ -59,10 +63,10 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const auLoin = loin || surOrdinateur // sur ordinateur, le second paysage est toujours là
   const question = recits.find((r) => r.sondage?.officiel)
   // Chaque objet du décor porte une pastille quand il a du nouveau, sauf le feu, qui en aurait trop
-  // (Uriel, 21/12) : la question pas encore ouverte, les quêtes des autres pas encore vues.
+  // (Uriel, 21/12) : la question pas encore ouverte, les quêtes et les vœux des autres pas encore vus.
   const tableau = useTableau()
   const quetes = porteur ? (tableau?.quetes.filter((q) => !q.mienne).map((q) => q.id) ?? []) : []
-  const pasVues = quetesPasVues(quetes)
+  const voeux = (useVoeux(hiver) ?? []).filter((v) => !v.mien).map((v) => v.id)
   const fermer = () => {
     setOuvert(null)
   }
@@ -122,6 +126,21 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               </span>
             </button>
           )}
+          {hiver && (
+            <button
+              type="button"
+              className={styles.sapin}
+              aria-label="Le sapin des vœux"
+              onClick={() => {
+                marquerVus('voeux', voeux)
+                setOuvert('sapin')
+              }}
+            >
+              <span className={styles.pastille}>
+                <Pastille count={pasVus('voeux', voeux)} />
+              </span>
+            </button>
+          )}
           <button
             type="button"
             className={styles.feu}
@@ -136,12 +155,12 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             aria-label="Le tableau de quêtes"
             tabIndex={auLoin ? 0 : -1}
             onClick={() => {
-              marquerQuetesVues(quetes)
+              marquerVus('quetes', quetes)
               setOuvert('tableau')
             }}
           >
             <span className={styles.pastille}>
-              <Pastille count={pasVues} />
+              <Pastille count={pasVus('quetes', quetes)} />
             </span>
           </button>
           <button
@@ -171,7 +190,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
                 <path d="M9 5L16 12L9 19" />
               </svg>
               <span className={styles.pastille}>
-                <Pastille count={pasVues} />
+                <Pastille count={pasVus('quetes', quetes)} />
               </span>
             </button>
             <button
@@ -195,7 +214,12 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
           téléphone, elles couvrent l'en-tête et la barre. */}
       <RacineDesFeuilles.Provider value={surOrdinateur ? null : racine}>
         {ouvert === 'question' && question?.sondage && (
-          <QuestionDuCamp recit={question} sondage={question.sondage} onFermer={fermer} />
+          <QuestionDuCamp
+            recit={question}
+            sondage={question.sondage}
+            hiver={hiver}
+            onFermer={fermer}
+          />
         )}
         {ouvert === 'tableau' &&
           (porteur ? (
@@ -208,6 +232,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               onFermer={fermer}
             />
           ))}
+        {ouvert === 'sapin' && <Sapin onFermer={fermer} />}
         {ouvert === 'ratelier' && (
           <Annonce
             objet="ratelier"

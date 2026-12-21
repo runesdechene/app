@@ -24,14 +24,14 @@
   border-radius: var(--radius-feuille);
   background: var(--color-feuille);
   box-shadow: var(--ombre-bulle);
-  transform-origin: 78px calc(100% + 24px);
+  transform-origin: var(--pointe, 78px) calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
 .question::after {
   content: '';
   position: absolute;
-  left: 69px;
+  left: calc(var(--pointe, 78px) - 9px);
   bottom: -8px;
   width: 18px;
   height: 18px;
@@ -109,6 +109,21 @@
   width: 350px;
   bottom: calc(148px * var(--echelle, 1));
   max-height: calc(100% - 148px * var(--echelle, 1) - 24px);
+}
+
+/* En hiver, le panneau est passé à droite de la tente (centre à 312 px du décor, 38 px plus bas) :
+   la pointe le suit. Au téléphone, un paysage de 390 px occupe tout l'écran. */
+.question[data-hiver] {
+  --pointe: calc(312 / 390 * 100vw - 20px);
+
+  bottom: calc(189px + env(safe-area-inset-bottom));
+}
+
+[data-ordinateur] .question[data-hiver] {
+  --pointe: 230px;
+
+  left: calc(312px * var(--echelle, 1) - var(--pointe));
+  bottom: calc(110px * var(--echelle, 1));
 }
 
 @media (prefers-reduced-motion: reduce) {
