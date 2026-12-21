@@ -127,14 +127,12 @@
   border-radius: var(--radius-feuille);
   overflow: hidden;
 
-  /* Le parchemin nu, éclairci : l'entrelacs n'entre pas dans une carte (Uriel, 21/12). */
-  background:
-    linear-gradient(color-mix(in srgb, var(--color-sur-accent) 60%, transparent)),
-    url('@/assets/ui/fond-parchemin-nu.webp') center / cover;
+  /* Le parchemin nu, sans voile : le foncé a plus de caractère (Uriel, 22/12). */
+  background: url('@/assets/ui/fond-parchemin-nu.webp') center / cover;
   color: var(--color-encre);
   font-family: var(--font-corps);
   text-align: left;
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--color-cuir-ombre) 18%, transparent); /* diffuse (Uriel, 22/12) */
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--color-cuir-ombre) 26%, transparent); /* moins diffuse sur le parchemin foncé (Uriel, 22/12) */
   transition: scale var(--duree-douce) var(--courbe-douce);
 }
 
@@ -843,4 +841,10 @@
   .hautFait::before {
     animation: none;
   }
+}
+
+.lieuDuPalier {
+  color: inherit;
+  font-weight: var(--weight-gras);
+  text-decoration: none;
 }

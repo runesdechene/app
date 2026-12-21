@@ -17,6 +17,7 @@ const NOUVELLE = {
   images: ['https://x/a.webp'],
   type: { nom: 'Sanctuaires', icone: null, couleur: '#7a5c3e' },
   reactions: [{ id: 'u2', nom: 'Tugdual', avatar: null, emotion: 'applaudir' }],
+  position: { lat: 48.5, lng: 2.7 },
   emotions: { applaudir: 5 },
   mienne: 'applaudir',
 }
@@ -52,6 +53,7 @@ test('le camp se lit entier', () => {
         images: ['https://x/a.webp'],
         type: { nom: 'Sanctuaires', icone: null, couleur: '#7a5c3e' },
         reactions: [{ id: 'u2', nom: 'Tugdual', avatar: null, emotion: 'applaudir' }],
+        position: { latitude: 48.5, longitude: 2.7 },
         emotions: { compte: { applaudir: 5 }, mienne: 'applaudir' },
       },
     ],

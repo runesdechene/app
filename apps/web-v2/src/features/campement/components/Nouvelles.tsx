@@ -17,7 +17,9 @@ import embleme from '@/assets/ui/embleme.png'
 import lieu from '@/assets/ui/lieu.svg'
 import ecrire from '@/assets/ui/camp-ecrire.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
+import { distanceKm, formatDistance } from '@/shared/lib/distance'
 import { ilYA } from '@/shared/lib/ilYA'
+import { useMaPosition } from '@/shared/hooks/useMaPosition'
 import { aLaTaille } from '@/shared/lib/image'
 import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -143,6 +145,7 @@ export function Nouvelles({
 
 function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
   const navigate = useNavigate()
+  const ici = useMaPosition()
   const [, setAdresse] = useSearchParams()
   switch (n.genre) {
     case 'ajout':
@@ -170,6 +173,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
                 }}
               />
               {n.type ? `Nouveau : ${n.type.nom}` : 'Nouveau lieu'}
+              {ici && n.position && ` à ${formatDistance(distanceKm(ici, n.position))}`}
             </small>
             <b className={styles.titreLieu}>{n.sujet}</b>
             <span className={styles.signature}>
@@ -197,7 +201,18 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
               <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
               {n.qui.nom}, {ilYA(n.quand)}
             </span>
-            {n.sujet && <p className={styles.phrase}>Jusqu’à {n.sujet}</p>}
+            {n.sujet && (
+              <p className={styles.phrase}>
+                Jusqu’à {/* Le lieu du palier s'ouvre, par curiosité (Uriel, 22/12, mig 664). */}
+                {n.lieu ? (
+                  <Link className={styles.lieuDuPalier} to={`/campement/lieu/${n.lieu}`}>
+                    {n.sujet}
+                  </Link>
+                ) : (
+                  <b>{n.sujet}</b>
+                )}
+              </p>
+            )}
           </div>
           <Gestes qui={n.qui}>
             <ReagirALaNouvelle nouvelle={n} />
