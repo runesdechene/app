@@ -1,5 +1,5 @@
 /**
- * QUOI     — la feuille du « + » de la barre, pendant l'essai du camp : « Partager une découverte »,
+ * QUOI     — la feuille du « + » de la barre : « Partager une découverte »,
  *            deux portes en photo, Un lieu et Un récit (maquette du 20/12).
  * POURQUOI — le camp devient l'accueil : on partage de partout, un lieu comme un récit. « Un lieu »
  *            mène à la feuille « Ajouter sur la carte », qui garde les pins et le brouillon ; « Un

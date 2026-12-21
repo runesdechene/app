@@ -74,7 +74,7 @@ vi.mock('@/shared/lib/son', () => son)
 
 beforeEach(() => {
   ecran.pc = false
-  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false, essaiDuCamp: false })
+  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false })
   murmures.fetchFils.mockResolvedValue([])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 0, mentions: 0, canaux: {} })
 })
@@ -109,16 +109,18 @@ test('sur téléphone, un onglet ne démarre qu’à sa première visite, puis r
   expect(screen.getByTestId('carte')).toBeInTheDocument()
 })
 
-test('/ redirige vers l’Accueil', async () => {
+test('/ mène au Campement : le camp est l’accueil (Uriel, 21/12)', async () => {
   const router = renderAt('/')
-  expect(await screen.findByText('Choisis ton chemin')).toBeVisible()
-  expect(router.state.location.pathname).toBe('/accueil')
+  await vi.waitFor(() => {
+    expect(router.state.location.pathname).toBe('/campement')
+  })
 })
 
-test('un onglet inconnu redirige vers l’Accueil', async () => {
+test('un onglet inconnu mène au Campement', async () => {
   const router = renderAt('/nimporte')
-  await screen.findByText('Choisis ton chemin')
-  expect(router.state.location.pathname).toBe('/accueil')
+  await vi.waitFor(() => {
+    expect(router.state.location.pathname).toBe('/campement')
+  })
 })
 
 test('changer d’onglet affiche le nouvel écran et garde l’ancien monté', async () => {
@@ -130,26 +132,11 @@ test('changer d’onglet affiche le nouvel écran et garde l’ancien monté', a
   expect(document.querySelector('[data-ecran="codex"]')).not.toBeEmptyDOMElement()
 })
 
-test('sur l’Accueil, pas de barre d’onglets (Uriel, 02/12)', async () => {
-  renderAt('/accueil')
-  await screen.findByText('Choisis ton chemin')
-  expect(screen.queryByRole('navigation', { name: 'Navigation principale' })).toBeNull()
-})
-
 test('changer d’onglet ajoute une entrée : le retour ramène à l’onglet précédent', async () => {
   const router = renderAt('/codex')
-  await userEvent.click(await screen.findByRole('button', { name: 'Messages' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Carte' }))
   await router.navigate(-1)
   expect(router.state.location.pathname).toBe('/codex')
-})
-
-test('la barre : Accueil, Carte, Codex, Messages, Compte (Uriel, 05/11)', async () => {
-  renderAt('/codex')
-  const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
-  const libelles = within(barre)
-    .getAllByRole('button')
-    .map((b) => b.textContent)
-  expect(libelles).toEqual(['Accueil', 'Carte', 'Codex', 'Messages', 'Compte'])
 })
 
 test('l’onglet actif est annoncé', async () => {
@@ -160,14 +147,16 @@ test('l’onglet actif est annoncé', async () => {
   )
 })
 
-test('l’onglet Messages porte le nombre de murmures non lus', async () => {
+test('sur PC, l’onglet Messages porte le nombre de murmures non lus', async () => {
+  ecran.pc = true
   murmures.fetchFils.mockResolvedValue([{ nonLus: 2 }, { nonLus: 0 }, { nonLus: 1 }])
-  renderAt('/codex')
+  renderAt('/carte') // le camp en fond lirait des murmures complets
   // jsdom ne connaît pas le CSS : il colle « Messages » et « 3 non lus » (pas le navigateur).
   expect(await screen.findByRole('button', { name: /^Messages ?3 non lus$/ })).toBeInTheDocument()
 })
 
-test('sans murmure, des messages ratés de la communauté : un point discret, sans nombre', async () => {
+test('sur PC, sans murmure, des messages ratés de la communauté : un point discret, sans nombre', async () => {
+  ecran.pc = true
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0, canaux: {} })
   renderAt('/codex')
   expect(
@@ -175,21 +164,24 @@ test('sans murmure, des messages ratés de la communauté : un point discret, sa
   ).toBeInTheDocument()
 })
 
-test('des murmures et des messages ratés : le rouge des murmures l’emporte', async () => {
+test('sur PC, des murmures et des messages ratés : le rouge des murmures l’emporte', async () => {
+  ecran.pc = true
   murmures.fetchFils.mockResolvedValue([{ nonLus: 1 }])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 0, canaux: {} })
-  renderAt('/codex')
+  renderAt('/carte') // le camp en fond lirait des murmures complets
   expect(await screen.findByRole('button', { name: /^Messages ?1 non lus$/ })).toBeInTheDocument()
 })
 
-test('mentionné dans la communauté : du rouge, comme un murmure, et les deux s’additionnent', async () => {
+test('sur PC, mentionné dans la communauté : du rouge, comme un murmure, et les deux s’additionnent', async () => {
+  ecran.pc = true
   murmures.fetchFils.mockResolvedValue([{ nonLus: 1 }])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 2, canaux: {} })
-  renderAt('/codex')
+  renderAt('/carte') // le camp en fond lirait des murmures complets
   expect(await screen.findByRole('button', { name: /^Messages ?3 non lus$/ })).toBeInTheDocument()
 })
 
-test('un détail rouvert par son onglet se ferme sur l’onglet, pas sur l’onglet d’avant', async () => {
+test('sur PC, un détail rouvert par son onglet se ferme sur l’onglet, pas sur l’onglet d’avant', async () => {
+  ecran.pc = true
   const router = renderAt('/messages/preferences')
   await userEvent.click(await screen.findByRole('button', { name: 'Codex' }))
   await userEvent.click(screen.getByRole('button', { name: 'Messages' }))
@@ -202,12 +194,12 @@ test('un détail rouvert par son onglet se ferme sur l’onglet, pas sur l’ong
 
 test('Notifications ouvert par-dessus un détail se ferme sur l’onglet, sans rouvrir le détail', async () => {
   // Uriel, 30/09 : la flèche de retour rouvrait le dernier lieu ouvert.
-  const router = renderAt(['/accueil', '/accueil/chemins'])
+  const router = renderAt(['/codex', '/codex/chemins'])
   await userEvent.click(await screen.findByRole('button', { name: 'Notifications' }))
-  expect(router.state.location.pathname).toBe('/accueil/notifications')
+  expect(router.state.location.pathname).toBe('/codex/notifications')
   await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
   await vi.waitFor(() => {
-    expect(router.state.location.pathname).toBe('/accueil')
+    expect(router.state.location.pathname).toBe('/codex')
   })
 })
 
@@ -223,7 +215,8 @@ test('une barre oblique finale n’ouvre pas de détail', async () => {
   expect(document.querySelector('[data-detail]')).toBeNull()
 })
 
-test('l’en-tête porte « Notifications », la barre porte le Compte ; un seul « + », sur la carte', async () => {
+test('sur PC, l’en-tête porte « Notifications », la barre porte le Compte ; un seul « + », sur la carte', async () => {
+  ecran.pc = true
   renderAt('/carte')
   expect(await screen.findByRole('button', { name: 'Ajouter un lieu' })).toBeInTheDocument()
   expect(screen.getAllByRole('button', { name: /Ajouter/ })).toHaveLength(1)
@@ -247,7 +240,8 @@ test('l’icône du scanner, devant la cloche, ouvre /scan et débloque le son d
   expect(router.state.location.pathname).toBe('/scan')
 })
 
-test('le « + » de la carte ouvre la feuille « Ajouter »', async () => {
+test('sur PC, le « + » de la carte ouvre la feuille « Ajouter »', async () => {
+  ecran.pc = true
   const router = renderAt('/carte')
   await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un lieu' }))
   expect(router.state.location.pathname).toBe('/carte/ajouter')
@@ -400,15 +394,15 @@ test('sur PC, la boutique s’ouvre dans un nouvel onglet', async () => {
 })
 
 test('plus d’onglet Compagnies dans la barre (Uriel, 01/11)', async () => {
-  renderAt('/messages')
-  await screen.findByRole('button', { name: 'Messages' })
+  renderAt('/codex')
+  await screen.findByRole('button', { name: 'Codex' })
   const barre = screen.getByRole('navigation', { name: 'Navigation principale' })
   expect(within(barre).queryByRole('button', { name: 'Compagnies' })).toBeNull()
 })
 
-test('sur PC, /accueil mène à la carte, sans entrée (Uriel, 02/12)', async () => {
+test('sur PC, /accueil mène au Campement, sans entrée (Uriel, 21/12)', async () => {
   ecran.pc = true
   const router = renderAt('/accueil')
   await screen.findByRole('group', { name: 'Mode' })
-  expect(router.state.location.pathname).toBe('/carte')
+  expect(router.state.location.pathname).toBe('/campement')
 })

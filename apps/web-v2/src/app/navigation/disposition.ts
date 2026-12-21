@@ -8,7 +8,7 @@
 import { tabOf, type TabId } from './tabs'
 
 // Ce qui s'ouvre par-dessus l'onglet en FEUILLE (depuis le bas), et non en détail : « Ajouter »
-// et, pendant l'essai du camp, le « + » de la barre (« Partager une découverte »).
+// et le « + » de la barre (« Partager une découverte »).
 const FEUILLES = new Set(['ajouter', 'decouverte'])
 
 export type Disposition = {

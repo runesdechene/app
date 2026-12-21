@@ -35,11 +35,6 @@
   color: var(--color-encre);
 }
 
-.mode:disabled {
-  cursor: default;
-  opacity: 0.75;
-}
-
 .mode:focus-visible {
   border-radius: var(--radius-petit);
   outline: 2px solid var(--color-ocre);

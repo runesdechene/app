@@ -73,8 +73,8 @@ import { useOuvrir } from '../navigation/useOuvrir'
 import { TABS, type TabId } from '../navigation/tabs'
 import { InvitationInstaller } from '../InvitationInstaller'
 import { InvitationNotifications } from '../InvitationNotifications'
-import { useMoi } from '@/shared/hooks/useMoi'
 import { TabBar } from './TabBar'
+import { useEcransVisibles } from './useEcransVisibles'
 import styles from './Shell.module.css'
 
 const SCREENS: Record<TabId, () => ReactNode> = {
@@ -120,11 +120,11 @@ const BoutonAPortee = lazy(() =>
 
 // La carte de la coquille : la jauge d'énergie sous la recherche, soi (portrait, nom, titres
 // portés ; le toucher ouvre son profil), et le « + »
-// qui ouvre l'ajout (Uriel, 05/10 : le seul « + », sur la carte, téléphone comme PC). Pendant l'essai
-// du camp, au téléphone, il est descendu dans la barre (20/12).
+// qui ouvre l'ajout (Uriel, 05/10 : le seul « + », sur la carte, téléphone comme PC). Au téléphone,
+// il est descendu dans la barre (20/12).
 function CarteDeLaCoquille() {
   const surOrdinateur = useSurOrdinateur()
-  const plusDansLaBarre = useMoi()?.essaiDuCamp === true && !surOrdinateur
+  const plusDansLaBarre = !surOrdinateur
   const monId = useMonIdentifiant()
   const { profil } = useExplorateur(monId)
   const ouvrir = useOuvrir()
@@ -206,7 +206,6 @@ export function Shell() {
   // Au téléphone, l'app s'ouvre sur l'Accueil : la carte se prépare derrière.
   usePreparerLaCarte()
   const nonLues = useNonLues()
-  const essai = useMoi()?.essaiDuCamp === true
   const { actif: active, detail, feuille, tiroir } = disposition(pathname)
   const overlayOpen = detail || feuille
   // Le Registre ouvert à côté du camp prend toute la hauteur : la barre descend (Uriel, 15/12).
@@ -226,10 +225,7 @@ export function Shell() {
   const [visites, setVisites] = useState<ReadonlySet<TabId>>(() => new Set(active ? [active] : []))
   if (active !== null && !visites.has(active)) setVisites(new Set([...visites, active]))
   const surOrdinateur = useSurOrdinateur()
-  // Sur PC, le Campement prend la place de la carte, et le tiroir montre les Messages à côté
-  // (maquette PC, 14/12).
-  const campSurPC = surOrdinateur && active === 'campement'
-  const visible = (id: TabId) => id === active || id === 'carte' || (campSurPC && id === 'messages')
+  const { visible, campSurPC } = useEcransVisibles(active, surOrdinateur)
   const monte = (id: TabId) => visites.has(id) || (surOrdinateur && visible(id))
   const scrollers = useRef<Partial<Record<TabId, HTMLElement | null>>>({})
   const boutonNotifications = useRef<HTMLButtonElement>(null)
@@ -260,13 +256,9 @@ export function Shell() {
     scrollers.current[tab]?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // Sur PC, la carte est toujours là : pas d'entrée à choisir, et le Campement n'est ouvert qu'aux
-  // admins et à leurs testeurs pendant l'essai : sinon /accueil et /campement mènent à la carte.
-  if (surOrdinateur && (active === 'accueil' || (active === 'campement' && !essai)))
-    return <Navigate to="/carte" replace />
-  // Pendant l'essai, au téléphone, le camp est l'accueil (Uriel, 20/12) : l'entrée à trois portes
-  // mène au camp ; ce qui s'ouvre par-dessus elle (/accueil/lieu/…) reste où il est.
-  if (!surOrdinateur && essai && pathname === '/accueil')
+  // Le camp est l'accueil (Uriel, 20-21/12) : l'appli s'ouvre au Campement, sur PC comme au téléphone.
+  // Au téléphone, ce qui s'ouvre par-dessus l'entrée (/accueil/lieu/…) reste où il est.
+  if (surOrdinateur ? active === 'accueil' : pathname === '/accueil')
     return <Navigate to="/campement" replace />
 
   return (
@@ -423,6 +415,7 @@ export function Shell() {
         {/* L'Accueil est une entrée plein écran : ses portes mènent aux onglets, sans barre (Uriel, 02/12). */}
         {active !== 'accueil' && (
           <TabBar
+            campement={campSurPC}
             cache={tchatOuvert}
             onScrollTop={scrollTop}
             onToucher={() => {

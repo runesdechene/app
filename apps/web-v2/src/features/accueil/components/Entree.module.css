@@ -125,25 +125,6 @@
   font-size: var(--flux-size);
 }
 
-/* La porte fermée : la photo un peu désaturée, la gélule « Bientôt » en haut à droite. */
-.porte[data-ferme] {
-  cursor: default;
-}
-
-.porte[data-ferme] .fond {
-  filter: saturate(0.55);
-}
-
-.porte[data-ferme]:hover .fond {
-  scale: 1;
-}
-
-.bientot {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-4);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rang,
   .fond {

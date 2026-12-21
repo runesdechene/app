@@ -1,5 +1,5 @@
 /**
- * QUOI     — la barre : Accueil · Carte · Codex · Messages · Compte ; pendant l'essai du camp, au
+ * QUOI     — la barre : au
  *            téléphone, Campement · Carte · « + » · Codex · Compte (maquette du 20/12) ; sur PC, le
  *            sélecteur de mode puis Codex · Messages · Compte ; icône gravée + libellé, lisière de
  *            forêt au-dessus ; l'onglet Compte montre l'avatar de l'Explorateur à la place d'une icône.
@@ -26,7 +26,6 @@ import messagesIcon from '@/assets/ui/onglet-messages.svg'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Pastille } from '@/shared/ui/Pastille'
 import { Text } from '@/shared/ui/Text'
-import { useMoi } from '@/shared/hooks/useMoi'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { ROUVERT_PAR_UN_ONGLET } from '../navigation/closeDetail'
 import { resolveTabPress, tabOf, TABS, type TabId } from '../navigation/tabs'
@@ -37,15 +36,15 @@ import { SelecteurDeMode } from './SelecteurDeMode'
 import styles from './TabBar.module.css'
 
 // Les Compagnies se retirent peu à peu (Uriel, 01/11) : plus d'onglet ; leurs fiches restent
-// ouvertes par lien (invitations, profils). Qui a droit au Campement (admins et testeurs, pendant
-// l'essai) l'a pour accueil, en premier (Uriel, 20/12) : l'Accueil et Messages quittent sa barre,
-// le Registre s'ouvre depuis le camp.
+// ouvertes par lien (invitations, profils). Au téléphone, le Campement est l'accueil, en premier
+// (Uriel, 20/12) : Messages quitte la barre, le Registre s'ouvre depuis le camp. Sur PC, le camp est
+// un fond de page, au sélecteur de mode : Messages reste dans la barre.
 type OngletDeLaBarre = 'accueil' | 'carte' | 'codex' | 'messages' | 'campement' | 'compte'
 type Onglet = { id: OngletDeLaBarre; label: string }
 const onglets = (ids: OngletDeLaBarre[]): Onglet[] =>
   ids.map((id) => ({ id, label: TABS.find((tab) => tab.id === id)?.label ?? id }))
-const SANS_LE_CAMP = onglets(['accueil', 'carte', 'codex', 'messages', 'compte'])
-const AVEC_LE_CAMP = onglets(['campement', 'carte', 'codex', 'compte'])
+const BARRE_PC = onglets(['carte', 'codex', 'messages', 'compte'])
+const BARRE_TELEPHONE = onglets(['campement', 'carte', 'codex', 'compte'])
 
 // Sur PC, la barre n'a ni Carte ni Accueil (la carte y est toujours là, le sélecteur de mode
 // remplace l'entrée) : le curseur se range parmi les autres, et disparaît quand la Carte est active.
@@ -61,10 +60,12 @@ const ICONS: Record<Exclude<OngletDeLaBarre, 'compte'>, string> = {
 }
 
 export function TabBar({
+  campement,
   cache,
   onScrollTop,
   onToucher,
 }: {
+  campement: boolean // sur PC, le fond de page est le Campement (sinon la carte)
   cache: boolean
   onScrollTop: (tab: TabId) => void
   onToucher: () => void
@@ -80,9 +81,7 @@ export function TabBar({
 
   const [menuOuvert, setMenuOuvert] = useState(false)
   const surOrdinateur = useSurOrdinateur()
-  // Sur PC, le Campement est un mode, à côté de la Carte (sélecteur) : Messages reste dans la barre.
-  const avecLeCamp = useMoi()?.essaiDuCamp === true && !surOrdinateur
-  const barre = avecLeCamp ? AVEC_LE_CAMP : SANS_LE_CAMP
+  const barre = surOrdinateur ? BARRE_PC : BARRE_TELEPHONE
   const rang = surPC(barre).findIndex((tab) => tab.id === active)
   const ouvrir = useOuvrir()
 
@@ -106,7 +105,7 @@ export function TabBar({
       data-cache={cache ? true : undefined}
       inert={cache}
     >
-      {surOrdinateur && <SelecteurDeMode />}
+      {surOrdinateur && <SelecteurDeMode campement={campement} />}
       {/* Les onglets et leur curseur : le curseur se place depuis le haut de CE bloc, pas de la
           barre — le sélecteur de mode, au-dessus, ne le décale pas. */}
       <div className={styles.onglets}>
@@ -116,7 +115,7 @@ export function TabBar({
         {barre.map((tab) => (
           <Fragment key={tab.id}>
             {/* Le « + » de la carte descend dans la barre, au milieu (maquette du 20/12). */}
-            {avecLeCamp && tab.id === 'codex' && (
+            {!surOrdinateur && tab.id === 'codex' && (
               <button
                 type="button"
                 className={styles.plus}

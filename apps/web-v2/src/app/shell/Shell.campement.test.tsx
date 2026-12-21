@@ -1,6 +1,6 @@
 /**
- * QUOI     — la coquille et le Campement : pendant l'essai, au téléphone, le camp est l'accueil
- *            (barre, « + », goutte du Registre) ; sur PC, un mode à côté de la carte.
+ * QUOI     — la coquille et le Campement : au téléphone, le camp est l'accueil (barre, « + »,
+ *            goutte du Registre) ; sur PC, un fond de page, à côté de la carte.
  * POURQUOI — mêmes réglages que Shell.test.tsx, qui dépassait les 400 lignes.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -75,7 +75,7 @@ vi.mock('@/shared/lib/son', () => son)
 
 beforeEach(() => {
   ecran.pc = false
-  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false, essaiDuCamp: false })
+  moi.fetchMoi.mockResolvedValue({ id: 'j', admin: false })
   murmures.fetchFils.mockResolvedValue([])
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 0, mentions: 0, canaux: {} })
 })
@@ -94,8 +94,7 @@ function renderAt(path: string | string[]) {
   return router
 }
 
-test('au téléphone, pendant l’essai : Campement, Carte, « + », Codex, Compte (Uriel, 20/12)', async () => {
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
+test('au téléphone : Campement, Carte, « + », Codex, Compte (Uriel, 20/12)', async () => {
   renderAt('/codex')
   const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
   await within(barre).findByRole('button', { name: 'Campement' })
@@ -105,8 +104,7 @@ test('au téléphone, pendant l’essai : Campement, Carte, « + », Codex, Comp
   expect(noms).toEqual(['Campement', 'Carte', 'Partager une découverte', 'Codex', 'Compte'])
 })
 
-test('pendant l’essai, le « + » de la barre ouvre « Partager une découverte »', async () => {
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
+test('le « + » de la barre ouvre « Partager une découverte »', async () => {
   const router = renderAt('/codex')
   await userEvent.click(await screen.findByRole('button', { name: 'Partager une découverte' }))
   expect(router.state.location.pathname).toBe('/codex/decouverte')
@@ -114,8 +112,7 @@ test('pendant l’essai, le « + » de la barre ouvre « Partager une découvert
   expect(router.state.location.pathname).toBe('/codex/ajouter')
 })
 
-test('pendant l’essai, au téléphone, l’Accueil mène au camp ; ce qui s’ouvre dessus reste', async () => {
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
+test('au téléphone, l’Accueil mène au camp ; ce qui s’ouvre dessus reste', async () => {
   const router = renderAt('/')
   await vi.waitFor(() => {
     expect(router.state.location.pathname).toBe('/campement')
@@ -127,7 +124,6 @@ test('pendant l’essai, au téléphone, l’Accueil mène au camp ; ce qui s’
 })
 
 test('au camp, la goutte ouvre le Registre et porte les non-lus pour moi', async () => {
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
   registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 2, canaux: {} })
   const router = renderAt('/campement')
   const goutte = await screen.findByRole('button', { name: 'Ouvrir le Registre' })
@@ -136,35 +132,36 @@ test('au camp, la goutte ouvre le Registre et porte les non-lus pour moi', async
   expect(router.state.location.search).toBe('?tchat=campement')
 })
 
-test('sur PC, le segment Campement est fermé : grisé, sans clic, sous « Bientôt » (Uriel, 02/12)', async () => {
+test('sur PC, le Campement est le premier mode, et le fond par défaut (Uriel, 21/12)', async () => {
   ecran.pc = true
-  const router = renderAt('/codex')
-  const campement = await screen.findByRole('button', { name: /Campement/ })
-  expect(campement).toBeDisabled()
-  expect(within(campement).getByText('Bientôt')).toBeInTheDocument()
-  expect(modeCarte()).toHaveAttribute('aria-pressed', 'true')
-  await userEvent.click(campement)
-  expect(router.state.location.pathname).toBe('/codex')
+  renderAt('/codex')
+  const modes = within(await screen.findByRole('group', { name: 'Mode' })).getAllByRole('button')
+  expect(modes.map((b) => b.textContent)).toEqual(['Campement', 'Carte'])
+  expect(modes[0]).toHaveAttribute('aria-pressed', 'true')
+  expect(document.querySelector('[data-ecran="campement"]')).not.toHaveAttribute('hidden')
 })
 
-test('sur PC, /campement mène à la carte : le Campement n’a pas d’écran (Uriel, 02/12)', async () => {
+test('sur PC, ouvrir un murmure garde le Campement en fond (Uriel, 21/12)', async () => {
   ecran.pc = true
   const router = renderAt('/campement')
   await screen.findByRole('group', { name: 'Mode' })
-  expect(router.state.location.pathname).toBe('/carte')
+  await act(async () => {
+    await router.navigate('/messages/murmures/m1')
+  })
+  expect(document.querySelector('[data-ecran="campement"]')).not.toHaveAttribute('hidden')
 })
 
-test('sur PC, une testeuse, sans être admin, ouvre le Campement dans le tiroir (Uriel, 15/12)', async () => {
+test('sur PC, le mode Carte remplace le camp en fond, et le garde ensuite', async () => {
   ecran.pc = true
-  moi.fetchMoi.mockResolvedValue({ id: 'u', admin: false, essaiDuCamp: true })
-  const router = renderAt('/codex')
-  const campement = await screen.findByRole('button', { name: 'Campement' })
-  await vi.waitFor(() => {
-    expect(campement).toBeEnabled()
+  const router = renderAt('/campement')
+  await screen.findByRole('group', { name: 'Mode' })
+  await userEvent.click(modeCarte())
+  expect(router.state.location.pathname).toBe('/carte')
+  await act(async () => {
+    await router.navigate('/messages')
   })
-  await userEvent.click(campement)
-  expect(router.state.location.pathname).toBe('/campement')
-  expect(campement).toHaveAttribute('aria-pressed', 'true')
+  expect(document.querySelector('[data-ecran="campement"]')).toHaveAttribute('hidden')
+  expect(modeCarte()).toHaveAttribute('aria-pressed', 'true')
 })
 
 // Le bouton « Carte » du sélecteur de mode (PC) : la barre en a un autre, caché sur PC.

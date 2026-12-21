@@ -262,6 +262,11 @@
       box-shadow var(--duree-douce) var(--courbe-douce);
   }
 
+  /* Les tiroirs des onglets portent le paysage gravé ; le Profil garde le parchemin (Uriel, 21/12). */
+  .screen:not([data-ecran='compte'], [data-ecran='campement'], [data-ecran='carte']) {
+    background-image: url('@/assets/ui/fond-tiroir.webp');
+  }
+
   .shell:has(> aside:not([data-sortant])) .screen {
     box-shadow: none;
   }
@@ -289,6 +294,7 @@
   /* Le Campement prend la place de la carte (maquette PC, 14/12) : toute la largeur, par-dessus
      elle et sous le tiroir des Messages ; il s'écarte du tiroir comme la carte écarte ses boutons. */
   .screen[data-ecran='campement'] {
+    z-index: 0; /* un fond, comme la carte : le Codex, venu avant lui, s'ouvre par-dessus */
     justify-self: stretch;
     width: auto;
     padding-left: var(--decalage-carte, 0);

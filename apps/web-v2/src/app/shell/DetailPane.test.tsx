@@ -6,10 +6,17 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 import type { ExplorateurProfile } from '@/features/compte/api/lireProfil'
 import { routes } from '../router'
 import { DetailPane } from './DetailPane'
+
+// Téléphone par défaut ; le « + » de la carte et l'onglet Messages ne sont dans la barre que sur PC.
+const ecran = vi.hoisted(() => ({ pc: false }))
+vi.mock('@/shared/hooks/useSurOrdinateur', () => ({ useSurOrdinateur: () => ecran.pc }))
+beforeEach(() => {
+  ecran.pc = false
+})
 
 vi.mock('../access/useV2Access', () => ({
   useV2Access: () => ({
@@ -92,7 +99,8 @@ test('ouvert à froid, fermer remplace par la racine sans quitter l’app', asyn
   expect(router.state.historyAction).toBe('REPLACE')
 })
 
-test('le retour système ferme la feuille « Ajouter »', async () => {
+test('sur PC, le retour système ferme la feuille « Ajouter »', async () => {
+  ecran.pc = true
   const router = renderAt('/carte')
   await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un lieu' }))
   await router.navigate(-1)
@@ -103,7 +111,8 @@ test('le retour système ferme la feuille « Ajouter »', async () => {
   })
 })
 
-test('la feuille déjà ouverte : « Ajouter » ne l’empile pas une seconde fois', async () => {
+test('sur PC, la feuille déjà ouverte : « Ajouter » ne l’empile pas une seconde fois', async () => {
+  ecran.pc = true
   const router = renderAt('/carte')
   await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un lieu' }))
   await userEvent.click(screen.getByRole('button', { name: 'Ajouter un lieu' }))
@@ -114,12 +123,13 @@ test('la feuille déjà ouverte : « Ajouter » ne l’empile pas une seconde fo
 test('revenir sur un onglet rouvre sa dernière adresse', async () => {
   const router = renderAt('/carte/explorateur/u2')
   await screen.findByText('Claire')
-  await userEvent.click(screen.getByRole('button', { name: 'Messages' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Codex' }))
   await userEvent.click(screen.getByRole('button', { name: 'Carte' }))
   expect(router.state.location.pathname).toBe('/carte/explorateur/u2')
 })
 
-test('fermer la feuille rend le focus au bouton qui l’a ouverte', async () => {
+test('sur PC, fermer la feuille rend le focus au bouton qui l’a ouverte', async () => {
+  ecran.pc = true
   renderAt('/carte')
   await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un lieu' }))
   await screen.findByRole('dialog', { name: 'Ajouter sur la carte' })

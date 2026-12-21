@@ -30,6 +30,7 @@
 | `codex_collections.titre` | vide depuis sa création ; le nom du titre d’une collection vit dans `titles` (mig 580) | supprimer à la main (`ALTER TABLE codex_collections DROP COLUMN titre`) | quand Uriel veut | Codex 02/11 |
 | `marquer_registre_lu()` (sans argument) | remplacée par `marquer_registre_lu(p_canal)` (mig 639) : le repère se pose canal par canal ; seuls les appareils pas encore en 1.132 l'appellent | DROP, vérifié à la main en prod | une semaine après le 1.132 | bulles du camp 17/12 |
 | `le_camp()`, `poser_mot`, `retirer_mot`, `reagir_au_mot`, `repondre_au_mot`, `repondre_au_registre`, `lever_chope_fait` et la table des mots du camp | le coin du feu, ses mots et ses statuts ont quitté le Campement ; `vie_du_camp()` (mig 649) les remplace. `passer_au_feu` et `au_feu` restent (qui est en ligne) ; les réponses déjà écrites au Registre citent encore un mot | DROP, vérifié à la main en prod | une semaine après le 1.149 | Campement 20/12 |
+| `_essai_du_camp`, `_au_canal_du_camp`, `canal_du_camp`, la table `testeurs_du_camp` | l'essai du Campement a sauté (mig 658) : `_essai_du_camp` répond oui à tout compte ; neuf fonctions la consultent encore (`vie_du_camp`, `reagir_au_fait`, quêtes, `pantheon`, `campement`…) | retirer la garde de chaque fonction (CREATE OR REPLACE depuis le live), puis DROP vérifié à la main | quand Uriel veut | Campement 21/12 |
 
 ## 1bis. En sommeil — ne PAS supprimer
 

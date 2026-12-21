@@ -17,9 +17,7 @@ import logo from '@/assets/ui/entree-logo.webp'
 import iconeCampement from '@/assets/ui/onglet-campement.svg'
 import iconeCarte from '@/assets/ui/onglet-carte.svg'
 import iconeCodex from '@/assets/ui/onglet-codex.svg'
-import { useMoi } from '@/shared/hooks/useMoi'
 import { TEASER_CAMPEMENT } from '@/shared/lib/campement'
-import { GeluleBientot } from '@/shared/ui/GeluleBientot'
 import styles from './Entree.module.css'
 
 type Porte = {
@@ -29,7 +27,6 @@ type Porte = {
   photo: string
   icone: string
   vers: string
-  reserveAuxAdmins?: true // fermée sous « Bientôt » pour les autres
 }
 
 const PORTES: readonly Porte[] = [
@@ -47,7 +44,6 @@ const PORTES: readonly Porte[] = [
     photo: campementPhoto,
     icone: iconeCampement,
     vers: '/campement',
-    reserveAuxAdmins: true,
   },
   {
     titre: 'Le Codex',
@@ -59,7 +55,6 @@ const PORTES: readonly Porte[] = [
 ]
 
 export function Entree() {
-  const essai = useMoi()?.essaiDuCamp === true
   return (
     <div className={styles.entree}>
       <img className={styles.marque} src={logo} alt="Runes de Chêne, porter l’Histoire" />
@@ -67,23 +62,9 @@ export function Entree() {
       <ul className={styles.portes}>
         {PORTES.map((p, rang) => (
           <li key={p.titre} className={styles.rang} style={{ '--rang': String(rang) }}>
-            {!p.reserveAuxAdmins || essai ? (
-              <Link to={p.vers} className={styles.porte} style={{ '--photo': `url("${p.photo}")` }}>
-                <Contenu porte={p} />
-              </Link>
-            ) : (
-              <div
-                className={styles.porte}
-                data-ferme
-                aria-disabled="true"
-                style={{ '--photo': `url("${p.photo}")` }}
-              >
-                <Contenu porte={p} />
-                <span className={styles.bientot}>
-                  <GeluleBientot />
-                </span>
-              </div>
-            )}
+            <Link to={p.vers} className={styles.porte} style={{ '--photo': `url("${p.photo}")` }}>
+              <Contenu porte={p} />
+            </Link>
           </li>
         ))}
       </ul>
