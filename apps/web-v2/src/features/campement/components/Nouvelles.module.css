@@ -132,7 +132,13 @@
   color: var(--color-encre);
   font-family: var(--font-corps);
   text-align: left;
-  box-shadow: 0 5px 14px color-mix(in srgb, var(--color-ombre) 30%, transparent); /* gris brun sombre, resserrée (Uriel, 22/12) */
+  box-shadow: 0 3px 8px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--color-ombre), var(--color-cuir-ombre)) 30%,
+      transparent
+    ); /* entre le brun et le gris brun, peu diffuse (Uriel, 22/12) */
+
   transition: scale var(--duree-douce) var(--courbe-douce);
 }
 
