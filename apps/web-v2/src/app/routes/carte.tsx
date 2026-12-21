@@ -174,7 +174,7 @@ export function RouteCompleterPin() {
 // /<onglet>/notifications
 export function RouteNotifications() {
   return (
-    <DetailPane title="Notifications" nu>
+    <DetailPane title="Notifications" paysage>
       <Notifications />
     </DetailPane>
   )

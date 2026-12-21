@@ -10,7 +10,11 @@
   gap: var(--space-1);
   padding: 5px;
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-vignette) 57%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-vignette) 57%,
+    var(--color-fond)
+  ); /* plein, sans transparence (Uriel, 21/12) */
 }
 
 /* La zone éclairée : la largeur d'un segment, décalée d'autant de segments que le rang. Un

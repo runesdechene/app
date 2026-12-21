@@ -20,10 +20,9 @@
   padding-top: env(safe-area-inset-top);
 }
 
-.nu {
-  background:
-    url('@/assets/ui/fond-parchemin-nu.webp') center top / cover no-repeat,
-    var(--color-fond);
+/* .pane en tête : le tiroir du PC (.shell > aside) pose sinon son parchemin par-dessus. */
+.pane.paysage {
+  background-image: url('@/assets/ui/fond-tiroir.webp');
 }
 
 .header {
@@ -47,7 +46,9 @@
 
 /* La flèche porte le même halo que le titre, sur l'entrelacs (Uriel, 21/12). */
 .close img {
-  filter: drop-shadow(0 0 6px var(--color-sur-accent)) drop-shadow(0 0 12px var(--color-sur-accent));
+  filter: drop-shadow(0 0 1px var(--color-fond)) drop-shadow(0 0 2px var(--color-fond))
+    drop-shadow(0 0 4px var(--color-fond)) drop-shadow(0 0 8px var(--color-fond))
+    drop-shadow(0 0 14px var(--color-fond));
 }
 
 .surImage .close img {
@@ -66,11 +67,13 @@
   line-height: var(--titre-leading);
   color: var(--color-encre);
 
-  /* Le halo de tout titre posé sur l'entrelacs, comme « Autour du feu » (Uriel, 21/12). */
+  /* Le halo du logo de la barre du haut : assez fort pour couvrir l'entrelacs (Uriel, 21/12). */
   text-shadow:
-    0 0 18px var(--color-sur-accent),
-    0 0 32px var(--color-sur-accent),
-    0 0 48px var(--color-sur-accent);
+    0 0 1px var(--color-fond),
+    0 0 2px var(--color-fond),
+    0 0 4px var(--color-fond),
+    0 0 8px var(--color-fond),
+    0 0 14px var(--color-fond);
 }
 
 .titres {
