@@ -175,5 +175,41 @@ tableau = (guirlande(40, 183, 102, 183, 7, 0) + '<path fill="none" stroke="#3f5a
            + houx(47, 183, 1.1, -15) + houx(164, 181, 1.1, 15) + gui(158, 196))
 fin = s.rindex('</svg>', 0, s.rindex('</svg>'))  # fin du second paysage
 s = s[:fin] + (tableau + grogs(206, 276)).replace('<g transform="', VUE) + '<ellipse cx="120" cy="292" rx="46" ry="5" fill="#fbfaf6"/>' + s[fin:]
+# 4. Les filtres figés (Uriel, 21/12 : « inutilisable sur téléphone tellement ça lag ») : dans une
+#    image animée, le navigateur redessine tout le dessin à chaque image, et 74 filtres le rendaient
+#    2,5 fois plus lent. La neige devient une copie blanche de la forme : posée 2,4 px plus haut,
+#    derrière elle (le givre) ; en dessous, la forme redescendue de 13 px la recouvre (les cimes).
+BLANC = '.blanc [fill]:not([fill=none]){fill:#fbfaf6}.blanc [stroke]:not([stroke=none]){stroke:#fbfaf6}\n'
+
+def element(s, debut):
+    """La fin de l'élément qui commence à `debut` : sa balise s'il se ferme seul, sinon son </g>."""
+    fin = s.index('>', debut) + 1
+    if s[fin - 2] == '/':
+        return fin
+    profondeur, i = 1, fin
+    while profondeur:
+        ouvre, ferme = s.find('<g', i), s.find('</g>', i)
+        if ouvre != -1 and ouvre < ferme:
+            profondeur += s[s.index('>', ouvre) - 1] != '/'
+            i = s.index('>', ouvre) + 1
+        else:
+            profondeur -= 1
+            i = ferme + 4
+    return i
+
+for nom, devant in [('givre', False), ('cimes', True)]:
+    marque = f' filter="url(#{nom})"'
+    while marque in s:
+        debut = s.rindex('<', 0, s.index(marque))
+        fin = element(s, debut)
+        forme = s[debut:fin].replace(marque, '', 1)
+        if devant:  # la neige en haut de la forme : le blanc, puis la forme 13 px plus bas
+            neuf = f'<g class="blanc">{forme}</g><g transform="translate(0 13)">{forme}</g>'
+        else:  # la neige sur la forme : le blanc 2,4 px plus haut, derrière elle
+            neuf = f'<g class="blanc" transform="translate(0 -2.4)">{forme}</g>{forme}'
+        s = s[:debut] + neuf + s[fin:]
+s = re.sub(r'\s*<filter id="(givre|cimes)".*?</filter>', '', s, flags=re.S)
+s = s.replace('<style>\n', '<style>\n' + BLANC, 1)
+assert 'url(#givre)' not in s and 'url(#cimes)' not in s
 open(dst, 'w', encoding='utf-8').write(s)
 print(len(s))
