@@ -209,7 +209,9 @@ BEGIN
   IF NOT _au_camp(v_moi) THEN
     RAISE EXCEPTION 'porteur' USING ERRCODE = '42501';
   END IF;
-  SELECT user_id, recit_id INTO v_auteur, v_recit FROM mots_recit WHERE id = p_id;
+  SELECT m.user_id, m.recit_id INTO v_auteur, v_recit
+    FROM mots_recit m JOIN recits r ON r.id = m.recit_id AND NOT r.masque
+   WHERE m.id = p_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Introuvable' USING ERRCODE = 'P0002';
   END IF;
