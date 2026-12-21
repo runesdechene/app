@@ -62,7 +62,6 @@ export function AutourDuFeu({
                 className={styles.tete}
                 data-conteur={recit && (neuf ? 'neuf' : 'vu')}
                 aria-label={p.nom}
-                disabled={p.id === moi}
                 onClick={(e) => {
                   if (neuf) setAdresse({ recit: recit.id })
                   else
@@ -88,6 +87,7 @@ export function AutourDuFeu({
       {ouverte && (
         <Bulle
           nom={ouverte.present.nom}
+          sousTitre={ouverte.present.titre}
           place={ouverte.place}
           onFermer={() => {
             setOuverte(null)
@@ -101,24 +101,26 @@ export function AutourDuFeu({
                 setAdresse({ recit: conteurs.get(ouverte.present.id)?.id ?? '' })
               }}
             >
-              Revoir son récit
+              {ouverte.present.id === moi ? 'Revoir mon récit' : 'Revoir son récit'}
             </Choix>
           )}
           <Choix
             icone={profil}
             onClick={() => void navigate(`/campement/explorateur/${ouverte.present.id}`)}
           >
-            Voir son profil
+            {ouverte.present.id === moi ? 'Voir mon profil' : 'Voir son profil'}
           </Choix>
-          <Choix
-            icone={murmure}
-            onClick={() => {
-              setOuverte(null)
-              setAdresse({ tchat: ouverte.present.id })
-            }}
-          >
-            Lui écrire
-          </Choix>
+          {ouverte.present.id !== moi && (
+            <Choix
+              icone={murmure}
+              onClick={() => {
+                setOuverte(null)
+                setAdresse({ tchat: ouverte.present.id })
+              }}
+            >
+              Lui écrire
+            </Choix>
+          )}
         </Bulle>
       )}
     </section>
