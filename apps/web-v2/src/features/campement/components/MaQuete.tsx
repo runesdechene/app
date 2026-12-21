@@ -1,8 +1,8 @@
 /**
- * QUOI     — « Ma quête » : la lancer ou la modifier (maquette « Tour du feu », 20/12). Une photo si on
- *            en a une, ce qu'on propose (32 signes), une description facultative (280), et quand : un
- *            jour, jusqu'à une date, ou une période. Une seule à la fois.
- * POURQUOI — la règle du lendemain se dit en une phrase, au pied du formulaire.
+ * QUOI     — « Ma quête » : la lancer ou la modifier (maquette « Lancer-quete », 20/12). Une photo si
+ *            on en a une, ce qu'on propose (32 signes), une description facultative (280), et quand :
+ *            un jour, jusqu'à une date, ou une période. Une seule à la fois.
+ * POURQUOI — rien de plus que la planche : la règle du lendemain se découvre au bilan, pas ici.
  */
 import { useState } from 'react'
 import appareil from '@/assets/ui/appareil-photo.svg'
@@ -145,9 +145,6 @@ export function MaQuete({ quete, onRetour }: { quete: Quete | null; onRetour: ()
           )}
         </div>
       </fieldset>
-      <p className={styles.regle}>
-        Elle quitte le tableau le lendemain de sa date ; sans date, au bout d’un mois.
-      </p>
 
       <button type="submit" className={styles.lancer} disabled={!titre.trim() || poser.isPending}>
         {quete ? 'Modifier ma quête' : 'Lancer ma quête'}

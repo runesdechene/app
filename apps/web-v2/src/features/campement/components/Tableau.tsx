@@ -53,9 +53,9 @@ export function Tableau({ onFermer }: { onFermer: () => void }) {
 
   // Ma quête (pas celles que je pose pour la marque) : le bouton la modifie au lieu d'en lancer une autre.
   const mienne = tableau?.quetes.find((q) => q.mienne && !q.marque) ?? null
-  // La quête de la marque sans photo s'épingle au-dessus de la liste, qui défile seule (maquette).
-  const epinglees = tableau?.quetes.filter((q) => q.marque && !q.photo) ?? []
-  const quetes = tableau?.quetes.filter((q) => !q.marque || q.photo) ?? []
+  // La quête de la marque, avec ou sans photo, s'épingle au-dessus de la liste, qui défile seule (maquette).
+  const epinglees = tableau?.quetes.filter((q) => q.marque) ?? []
+  const quetes = tableau?.quetes.filter((q) => !q.marque) ?? []
   const ligne = (q: Quete) => (
     <Ligne
       key={q.id}
@@ -73,7 +73,12 @@ export function Tableau({ onFermer }: { onFermer: () => void }) {
   const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />
-      <section className={styles.bulle} role="dialog" aria-label="Le tableau de quêtes">
+      <section
+        className={styles.bulle}
+        role="dialog"
+        aria-label="Le tableau de quêtes"
+        data-vue={vue.nom}
+      >
         {/* Le contenu défile dans la bulle ; la pointe, dehors, reste visible. */}
         <div className={styles.defile}>
           {vue.nom === 'quete' && (
@@ -165,7 +170,7 @@ function Ligne({
         <button
           type="button"
           className={styles.ecrire}
-          aria-label={`Écrire à ${q.marque ? 'Runes de Chêne' : q.auteur.nom}`}
+          aria-label={`Écrire à ${q.auteur.nom}`}
           onClick={onEcrire}
         >
           <i className={styles.picto} style={{ '--icone': `url("${ecrire}")` }} />

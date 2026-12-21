@@ -34,6 +34,11 @@
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
 
+/* Une quête ouverte : le parchemin entier, comme sur la maquette. */
+.bulle[data-vue='quete'] {
+  background-size: cover;
+}
+
 .defile {
   min-height: 0;
   padding-bottom: 14px;
@@ -186,6 +191,12 @@
   object-fit: contain;
 }
 
+/* Dans la feuille d'une quête, l'emblème a la taille du portrait voisin (28 px). */
+.qui .embleme {
+  width: 28px;
+  height: 28px;
+}
+
 .visage {
   flex: none;
   display: grid;
@@ -198,6 +209,16 @@
   position: absolute;
   left: 16px;
   bottom: 16px;
+}
+
+/* Sur une photo, l'emblème de la marque se pose dans un disque crème, à la taille d'un portrait. */
+.ligne[data-photo] .embleme {
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-camp-bulle);
 }
 
 .texte {
@@ -255,18 +276,20 @@
   border-radius: var(--radius-carte);
 }
 
+/* Le même geste « écrire » que sur les nouvelles : un disque crème cerclé de sable. */
 .ecrire {
   position: relative;
   z-index: 1;
   flex: none;
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 40px;
   height: 40px;
   padding: 0;
-  border: none;
+  border: 1px solid var(--color-camp-filet);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
   color: var(--color-encre);
   cursor: pointer;
 }
@@ -278,6 +301,14 @@
 .ligne[data-photo] .ecrire {
   align-self: flex-start;
   margin: -4px -4px 0 0;
+}
+
+/* La quête de la marque : son geste « écrire » dans le coin, le titre garde toute la largeur. */
+.ligne[data-marque] .ecrire {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  margin: 0;
 }
 
 /* La quête de la marque, sans photo : son sceau au-dessus, tout au centre (maquette du 20/12). */
@@ -303,12 +334,6 @@
   margin-top: 4px;
 }
 
-.ligne[data-marque]:not([data-photo]) .ecrire {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-
 .picto {
   width: 20px;
   height: 20px;
@@ -325,7 +350,7 @@
   margin-right: 4px;
   vertical-align: -3px;
   background: var(--color-pilule-texte);
-  mask: url('../../../assets/ui/coche.svg') center / contain no-repeat;
+  mask: url('../../../assets/ui/reussie.svg') center / contain no-repeat;
 }
 
 .issue[data-issue='echouee'] {
@@ -353,7 +378,15 @@
   font-family: var(--font-corps);
   font-size: var(--camp-porte-texte-size);
   font-weight: var(--weight-semi);
+  line-height: 1;
   cursor: pointer;
+}
+
+/* Sur un bouton du bilan, l'issue est plus grande que dans la phrase des archives. */
+.choix .issue {
+  width: 20px;
+  height: 20px;
+  margin-right: 0;
 }
 
 .choix button:active {
@@ -414,9 +447,19 @@
   cursor: pointer;
 }
 
+/* La croix de la maquette : des branches de 10,5 px, un trait de 1,8 px, sans voile. */
 .retour .picto {
-  width: 16px;
-  height: 16px;
+  width: 21px;
+  height: 21px;
+  opacity: 1;
+}
+
+/* Sur la photo d'une quête, le retour se pose dans son coin, plus clair, à l'encre. */
+.feuille[data-photo] .retour {
+  top: 20px;
+  right: 20px;
+  background: color-mix(in srgb, var(--color-sur-accent) 60%, transparent);
+  color: var(--color-encre);
 }
 
 .paysage {
@@ -442,6 +485,8 @@
 }
 
 .qui {
+  --avatar-taille: 28px;
+
   display: flex;
   align-items: center;
   gap: 8px;
@@ -449,6 +494,7 @@
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--surtitre-size);
+  line-height: var(--camp-nom-leading);
 }
 
 .description {
@@ -476,7 +522,15 @@
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-nom-leading);
   cursor: pointer;
+}
+
+.photo .picto {
+  width: 26px;
+  height: 26px;
+  background: var(--color-encre);
+  opacity: 0.6;
 }
 
 .photo:has(:focus-visible) {
@@ -508,6 +562,8 @@
   color: var(--color-encre);
   font-family: var(--font-titre);
   font-size: var(--camp-quete-size);
+  line-height: 1;
+  letter-spacing: var(--inscription-tracking);
 }
 
 .legende {
@@ -527,12 +583,15 @@
   color: var(--color-encre);
   font-family: var(--font-corps);
   font-size: var(--corps-size);
+  line-height: var(--camp-carte-leading);
   resize: none;
 }
 
 .saisieTitre {
+  padding: 0 15px;
   font-family: var(--font-inscription);
-  font-size: var(--camp-quete-size);
+  font-size: var(--camp-quete-saisie-size);
+  line-height: var(--camp-nom-leading);
 }
 
 .saisie:focus-visible,
@@ -550,7 +609,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
 }
 
 .dates .saisie {
@@ -559,22 +617,18 @@
   padding: 0 12px;
 }
 
-.dates span,
-.regle,
-.erreur {
+.dates span {
   color: var(--color-texte);
   font-family: var(--font-corps);
-  font-size: var(--surtitre-size);
+  font-size: var(--camp-porte-texte-size);
 }
 
-.regle,
 .erreur {
   margin: 10px 4px 0;
-  line-height: var(--dense-leading);
-}
-
-.erreur {
   color: var(--color-accent);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+  line-height: var(--dense-leading);
 }
 
 .retirer {
