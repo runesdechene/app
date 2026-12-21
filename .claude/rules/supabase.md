@@ -445,3 +445,13 @@ Corrigé par la 641 avec `canal_du_camp()`, ouverte à l'appelant.
 que le rôle visé peut exécuter (`has_function_privilege('authenticated', …, 'execute')`). Et Realtime
 ne vérifie qu'à l'abonnement, pas à chaque signal : on ne peut pas y lier le contenu d'un message à
 son auteur. Tester l'abonnement refusé sans compte avec un petit script supabase-js (`CHANNEL_ERROR`).
+
+## Une migration qui attend l'accord d'Uriel reste hors de `main` (21/12/2026)
+
+**Le piège** (mig 654, évité de justesse) : `db push` applique **toutes** les migrations en attente.
+Un fichier `NNN` poussé sur `main` sans être appliqué partirait en prod au prochain `db push` d'une
+autre session, venue pour la sienne, sans que personne ait relu son SQL.
+
+**How to apply :** une migration non appliquée attend sur sa branche, jamais sur `main`, jusqu'à
+l'accord d'Uriel. Avant chaque `db push`, le `--dry-run` ne doit lister que ses propres migrations :
+une autre dans la liste, on s'arrête et on demande.
