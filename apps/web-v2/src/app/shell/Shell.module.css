@@ -262,9 +262,14 @@
       box-shadow var(--duree-douce) var(--courbe-douce);
   }
 
-  /* Les tiroirs des onglets portent le paysage gravé ; le Profil garde le parchemin (Uriel, 21/12). */
+  /* Les tiroirs des onglets portent le paysage gravé ; le Profil garde le parchemin, le tchat le parchemin nu (Uriel, 21/12). */
   .screen:not([data-ecran='compte'], [data-ecran='campement'], [data-ecran='carte']) {
     background-image: url('@/assets/ui/fond-tiroir.webp');
+  }
+
+  /* Le tchat garde le parchemin nu : l'entrelacs du haut gênait la lecture (Uriel, 21/12). */
+  .screen[data-ecran='messages'] {
+    background-image: url('@/assets/ui/fond-parchemin-nu.webp');
   }
 
   .shell:has(> aside:not([data-sortant])) .screen {
