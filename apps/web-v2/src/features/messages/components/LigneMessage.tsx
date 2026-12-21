@@ -63,7 +63,7 @@ export function LigneMessage({
   balise,
 }: {
   message: Message
-  balise?: 'porteurs' | 'bugs' | undefined // d'où vient le message, sur le fil unique ; rien pour « Tout le monde »
+  balise?: 'tous' | 'porteurs' | 'bugs' | undefined // le salon du message, sur le fil unique (Registre)
   suite: boolean // la suite d'un même auteur : sans son nom
   fin: boolean // la dernière bulle d'un groupe : le portrait se pose à côté
   onReagir: (id: number, emotion: CleReaction | null) => void
@@ -160,7 +160,7 @@ export function LigneMessage({
             <span className={styles.entete}>
               {balise && (
                 <span className={styles.balise} data-balise={balise}>
-                  {balise === 'bugs' ? 'Bugs' : 'Porteurs'}
+                  {`#${balise.toUpperCase()}`}
                 </span>
               )}
               {!m.moi && (

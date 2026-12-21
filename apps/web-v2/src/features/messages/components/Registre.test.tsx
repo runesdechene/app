@@ -89,7 +89,7 @@ function monter(adresse = '/messages', registre = <Registre />, client = new Que
   )
 }
 
-test('un seul fil : tous les canaux, chacun sa balise ; rien pour « Tout le monde »', async () => {
+test('un seul fil : tous les canaux, chacun la balise de son salon', async () => {
   monter()
   const registre = await screen.findByRole('list', { name: 'Registre' })
   const general = (await within(registre).findByText(/Il y a du monde ici bas/)).closest('li')
@@ -97,8 +97,8 @@ test('un seul fil : tous les canaux, chacun sa balise ; rien pour « Tout le mon
     .getByText(/planter un lieu/)
     .closest('li')
   if (!general || !bug) throw new Error('ligne absente')
-  expect(within(bug).getByText('Bugs')).toBeInTheDocument()
-  expect(within(general).queryByText('Bugs')).toBeNull()
+  expect(within(bug).getByText('#BUGS')).toBeInTheDocument()
+  expect(within(general).getByText('#TOUS')).toBeInTheDocument()
   const filtres = screen.getByRole('group', { name: 'Montrer' })
   for (const nom of ['#TOUS', '#BUGS']) {
     expect(within(filtres).getByRole('button', { name: nom })).toHaveAttribute(

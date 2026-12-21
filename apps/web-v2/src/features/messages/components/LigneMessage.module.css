@@ -105,6 +105,11 @@
   font-weight: var(--weight-gras);
 }
 
+.balise[data-balise='tous'] {
+  background: var(--color-canal-tous);
+  color: var(--color-canal-tous-texte);
+}
+
 .balise[data-balise='porteurs'] {
   background: var(--color-canal-porteurs);
   color: var(--color-canal-porteurs-texte);
@@ -224,6 +229,12 @@ button.cite {
   gap: var(--space-1);
   margin: -6px var(--space-2) 0;
   color: var(--color-texte-doux);
+}
+
+/* La pastille où je n'ai pas réagi : la même teinte, mais pleine, pour ne pas laisser voir la bulle
+   au travers (Uriel, 21/12). */
+.reactions [aria-pressed='false'] {
+  background: color-mix(in srgb, var(--color-texte-doux) 12%, var(--color-sur-accent));
 }
 
 .qui {
