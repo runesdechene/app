@@ -9,7 +9,7 @@
  *            déjà écrit dans le champ (`?mention`).
  */
 import { useGlisser } from '@/shared/hooks/useGlisser'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import chevron from '@/assets/ui/chevron.svg'
 import coupe from '@/assets/ui/coupe.svg'
@@ -42,6 +42,14 @@ export function Nouvelles({
   const liste = useRef<HTMLUListElement>(null)
   const glisser = useGlisser()
   const [bords, setBords] = useState({ debut: true, fin: false })
+  const montrees = nouvelles.filter((n) => sortes.has(sorteDe(n)))
+  // La rangée est aimantée : quand une nouvelle plus récente arrive devant (le camp, les récits et
+  // le tableau se chargent l'un après l'autre), le navigateur garde la carte aimantée et la rangée
+  // s'ouvre décalée. On revient au début, sur la plus récente (Uriel, 21/12).
+  const premiere = montrees[0]?.cle
+  useEffect(() => {
+    liste.current?.scrollTo({ left: 0 })
+  }, [premiere])
   if (nouvelles.length === 0) return null
   // Sur ordinateur, on avance aux flèches : la souris ne fait pas défiler en travers.
   const defiler = (sens: 1 | -1) => {
@@ -111,24 +119,22 @@ export function Nouvelles({
             mesurer(e.currentTarget)
           }}
         >
-          {nouvelles
-            .filter((n) => sortes.has(sorteDe(n)))
-            .map((n) => (
-              <li key={n.cle} className={styles.element}>
-                {'recit' in n ? (
-                  <CarteRecit recit={n.recit} />
-                ) : 'quete' in n ? (
-                  <CarteQuete
-                    quete={n.quete}
-                    onOuvrir={() => {
-                      onQuete(n.quete)
-                    }}
-                  />
-                ) : (
-                  <CarteNouvelle nouvelle={n.nouvelle} />
-                )}
-              </li>
-            ))}
+          {montrees.map((n) => (
+            <li key={n.cle} className={styles.element}>
+              {'recit' in n ? (
+                <CarteRecit recit={n.recit} />
+              ) : 'quete' in n ? (
+                <CarteQuete
+                  quete={n.quete}
+                  onOuvrir={() => {
+                    onQuete(n.quete)
+                  }}
+                />
+              ) : (
+                <CarteNouvelle nouvelle={n.nouvelle} />
+              )}
+            </li>
+          ))}
         </ul>
       </section>
     </>
