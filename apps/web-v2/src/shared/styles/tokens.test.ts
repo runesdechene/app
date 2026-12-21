@@ -58,6 +58,9 @@ const PASSED_INLINE = new Set([
   '--pointe', // où la pointe d'une bulle du camp vise la tête touchée (AutourDuFeu)
   '--cadrage', // où se cadre la photo d'une porte (« Partager une découverte »)
   '--teinte', // la couleur d'un insigne de rareté, posée par sa rareté (Insigne.module.css)
+  '--vise', // l'objet du décor que vise la bulle du tableau ou du sapin, et le haut de cet objet
+  '--haut',
+  '--flocon', // la couleur d'un flocon de la neige du camp (Neige.module.css)
 ])
 
 const cssFiles = readdirSync(SRC, { recursive: true, encoding: 'utf8' })

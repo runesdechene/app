@@ -44,9 +44,6 @@ declare module 'react' {
     '--motif'?: string // l'illustration d'un Fragment, sur une carte du Panthéon
     '--k'?: string // le rang d'une carte dans l'éventail du Panthéon, depuis le milieu
     '--duree'?: string // le temps d'une page qui se lit seule (le trait se remplit)
-    '--gauche'?: string // un flocon de la neige du camp : sa place,
-    '--taille'?: string // sa taille,
-    '--retard'?: string // et son décalage dans la chute
     '--gris'?: string // combien une tête d'« Autour du feu » a pâli (24 à 48 h)
   }
 }

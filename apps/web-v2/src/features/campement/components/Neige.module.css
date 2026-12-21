@@ -1,28 +1,50 @@
-/* La neige passe devant le décor sans prendre les touchers ; elle tombe en dérivant un peu. */
+/* La neige passe devant le décor sans prendre les touchers. Deux nappes : de petits flocons lents,
+   de plus gros plus rapides. Chacune glisse d'exactement deux hauteurs de son motif, puis reprend :
+   la boucle ne se voit pas. */
 .neige {
+  --flocon: color-mix(in srgb, var(--color-sur-accent) 88%, transparent);
+
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
   pointer-events: none;
-  container-type: size; /* les flocons tombent sur toute sa hauteur (cqh) */
 }
 
-.neige i {
+.neige::before,
+.neige::after {
+  content: '';
   position: absolute;
-  top: -8px;
-  left: var(--gauche);
-  width: var(--taille);
-  height: var(--taille);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-sur-accent) 85%, transparent);
-  box-shadow: 0 0 3px color-mix(in srgb, var(--color-sur-accent) 60%, transparent);
-  animation: tomber var(--duree) linear var(--retard) infinite;
+  inset: -240px 0 0;
+  background-image:
+    radial-gradient(circle 1.4px at 12% 20%, var(--flocon) 90%, transparent),
+    radial-gradient(circle 1.1px at 47% 63%, var(--flocon) 90%, transparent),
+    radial-gradient(circle 1.6px at 78% 34%, var(--flocon) 90%, transparent),
+    radial-gradient(circle 1.2px at 30% 88%, var(--flocon) 90%, transparent);
+  background-size: 93px 120px;
+  animation: tomber 14s linear infinite;
+  will-change: transform;
+}
+
+.neige::after {
+  inset: -260px 0 0;
+  background-image:
+    radial-gradient(circle 2.2px at 20% 30%, var(--flocon) 90%, transparent),
+    radial-gradient(circle 1.8px at 66% 72%, var(--flocon) 90%, transparent),
+    radial-gradient(circle 2.4px at 88% 12%, var(--flocon) 90%, transparent);
+  background-size: 131px 130px;
+  animation: tomber-vite 9s linear infinite;
 }
 
 @keyframes tomber {
   to {
-    translate: 24px calc(100cqh + 16px);
+    transform: translateY(240px);
+  }
+}
+
+@keyframes tomber-vite {
+  to {
+    transform: translateY(260px);
   }
 }
 
