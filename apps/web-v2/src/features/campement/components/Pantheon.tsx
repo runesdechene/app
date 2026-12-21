@@ -19,7 +19,7 @@ export function Pantheon() {
   return (
     <div className={styles.pantheon}>
       <p className={styles.combien}>
-        <strong className={styles.nombre}>{pantheon.porteurs}</strong>Porteurs
+        <strong className={styles.nombre}>{pantheon.porteurs}</strong>Porteurs validés
       </p>
 
       {premier && (
