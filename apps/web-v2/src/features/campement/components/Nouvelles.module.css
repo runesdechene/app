@@ -851,6 +851,7 @@
 
 /* « à 12 km » : discret, à côté du type, jamais coupé (Uriel, 22/12). */
 .distance {
+  font-size: var(--legende-size);
   white-space: nowrap;
   opacity: 0.6;
 }
