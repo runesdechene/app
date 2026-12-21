@@ -1,6 +1,6 @@
 /**
- * QUOI     — la forme de la page « Le camp » lue depuis `vie_du_camp()` (migrations 649, 656) : qui
- *            est passé en deux jours, trois chiffres de la semaine, les nouvelles (lieux ajoutés,
+ * QUOI     — la forme de la page « Le camp » lue depuis `vie_du_camp()` (migrations 649, 656, 667) : qui
+ *            est passé en deux jours et son mot, trois chiffres de la semaine, les nouvelles (lieux ajoutés,
  *            découvertes, nouveaux Porteurs, paliers) et l'activité (les petits faits de deux jours).
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
@@ -16,6 +16,15 @@ export type Present = {
   vuA: string | null // le dernier passage (mig 654)
   titre: string | null // le premier titre de son profil (mig 665)
   niveau: number // mig 666
+  mot: Mot | null // son mot au camp, moins de 24 h (mig 667)
+}
+
+// Un très court texte ou un vocal ; qui y a réagi, et comment.
+export type Mot = {
+  texte: string | null
+  voix: string | null
+  reactions: Reacteur[]
+  emotions: Emotions
 }
 
 const GENRES = ['ajout', 'decouvertes', 'fragment', 'lieux'] as const
@@ -77,6 +86,17 @@ const lirePresent = (v: unknown): Present => {
     vuA: ouNull(chaine)(p.vu_a),
     titre: ouNull(chaine)(p.titre),
     niveau: nombre(p.niveau),
+    mot: ouNull(lireMot)(p.mot),
+  }
+}
+
+const lireMot = (v: unknown): Mot => {
+  const m = objet(v)
+  return {
+    texte: ouNull(chaine)(m.texte),
+    voix: ouNull(chaine)(m.voix),
+    reactions: liste(lireReacteur)(m.reactions),
+    emotions: lireEmotions(m.emotions, m.mienne),
   }
 }
 

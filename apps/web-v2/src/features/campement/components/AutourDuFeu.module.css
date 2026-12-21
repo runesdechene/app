@@ -256,3 +256,42 @@
     animation: none;
   }
 }
+
+/* Un mot du jour : une petite plume (un texte) ou un micro (un vocal) sur la tête, en haut à droite. */
+.signeMot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.signeMot::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--color-pilule-texte);
+  mask: var(--icone) center / contain no-repeat;
+}
+
+/* Le mot dans la bulle : son texte ou son vocal, et les émotions dessous. */
+.mot {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin: 0 4px 4px;
+}
+
+.motTexte {
+  margin: 0;
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  line-height: var(--bio-leading);
+  overflow-wrap: anywhere;
+}

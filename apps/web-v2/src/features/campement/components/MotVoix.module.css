@@ -1,0 +1,123 @@
+/*
+ * QUOI     — le vocal d'un mot, aux mesures de la maquette « Réagir à un mot » : au coin du feu, un
+ *            rond clair de 22 px et des barres de 3 px (16 px au plus) ; dans la feuille, le rond
+ *            rouge de 36 px et des barres plus hautes. La hauteur d'une barre suit `--mesure` (0 à 1) ;
+ *            une barre écoutée prend la couleur pleine.
+ */
+.motVoix {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  margin-top: 2px;
+  color: var(--color-sur-accent);
+}
+
+.lire {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-sur-accent) 18%, transparent);
+  color: var(--color-sur-accent);
+  cursor: pointer;
+  transition: scale var(--duree-douce) var(--courbe-douce);
+}
+
+.lire:active {
+  scale: 0.94;
+}
+
+/* Le triangle de lecture… */
+.lire::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  translate: 1px 0;
+  background: currentcolor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* …et, pendant l'écoute, les deux traits de la pause. */
+.lire[data-en-lecture]::before {
+  box-sizing: border-box;
+  translate: none;
+  border-inline: 3px solid currentcolor;
+  background: none;
+  clip-path: none;
+}
+
+.courbe {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+}
+
+.barre {
+  flex: none;
+  width: 3px;
+  height: calc(var(--mesure) * 16px);
+  border-radius: 2px;
+  background: color-mix(in srgb, currentcolor 40%, transparent);
+  transition: background var(--duree-douce) var(--courbe-douce);
+}
+
+.barre[data-ecoute] {
+  background: currentcolor;
+}
+
+.duree {
+  flex: none;
+  margin-left: 6px;
+  font-size: var(--legende-size);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--color-sur-accent) 55%, transparent);
+}
+
+/* Dans la feuille du mot, sur le parchemin. */
+.motVoix[data-clair] {
+  height: 44px;
+  margin-top: 0;
+  color: var(--color-accent);
+}
+
+.motVoix[data-clair] .lire {
+  width: 36px;
+  height: 36px;
+  margin-right: 10px;
+  background: var(--color-accent);
+  color: var(--color-sur-accent);
+}
+
+.motVoix[data-clair] .lire::before {
+  width: 13px;
+  height: 13px;
+}
+
+.motVoix[data-clair] .barre {
+  height: calc(var(--mesure) * 26px);
+  background: color-mix(in srgb, currentcolor 45%, transparent);
+}
+
+.motVoix[data-clair] .barre[data-ecoute] {
+  background: currentcolor;
+}
+
+.motVoix[data-clair] .duree {
+  margin-left: 8px;
+  font-size: var(--flux-size);
+  color: var(--color-texte-doux);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lire,
+  .barre {
+    transition: none;
+  }
+}

@@ -38,6 +38,7 @@ const CAMP = {
       en_ligne: true,
       titre: 'Veilleur',
       niveau: 7,
+      mot: { texte: 'En route pour Blandy', voix: null, reactions: [], emotions: {}, mienne: null },
       vu_a: '2026-12-20T18:00:00Z',
     },
   ],
@@ -51,7 +52,16 @@ const CAMP = {
 test('le camp se lit entier', () => {
   expect(lireCamp(CAMP)).toMatchObject({
     bientot: false,
-    presents: [{ id: 'u1', nom: 'Luna', avatar: null, enLigne: true, vuA: '2026-12-20T18:00:00Z' }],
+    presents: [
+      {
+        id: 'u1',
+        nom: 'Luna',
+        avatar: null,
+        enLigne: true,
+        vuA: '2026-12-20T18:00:00Z',
+        mot: { texte: 'En route pour Blandy', voix: null, emotions: { compte: {}, mienne: null } },
+      },
+    ],
     enLigne: 1,
     passes: 15,
     chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },
