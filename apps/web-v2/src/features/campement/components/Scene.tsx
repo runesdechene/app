@@ -9,10 +9,16 @@
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
  *            Au thème « hiver » (choisi dans le Hub), le décor passe à Noël, la neige tombe et le titre le dit.
+ *            Au téléphone, le décor est figé et seul le feu, calque à part, s'anime : sinon il redessine
+ *            tout le décor à chaque image et la scène rame (Uriel, 21/12, `scripts/decor-fige.py`). Le PC
+ *            garde le décor animé entier.
  */
 import { useContext, useEffect, useRef, useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
+import decorFige from '@/assets/ui/camp-decor-fige.svg'
 import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
+import decorHiverFige from '@/assets/ui/camp-decor-hiver-fige.svg'
+import feu from '@/assets/ui/camp-feu.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { Pastille } from '@/shared/ui/Pastille'
@@ -96,9 +102,10 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
           balayer.onTouchEnd(e)
         }}
       >
-        <img className={styles.decor} src={hiver ? decorHiver : decor} alt="" />
+        <img className={styles.decor} src={leDecor(hiver, surOrdinateur)} alt="" />
         {hiver && <Neige />}
         <div className={styles.paysages}>
+          {!surOrdinateur && <img className={styles.flammes} src={feu} alt="" />}
           {question && (
             <button
               type="button"
@@ -219,6 +226,11 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
       )}
     </article>
   )
+}
+
+function leDecor(hiver: boolean, surOrdinateur: boolean) {
+  if (hiver) return surOrdinateur ? decorHiver : decorHiverFige
+  return surOrdinateur ? decor : decorFige
 }
 
 // Un paysage est dessiné pour 390 px de large : `--echelle` étire le décor à la largeur de

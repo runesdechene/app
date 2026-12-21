@@ -158,6 +158,16 @@
   }
 }
 
+/* Le feu animé, découpé du décor figé (scripts/decor-fige.py) : sa boîte du décor, 118 à 218 × 60 à 290. */
+.flammes {
+  position: absolute;
+  left: 118px;
+  bottom: 30px;
+  width: 100px;
+  height: 230px;
+  pointer-events: none;
+}
+
 .feu {
   left: 113px;
   bottom: 26px;
