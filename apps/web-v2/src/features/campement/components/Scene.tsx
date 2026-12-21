@@ -8,10 +8,11 @@
  *            les deux disent qu'ils sont réservés aux Porteurs (Uriel, 21/12).
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
- *            Au thème « hiver » (choisi dans le Hub), la neige tombe sur le décor et le titre le dit.
+ *            Au thème « hiver » (choisi dans le Hub), le décor passe à Noël, la neige tombe et le titre le dit.
  */
 import { useContext, useEffect, useRef, useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
+import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
@@ -86,7 +87,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
           balayer.onTouchEnd(e)
         }}
       >
-        <img className={styles.decor} src={decor} alt="" />
+        <img className={styles.decor} src={hiver ? decorHiver : decor} alt="" />
         {hiver && <Neige />}
         <div className={styles.paysages}>
           {question && (
