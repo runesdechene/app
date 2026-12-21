@@ -6,17 +6,22 @@
  *            (Uriel, 16/12). C'est sa propre vue, posée dans la racine des feuilles : par-dessus toute
  *            l'appli, barre comprise.
  */
-import { useContext } from 'react'
+import { useContext, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import fleche from '@/assets/ui/fleche-retour.svg'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit as LeRecit } from '../api/lireCampement'
+import { marquerRecitVu } from '../lib/recitsVus'
 import { signataire } from '../lib/signataire'
 import { Recit } from './Recit'
 import styles from './Conteur.module.css'
 
 export function Conteur({ recit: r }: { recit: LeRecit }) {
+  // Ouvert, il est vu : sa tête, autour du feu, perd son anneau doré.
+  useEffect(() => {
+    marquerRecitVu(r.id)
+  }, [r.id])
   const [, setAdresse] = useSearchParams()
   const racine = useContext(RacineDesFeuilles)
   const fermer = () => {

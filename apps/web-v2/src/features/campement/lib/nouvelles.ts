@@ -39,6 +39,10 @@ export function sorteDe(n: UneNouvelle): Sorte {
   return n.nouvelle.genre === 'ajout' ? 'lieux' : 'communaute'
 }
 
-// Qui a raconté depuis moins de sept jours : des braises autour de sa tête.
-export const conteurs = (recits: Recit[], maintenant = Date.now()) =>
-  new Set(recits.filter((r) => maintenant - Date.parse(r.quand) < SEMAINE).map((r) => r.auteur.id))
+// Qui a raconté depuis moins de sept jours, et son dernier récit : un anneau autour de sa tête.
+export function conteurs(recits: Recit[], maintenant = Date.now()) {
+  const recents = recits
+    .filter((r) => maintenant - Date.parse(r.quand) < SEMAINE)
+    .sort((a, b) => Date.parse(a.quand) - Date.parse(b.quand))
+  return new Map(recents.map((r) => [r.auteur.id, r])) // le plus récent écrase les autres
+}

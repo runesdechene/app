@@ -29,7 +29,14 @@ test('les braises : un récit de moins de sept jours', () => {
     [recit('r1', '2026-12-19T12:00:00'), recit('r2', '2026-12-10T12:00:00')],
     maintenant,
   )
-  expect([...qui]).toEqual(['a-r1'])
+  expect([...qui.keys()]).toEqual(['a-r1'])
+})
+
+test('les braises : le dernier récit de chacun', () => {
+  const maintenant = Date.parse('2026-12-20T12:00:00')
+  const r1 = { ...recit('r1', '2026-12-19T12:00:00'), auteur: { id: 'luna' } } as Recit
+  const r2 = { ...recit('r2', '2026-12-18T12:00:00'), auteur: { id: 'luna' } } as Recit
+  expect(conteurs([r1, r2], maintenant).get('luna')?.id).toBe('r1')
 })
 
 test('le filtre : un lieu ajouté, la vie des membres, un récit', () => {

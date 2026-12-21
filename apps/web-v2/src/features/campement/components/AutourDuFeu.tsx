@@ -1,7 +1,9 @@
 /**
  * QUOI     — « Autour du feu » (maquette « Tour du feu », 20/12) : les têtes des derniers passés,
- *            depuis quand chacun est passé, un point vert sur qui est en ligne, des braises autour de qui a un récit de la semaine.
- *            Toucher une tête ouvre sa petite bulle : « Voir son profil », « Lui écrire ».
+ *            depuis quand chacun est passé, un point vert sur qui est en ligne, un anneau autour de qui a
+ *            un récit de la semaine : doré tant qu'il n'est pas lu, gris ensuite.
+ *            Toucher une tête dorée ouvre son récit (comme une story, Uriel 21/12) ; une autre tête ouvre
+ *            sa petite bulle : « Revoir son récit » s'il en a un, « Voir son profil », « Lui écrire ».
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
  * ATTENTION — la bulle se pose en `position: fixed` au-dessus de la tête : la rangée défile en
  *            travers et couperait tout ce qui en dépasse.
@@ -10,10 +12,13 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import profil from '@/assets/ui/menu-profil.svg'
 import murmure from '@/assets/ui/murmure.svg'
+import plume from '@/assets/ui/plume.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
 import { depuis } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { Present } from '../api/lireCamp'
+import type { Recit } from '../api/lireCampement'
+import { recitVu } from '../lib/recitsVus'
 import styles from './AutourDuFeu.module.css'
 
 type Ouverte = { present: Present; gauche: number; pointe: number; haut: number }
@@ -38,7 +43,7 @@ export function AutourDuFeu({
 }: {
   presents: Present[]
   passes: number
-  conteurs: Set<string> // qui a un récit de moins de sept jours
+  conteurs: Map<string, Recit> // qui a un récit de moins de sept jours, et le dernier
 }) {
   const [ouverte, setOuverte] = useState<Ouverte | null>(null)
   const [, setAdresse] = useSearchParams()
@@ -53,29 +58,35 @@ export function AutourDuFeu({
         </span>
       </header>
       <ul className={styles.liste}>
-        {presents.map((p, i) => (
-          <li key={p.id} className={styles.passant} style={{ '--rang': String(i) }}>
-            <button
-              type="button"
-              className={styles.tete}
-              data-conteur={conteurs.has(p.id) || undefined}
-              aria-label={p.nom}
-              disabled={p.id === moi}
-              onClick={(e) => {
-                setOuverte({ present: p, ...placer(e.currentTarget.getBoundingClientRect()) })
-              }}
-            >
-              <Avatar url={p.avatar} nom={p.nom} taille="moyen" />
-              {p.enLigne && <i className={styles.point} />}
-            </button>
-            <b className={styles.nom}>{p.nom}</b>
-            {p.enLigne ? (
-              <small className={styles.la}>en ligne</small>
-            ) : (
-              p.vuA && <small className={styles.quand}>{depuis(p.vuA)}</small>
-            )}
-          </li>
-        ))}
+        {presents.map((p, i) => {
+          const recit = conteurs.get(p.id)
+          const neuf = recit && !recitVu(recit.id)
+          return (
+            <li key={p.id} className={styles.passant} style={{ '--rang': String(i) }}>
+              <button
+                type="button"
+                className={styles.tete}
+                data-conteur={recit && (neuf ? 'neuf' : 'vu')}
+                aria-label={p.nom}
+                disabled={p.id === moi}
+                onClick={(e) => {
+                  if (neuf) setAdresse({ recit: recit.id })
+                  else
+                    setOuverte({ present: p, ...placer(e.currentTarget.getBoundingClientRect()) })
+                }}
+              >
+                <Avatar url={p.avatar} nom={p.nom} taille="moyen" />
+                {p.enLigne && <i className={styles.point} />}
+              </button>
+              <b className={styles.nom}>{p.nom}</b>
+              {p.enLigne ? (
+                <small className={styles.la}>en ligne</small>
+              ) : (
+                p.vuA && <small className={styles.quand}>{depuis(p.vuA)}</small>
+              )}
+            </li>
+          )
+        })}
       </ul>
       {ouverte && (
         <>
@@ -96,6 +107,19 @@ export function AutourDuFeu({
             }}
           >
             <b className={styles.bulleNom}>{ouverte.present.nom}</b>
+            {conteurs.has(ouverte.present.id) && (
+              <button
+                type="button"
+                className={styles.choix}
+                onClick={() => {
+                  setOuverte(null)
+                  setAdresse({ recit: conteurs.get(ouverte.present.id)?.id ?? '' })
+                }}
+              >
+                <i className={styles.icone} style={{ '--icone': `url("${plume}")` }} />
+                Revoir son récit
+              </button>
+            )}
             <button
               type="button"
               className={styles.choix}

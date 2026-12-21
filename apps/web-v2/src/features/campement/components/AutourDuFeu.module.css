@@ -108,8 +108,8 @@
   outline-offset: 2px;
 }
 
-/* Un récit de la semaine : un anneau de braises qui tourne, une lueur, des étincelles. */
-.tete[data-conteur] {
+/* Un récit de la semaine pas encore lu : un anneau de braises qui tourne, une lueur, des étincelles. */
+.tete[data-conteur='neuf'] {
   animation: rougeoie 2.2s ease-in-out infinite alternate;
 }
 
@@ -138,7 +138,7 @@
   animation: braises 9s linear infinite;
 }
 
-.tete[data-conteur]::after {
+.tete[data-conteur='neuf']::after {
   content: '';
   position: absolute;
   inset: -14px -4px 30px;
@@ -148,6 +148,12 @@
     radial-gradient(circle 1.6px at 80% 75%, var(--color-etincelle) 90%, transparent);
   animation: etincelles 2.8s ease-out infinite;
   pointer-events: none;
+}
+
+/* Lu : l'anneau reste, gris et immobile. */
+.tete[data-conteur='vu']::before {
+  background: color-mix(in srgb, var(--color-encre) 30%, transparent);
+  animation: none;
 }
 
 @keyframes braises {
