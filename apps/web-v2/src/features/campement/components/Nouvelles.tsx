@@ -173,7 +173,11 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
                 }}
               />
               {n.type ? `Nouveau : ${n.type.nom}` : 'Nouveau lieu'}
-              {ici && n.position && ` à ${formatDistance(distanceKm(ici, n.position))}`}
+              {ici && n.position && (
+                <span className={styles.distance}>
+                  à {formatDistance(distanceKm(ici, n.position))}
+                </span>
+              )}
             </small>
             <b className={styles.titreLieu}>{n.sujet}</b>
             <span className={styles.signature}>
@@ -181,7 +185,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
                 <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
                 <b>{n.qui.nom}</b>
               </Link>
-              a ajouté ce lieu {ilYA(n.quand)}
+              {ilYA(n.quand)}
             </span>
           </div>
           <Gestes qui={n.qui} lieu={n.lieu}>

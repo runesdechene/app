@@ -848,3 +848,18 @@
   font-weight: var(--weight-gras);
   text-decoration: none;
 }
+
+/* « à 12 km » : discret, à côté du type, jamais coupé (Uriel, 22/12). */
+.distance {
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+/* Sur la gravure, le type, le nom et la signature se détachent d'un halo clair, comme le logo de
+   la barre du haut (Uriel, 22/12). */
+.lieuNeuf > :is(.surtitre, .titreLieu, .signature) {
+  --halo: color-mix(in srgb, var(--color-fond) 50%, transparent); /* à moitié (Uriel, 22/12) */
+
+  filter: drop-shadow(0 0 1px var(--halo)) drop-shadow(0 0 2px var(--halo))
+    drop-shadow(0 0 4px var(--halo)) drop-shadow(0 0 8px var(--halo));
+}
