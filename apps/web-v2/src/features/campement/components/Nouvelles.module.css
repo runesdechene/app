@@ -53,8 +53,8 @@
   display: flex;
   flex: 1;
   gap: 38px;
-  margin: -8px 0 0; /* l'ombre des cartes passe aussi au-dessus */
-  padding: 8px calc(50% - 145px) 24px var(--bord, 16px); /* le bord du logo, comme « Autour du feu » */
+  margin: -20px 0 -12px; /* l'ombre diffuse des cartes passe au-dessus et dessous sans être coupée */
+  padding: 20px calc(50% - 145px) 36px var(--bord, 16px); /* le bord du logo, comme « Autour du feu » */
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -134,7 +134,7 @@
   color: var(--color-encre);
   font-family: var(--font-corps);
   text-align: left;
-  box-shadow: var(--ombre-flottante);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--color-cuir-ombre) 18%, transparent); /* diffuse (Uriel, 22/12) */
   transition: scale var(--duree-douce) var(--courbe-douce);
 }
 
