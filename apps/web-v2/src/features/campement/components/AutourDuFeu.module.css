@@ -69,6 +69,7 @@
 
 /* Les têtes arrivent l'une après l'autre. */
 .passant {
+  position: relative;
   display: grid;
   flex: none;
   justify-items: center;
@@ -257,26 +258,48 @@
   }
 }
 
-/* Un mot du jour : une petite plume (un texte) ou un micro (un vocal) sur la tête, en haut à droite. */
-.signeMot {
+/* Un mot du jour, sous l'heure de passage : son début sur une ligne, ou son vocal à écouter. Dans la
+   largeur de sa colonne, pour ne jamais chevaucher le voisin (Uriel, 22/12). */
+.motDessous {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
-  backdrop-filter: blur(4px);
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  max-width: 60px;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: var(--color-bulle-bd);
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-ombre) 21%, transparent));
+  translate: -50% 0;
 }
 
-.signeMot::before {
+/* Sa pointe de BD, vers la tête ; l'ombre la suit (drop-shadow, pas box-shadow). */
+.motDessous::before {
   content: '';
-  width: 12px;
-  height: 12px;
-  background: var(--color-pilule-texte);
-  mask: var(--icone) center / contain no-repeat;
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  border: solid transparent;
+  border-width: 0 5px 6px;
+  border-bottom-color: var(--color-bulle-bd);
+  translate: -50% 0;
+}
+
+.motDebut {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
 }
 
 /* Le mot dans la bulle : son texte ou son vocal, et les émotions dessous. */

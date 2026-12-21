@@ -5,7 +5,7 @@
  *            Toucher une tête dorée ouvre son récit (comme une story, Uriel 21/12) ; une autre tête ouvre
  *            sa petite bulle : son titre, son niveau, son mot du jour (un texte ou un vocal, sur lequel on
  *            réagit), « Revoir son récit » s'il en a un, « Voir son profil », « Lui écrire ». Dans ma
- *            bulle, écrire ou dire mon mot. Une petite plume ou un micro sur la tête dit qu'il y a un mot.
+ *            bulle, écrire ou dire mon mot. Sous l'heure de passage, le début du mot, ou son vocal à écouter.
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
  */
 import { useGlisser } from '@/shared/hooks/useGlisser'
@@ -72,6 +72,23 @@ export function AutourDuFeu({
               className={styles.passant}
               style={{ '--rang': String(i), '--gris': String(gris(p.vuA)) }}
             >
+              {p.mot && (
+                <span className={styles.motDessous}>
+                  {p.mot.voix ? (
+                    <MotVoix src={p.mot.voix} nom={p.nom} clair court />
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.motDebut}
+                      onClick={(e) => {
+                        setOuverte({ id: p.id, place: placer(e.currentTarget) })
+                      }}
+                    >
+                      {p.mot.texte}
+                    </button>
+                  )}
+                </span>
+              )}
               <button
                 type="button"
                 className={styles.tete}
@@ -84,12 +101,6 @@ export function AutourDuFeu({
               >
                 <Avatar url={p.avatar} nom={p.nom} taille="moyen" />
                 {p.enLigne && <i className={styles.point} />}
-                {p.mot && (
-                  <i
-                    className={styles.signeMot}
-                    style={{ '--icone': `url("${p.mot.voix ? micro : plume}")` }}
-                  />
-                )}
               </button>
               <b className={styles.nom}>{p.nom}</b>
               {p.enLigne ? (

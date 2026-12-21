@@ -72,6 +72,7 @@
   --color-fiche-badge: #9b3f39; /* un type sans couleur */
   --color-fiche-badge-texte: #fff; /* le texte et l'icône du type, en blanc (Uriel, 28/09) */
   --color-fiche-fleche: #fff; /* les flèches posées sur les photos d'un lieu (02/10) */
+  --color-bulle-bd: #fff; /* le mot au coin du feu, dans une bulle de BD (Uriel, 22/12) */
   --color-fiche-credit: #bc7f3b; /* « Luna », la date */
   --color-fiche-credit-texte: #524d4d;
 

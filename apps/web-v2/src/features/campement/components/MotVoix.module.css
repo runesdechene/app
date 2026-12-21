@@ -121,3 +121,28 @@
     transition: none;
   }
 }
+
+/* Au-dessus d'une tête : le rond et la durée, sans la courbe. */
+.motVoix[data-court] {
+  height: 18px;
+  margin: 0;
+}
+
+.motVoix[data-court] .courbe {
+  display: none;
+}
+
+.motVoix[data-court] .lire {
+  width: 18px;
+  height: 18px;
+  margin-right: 3px;
+}
+
+.motVoix[data-court] .lire::before {
+  width: 8px;
+  height: 8px;
+}
+
+.motVoix[data-court] .duree {
+  margin-left: 0;
+}

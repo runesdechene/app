@@ -2,7 +2,8 @@
  * QUOI     — un mot du camp en vocal (maquette « Réagir à un mot ») : un rond lecture, la courbe
  *            du son qui s'allume à mesure qu'on l'écoute, et sa durée (le temps écoulé pendant
  *            l'écoute).
- * POURQUOI — au coin du feu (sur la nuit) et dans la feuille du mot (sur le parchemin : `clair`).
+ * POURQUOI — dans la bulle d'une personne (sur le parchemin : `clair`), et en petit au-dessus de sa
+ *            tête (`court`).
  *            L'élément `<audio>` du navigateur joue ; la courbe et la durée viennent du fichier
  *            décodé (`useOnde`), la durée de `<audio>` en secours.
  */
@@ -14,7 +15,17 @@ import styles from './MotVoix.module.css'
 // Tant que le son n'est pas décodé (ou si le navigateur ne sait pas le décoder), une courbe calme.
 const EN_ATTENDANT = Array.from({ length: BARRES }, () => 0.5)
 
-export function MotVoix({ src, nom, clair }: { src: string; nom: string; clair?: boolean }) {
+export function MotVoix({
+  src,
+  nom,
+  clair,
+  court,
+}: {
+  src: string
+  nom: string
+  clair?: boolean
+  court?: boolean // au-dessus d'une tête : le rond et la durée, sans la courbe
+}) {
   const audio = useRef<HTMLAudioElement>(null)
   const onde = useOnde(src)
   const [enLecture, setEnLecture] = useState(false)
@@ -25,7 +36,11 @@ export function MotVoix({ src, nom, clair }: { src: string; nom: string; clair?:
   const barres = onde?.pics ?? EN_ATTENDANT
 
   return (
-    <span className={styles.motVoix} data-clair={clair || undefined}>
+    <span
+      className={styles.motVoix}
+      data-clair={clair || undefined}
+      data-court={court || undefined}
+    >
       <audio
         ref={audio}
         src={src}
