@@ -28,7 +28,7 @@
   box-sizing: border-box;
   border-radius: var(--radius-feuille);
   color: var(--color-encre);
-  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / auto 190%;
+  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / 390px auto; /* le grain de la page, comme la bulle d'une tête */
   box-shadow: var(--ombre-bulle);
   transform-origin: 85px calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);

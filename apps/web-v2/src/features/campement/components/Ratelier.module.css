@@ -19,7 +19,7 @@
   padding: 18px 20px 19px;
   border-radius: var(--radius-feuille);
   color: var(--color-encre);
-  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / cover;
+  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / 390px auto; /* le grain de la page, comme la bulle d'une tête */
   box-shadow: var(--ombre-bulle);
   text-align: center;
   transform-origin: 191px calc(100% + 24px);
