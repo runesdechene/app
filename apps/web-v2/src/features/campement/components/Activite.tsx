@@ -49,7 +49,7 @@ export function Activite({ activite }: { activite: Fait[] }) {
               className={styles.gelule}
               disabled={a.qui.id === moi}
               onClick={(e) => {
-                setOuverte({ qui: a.qui, place: placer(e.currentTarget.getBoundingClientRect()) })
+                setOuverte({ qui: a.qui, place: placer(e.currentTarget) })
               }}
             >
               <i className={styles.icone} style={{ '--icone': `url("${ICONE[a.sorte]}")` }} />

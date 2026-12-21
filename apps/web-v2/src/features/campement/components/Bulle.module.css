@@ -57,6 +57,12 @@
   line-height: 1;
 }
 
+.bulleNiveau {
+  margin-left: 6px;
+  color: var(--color-texte-doux);
+  font-size: var(--corps-size);
+}
+
 .bulleTitre {
   margin: 0 4px 6px;
   line-height: 1;

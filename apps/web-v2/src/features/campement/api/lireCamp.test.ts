@@ -30,7 +30,17 @@ const ACTIVITE = {
   nombre: 3,
 }
 const CAMP = {
-  presents: [{ id: 'u1', nom: 'Luna', avatar: null, en_ligne: true, titre: 'Veilleur', vu_a: '2026-12-20T18:00:00Z' }],
+  presents: [
+    {
+      id: 'u1',
+      nom: 'Luna',
+      avatar: null,
+      en_ligne: true,
+      titre: 'Veilleur',
+      niveau: 7,
+      vu_a: '2026-12-20T18:00:00Z',
+    },
+  ],
   en_ligne: 1,
   passes: 15,
   chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },

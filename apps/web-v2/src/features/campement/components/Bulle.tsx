@@ -12,12 +12,14 @@ import styles from './Bulle.module.css'
 export function Bulle({
   nom,
   sousTitre = null,
+  niveau = null,
   place,
   onFermer,
   children,
 }: {
   nom: string
   sousTitre?: string | null // son titre, sous le nom
+  niveau?: number | null // à droite du nom
   place: Place
   onFermer: () => void
   children: ReactNode
@@ -35,7 +37,10 @@ export function Bulle({
           '--pointe': `${String(place.pointe)}px`,
         }}
       >
-        <b className={styles.bulleNom}>{nom}</b>
+        <b className={styles.bulleNom}>
+          {nom}
+          {niveau !== null && <small className={styles.bulleNiveau}>Niveau {niveau}</small>}
+        </b>
         {sousTitre && <small className={styles.bulleTitre}>{sousTitre}</small>}
         {children}
       </div>

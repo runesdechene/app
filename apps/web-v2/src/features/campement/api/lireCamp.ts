@@ -15,6 +15,7 @@ export type Present = {
   enLigne: boolean
   vuA: string | null // le dernier passage (mig 654)
   titre: string | null // le premier titre de son profil (mig 665)
+  niveau: number // mig 666
 }
 
 const GENRES = ['ajout', 'decouvertes', 'fragment', 'lieux'] as const
@@ -75,6 +76,7 @@ const lirePresent = (v: unknown): Present => {
     enLigne: booleen(p.en_ligne),
     vuA: ouNull(chaine)(p.vu_a),
     titre: ouNull(chaine)(p.titre),
+    niveau: nombre(p.niveau),
   }
 }
 

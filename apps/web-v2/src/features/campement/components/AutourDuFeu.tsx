@@ -67,7 +67,7 @@ export function AutourDuFeu({
                   else
                     setOuverte({
                       present: p,
-                      place: placer(e.currentTarget.getBoundingClientRect()),
+                      place: placer(e.currentTarget),
                     })
                 }}
               >
@@ -88,6 +88,7 @@ export function AutourDuFeu({
         <Bulle
           nom={ouverte.present.nom}
           sousTitre={ouverte.present.titre}
+          niveau={ouverte.present.niveau}
           place={ouverte.place}
           onFermer={() => {
             setOuverte(null)
