@@ -4,22 +4,23 @@
 .voile {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  background: color-mix(in srgb, var(--color-nuit) 66%, transparent);
+  z-index: 4; /* par-dessus l'en-tête et la barre */
+  background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);
   animation: apparait var(--duree-douce) var(--courbe-douce);
 }
 
 .bulle {
   position: absolute;
   right: 20px;
-  bottom: 262px;
-  z-index: 3;
+  bottom: calc(262px + env(safe-area-inset-bottom));
+  z-index: 5;
   width: 262px;
   box-sizing: border-box;
   padding: 18px 20px 19px;
   border-radius: var(--radius-feuille);
   color: var(--color-encre);
-  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / cover;
+  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / cover;
+  box-shadow: var(--ombre-bulle);
   text-align: center;
   transform-origin: 191px calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
@@ -33,7 +34,7 @@
   width: 18px;
   height: 18px;
   border-radius: 3px;
-  background: var(--color-feuille);
+  background: var(--color-camp-pointe);
   transform: rotate(45deg);
 }
 
@@ -42,7 +43,7 @@
   font-family: var(--font-inscription);
   font-size: var(--camp-quete-photo-size);
   font-weight: var(--weight-normal);
-  line-height: var(--dense-leading);
+  line-height: var(--camp-quete-leading);
   text-wrap: balance;
 }
 

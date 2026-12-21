@@ -1,11 +1,15 @@
 /**
  * QUOI     — la petite bulle du râtelier (maquette « Ratelier », 20/12) : la promesse d'une boutique
  *            réservée aux Porteurs, rien d'autre tant qu'elle n'existe pas.
+ * ATTENTION — posée dans la racine des feuilles : le voile couvre toute l'appli, comme sur la maquette.
  */
-import { useEffect } from 'react'
+import { useContext, useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import styles from './Ratelier.module.css'
 
 export function Ratelier({ onFermer }: { onFermer: () => void }) {
+  const racine = useContext(RacineDesFeuilles)
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onFermer()
@@ -15,7 +19,7 @@ export function Ratelier({ onFermer }: { onFermer: () => void }) {
       document.removeEventListener('keydown', surTouche)
     }
   }, [onFermer])
-  return (
+  const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />
       <section className={styles.bulle} role="dialog" aria-label="Le râtelier">
@@ -24,4 +28,5 @@ export function Ratelier({ onFermer }: { onFermer: () => void }) {
       </section>
     </>
   )
+  return racine ? createPortal(bulle, racine) : bulle
 }

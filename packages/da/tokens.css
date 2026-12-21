@@ -122,6 +122,12 @@
   --color-camp-en-ligne: #46703a; /* « en ligne », sous un nom (20/12) */
   --color-camp-bulle: #f3e3c4; /* la petite bulle d'une tête, sur parchemin (20/12) */
   --color-camp-pointe: #f1e2c6; /* la pointe des bulles du camp (20/12) */
+  --color-camp-voile: #2f241b; /* le voile sous le tableau de quêtes et le râtelier, à 50 % (20/12) */
+  /* La question du camp (20/12) : un choix, sa part une fois qu'on a voté, la mienne, le pied. */
+  --color-camp-choix: #f3e8d3;
+  --color-camp-jauge: #e6d3ae;
+  --color-camp-jauge-mienne: #eab9a0;
+  --color-camp-pied: #6b5645; /* « 3 voix, jusqu'à samedi » */
   /* Les cartes des nouvelles (20/12) : le surtitre, la coupe d'un haut fait, la reliure d'un récit. */
   --color-camp-surtitre: #a9260f; /* « Nouveau lieu », « Nouveau récit » */
   --color-camp-surtitre-clair: #f0d9ac; /* le même, sur la photo d'un récit */
@@ -201,11 +207,15 @@
   --camp-quete-size: 1.0625rem; /* le titre d'une quête dans le tableau : IM Fell 17 px (20/12) */
   --camp-quete-photo-size: 1.4375rem; /* le titre d'une quête posée sur sa photo : IM Fell 23 px (20/12) */
   --camp-quete-feuille-size: 1.5625rem; /* le titre d'une quête dans sa feuille : IM Fell 25 px (20/12) */
+  --camp-question-size: 1.4375rem; /* la question du camp, la part d'un choix : Bebas 23 px (20/12) */
+  --camp-choix-size: 1.0625rem; /* un choix de la question du camp : Cabin 17 px (20/12) */
   --camp-pantheon-nombre-size: 3.875rem; /* le nombre de Porteurs au Panthéon : Bebas 62 px (20/12) */
   --camp-pantheon-titre-size: 2.125rem; /* le nom du premier, « Les trois premiers » : Bebas 34 px (20/12) */
   --camp-carte-leading: 1.35; /* les phrases des cartes de nouvelles (20/12) */
   --camp-reliure-leading: 1.4118; /* le début d'un récit sur sa reliure : 17 px sur 24 (20/12) */
-  --camp-nom-leading: 1.2; /* un nom sous une tête, une signature (20/12) */
+  --camp-nom-leading: 1.2; /* un nom sous une tête, une signature, la phrase sous le titre d'une bulle (20/12) */
+  --camp-quete-leading: 1.15; /* le titre d'une quête dans le tableau, celui du râtelier (20/12) */
+  --camp-quete-photo-leading: 1.05; /* celui d'une quête sur sa photo, ou de la quête de la marque (20/12) */
   --camp-legende-leading: 1.3; /* l'heure ou « en ligne » sous un nom (20/12) */
   --camp-surtitre-tracking: 0.05em; /* « Nouveau château », « Nouveau récit » : Bebas espacé (20/12) */
   --geste-feu-size: 1.3125rem; /* les gros gestes rouges du camp : Rejoindre, Partager une découverte */ /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
@@ -275,6 +285,9 @@
     color-mix(in srgb, var(--color-ombre) 32%, transparent);
   --ombre-icone: 0 0 10px
     color-mix(in srgb, var(--color-ombre) 41%, transparent);
+  /* une bulle du camp, posée sur son voile sombre (maquette « Tour du feu », 20/12) */
+  --ombre-bulle: 0 14px 44px
+    color-mix(in srgb, var(--color-ombre) 45%, transparent);
 
   /* Coquille */
   --tabbar-height: 85px;

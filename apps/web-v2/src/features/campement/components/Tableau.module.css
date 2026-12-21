@@ -6,24 +6,30 @@
 .voile {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  background: color-mix(in srgb, var(--color-nuit) 66%, transparent);
+  z-index: 4; /* par-dessus l'en-tête et la barre */
+  background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);
   animation: apparait var(--duree-douce) var(--courbe-douce);
 }
 
+/* Les portraits de la bulle sont nus (maquette du 20/12). Elle mord sur l'en-tête, jamais sur
+   l'encoche : 8 px d'air sous elle au plus haut. */
 .bulle {
+  --avatar-lisere: none;
+  --avatar-ombre: none;
+
   position: absolute;
   left: 20px;
   right: 20px;
-  bottom: 250px;
-  z-index: 3;
+  bottom: calc(262px + env(safe-area-inset-bottom));
+  z-index: 5;
   display: flex;
   flex-direction: column;
-  max-height: calc(100% - 262px);
+  max-height: calc(100% - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   box-sizing: border-box;
   border-radius: var(--radius-feuille);
   color: var(--color-encre);
-  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / auto 190%;
+  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / auto 190%;
+  box-shadow: var(--ombre-bulle);
   transform-origin: 85px calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
@@ -43,7 +49,7 @@
   width: 18px;
   height: 18px;
   border-radius: 3px;
-  background: var(--color-feuille);
+  background: var(--color-camp-pointe);
   transform: rotate(45deg);
 }
 
@@ -70,7 +76,7 @@
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--camp-porte-texte-size);
-  line-height: var(--dense-leading);
+  line-height: var(--camp-nom-leading);
 }
 
 .versArchives {
@@ -89,11 +95,22 @@
   cursor: pointer;
 }
 
+/* La marque, épinglée au-dessus de la liste qui défile. */
+.epinglees {
+  display: grid;
+  gap: 8px;
+  margin: 12px 14px 0;
+  padding: 0;
+  list-style: none;
+}
+
 .liste {
+  --avatar-taille: 42px;
+
   display: grid;
   gap: 8px;
   max-height: 248px;
-  margin: 12px 14px;
+  margin: 8px 14px 12px;
   padding: 0;
   overflow-y: auto;
   border-radius: var(--radius-carte);
@@ -169,6 +186,20 @@
   object-fit: contain;
 }
 
+.visage {
+  flex: none;
+  display: grid;
+}
+
+/* Sur une photo, le portrait se fait petit, en bas à gauche, devant la signature. */
+.ligne[data-photo] .visage {
+  --avatar-taille: 24px;
+
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+}
+
 .texte {
   flex: 1;
   min-width: 0;
@@ -179,13 +210,13 @@
   font-family: var(--font-inscription);
   font-size: var(--camp-quete-size);
   font-weight: var(--weight-normal);
-  line-height: var(--dense-leading);
+  line-height: var(--camp-quete-leading);
   text-wrap: balance;
 }
 
 .ligne[data-photo] .nom {
   font-size: var(--camp-quete-photo-size);
-  line-height: var(--titre-leading);
+  line-height: var(--camp-quete-photo-leading);
 }
 
 .signature {
@@ -194,10 +225,15 @@
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--flux-size);
-  line-height: var(--dense-leading);
+  line-height: var(--camp-nom-leading);
 }
 
 .ligne[data-photo] .signature {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  margin-top: 7px;
+  padding-left: 30px;
   color: inherit;
 }
 
@@ -241,6 +277,36 @@
 
 .ligne[data-photo] .ecrire {
   align-self: flex-start;
+  margin: -4px -4px 0 0;
+}
+
+/* La quête de la marque, sans photo : son sceau au-dessus, tout au centre (maquette du 20/12). */
+.ligne[data-marque]:not([data-photo]) {
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.ligne[data-marque]:not([data-photo]) .embleme {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+}
+
+.ligne[data-marque]:not([data-photo]) .nom {
+  font-size: var(--camp-quete-photo-size);
+  line-height: var(--camp-quete-photo-leading);
+}
+
+.ligne[data-marque]:not([data-photo]) .signature {
+  margin-top: 4px;
+}
+
+.ligne[data-marque]:not([data-photo]) .ecrire {
+  position: absolute;
+  top: 12px;
+  right: 12px;
 }
 
 .picto {

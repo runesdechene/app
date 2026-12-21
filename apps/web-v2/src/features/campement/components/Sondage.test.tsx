@@ -28,3 +28,16 @@ test('après, les parts se voient et mon vote est marqué', () => {
   expect(screen.getByText('25 %')).toBeInTheDocument()
   expect(screen.getByText('« Carnac » mène, et tu en es.')).toBeInTheDocument()
 })
+
+test('sur parchemin, les voix passent au pied de la bulle : ni clin d’œil ni nombre ici', () => {
+  render(
+    <Sondage
+      sondage={{ ...SONDAGE, monVote: 1, votants: 4, voix: [3, 1] }}
+      onVoter={vi.fn()}
+      surParchemin
+    />,
+  )
+  expect(screen.getByText('75 %')).toBeInTheDocument()
+  expect(screen.queryByText(/mène/)).toBeNull()
+  expect(screen.queryByText('4 voix')).toBeNull()
+})

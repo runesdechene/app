@@ -60,6 +60,39 @@
   border-color: var(--color-accent-clair);
 }
 
+/* Dans la bulle de la question du camp (maquette « Tour du feu », 20/12) : des choix crème, à l'encre ;
+   la part se lit en grand, la mienne en rose. */
+.couche[data-parchemin] {
+  margin-bottom: 0;
+}
+
+.couche[data-parchemin] .choix {
+  min-height: 54px;
+  gap: 10px;
+  border: none;
+  border-radius: var(--radius-carte);
+  background: var(--color-camp-choix);
+  color: var(--color-encre);
+  font-size: var(--camp-choix-size);
+  font-weight: var(--weight-semi);
+  line-height: var(--dense-leading);
+}
+
+.couche[data-parchemin] .barre {
+  background: var(--color-camp-jauge);
+}
+
+.couche[data-parchemin] .mien .barre {
+  background: var(--color-camp-jauge-mienne);
+}
+
+.couche[data-parchemin] .part {
+  font-family: var(--font-titre);
+  font-size: var(--camp-question-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
 /* Après le vote : un clin d'œil, et combien de voix. */
 .clin,
 .votants {

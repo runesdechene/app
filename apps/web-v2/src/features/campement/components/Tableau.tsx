@@ -5,11 +5,14 @@
  *            Toucher une quête ouvre sa feuille ; « Archives » montre les quêtes passées.
  * POURQUOI — une seule bulle, plusieurs vues : le tableau, une quête, ma quête, les archives.
  * ATTENTION — « écrire » ouvre le Registre du camp, « @Nom » déjà écrit (`?mention`), comme les nouvelles.
+ *            Posée dans la racine des feuilles : le voile couvre toute l'appli, comme sur la maquette.
  */
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import ecrire from '@/assets/ui/onglet-messages.svg'
 import { aLaTaille } from '@/shared/lib/image'
+import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Quete } from '../api/quetes'
 import { useGestesDesQuetes, useTableau } from '../hooks/useQuetes'
 import { signature } from '../lib/quetes'
@@ -29,7 +32,8 @@ type Vue =
 export function Tableau({ onFermer }: { onFermer: () => void }) {
   const tableau = useTableau()
   const [vue, setVue] = useState<Vue>({ nom: 'tableau' })
-  const [, setAdresse] = useSearchParams()
+  const [adresse, setAdresse] = useSearchParams()
+  const racine = useContext(RacineDesFeuilles)
   const revenir = () => {
     setVue({ nom: 'tableau' })
   }
@@ -49,7 +53,24 @@ export function Tableau({ onFermer }: { onFermer: () => void }) {
 
   // Ma quête (pas celles que je pose pour la marque) : le bouton la modifie au lieu d'en lancer une autre.
   const mienne = tableau?.quetes.find((q) => q.mienne && !q.marque) ?? null
-  return (
+  // La quête de la marque sans photo s'épingle au-dessus de la liste, qui défile seule (maquette).
+  const epinglees = tableau?.quetes.filter((q) => q.marque && !q.photo) ?? []
+  const quetes = tableau?.quetes.filter((q) => !q.marque || q.photo) ?? []
+  const ligne = (q: Quete) => (
+    <Ligne
+      key={q.id}
+      quete={q}
+      onLire={() => {
+        setVue({ nom: 'quete', quete: q })
+      }}
+      onEcrire={() => {
+        ecrireA(q)
+      }}
+    />
+  )
+  // Le Registre ouvert par « écrire » passe devant : la bulle attend, cachée, qu'on en revienne.
+  if (adresse.has('tchat')) return null
+  const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />
       <section className={styles.bulle} role="dialog" aria-label="Le tableau de quêtes">
@@ -82,6 +103,7 @@ export function Tableau({ onFermer }: { onFermer: () => void }) {
                   Archives
                 </button>
               </header>
+              {epinglees.length > 0 && <ul className={styles.epinglees}>{epinglees.map(ligne)}</ul>}
               <ul className={styles.liste}>
                 {tableau?.bilan && (
                   <Bilan
@@ -91,18 +113,7 @@ export function Tableau({ onFermer }: { onFermer: () => void }) {
                     }}
                   />
                 )}
-                {tableau?.quetes.map((q) => (
-                  <Ligne
-                    key={q.id}
-                    quete={q}
-                    onLire={() => {
-                      setVue({ nom: 'quete', quete: q })
-                    }}
-                    onEcrire={() => {
-                      ecrireA(q)
-                    }}
-                  />
-                ))}
+                {quetes.map(ligne)}
               </ul>
               <button
                 type="button"
@@ -119,6 +130,7 @@ export function Tableau({ onFermer }: { onFermer: () => void }) {
       </section>
     </>
   )
+  return racine ? createPortal(bulle, racine) : bulle
 }
 
 function Ligne({
@@ -134,10 +146,13 @@ function Ligne({
     <li
       className={styles.ligne}
       data-photo={q.photo ? true : undefined}
+      data-marque={q.marque || undefined}
       data-mienne={q.mienne || undefined}
     >
       {q.photo && <img className={styles.fond} src={aLaTaille(q.photo, 720)} alt="" />}
-      <Visage quete={q} />
+      <span className={styles.visage}>
+        <Visage quete={q} />
+      </span>
       <div className={styles.texte}>
         <b className={styles.nom}>
           <button type="button" className={styles.lire} onClick={onLire}>

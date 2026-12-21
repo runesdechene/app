@@ -1,23 +1,29 @@
 /*
- * QUOI     — la bulle de la question du camp : parchemin, pointe vers le panneau « ? ».
+ * QUOI     — la bulle de la question du camp : crème, pointe vers le panneau « ? » (maquette « Tour
+ *            du feu », 20/12). Après le vote, l'affiche se resserre.
  */
 .voile {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4; /* par-dessus l'en-tête et la barre */
   background: color-mix(in srgb, var(--color-nuit) 66%, transparent);
   animation: apparait var(--duree-douce) var(--courbe-douce);
 }
 
+/* Au plus haut, 8 px d'air sous l'encoche : le texte défile dans la bulle. */
 .question {
   position: absolute;
   left: 20px;
   right: 20px;
-  bottom: 148px;
-  z-index: 3;
+  bottom: calc(226px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 234px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   box-sizing: border-box;
   border-radius: var(--radius-feuille);
-  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / cover;
+  background: var(--color-feuille);
+  box-shadow: var(--ombre-bulle);
   transform-origin: 78px calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
 }
@@ -36,33 +42,50 @@
 
 .affiche {
   display: block;
+  flex: none;
   width: 100%;
-  height: 150px;
+  height: 190px;
   border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
   object-fit: cover;
+  object-position: 50% 47.5%;
+  transition:
+    height var(--duree-douce) var(--courbe-douce),
+    object-position var(--duree-douce) var(--courbe-douce);
+}
+
+.question[data-vote] .affiche {
+  height: 130px;
+  object-position: 50% 42%;
 }
 
 .corps {
-  display: grid;
-  gap: 12px;
-  padding: 16px;
+  min-height: 0;
+  padding: 16px 16px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
 }
 
 .titre {
-  margin: 0;
+  margin: 0 2px 14px;
   color: var(--color-encre);
   font-family: var(--font-titre);
-  font-size: var(--titre-section-size);
+  font-size: var(--camp-question-size);
   font-weight: var(--weight-normal);
   line-height: var(--titre-leading);
   text-wrap: balance;
 }
 
+/* Le pied : « jusqu'à samedi », et le nombre de voix une fois qu'on a voté. */
 .reste {
-  margin: 0;
-  color: var(--color-texte-doux);
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  margin: 10px 0 0;
+  padding: 0 2px;
+  color: var(--color-camp-pied);
   font-family: var(--font-corps);
-  font-size: var(--legende-size);
+  font-size: var(--sous-titre-size);
 }
 
 @keyframes apparait {
@@ -82,5 +105,9 @@
   .voile,
   .question {
     animation: none;
+  }
+
+  .affiche {
+    transition: none;
   }
 }

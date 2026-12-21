@@ -2,9 +2,12 @@
  * QUOI     — la question du camp (le sondage officiel), ouverte depuis le panneau « ? » du décor :
  *            une bulle de parchemin dont la pointe descend vers le panneau, sur un voile.
  * POURQUOI — maquette « Tour du feu » (20/12) : la question est un objet du décor, pas une carte du fil.
+ * ATTENTION — posée dans la racine des feuilles : le voile couvre toute l'appli, comme sur la maquette.
  */
-import { useEffect } from 'react'
+import { useContext, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { aLaTaille } from '@/shared/lib/image'
+import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit, Sondage as LeSondage } from '../api/lireCampement'
 import { useGestesDuRecit } from '../hooks/useCampement'
 import { jusquA } from '../lib/sondage'
@@ -21,6 +24,7 @@ export function QuestionDuCamp({
   onFermer: () => void
 }) {
   const { voter } = useGestesDuRecit(r.id)
+  const racine = useContext(RacineDesFeuilles)
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onFermer()
@@ -30,17 +34,26 @@ export function QuestionDuCamp({
       document.removeEventListener('keydown', surTouche)
     }
   }, [onFermer])
-  return (
+  const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />
-      <section className={styles.question} role="dialog" aria-label="La question du camp">
+      <section
+        className={styles.question}
+        role="dialog"
+        aria-label="La question du camp"
+        data-vote={sondage.monVote !== null || undefined}
+      >
         {r.photos[0] && <img className={styles.affiche} src={aLaTaille(r.photos[0], 600)} alt="" />}
         <div className={styles.corps}>
           <h2 className={styles.titre}>{sondage.question}</h2>
-          <Sondage sondage={sondage} onVoter={voter} />
-          <p className={styles.reste}>{jusquA(r.quand)}</p>
+          <Sondage sondage={sondage} onVoter={voter} surParchemin />
+          <p className={styles.reste}>
+            {sondage.monVote !== null && `${String(sondage.votants)} voix, `}
+            {jusquA(r.quand)}
+          </p>
         </div>
       </section>
     </>
   )
+  return racine ? createPortal(bulle, racine) : bulle
 }

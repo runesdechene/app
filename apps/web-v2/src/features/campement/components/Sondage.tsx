@@ -3,6 +3,8 @@
  *            touche un choix ; après, chaque ligne montre sa part, le sien marqué, et on peut
  *            encore changer d'avis ; un clin d'œil et le nombre de voix suivent.
  * POURQUOI — les voix ne se voient qu'après avoir voté (mig 617), pour ne pas suivre la foule.
+ * ATTENTION — `surParchemin` : dans la bulle de la question du camp, des choix clairs à l'encre, et le
+ *            nombre de voix passe au pied de la bulle (maquette « Tour du feu », 20/12).
  */
 import type { Sondage as LeSondage } from '../api/lireCampement'
 import { clinDOeil, parts } from '../lib/sondage'
@@ -11,14 +13,16 @@ import styles from './Sondage.module.css'
 export function Sondage({
   sondage: s,
   onVoter,
+  surParchemin = false,
 }: {
   sondage: LeSondage
   onVoter: (choix: number) => void
+  surParchemin?: boolean
 }) {
   const p = parts(s.voix)
   const clin = clinDOeil(s)
   return (
-    <div className={styles.couche}>
+    <div className={styles.couche} data-parchemin={surParchemin || undefined}>
       {s.choix.map((c, i) => (
         <button
           key={i} // deux choix peuvent s'écrire pareil
@@ -34,8 +38,8 @@ export function Sondage({
           {p && <span className={styles.part}>{p[i]} %</span>}
         </button>
       ))}
-      {clin && <p className={styles.clin}>{clin}</p>}
-      {p && <p className={styles.votants}>{s.votants} voix</p>}
+      {!surParchemin && clin && <p className={styles.clin}>{clin}</p>}
+      {!surParchemin && p && <p className={styles.votants}>{s.votants} voix</p>}
     </div>
   )
 }

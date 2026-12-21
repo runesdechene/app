@@ -20,7 +20,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: -7px; /* maquette : le pied du dessin passe sous la barre */
   z-index: -1;
   height: 320px;
   touch-action: pan-y;
