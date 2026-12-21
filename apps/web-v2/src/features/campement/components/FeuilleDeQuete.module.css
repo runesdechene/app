@@ -3,6 +3,12 @@
  *            es », « On s'organise ». Valeurs de la maquette validée le 21/12 ; posé sur la bulle,
  *            tout est translucide (`--color-sur-accent` à 50 %), comme la DA le veut.
  */
+
+/* L'air entre la quête et son bouton, comme quand le bouton vivait dans la feuille. */
+.base {
+  padding-bottom: 18px;
+}
+
 .rdv {
   display: grid;
   gap: 6px;
@@ -43,7 +49,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 14px 4px 16px;
+  margin: 14px 4px 0;
   color: var(--color-texte);
   font-family: var(--font-corps);
   font-size: var(--surtitre-size);

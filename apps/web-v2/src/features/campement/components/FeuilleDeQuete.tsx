@@ -35,7 +35,10 @@ export function FeuilleDeQuete({
   const rdv = q.rdv.heure || q.rdv.lieu || q.rdv.mot
   return (
     <>
-      <article className={styles.feuille} data-photo={q.photo ? true : undefined}>
+      <article
+        className={[styles.feuille, camp.base].join(' ')}
+        data-photo={q.photo ? true : undefined}
+      >
         <Retour onRetour={onRetour} />
         {q.photo && <img className={styles.paysage} src={aLaTaille(q.photo, 720)} alt="" />}
         <h2 className={styles.titreQuete} data-seul={q.photo ? undefined : true}>
