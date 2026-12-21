@@ -98,10 +98,11 @@
 }
 
 .balise {
-  padding: 0 6px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, currentcolor 40%, transparent);
   border-radius: var(--radius);
   font-family: var(--font-corps);
-  font-size: var(--legende-size);
+  font-size: var(--pilule-size); /* petite : le message passe devant (Uriel, 21/12) */
   font-weight: var(--weight-gras);
 }
 

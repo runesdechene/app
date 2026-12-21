@@ -310,11 +310,10 @@
 }
 
 /* Les salons où l'on écrit : en capitales, grasses, pour se lire d'un coup d'œil. Le choisi seul
-   a son fond, les autres un contour en tirets ; le choisi garde un contour invisible, rien ne bouge
-   quand on change. */
+   a son fond, cerné de sa teinte plus foncée (Uriel, 21/12) ; les autres, un contour en tirets. */
 .filtres button,
 .ecrireA button {
-  border: 1px solid transparent;
+  border: 1px solid color-mix(in srgb, currentcolor 40%, transparent); /* sa teinte, plus foncée */
   font-weight: var(--weight-gras);
   letter-spacing: var(--libelle-tracking);
   cursor: pointer;
