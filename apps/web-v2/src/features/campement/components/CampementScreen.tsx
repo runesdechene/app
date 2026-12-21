@@ -21,7 +21,7 @@ export function CampementScreen({
   tchat,
   nonLus,
 }: {
-  tchat: (ouvertSur: string, canal: string | null) => ReactNode
+  tchat: (ouvertSur: string) => ReactNode
   nonLus: NonLus
 }) {
   const { campement, erreur } = useCampement()

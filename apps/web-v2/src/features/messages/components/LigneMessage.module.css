@@ -89,6 +89,32 @@
   border-top-right-radius: var(--radius-vignette);
 }
 
+/* Le nom, et devant lui la balise du message sur le fil unique (Porteurs, Bugs). */
+.entete {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 1px;
+}
+
+.balise {
+  padding: 0 6px;
+  border-radius: var(--radius);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
+}
+
+.balise[data-balise='porteurs'] {
+  background: color-mix(in srgb, var(--color-camp-voile) 14%, transparent);
+  color: var(--color-encre);
+}
+
+.balise[data-balise='bugs'] {
+  background: var(--color-canal-bugs);
+  color: var(--color-canal-bugs-texte);
+}
+
 .nom {
   display: block;
   margin-bottom: 1px;

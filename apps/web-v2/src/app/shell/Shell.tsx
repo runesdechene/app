@@ -35,13 +35,13 @@ import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
 import { Conversation } from '@/features/messages/components/Conversation'
 import { Registre } from '@/features/messages/components/Registre'
 import {
-  useCanauxDuRegistre,
   usePrechargerRegistre,
   useRegistreNonLus,
 } from '@/features/messages/hooks/useRegistre'
 import { useFils } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
+import { REGISTRE } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -90,19 +90,15 @@ const SCREENS: Record<TabId, () => ReactNode> = {
 // Le Campement et le tchat à côté (le Registre, ou les Murmures d'un portrait) : un seul tchat dans
 // l'appli, celui de la zone Messages.
 function CampementAvecSonTchat() {
-  const { canaux } = useRegistreNonLus()
+  const registre = useRegistreNonLus().messages
   const fils = useFils().fils ?? []
-  const auCamp = (useCanauxDuRegistre() ?? []).length > 0
-  // La bande du tchat : les messages ratés de chaque canal, et ceux avec qui on a déjà parlé.
+  // La bande du tchat : les messages ratés du Registre, et ceux avec qui on a déjà parlé.
   const conversations = fils.map((f) => ({ ...f.avec, nonLus: f.nonLus, quand: f.dernier.quand }))
-  const nonLus = { canaux, conversations, auCamp }
+  const nonLus = { registre, conversations }
   usePrechargerRegistre()
   return (
     <CampementScreen
-      tchat={(sur, canal) => {
-        if (canal) return <Registre canal={canal} />
-        return <Conversation key={sur} avec={sur} />
-      }}
+      tchat={(sur) => (sur === REGISTRE ? <Registre /> : <Conversation key={sur} avec={sur} />)}
       nonLus={nonLus}
     />
   )

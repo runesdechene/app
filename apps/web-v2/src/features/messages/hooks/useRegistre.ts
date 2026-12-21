@@ -2,8 +2,8 @@
  * QUOI     — le Registre en cache, relu à chaque nouveau message (temps réel), et l'écriture.
  * POURQUOI — un message arrive : on relit la liste (200 messages, c'est léger) plutôt que de la
  *            recoller à la main. Écrire relit aussi : son message apparaît tout de suite.
- *            Le canal ouvert est lu : chaque liste reçue le marque « lu jusqu'ici » (migrations 394,
- *            639), et sa pastille s'éteint.
+ *            Les canaux montrés sont lus : chaque liste reçue les marque « lu jusqu'ici » (migrations
+ *            394, 639), et leur pastille s'éteint.
  *            Une émotion sur un message (migration 630) : la mienne se montre tout de suite, puis
  *            le Registre se relit et la base fait foi.
  *            Les gens qui passent (migration 408) n'arrivent pas en temps réel : ils sont relus
@@ -34,8 +34,8 @@ const filKey = ['registre', 'fil'] as const
 const nonLusKey = ['registre', 'nonLus'] as const
 const passagesKey = ['registre', 'passages'] as const
 
-// `canaux` : le général, les bugs et le camp si j'y ai ma place ; `ouvert`, celui qu'on lit.
-export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
+// `canaux` : le général, les bugs et le camp si j'y ai ma place ; `lus`, ceux que le fil montre.
+export function useRegistre(canaux: readonly Canal[], lus: ReadonlySet<Canal>) {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: [...filKey, ...canaux], queryFn: () => fetchRegistre(canaux) })
   const passages = useQuery({
@@ -54,14 +54,15 @@ export function useRegistre(canaux: readonly Canal[], ouvert: Canal) {
     [avecLeCamp, queryClient],
   )
 
-  // Ce qu'on voit est lu : à chaque message du canal ouvert, son marqueur avance.
-  const dernier = query.data?.filter((m) => m.canal === ouvert).at(-1)?.id
+  // Ce qu'on voit est lu : à chaque nouveau message montré, le marqueur des canaux montrés avance.
+  const dernier = query.data?.filter((m) => lus.has(m.canal)).at(-1)?.id
+  const montres = [...lus].join(' ')
   useEffect(() => {
     if (dernier === undefined) return
-    void marquerRegistreLu(ouvert).then(() =>
+    void Promise.all(montres.split(' ').map((canal) => marquerRegistreLu(canal))).then(() =>
       queryClient.invalidateQueries({ queryKey: nonLusKey }),
     )
-  }, [dernier, ouvert, queryClient])
+  }, [dernier, montres, queryClient])
 
   const envoi = useMutation({
     mutationFn: (m: {
@@ -128,11 +129,14 @@ export function useRegistreNonLus() {
   return useQuery({ queryKey: nonLusKey, queryFn: fetchRegistreNonLus }).data ?? RIEN
 }
 
-// Les non-lus d'un canal au moment où on l'ouvre : ouvrir le marque lu, le repère « Nouveaux
-// messages » garde ce compte tant que le canal reste ouvert. Lu dans le cache, sans relecture.
-export function useNonLusALouverture(canal: Canal) {
+// Les non-lus du fil au moment où on l'ouvre : ouvrir les marque lus, le repère « Nouveaux
+// messages » garde ce compte tant que le Registre reste ouvert. Lu dans le cache, sans relecture.
+export function useNonLusALouverture(canaux: readonly Canal[]) {
   const queryClient = useQueryClient()
-  const [n] = useState(() => queryClient.getQueryData<typeof RIEN>(nonLusKey)?.canaux[canal] ?? 0)
+  const [n] = useState(() => {
+    const parCanal = queryClient.getQueryData<typeof RIEN>(nonLusKey)?.canaux ?? {}
+    return canaux.reduce((total, canal) => total + (parCanal[canal] ?? 0), 0)
+  })
   return n
 }
 

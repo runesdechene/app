@@ -1,19 +1,21 @@
 /**
- * QUOI     — le Registre (maquette 45:278, spec V2 §10) : un canal à la fois (maquette du 17/12), une
- *            colonne dense de messages (le portrait, le nom, le texte, l'heure à droite), et la barre
- *            pour écrire dans ce canal.
+ * QUOI     — le Registre (maquette 45:278, spec V2 §10) : un seul fil (Uriel, 21/12), où chaque message
+ *            porte la balise de son canal (Porteurs, Bugs ; rien pour « Tout le monde »). Les gélules du
+ *            haut filtrent, toutes cochées d'office ; la gélule sur le bord du champ choisit à qui
+ *            on écrit, « Tout le monde » d'office. Une colonne dense de messages (le portrait, le nom,
+ *            le texte, l'heure à droite), et la barre pour écrire.
  *            On y joint une photo (migration 642) : l'appareil, à gauche du champ.
- * POURQUOI — « un chat de MMO, pas une messagerie » : pas de fils. Au camp, les bulles de la bande
- *            choisissent le canal (`canal`) ; dans les Messages, les gélules du haut (`?canal=`, « Tout
- *            le monde » d'office). On répond à un message (migration 636) : sa citation se pose sur la
- *            barre. Un nom ouvre le profil, dans Messages, qui reste derrière. On mentionne avec
- *            « @ » (migration 373) : la mention s'affiche en lien, et un message qui me mentionne
- *            est doucement surligné. Un séparateur marque chaque nouveau jour (« Hier », « Samedi 26
- *            septembre ») : minuit coupe aussi un groupe. Dans « Tout le monde », les arrivées
- *            (migrations 408, 411) : qui a rejoint EXPLORE, d'affilée en une ligne. Chaque message se
- *            dessine par `LigneMessage`, avec ses émotions (migration 630) ; le sien se modifie ou se
- *            retire (502). Les gélules tiennent sur une ligne qui défile, sans barre visible ; à la
- *            souris, on la tient et on la tire (Uriel, 05/10).
+ * POURQUOI — les gens se perdaient entre les canaux : un fil mêlé, comme autrefois. « Un chat de MMO,
+ *            pas une messagerie » : pas de fils. On répond à un message (migration 636) : sa citation
+ *            se pose sur la barre. Un nom ouvre le profil, dans Messages, qui reste derrière. On
+ *            mentionne avec « @ » (migration 373) : la mention s'affiche en lien, et un message qui me
+ *            mentionne est doucement surligné. Un séparateur marque chaque nouveau jour (« Hier »,
+ *            « Samedi 26 septembre ») : minuit coupe aussi un groupe. Avec « Tout le monde », les
+ *            arrivées (migrations 408, 411) : qui a rejoint EXPLORE, d'affilée en une ligne. Chaque
+ *            message se dessine par `LigneMessage`, avec ses émotions (migration 630) ; le sien se
+ *            modifie ou se retire (502). Les gélules tiennent sur une ligne qui défile, sans barre
+ *            visible ; à la souris, on la tient et on la tire (Uriel, 05/10).
+ * ATTENTION — le canal `campement` est celui des Porteurs : le camp est ouvert à tous, son canal non.
  */
 import { Fragment, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -47,12 +49,16 @@ import styles from './Registre.module.css'
 const NOMS: Record<Canal, string> = {
   general: 'Tout le monde',
   bugs: 'Bugs & suggestions',
-  [CAMPEMENT.id]: CAMPEMENT.nom,
+  [CAMPEMENT.id]: 'Porteurs',
 }
 const INVITES: Record<Canal, string> = {
   general: 'Écrire à tout le monde',
   bugs: 'Signaler un bug, proposer une idée',
-  [CAMPEMENT.id]: 'Écrire au camp',
+  [CAMPEMENT.id]: 'Écrire aux Porteurs',
+}
+const BALISES: Record<Canal, 'porteurs' | 'bugs' | undefined> = {
+  bugs: 'bugs',
+  [CAMPEMENT.id]: 'porteurs',
 }
 const STYLES_DES_GELULES: Record<Canal, string | undefined> = {
   general: styles.filtre,
@@ -60,54 +66,35 @@ const STYLES_DES_GELULES: Record<Canal, string | undefined> = {
   [CAMPEMENT.id]: styles.filtreCompagnie,
 }
 
-export function Registre({ canal }: { canal?: Canal }) {
+export function Registre() {
   const canaux = useCanauxDuRegistre()
-  const [adresse, setAdresse] = useSearchParams()
-  const glisser = useGlisser()
+  const [adresse] = useSearchParams()
   // `?mention=<id>` : le champ s'ouvre avec « @Nom » déjà écrit (« écrire » sur une nouvelle du camp).
   const mentionne = adresse.get('mention')
   const qui = useCorrespondant(mentionne)
   const depart = qui ? { id: qui.id, nom: qui.nom } : undefined
-  // On attend de savoir si j'ai le canal du camp : le fil se lit d'un coup, avec lui.
+  // On attend de savoir si j'ai le canal des Porteurs : le fil se lit d'un coup, avec lui.
   if (canaux === null || (mentionne && !depart))
     return <div className={styles.registre} aria-busy="true" />
-  const ids = [...CANAUX_FIXES, ...canaux.map((c) => c.id)]
-  const ouvert = canal ?? ids.find((id) => id === adresse.get('canal')) ?? 'general'
   return (
     <div className={styles.registre}>
-      {canal === undefined && (
-        <div ref={glisser} className={styles.filtres} role="group" aria-label="Canaux">
-          {ids.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={STYLES_DES_GELULES[c]}
-              style={c === CAMPEMENT.id ? teinteCompagnie(CAMPEMENT.couleur) : undefined}
-              aria-pressed={c === ouvert}
-              onClick={() => {
-                setAdresse({ canal: c }, { replace: true })
-              }}
-            >
-              {NOMS[c]}
-            </button>
-          ))}
-        </div>
-      )}
-      {/* Un autre canal repart d'un champ vide, sans réponse en cours. */}
-      <Fil key={ouvert} canaux={ids} canal={ouvert} depart={depart} />
+      <Fil canaux={[...CANAUX_FIXES, ...canaux.map((c) => c.id)]} depart={depart} />
     </div>
   )
 }
 
-function Fil({
-  canaux,
-  canal,
-  depart,
-}: {
-  canaux: Canal[]
-  canal: Canal
-  depart: Mention | undefined
-}) {
+// La gélule d'un canal : crème, violette pour les bugs, à l'encre du camp pour les Porteurs.
+function gelule(canal: Canal) {
+  return {
+    className: STYLES_DES_GELULES[canal],
+    style: canal === CAMPEMENT.id ? teinteCompagnie(CAMPEMENT.couleur) : undefined,
+  }
+}
+
+function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined }) {
+  const glisser = useGlisser()
+  const [montres, setMontres] = useState<ReadonlySet<Canal>>(() => new Set(canaux))
+  const [canal, setCanal] = useState<Canal>('general') // à qui j'écris
   const {
     messages,
     passages,
@@ -118,7 +105,7 @@ function Fil({
     modifier,
     retirer,
     retirerPhoto,
-  } = useRegistre(canaux, canal)
+  } = useRegistre(canaux, montres)
   const [reponse, setReponse] = useState<Message | null>(null)
   // Une photo jointe (migration 642) : le fichier choisi et son aperçu, jusqu'à l'envoi.
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
@@ -130,15 +117,15 @@ function Fil({
   // Le dernier message reste en vue ; seule la liste défile, le haut et la barre restent fixes.
   const { coller, enBas, descendre } = useColleEnBas()
   // « Gautier écrit… » : le nom se lit parmi les auteurs du fil (migration 640).
+  // shortcut: on n'entend écrire que dans le canal où j'écris ; écouter tous les canaux s'il le faut.
   const ecriture = useQuiEcrit(canal)
   const noms = new Map((messages ?? []).map((m) => [m.auteur.id, m.auteur.nom]))
   const phrase = quiEcrit(ecriture.ecrivent.map((id) => noms.get(id) ?? 'Quelqu’un'))
-  // Les messages des autres dans ce canal : ce sont eux qu'on n'a pas lus.
-  const deLaCommunaute = (messages ?? []).filter(
-    (m) => m.canal === canal && !m.moi && m.texte !== null,
-  )
+  const visibles = (messages ?? []).filter((m) => montres.has(m.canal))
+  // Les messages des autres sur le fil : ce sont eux qu'on n'a pas lus.
+  const deLaCommunaute = visibles.filter((m) => !m.moi && m.texte !== null)
   // « Nouveaux messages » : avant le premier non lu à l'ouverture, figé une fois les messages lus.
-  const nonLus = useNonLusALouverture(canal)
+  const nonLus = useNonLusALouverture(canaux)
   const [premierNonLu, setPremierNonLu] = useState<number | null>()
   if (premierNonLu === undefined && messages) {
     setPremierNonLu(nonLus > 0 ? (deLaCommunaute.at(-nonLus)?.id ?? null) : null)
@@ -163,18 +150,34 @@ function Fil({
     champ.current?.setSelectionRange(apres.curseur, apres.curseur)
   }
 
-  // Les arrivées vivent dans « Tout le monde ».
-  const fil = entremeler(
-    (messages ?? []).filter((m) => m.canal === canal),
-    canal === 'general' ? passages : [],
-    messages?.[0]?.quand,
-  )
+  // Les arrivées vivent avec « Tout le monde ».
+  const fil = entremeler(visibles, montres.has('general') ? passages : [], messages?.[0]?.quand)
+  // La suite d'un même auteur, dans le même canal : une autre balise ouvre un autre bloc.
+  const laSuite = (avant: Message | undefined, m: Message) =>
+    avant?.canal === m.canal && estLaSuite(avant, m)
 
   // Les 50 dernières lignes d'abord ; les précédentes en remontant.
   const pages = useEnRemontant(fil.length)
 
   return (
     <>
+      <div ref={glisser} className={styles.filtres} role="group" aria-label="Montrer">
+        {canaux.map((c) => (
+          <button
+            key={c}
+            type="button"
+            {...gelule(c)}
+            aria-pressed={montres.has(c)}
+            onClick={() => {
+              const suite = new Set(montres)
+              if (!suite.delete(c)) suite.add(c)
+              setMontres(suite)
+            }}
+          >
+            {NOMS[c]}
+          </button>
+        ))}
+      </div>
       {erreur && <p className={styles.alerte}>Le Registre n’a pas pu être lu.</p>}
       <div className={styles.defile}>
         <ol
@@ -203,10 +206,10 @@ function Fil({
             const avant = fil[i - 1]
             const precedent = avant?.sorte === 'message' ? avant.message : undefined
             // La suite d'un même auteur : sans son nom, serrée ; la fin du groupe porte son portrait.
-            const suite = !nouveauJour && estLaSuite(precedent, m)
+            const suite = !nouveauJour && laSuite(precedent, m)
             const apres = fil[i + 1]
             const suivant = apres?.sorte === 'message' ? apres.message : undefined
-            const fin = !suivant || autreJour(m.quand, suivant.quand) || !estLaSuite(m, suivant)
+            const fin = !suivant || autreJour(m.quand, suivant.quand) || !laSuite(m, suivant)
             return (
               <Fragment key={m.id}>
                 {jour}
@@ -217,11 +220,13 @@ function Fil({
                 )}
                 <LigneMessage
                   message={m}
+                  balise={BALISES[m.canal]}
                   suite={suite}
                   fin={fin}
                   onReagir={reagir}
                   onRepondre={(cible) => {
                     setReponse(cible)
+                    setCanal(cible.canal) // la réponse part là où l'on a parlé
                     champ.current?.focus()
                   }}
                   onModifier={modifier}
@@ -340,6 +345,27 @@ function Fil({
           )
         }
       />
+      {canaux.length > 1 && (
+        <div className={styles.ecrireA}>
+          <label {...gelule(canal)} data-choix>
+            {NOMS[canal]}
+            <select
+              className={styles.choix}
+              aria-label="Écrire à"
+              value={canal}
+              onChange={(e) => {
+                setCanal(e.target.value)
+              }}
+            >
+              {canaux.map((c) => (
+                <option key={c} value={c}>
+                  {NOMS[c]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
       {envoiPhoto === 'raté' && (
         <p role="alert" className={styles.alerte}>
           La photo n’est pas partie. Réessaie dans un instant.

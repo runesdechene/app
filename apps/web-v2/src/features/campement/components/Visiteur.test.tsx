@@ -22,10 +22,7 @@ test('sans Fragment, on entre au camp et la flèche mène au second paysage', ()
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
-        <CampementScreen
-          tchat={() => null}
-          nonLus={{ canaux: {}, conversations: [], auCamp: false }}
-        />
+        <CampementScreen tchat={() => null} nonLus={{ registre: 0, conversations: [] }} />
       </MemoryRouter>
     </QueryClientProvider>,
   )

@@ -60,8 +60,10 @@ export function LigneMessage({
   onModifier,
   onRetirer,
   onRetirerPhoto,
+  balise,
 }: {
   message: Message
+  balise?: 'porteurs' | 'bugs' | undefined // d'où vient le message, sur le fil unique ; rien pour « Tout le monde »
   suite: boolean // la suite d'un même auteur : sans son nom
   fin: boolean // la dernière bulle d'un groupe : le portrait se pose à côté
   onReagir: (id: number, emotion: CleReaction | null) => void
@@ -154,10 +156,19 @@ export function LigneMessage({
         ))}
       <div className={styles.colonne}>
         <div className={styles.bulle}>
-          {!suite && !m.moi && (
-            <Link className={styles.nom} to={`/messages/explorateur/${m.auteur.id}`}>
-              {m.auteur.nom}
-            </Link>
+          {!suite && (balise || !m.moi) && (
+            <span className={styles.entete}>
+              {balise && (
+                <span className={styles.balise} data-balise={balise}>
+                  {balise === 'bugs' ? 'Bugs' : 'Porteurs'}
+                </span>
+              )}
+              {!m.moi && (
+                <Link className={styles.nom} to={`/messages/explorateur/${m.auteur.id}`}>
+                  {m.auteur.nom}
+                </Link>
+              )}
+            </span>
           )}
           {m.repond && (
             <button

@@ -66,7 +66,7 @@
   cursor: pointer;
 }
 
-/* Un canal du Registre : une bulle ronde, en carré doux quand elle est ouverte (maquette du 17/12). */
+/* Le Registre : une bulle ronde, en carré doux quand elle est ouverte (maquette du 17/12). */
 .bulle {
   position: relative;
   display: grid;
@@ -91,24 +91,13 @@
   border-radius: 14px;
 }
 
-/* « Tout le monde » : l'icône des Messages, à la place d'un mot. */
-.bulle[data-canal='general']::before {
+/* Le Registre : l'icône des Messages. */
+.bulle::before {
   content: '';
   position: absolute;
   inset: 10px;
   background: currentcolor;
   mask: url('../../../assets/ui/onglet-messages.svg') center / contain no-repeat;
-}
-
-.bulle[data-canal='bugs'] {
-  background: var(--color-canal-bugs);
-  color: var(--color-canal-bugs-texte);
-}
-
-.bulle[data-canal='campement'] {
-  background: var(--color-carte-encre);
-  color: var(--color-pastille);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-sur-accent) 12%, transparent);
 }
 
 /* Les Murmures : un rond sombre, en retrait du Registre. */
