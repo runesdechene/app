@@ -2,12 +2,14 @@
  * QUOI     — le sapin des vœux (thème « hiver », Uriel, 21/12) : une bulle de parchemin dont la pointe
  *            descend vers le sapin de Noël. Les vœux de l'année, le mien en tête ; un champ pour
  *            accrocher le mien. Un par personne et par Noël : pour le réécrire, on le décroche.
+ *            L'équipe peut décrocher celui de n'importe qui.
  * POURQUOI — la bulle du tableau de quêtes, déjà validée : même fond, mêmes lignes, même bouton.
  * ATTENTION — posée dans la racine des feuilles : le voile couvre toute l'appli, comme le tableau.
  */
 import { useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import croix from '@/assets/ui/croix.svg'
+import { useMoi } from '@/shared/hooks/useMoi'
 import { Avatar } from '@/shared/ui/Avatar'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import { useGestesDuSapin, useVoeux } from '../hooks/useVoeux'
@@ -20,6 +22,7 @@ export function Sapin({ onFermer }: { onFermer: () => void }) {
   const voeux = useVoeux()
   const { accrocher, decrocher } = useGestesDuSapin()
   const racine = useContext(RacineDesFeuilles)
+  const equipe = useMoi()?.admin === true // l'équipe peut décrocher n'importe quel vœu (la base revérifie)
   const mien = voeux?.find((v) => v.mien) ?? null
   const [texte, setTexte] = useState('')
 
@@ -57,11 +60,13 @@ export function Sapin({ onFermer }: { onFermer: () => void }) {
                   <b className={tableau.nom}>{v.texte}</b>
                   <span className={tableau.signature}>{v.mien ? 'Mon vœu' : v.auteur.nom}</span>
                 </div>
-                {v.mien && (
+                {(v.mien || equipe) && (
                   <button
                     type="button"
                     className={styles.decrocher}
-                    aria-label="Décrocher mon vœu"
+                    aria-label={
+                      v.mien ? 'Décrocher mon vœu' : `Décrocher le vœu de ${v.auteur.nom}`
+                    }
                     disabled={decrocher.isPending}
                     onClick={() => {
                       decrocher.mutate(v.id)

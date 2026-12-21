@@ -154,11 +154,6 @@ def sapin(x, y, e):
             f'<g transform="translate(0 {-66 * (k - 1)})"><circle cx="0" cy="-58" r="11" fill="url(#lueur)" opacity=".7"/>'
             f'{etoile}</g></g>')
 
-# La rune de Runes de Chêne, en discret sur le flanc de la tente (Uriel, 21/12) : la toile un peu foncée.
-rune = re.search(r'd="([^"]+)"', open(src.replace('camp-decor.svg', 'rune.svg'), encoding='utf-8').read()).group(1)
-marque = (f'<g style="transform-box:view-box;transform-origin:0 0" transform="translate(307 208) skewX(14) scale(.12)">'
-          f'<path fill="#a58a66" opacity=".55" d="{rune}"/></g>')
-s = s.replace('<path fill="none" stroke="#a58a66" stroke-width=".9" opacity=".7"', marque + '<path fill="none" stroke="#a58a66" stroke-width=".9" opacity=".7"', 1)
 
 # Premier paysage (coordonnées de la page) : bûches, table aux grogs, guirlande de la tente, gui, houx.
 premier = (rondelle(116, 292, 11) + rondelle(153, 306, 12) + rondelle(196, 306, 12) + rondelle(232, 292, 11)
