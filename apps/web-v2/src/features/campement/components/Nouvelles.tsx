@@ -180,7 +180,7 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
           {r.texte && <p className={styles.debut}>{r.texte}</p>}
         </button>
       )}
-      <Gestes qui={r.auteur}>
+      <Gestes qui={r.auteur} recit={r.id}>
         <PastilleEmotions
           emotions={r.emotions}
           nom={r.auteur.nom}
@@ -191,14 +191,17 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
   )
 }
 
-// Écrire : sur un lieu, dans son carnet de passage (là où le mot reste) ; ailleurs, au Registre.
+// Écrire : sur un lieu, dans son carnet de passage ; sur un récit, dans ses commentaires (là où le
+// mot reste) ; ailleurs, au Registre.
 function Gestes({
   qui,
   lieu,
+  recit,
   children,
 }: {
   qui: { id: string; nom: string }
   lieu?: string | null
+  recit?: string
   children: React.ReactNode
 }) {
   const [, setAdresse] = useSearchParams()
@@ -208,9 +211,16 @@ function Gestes({
       <button
         type="button"
         className={styles.ecrire}
-        aria-label={lieu ? 'Le carnet de passage du lieu' : `Écrire à ${qui.nom}`}
+        aria-label={
+          lieu
+            ? 'Le carnet de passage du lieu'
+            : recit
+              ? 'Les commentaires du récit'
+              : `Écrire à ${qui.nom}`
+        }
         onClick={() => {
           if (lieu) void navigate(`/campement/lieu/${lieu}/carnet`)
+          else if (recit) setAdresse({ recit, mots: '1' })
           else setAdresse({ tchat: REGISTRE, mention: qui.id })
         }}
       >

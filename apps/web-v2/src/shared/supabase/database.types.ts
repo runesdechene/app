@@ -992,6 +992,53 @@ export type Database = {
           },
         ]
       }
+      coeurs_mot_recit: {
+        Row: {
+          dernier_le: string
+          mot_id: number
+          nombre: number
+          premier_le: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dernier_le?: string
+          mot_id: number
+          nombre?: number
+          premier_le?: string
+          user_id: string
+        }
+        Update: {
+          dernier_le?: string
+          mot_id?: number
+          nombre?: number
+          premier_le?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coeurs_mot_recit_mot_id_fkey"
+            columns: ["mot_id"]
+            isOneToOne: false
+            referencedRelation: "mots_recit"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coeurs_mot_recit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coeurs_mot_recit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       community_quest_contributions: {
         Row: {
           count: number
@@ -3533,6 +3580,66 @@ export type Database = {
           },
           {
             foreignKeyName: "mots_mise_a_jour_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mots_recit: {
+        Row: {
+          created_at: string
+          id: number
+          images: NonNullable<Json>
+          parent_id: number | null
+          recit_id: string
+          texte: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          images?: NonNullable<Json>
+          parent_id?: number | null
+          recit_id: string
+          texte: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          images?: NonNullable<Json>
+          parent_id?: number | null
+          recit_id?: string
+          texte?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mots_recit_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "mots_recit"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_recit_recit_id_fkey"
+            columns: ["recit_id"]
+            isOneToOne: false
+            referencedRelation: "recits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_recit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_recit_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "users_admin"
@@ -8287,6 +8394,7 @@ export type Database = {
         }
       }
       _mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
+      _mot_recit: { Args: { p_id: number }; Returns: Json }
       _nature_de: { Args: { p_id: string }; Returns: Json }
       _nom_titre: {
         Args: {
@@ -8642,6 +8750,7 @@ export type Database = {
       }
       basculer_coeur_mot: { Args: { p_id: number }; Returns: Json }
       basculer_coeur_mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
+      basculer_coeur_mot_recit: { Args: { p_id: number }; Returns: Json }
       basculer_envie: { Args: { p_id: string }; Returns: boolean }
       bilan_de_quete: {
         Args: { p_id: string; p_issue: string }
@@ -8663,6 +8772,10 @@ export type Database = {
         Returns: Json
       }
       carnet_du_lieu: {
+        Args: { p_id: string; p_limite?: number }
+        Returns: Json
+      }
+      carnet_du_recit: {
         Args: { p_id: string; p_limite?: number }
         Returns: Json
       }
@@ -9018,12 +9131,22 @@ export type Database = {
         }
         Returns: Json
       }
+      ecrire_sous_recit: {
+        Args: {
+          p_id: string
+          p_images?: Json
+          p_parent?: number
+          p_texte: string
+        }
+        Returns: Json
+      }
       edit_place_description: {
         Args: { p_content: string; p_place_id: string; p_user_id: string }
         Returns: Json
       }
       effacer_mot: { Args: { p_id: number }; Returns: Json }
       effacer_mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
+      effacer_mot_recit: { Args: { p_id: number }; Returns: Json }
       eject_voyage_participant: {
         Args: {
           p_chief_user_id: string

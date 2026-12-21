@@ -429,3 +429,25 @@
     animation: none;
   }
 }
+
+/* La bulle des commentaires : le dessin de « Écrire » des nouvelles, en couleur, dans son rond. */
+.bulle {
+  display: grid;
+  place-items: center;
+}
+
+.bulle::before {
+  display: none;
+}
+
+.bulle img {
+  width: 28px;
+  height: 28px;
+}
+
+/* La feuille des commentaires défile seule ; le récit derrière ne bouge pas. */
+.commentaires {
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

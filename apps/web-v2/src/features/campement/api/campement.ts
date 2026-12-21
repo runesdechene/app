@@ -5,7 +5,8 @@
  *            est Porteur et que les fichiers sont bien dans son dossier.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
-import { preparerPhoto } from '@/shared/lib/photo'
+import { lireCarnet } from '@/shared/lib/carnet'
+import { preparerPhoto, type PhotoAEnvoyer } from '@/shared/lib/photo'
 import { supabase } from '@/shared/supabase/client'
 import { envoyerPhotos } from '@/shared/supabase/photos'
 import type { CleEmotion, CleReaction } from '@/shared/lib/emotions'
@@ -134,3 +135,37 @@ export async function retirer(id: string) {
 
 // Le Campement en direct (mig 625) : l'écoute partagée avec le tchat du Registre.
 export { ecouterCampement } from '@/shared/supabase/campement'
+
+// Les commentaires d'un récit (mig 655) : le même carnet qu'un lieu ou qu'une mise à jour.
+export async function fetchCarnetDuRecit(id: string) {
+  const { data, error } = await supabase.rpc('carnet_du_recit', { p_id: id })
+  if (error) throw error
+  return lireCarnet(data)
+}
+
+// Écrire sous un récit : les photos partent d'abord dans mon dossier, puis le mot.
+export async function ecrireSousRecit(
+  id: string,
+  texte: string,
+  photos: PhotoAEnvoyer[],
+  parent: number | null,
+) {
+  const images = photos.length > 0 ? await envoyerPhotos(photos) : []
+  const { error } = await supabase.rpc('ecrire_sous_recit', {
+    p_id: id,
+    p_texte: texte,
+    p_images: images.map((i) => ({ url: i.url })),
+    ...(parent !== null && { p_parent: parent }),
+  })
+  if (error) throw error
+}
+
+export async function basculerCoeurMotRecit(mot: number) {
+  const { error } = await supabase.rpc('basculer_coeur_mot_recit', { p_id: mot })
+  if (error) throw error
+}
+
+export async function effacerMotRecit(mot: number) {
+  const { error } = await supabase.rpc('effacer_mot_recit', { p_id: mot })
+  if (error) throw error
+}

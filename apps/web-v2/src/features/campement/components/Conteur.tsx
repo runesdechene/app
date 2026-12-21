@@ -40,7 +40,10 @@ export function Conteur({ recit: r }: { recit: LeRecit }) {
           style={{ '--icone': `url("${fleche}")` }}
           onClick={fermer}
         />
-        <Recit recit={r} minuteur onSuivant={fermer} />
+        {/* Ses feuilles (commentaires, « Retirer ») se posent dans la vue, sinon dessous. */}
+        <RacineDesFeuilles.Provider value={null}>
+          <Recit recit={r} minuteur onSuivant={fermer} />
+        </RacineDesFeuilles.Provider>
       </div>
     </section>
   )

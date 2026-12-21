@@ -86,7 +86,6 @@
 .texte::placeholder {
   color: var(--color-texte-pale);
   font-family: var(--font-inscription);
-  font-style: italic;
 }
 
 .texte:focus {
@@ -178,7 +177,6 @@
   color: var(--color-accent);
   font-family: var(--font-corps);
   font-size: var(--legende-size);
-  font-style: italic;
 }
 
 /* Les mots. */
