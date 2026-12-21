@@ -39,6 +39,11 @@ button.pastille {
   scale: 0.9;
 }
 
+.signe {
+  width: 1.3em;
+  height: 1.3em;
+}
+
 .nombre {
   margin-left: 2px;
 }

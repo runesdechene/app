@@ -37,7 +37,7 @@ export type MotCite = {
 }
 export type Mention = { id: string; nom: string }
 export type Personne = Mention & { avatar: string | null }
-export type Reaction = Personne & { emotion: string }
+export type Reaction = Personne & { emotion: CleReaction }
 export type Passage = {
   id: string
   type: 'arrivee'
@@ -74,7 +74,8 @@ export function lirePassages(v: unknown): Passage[] {
 }
 
 function lireReaction(v: unknown): Reaction {
-  return { ...lirePersonne(v), emotion: chaine(objet(v).emotion) }
+  const emotion = objet(v).emotion
+  return { ...lirePersonne(v), emotion: estReaction(emotion) ? emotion : 'applaudir' }
 }
 
 function lireMotCite(v: unknown): MotCite {

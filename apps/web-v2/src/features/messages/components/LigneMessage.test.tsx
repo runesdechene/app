@@ -14,6 +14,7 @@ import { expect, test, vi } from 'vitest'
 import type { CleReaction } from '@/shared/lib/emotions'
 import type { Message, Personne } from '../api/lireRegistre'
 import { LigneMessage } from './LigneMessage'
+import emu from '@/assets/ui/reaction-emu.svg'
 
 const moi = vi.hoisted(() => ({ admin: false }))
 vi.mock('@/shared/hooks/useMoi', () => ({ useMoi: () => moi }))
@@ -190,7 +191,7 @@ test('une réponse à un mot du coin du feu le cite, avec l’émotion qu’on y
   })
   expect(screen.getByText('Luna')).toBeInTheDocument()
   expect(screen.getByText(/lit Pline/)).toBeInTheDocument()
-  expect(screen.getByText('🥺')).toBeInTheDocument()
+  expect(document.querySelector(`img[src="${emu}"]`)).not.toBeNull()
 })
 
 test('le menu d’un message y répond', async () => {

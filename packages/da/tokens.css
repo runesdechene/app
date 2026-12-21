@@ -207,7 +207,6 @@
   --camp-quete-size: 1.0625rem; /* le titre d'une quête dans le tableau : IM Fell 17 px (20/12) */
   --camp-quete-photo-size: 1.4375rem; /* le titre d'une quête posée sur sa photo : IM Fell 23 px (20/12) */
   --camp-quete-feuille-size: 1.5625rem; /* le titre d'une quête dans sa feuille : IM Fell 25 px (20/12) */
-  --camp-geste-size: 1.1875rem; /* l'émotion dans son rond, sous une nouvelle */
   --camp-quete-saisie-size: 1.1875rem; /* le titre de ma quête, pendant que je l'écris : IM Fell 19 px (20/12) */
   --camp-question-size: 1.4375rem; /* la question du camp, la part d'un choix : Bebas 23 px (20/12) */
   --camp-choix-size: 1.0625rem; /* un choix de la question du camp : Cabin 17 px (20/12) */

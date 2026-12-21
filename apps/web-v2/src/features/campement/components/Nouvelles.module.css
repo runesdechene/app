@@ -16,7 +16,7 @@
   flex: 1;
   gap: 38px;
   margin: -8px 0 0; /* l'ombre des cartes passe aussi au-dessus */
-  padding: 8px calc(50% - 145px) 24px;
+  padding: 8px calc(50% - 145px) 24px 16px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -37,6 +37,11 @@
 /* La carte et ses gestes partagent la même place : les gestes se posent sur son bord. */
 .element > * {
   grid-area: 1 / 1;
+}
+
+.element:first-child {
+  scroll-snap-align: start;
+  scroll-margin-left: 16px;
 }
 
 @supports (animation-timeline: view()) {
@@ -559,7 +564,6 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--color-sur-accent) 80%, transparent);
   color: inherit;
-  font-size: var(--camp-geste-size);
   cursor: pointer;
 }
 
@@ -569,7 +573,17 @@
 }
 
 /* Le compte des émotions, en pastille sous le rond. */
-.gestes > :last-child:not(.ecrire) > span + span {
+.gestes > :last-child:not(.ecrire) > img {
+  width: 26px;
+  height: 26px;
+}
+
+/* Dans le rond, une seule émotion : la plus donnée. */
+.gestes > :last-child:not(.ecrire) > img + img {
+  display: none;
+}
+
+.gestes > :last-child:not(.ecrire) > span {
   position: absolute;
   left: 50%;
   top: 30px;

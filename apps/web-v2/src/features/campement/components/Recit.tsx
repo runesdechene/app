@@ -25,7 +25,7 @@ import { Question } from '@/shared/ui/Question'
 import { aLaTaille } from '@/shared/lib/image'
 import { ilYA } from '@/shared/lib/ilYA'
 import type { Recit as LeRecit } from '../api/lireCampement'
-import { emotionDe, REACTIONS, total, type CleReaction } from '@/shared/lib/emotions'
+import { emotionDe, total, type CleReaction } from '@/shared/lib/emotions'
 import { useBalayer } from '../hooks/useBalayer'
 import { useGestesDuRecit } from '../hooks/useCampement'
 import { useMinuteur } from '../hooks/useMinuteur'
@@ -34,7 +34,7 @@ import { enPages, lecture } from '../lib/pages'
 import { jusquA } from '../lib/sondage'
 import { marquerRecitVu } from '../lib/recitsVus'
 import { signataire } from '../lib/signataire'
-import { Palette } from '@/shared/ui/Emotions'
+import { Palette, Signe } from '@/shared/ui/Emotions'
 import { Enigme } from './Enigme'
 import { Pages } from './Pages'
 import { Sondage } from './Sondage'
@@ -119,7 +119,6 @@ export function Recit({
     setApplaudi(cle === 'applaudir')
     setTrinque((n) => n + 1)
   })
-  const emoji = REACTIONS.find((e) => e.cle === (mienne ?? 'applaudir'))?.emoji
 
   return (
     <article
@@ -182,7 +181,7 @@ export function Recit({
                 .filter(Boolean)
                 .join(' ')}
             >
-              {emoji}
+              <Signe cle={mienne ?? 'applaudir'} />
             </span>
             {total(r.emotions)}
             <Envols envols={envols} onFin={finir} />

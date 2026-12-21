@@ -1,6 +1,6 @@
 /**
- * QUOI     — les émotions d'un objet du camp (maquette « Une émotion partout », 17/12) : `Signe` (les
- *            mains qui applaudissent, ou l'émoji), `Palette` (les neuf choix, au-dessus du bouton ;
+ * QUOI     — les émotions d'un objet du camp (maquette « Une émotion partout », 17/12) : `Signe` (le
+ *            dessin d'une réaction), `Palette` (les neuf choix, au-dessus du bouton ;
  *            et, pour un message, un petit menu dessous, comme Telegram) et
  *            `PastilleEmotions` (les trois plus données et le total, sous un mot, un haut fait, un
  *            message). Un toucher applaudit, un appui long choisit (`useReagir`).
@@ -9,6 +9,15 @@
  * ATTENTION — la palette se rend dans `document.body`, au-dessus de tout ; son voile la ferme.
  */
 import { createPortal } from 'react-dom'
+import amuse from '@/assets/ui/reaction-amuse.svg'
+import applaudir from '@/assets/ui/reaction-applaudir.svg'
+import bisou from '@/assets/ui/reaction-bisou.svg'
+import emerveille from '@/assets/ui/reaction-emerveille.svg'
+import emu from '@/assets/ui/reaction-emu.svg'
+import merci from '@/assets/ui/reaction-merci.svg'
+import songeur from '@/assets/ui/reaction-songeur.svg'
+import surpris from '@/assets/ui/reaction-surpris.svg'
+import triste from '@/assets/ui/reaction-triste.svg'
 import { useReagir } from '@/shared/hooks/useReagir'
 import {
   REACTIONS,
@@ -26,8 +35,21 @@ const ECART_PX = 4 // entre la palette et le menu
 const BORD_MENU_PX = 4
 const LIGNE_PX = 44
 
-export function Signe({ cle }: { cle: string }) {
-  return <span aria-hidden="true">{REACTIONS.find((r) => r.cle === cle)?.emoji}</span>
+// Les neuf réactions dessinées de la maquette « Tour du feu » (20/12), à la place des émojis.
+const DESSINS: Record<CleReaction, string> = {
+  applaudir,
+  amuse,
+  songeur,
+  bisou,
+  surpris,
+  triste,
+  emu,
+  merci,
+  emerveille,
+}
+
+export function Signe({ cle }: { cle: CleReaction }) {
+  return <img className={styles.signe} src={DESSINS[cle]} alt="" />
 }
 
 export function Palette({
