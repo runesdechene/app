@@ -2,10 +2,11 @@
  * QUOI     — les nouvelles du camp en carrousel (maquette « Tour du feu », 20/12) : une carte au
  *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
- *            reliure). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre :
- *            lieux, communauté, récits, tous pris d'abord (Uriel, 21/12).
+ *            reliure). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre : lieux,
+ *            communauté, récits, tous pris d'abord (Uriel, 21/12).
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
- * ATTENTION — « écrire » ouvre le Registre du camp, « @Nom » déjà écrit dans le champ (`?mention`).
+ * ATTENTION — « écrire » ouvre le carnet de passage d'un lieu ; ailleurs, le Registre du camp, « @Nom »
+ *            déjà écrit dans le champ (`?mention`).
  */
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -94,7 +95,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
               {n.qui.nom} a ajouté ce lieu {ilYA(n.quand)}
             </span>
           </button>
-          <Gestes qui={n.qui}>
+          <Gestes qui={n.qui} lieu={n.lieu}>
             <ReagirALaNouvelle nouvelle={n} />
           </Gestes>
         </>
@@ -190,22 +191,27 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
   )
 }
 
+// Écrire : sur un lieu, dans son carnet de passage (là où le mot reste) ; ailleurs, au Registre.
 function Gestes({
   qui,
+  lieu,
   children,
 }: {
   qui: { id: string; nom: string }
+  lieu?: string | null
   children: React.ReactNode
 }) {
   const [, setAdresse] = useSearchParams()
+  const navigate = useNavigate()
   return (
     <div className={styles.gestes}>
       <button
         type="button"
         className={styles.ecrire}
-        aria-label={`Écrire à ${qui.nom}`}
+        aria-label={lieu ? 'Le carnet de passage du lieu' : `Écrire à ${qui.nom}`}
         onClick={() => {
-          setAdresse({ tchat: REGISTRE, mention: qui.id })
+          if (lieu) void navigate(`/campement/lieu/${lieu}/carnet`)
+          else setAdresse({ tchat: REGISTRE, mention: qui.id })
         }}
       >
         <img src={ecrire} alt="" />
