@@ -273,9 +273,9 @@ test('replier le panneau le masque sans changer d’adresse, et on peut le dépl
 })
 
 test('toucher un onglet déplie le panneau, même l’onglet déjà ouvert', async () => {
-  renderAt('/compte')
+  renderAt('/codex')
   await userEvent.click(await screen.findByRole('button', { name: 'Replier le panneau' }))
-  await userEvent.click(screen.getByRole('button', { name: 'Compte' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Codex' }))
   expect(coquille()).toHaveAttribute('data-tiroir', 'open')
 })
 

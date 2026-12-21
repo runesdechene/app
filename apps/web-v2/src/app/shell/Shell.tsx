@@ -39,10 +39,9 @@ import {
   usePrechargerRegistre,
   useRegistreNonLus,
 } from '@/features/messages/hooks/useRegistre'
-import { useFils, useNonLus } from '@/features/messages/hooks/useMurmures'
+import { useFils } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
-import { REGISTRE } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -60,11 +59,11 @@ import embleme from '@/assets/ui/embleme.png'
 import engrenage from '@/assets/ui/engrenage.svg'
 import enigmes from '@/assets/ui/menu-enigmes.svg'
 import logotype from '@/assets/ui/logotype.webp'
-import messages from '@/assets/ui/onglet-messages.svg'
 import replier from '@/assets/ui/replier.svg'
 import scanner from '@/assets/ui/scanner.svg'
 import sortie from '@/assets/ui/sortie.svg'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
+import { Avatar } from '@/shared/ui/Avatar'
 import { Pastille } from '@/shared/ui/Pastille'
 import { VERSION } from '@/shared/lib/version'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
@@ -73,6 +72,7 @@ import { useOuvrir } from '../navigation/useOuvrir'
 import { TABS, type TabId } from '../navigation/tabs'
 import { InvitationInstaller } from '../InvitationInstaller'
 import { InvitationNotifications } from '../InvitationNotifications'
+import { MenuDuProfil } from './MenuDuProfil'
 import { TabBar } from './TabBar'
 import { useEcransVisibles } from './useEcransVisibles'
 import styles from './Shell.module.css'
@@ -345,7 +345,8 @@ export function Shell() {
               <Pastille count={nonLues} />
             </span>
           </button>
-          {active === 'campement' && !surOrdinateur && <GoutteDuRegistre />}
+          {/* Au téléphone, le portrait vit en haut, Messages en bas (Uriel, 21/12). */}
+          {!surOrdinateur && <PortraitDuProfil />}
           {surOrdinateur && (
             <>
               {/* La boutique à portée de clic, comme dans la V1 (Uriel, 05/11). */}
@@ -428,30 +429,30 @@ export function Shell() {
   )
 }
 
-// Au camp, sur téléphone : la goutte du Registre, après la cloche (maquette du 20/12). Elle porte
-// les non-lus comme l'onglet Messages : le rouge pour moi (Murmures, mentions), sinon un point brun
-// si la communauté a parlé.
-function GoutteDuRegistre() {
-  const [, setAdresse] = useSearchParams()
-  const registre = useRegistreNonLus()
-  const pourMoi = useNonLus() + registre.mentions
+// Au téléphone, le portrait après la cloche : il ouvre le menu du profil (Uriel, 07/10), comme
+// l'onglet Compte le faisait dans la barre jusqu'au 21/12.
+function PortraitDuProfil() {
+  const { profil } = useExplorateur(useMonIdentifiant())
+  const [ouvert, setOuvert] = useState(false)
   return (
-    <button
-      type="button"
-      className={styles.action}
-      aria-label="Ouvrir le Registre"
-      onClick={() => {
-        setAdresse({ tchat: REGISTRE })
-      }}
-    >
-      <img src={messages} alt="" />
-      <span className={styles.nonLues}>
-        {pourMoi > 0 ? (
-          <Pastille count={pourMoi} />
-        ) : (
-          <Pastille count={registre.messages} discrete />
-        )}
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        className={styles.action}
+        aria-label="Compte"
+        onClick={() => {
+          setOuvert(true)
+        }}
+      >
+        <Avatar url={profil?.avatarUrl ?? null} nom={profil?.nom ?? ''} taille="mini" />
+      </button>
+      {ouvert && (
+        <MenuDuProfil
+          onFermer={() => {
+            setOuvert(false)
+          }}
+        />
+      )}
+    </>
   )
 }

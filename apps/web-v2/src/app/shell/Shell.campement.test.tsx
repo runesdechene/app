@@ -1,6 +1,6 @@
 /**
  * QUOI     — la coquille et le Campement : au téléphone, le camp est l'accueil (barre, « + »,
- *            goutte du Registre) ; sur PC, un fond de page, à côté de la carte.
+ *            Messages en bas) ; sur PC, un fond de page, à côté de la carte.
  * POURQUOI — mêmes réglages que Shell.test.tsx, qui dépassait les 400 lignes.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -94,14 +94,14 @@ function renderAt(path: string | string[]) {
   return router
 }
 
-test('au téléphone : Campement, Carte, « + », Codex, Compte (Uriel, 20/12)', async () => {
+test('au téléphone : Campement, Carte, « + », Codex, Messages (Uriel, 21/12)', async () => {
   renderAt('/codex')
   const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
   await within(barre).findByRole('button', { name: 'Campement' })
   const noms = within(barre)
     .getAllByRole('button')
     .map((b) => b.getAttribute('aria-label') ?? b.textContent)
-  expect(noms).toEqual(['Campement', 'Carte', 'Partager une découverte', 'Codex', 'Compte'])
+  expect(noms).toEqual(['Campement', 'Carte', 'Partager une découverte', 'Codex', 'Messages'])
 })
 
 test('le « + » de la barre ouvre « Partager une découverte »', async () => {
@@ -121,15 +121,6 @@ test('au téléphone, l’Accueil mène au camp ; ce qui s’ouvre dessus reste'
     await router.navigate('/accueil/classement')
   })
   expect(router.state.location.pathname).toBe('/accueil/classement')
-})
-
-test('au camp, la goutte ouvre le Registre et porte les non-lus pour moi', async () => {
-  registre.fetchRegistreNonLus.mockResolvedValue({ messages: 4, mentions: 2, canaux: {} })
-  const router = renderAt('/campement')
-  const goutte = await screen.findByRole('button', { name: 'Ouvrir le Registre' })
-  expect(await within(goutte).findByRole('img', { name: '2 non lus' })).toBeInTheDocument()
-  await userEvent.click(goutte)
-  expect(router.state.location.search).toBe('?tchat=campement')
 })
 
 test('sur PC, le Campement est le premier mode, et le fond par défaut (Uriel, 21/12)', async () => {

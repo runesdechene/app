@@ -94,6 +94,8 @@ export const COLOR_TOKENS = [
   '--color-camp-en-ligne',
   '--color-camp-bulle',
   '--color-camp-pointe',
+  '--color-camp-fumee',
+  '--color-camp-etincelle',
   '--color-camp-voile',
   '--color-camp-choix',
   '--color-camp-jauge',

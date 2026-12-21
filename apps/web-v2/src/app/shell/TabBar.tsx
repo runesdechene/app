@@ -1,18 +1,18 @@
 /**
  * QUOI     — la barre : au
- *            téléphone, Campement · Carte · « + » · Codex · Compte (maquette du 20/12) ; sur PC, le
+ *            téléphone, Campement · Carte · « + » · Codex · Messages (Uriel, 21/12 : on participait
+ *            plus quand les messages étaient en bas ; le portrait monte en haut) ; sur PC, le
  *            sélecteur de mode puis Codex · Messages · Compte ; icône gravée + libellé, lisière de
  *            forêt au-dessus ; l'onglet Compte montre l'avatar de l'Explorateur à la place d'une icône.
  * POURQUOI — un toucher est traduit par resolveTabPress (règles mobiles) puis appliqué ici.
  *            Sur PC, un fond clair glisse jusqu'à l'onglet actif : un seul élément, le curseur,
  *            déplacé en CSS selon son rang (`--rang`), comme la brique Segments.
  * ATTENTION — ce sont des <button>, pas des <a> : un onglet n'ouvre pas toujours son adresse
- *            (mémoire, double toucher ; sur téléphone, le portrait ouvre le menu du profil). aria-current marque l'onglet actif pour les lecteurs
+ *            (mémoire, double toucher). aria-current marque l'onglet actif pour les lecteurs
  *            d'écran. Les icônes sont décoratives (aria-hidden) : le libellé porte le nom.
- *            L'onglet Messages porte la pastille des non-lus, posée sur son icône ; au camp, c'est la
- *            goutte du Registre, en haut, qui la porte.
+ *            L'onglet Messages porte la pastille des non-lus, posée sur son icône.
  */
-import { Fragment, useState } from 'react'
+import { Fragment } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useExplorateur } from '@/features/compte/hooks/useExplorateur'
 import { useMonIdentifiant } from '@/features/compte/hooks/useMonIdentifiant'
@@ -31,20 +31,18 @@ import { ROUVERT_PAR_UN_ONGLET } from '../navigation/closeDetail'
 import { resolveTabPress, tabOf, TABS, type TabId } from '../navigation/tabs'
 import { useOuvrir } from '../navigation/useOuvrir'
 import { useTabMemory } from '../navigation/useTabMemory'
-import { MenuDuProfil } from './MenuDuProfil'
 import { SelecteurDeMode } from './SelecteurDeMode'
 import styles from './TabBar.module.css'
 
 // Les Compagnies se retirent peu à peu (Uriel, 01/11) : plus d'onglet ; leurs fiches restent
 // ouvertes par lien (invitations, profils). Au téléphone, le Campement est l'accueil, en premier
-// (Uriel, 20/12) : Messages quitte la barre, le Registre s'ouvre depuis le camp. Sur PC, le camp est
-// un fond de page, au sélecteur de mode : Messages reste dans la barre.
+// (Uriel, 20/12). Messages y revient à la place de Compte (21/12) : le portrait vit en haut.
 type OngletDeLaBarre = 'accueil' | 'carte' | 'codex' | 'messages' | 'campement' | 'compte'
 type Onglet = { id: OngletDeLaBarre; label: string }
 const onglets = (ids: OngletDeLaBarre[]): Onglet[] =>
   ids.map((id) => ({ id, label: TABS.find((tab) => tab.id === id)?.label ?? id }))
 const BARRE_PC = onglets(['carte', 'codex', 'messages', 'compte'])
-const BARRE_TELEPHONE = onglets(['campement', 'carte', 'codex', 'compte'])
+const BARRE_TELEPHONE = onglets(['campement', 'carte', 'codex', 'messages'])
 
 // Sur PC, la barre n'a ni Carte ni Accueil (la carte y est toujours là, le sélecteur de mode
 // remplace l'entrée) : le curseur se range parmi les autres, et disparaît quand la Carte est active.
@@ -79,7 +77,6 @@ export function TabBar({
   // Le rouge, pour ce qui m'est adressé : les Murmures non lus et les mentions de moi.
   const pourMoi = useNonLus() + registre.mentions
 
-  const [menuOuvert, setMenuOuvert] = useState(false)
   const surOrdinateur = useSurOrdinateur()
   const barre = surOrdinateur ? BARRE_PC : BARRE_TELEPHONE
   const rang = surPC(barre).findIndex((tab) => tab.id === active)
@@ -87,12 +84,6 @@ export function TabBar({
 
   function press(pressed: TabId) {
     onToucher()
-    // Sur téléphone, le portrait ouvre le menu du profil (Uriel, 07/10), même quand Compte est déjà
-    // l'onglet actif ; sur PC, il mène au profil, les autres entrées étant dans la barre.
-    if (pressed === 'compte' && !surOrdinateur) {
-      setMenuOuvert(true)
-      return
-    }
     const action = resolveTabPress({ active, pressed, pathname, memory })
     if (action.kind === 'navigate') void navigate(action.to, { state: ROUVERT_PAR_UN_ONGLET })
     else onScrollTop(pressed)
@@ -163,13 +154,6 @@ export function TabBar({
           </Fragment>
         ))}
       </div>
-      {menuOuvert && (
-        <MenuDuProfil
-          onFermer={() => {
-            setMenuOuvert(false)
-          }}
-        />
-      )}
     </nav>
   )
 }
