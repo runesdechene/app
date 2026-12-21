@@ -15,15 +15,18 @@ import decor from '@/assets/ui/camp-decor.svg'
 import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
+import { Pastille } from '@/shared/ui/Pastille'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import { useTableau } from '../hooks/useQuetes'
 import { useTheme } from '../hooks/useTheme'
 import { Activite } from './Activite'
 import { AujourdhuiAuCamp } from './AujourdhuiAuCamp'
 import { AutourDuFeu } from './AutourDuFeu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
+import { marquerQuetesVues, marquerRecitVu, quetesPasVues, recitVu } from '../lib/vus'
 import { Neige } from './Neige'
 import { Nouvelles } from './Nouvelles'
 import { QuestionDuCamp } from './QuestionDuCamp'
@@ -49,6 +52,11 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const scene = useEchelle(surOrdinateur ? 780 : 390)
   const auLoin = loin || surOrdinateur // sur ordinateur, le second paysage est toujours là
   const question = recits.find((r) => r.sondage?.officiel)
+  // Chaque objet du décor porte une pastille quand il a du nouveau, sauf le feu, qui en aurait trop
+  // (Uriel, 21/12) : la question pas encore ouverte, les quêtes des autres pas encore vues.
+  const tableau = useTableau()
+  const quetes = porteur ? (tableau?.quetes.filter((q) => !q.mienne).map((q) => q.id) ?? []) : []
+  const pasVues = quetesPasVues(quetes)
   const fermer = () => {
     setOuvert(null)
   }
@@ -97,10 +105,14 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               className={styles.panneau}
               aria-label="Ouvrir la question du camp"
               onClick={() => {
+                marquerRecitVu(question.id)
                 setOuvert('question')
               }}
             >
               <Panneau />
+              <span className={styles.pastille}>
+                <Pastille count={recitVu(question.id) ? 0 : 1} />
+              </span>
             </button>
           )}
           <button
@@ -117,9 +129,14 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             aria-label="Le tableau de quêtes"
             tabIndex={auLoin ? 0 : -1}
             onClick={() => {
+              marquerQuetesVues(quetes)
               setOuvert('tableau')
             }}
-          />
+          >
+            <span className={styles.pastille}>
+              <Pastille count={pasVues} />
+            </span>
+          </button>
           <button
             type="button"
             className={styles.ratelier}
@@ -146,6 +163,9 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 5L16 12L9 19" />
               </svg>
+              <span className={styles.pastille}>
+                <Pastille count={pasVues} />
+              </span>
             </button>
             <button
               type="button"

@@ -201,6 +201,14 @@
   height: 114px;
 }
 
+/* Une quête pas encore vue : la pastille rouge, en haut à droite du tableau ou de la flèche qui y mène. */
+.pastille {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+}
+
 .ratelier {
   left: 620px;
   bottom: 34px;
