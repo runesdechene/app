@@ -5,6 +5,7 @@
 import { expect, test } from 'vitest'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
+import type { Quete } from '../api/quetes'
 import { conteurs, lesNouvelles, sorteDe } from './nouvelles'
 
 const nouvelle = (fait: string, quand: string, genre: Nouvelle['genre']) =>
@@ -19,6 +20,7 @@ test('nouvelles et récits mêlés, sans découvertes ni sondage seul', () => {
       nouvelle('n2', '2026-12-20T12:00:00', 'decouvertes'),
     ],
     [recit('r1', '2026-12-20T11:00:00'), recit('r2', '2026-12-20T13:00:00', true)],
+    [],
   ).map((n) => n.cle)
   expect(cles).toEqual(['r1', 'n1'])
 })
@@ -47,6 +49,23 @@ test('le filtre : un lieu ajouté, la vie des membres, un récit', () => {
       nouvelle('n3', '2026-12-20T12:00:00', 'fragment'),
     ],
     [recit('r1', '2026-12-20T13:00:00')],
+    [],
   ).map(sorteDe)
   expect(sortes).toEqual(['recits', 'communaute', 'communaute', 'lieux'])
+})
+
+test('seule la quête de la marque de la semaine monte, rangée dans la communauté', () => {
+  const quete = (id: string, cree: string, marque: boolean) => ({ id, cree, marque }) as Quete
+  const nouvelles = lesNouvelles(
+    [],
+    [],
+    [
+      quete('m1', '2026-12-19T12:00:00', true),
+      quete('m2', '2026-12-01T12:00:00', true),
+      quete('q1', '2026-12-20T09:00:00', false),
+    ],
+    Date.parse('2026-12-20T12:00:00'),
+  )
+  expect(nouvelles.map((n) => n.cle)).toEqual(['m1'])
+  expect(nouvelles.map(sorteDe)).toEqual(['communaute'])
 })

@@ -14,6 +14,7 @@ const quete = (autres: Partial<Quete>): Quete => ({
   issue: null,
   souvenir: null,
   marque: false,
+  cree: '2026-12-20T10:00:00Z',
   mienne: false,
   auteur: { id: 'r', nom: 'Rémy', avatar: null },
   ...autres,

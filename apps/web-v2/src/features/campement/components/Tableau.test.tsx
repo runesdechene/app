@@ -22,6 +22,7 @@ const quete = (autres: Partial<Quete>): Quete => ({
   issue: null,
   souvenir: null,
   marque: false,
+  cree: '2026-12-20T10:00:00Z',
   mienne: false,
   auteur: { id: 'remy', nom: 'Rémy', avatar: null },
   ...autres,
@@ -44,7 +45,7 @@ function ouvrir() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
-        <Tableau onFermer={() => {}} />
+        <Tableau quete={null} onFermer={() => {}} />
         <Adresse />
       </MemoryRouter>
     </QueryClientProvider>,

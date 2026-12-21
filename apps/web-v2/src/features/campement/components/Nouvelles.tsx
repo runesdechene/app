@@ -2,7 +2,7 @@
  * QUOI     — les nouvelles du camp en carrousel (maquette « Tour du feu », 20/12) : une carte au
  *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
- *            reliure). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre : lieux,
+ *            reliure), une quête de la marque (sa photo, ou son emblème). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre : lieux,
  *            communauté, récits, tous pris d'abord (Uriel, 21/12). Sur ordinateur, des flèches.
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
  * ATTENTION — « écrire » ouvre le carnet de passage d'un lieu ; ailleurs, le Registre du camp, « @Nom »
@@ -13,6 +13,7 @@ import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import chevron from '@/assets/ui/chevron.svg'
 import coupe from '@/assets/ui/coupe.svg'
+import embleme from '@/assets/ui/embleme.png'
 import lieu from '@/assets/ui/lieu.svg'
 import ecrire from '@/assets/ui/camp-ecrire.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
@@ -22,13 +23,20 @@ import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
+import type { Quete } from '../api/quetes'
 import { useGestesDuRecit } from '../hooks/useCampement'
 import { SORTES, sorteDe, type Sorte, type UneNouvelle } from '../lib/nouvelles'
 import { ReagirALaNouvelle } from './ReagirALaNouvelle'
 import { REGISTRE } from './TchatDuFeu'
 import styles from './Nouvelles.module.css'
 
-export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
+export function Nouvelles({
+  nouvelles,
+  onQuete,
+}: {
+  nouvelles: UneNouvelle[]
+  onQuete: (q: Quete) => void
+}) {
   const [sortes, setSortes] = useState<ReadonlySet<Sorte>>(new Set(SORTES.map((s) => s.cle)))
   const surOrdinateur = useSurOrdinateur()
   const liste = useRef<HTMLUListElement>(null)
@@ -109,6 +117,13 @@ export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
               <li key={n.cle} className={styles.element}>
                 {'recit' in n ? (
                   <CarteRecit recit={n.recit} />
+                ) : 'quete' in n ? (
+                  <CarteQuete
+                    quete={n.quete}
+                    onOuvrir={() => {
+                      onQuete(n.quete)
+                    }}
+                  />
                 ) : (
                   <CarteNouvelle nouvelle={n.nouvelle} />
                 )}
@@ -238,6 +253,30 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
         />
       </Gestes>
     </>
+  )
+}
+
+// La quête de la marque : sa photo comme un récit, sinon l'emblème comme un nouveau Porteur. Pas
+// d'émotions : on y répond en la relevant.
+function CarteQuete({ quete: q, onOuvrir }: { quete: Quete; onOuvrir: () => void }) {
+  const surtitre = (
+    <span className={styles.qui}>
+      <img className={styles.emblemeQuete} src={embleme} alt="" />
+      <span>Nouvelle quête</span>
+    </span>
+  )
+  return q.photo ? (
+    <button type="button" className={styles.photoNeuve} onClick={onOuvrir}>
+      <img className={styles.tirage} src={aLaTaille(q.photo, 480)} alt="" />
+      {surtitre}
+      <b className={styles.titreRecit}>{q.titre}</b>
+    </button>
+  ) : (
+    <button type="button" className={styles.queteNeuve} onClick={onOuvrir}>
+      <img className={styles.sceau} src={embleme} alt="" />
+      <small className={styles.collection}>Nouvelle quête</small>
+      <b className={styles.titrePorteur}>{q.titre}</b>
+    </button>
   )
 }
 

@@ -26,6 +26,7 @@ export type Quete = {
   issue: Issue | null
   souvenir: string | null
   marque: boolean
+  cree: string // quand elle a été posée
   mienne: boolean
   auteur: { id: string; nom: string; avatar: string | null }
 }
@@ -65,6 +66,7 @@ export function lireQuete(v: unknown): Quete {
     issue: issue(q.issue),
     souvenir: ouNull(chaine)(q.souvenir),
     marque: booleen(q.marque),
+    cree: chaine(q.cree_le),
     mienne: booleen(q.mienne),
     auteur: { id: chaine(a.id), nom: chaine(a.nom), avatar: ouNull(chaine)(a.avatar) },
   }

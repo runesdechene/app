@@ -25,6 +25,7 @@ import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import type { Quete } from '../api/quetes'
 import { useTableau } from '../hooks/useQuetes'
 import { useVoeux } from '../hooks/useVoeux'
 import { useTheme } from '../hooks/useTheme'
@@ -49,6 +50,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const [ouvert, setOuvert] = useState<
     'question' | 'feu' | 'tableau' | 'ratelier' | 'sapin' | null
   >(null)
+  const [quete, setQuete] = useState<Quete | null>(null) // ouverte depuis les nouvelles
   const balayer = useBalayer({
     gauche: () => {
       setLoin(true)
@@ -69,6 +71,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const voeux = (useVoeux(hiver) ?? []).filter((v) => !v.mien).map((v) => v.id)
   const fermer = () => {
     setOuvert(null)
+    setQuete(null)
   }
 
   return (
@@ -84,7 +87,13 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
           <p className={styles.phrase}>Ici, on se retrouve entre deux routes.</p>
         </header>
       )}
-      <Nouvelles nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits)} />
+      <Nouvelles
+        nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits, tableau?.quetes ?? [])}
+        onQuete={(q) => {
+          setQuete(q)
+          setOuvert('tableau')
+        }}
+      />
       {camp && (
         <>
           <Activite activite={camp.activite} />
@@ -223,7 +232,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         )}
         {ouvert === 'tableau' &&
           (porteur ? (
-            <Tableau onFermer={fermer} />
+            <Tableau quete={quete} onFermer={fermer} />
           ) : (
             <Annonce
               objet="tableau"

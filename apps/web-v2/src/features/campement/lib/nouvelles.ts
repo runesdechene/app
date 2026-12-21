@@ -1,27 +1,37 @@
 /**
  * QUOI     — ce que la scène du camp montre : les nouvelles du carrousel, et qui a un récit de la semaine.
  * POURQUOI — une découverte se lit au feu (« Aujourd'hui au camp »), pas dans le carrousel ; un
- *            sondage seul est la question du panneau.
+ *            sondage seul est la question du panneau. Seule la quête de la marque y monte, posée
+ *            depuis moins de sept jours : celles des membres restent au tableau (Uriel, 21/12).
  */
 import lieu from '@/assets/ui/lieu.svg'
 import profil from '@/assets/ui/menu-profil.svg'
 import plume from '@/assets/ui/plume.svg'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
+import type { Quete } from '../api/quetes'
 
 const SEMAINE = 7 * 24 * 60 * 60 * 1000
 
 export type UneNouvelle = { cle: string; quand: string } & (
-  { nouvelle: Nouvelle } | { recit: Recit }
+  { nouvelle: Nouvelle } | { recit: Recit } | { quete: Quete }
 )
 
-// Les nouvelles et les récits de la semaine, le plus récent d'abord (une découverte se lit au feu).
-export function lesNouvelles(nouvelles: Nouvelle[], recits: Recit[]): UneNouvelle[] {
+// Les nouvelles, les récits et la quête de la marque, le plus récent d'abord.
+export function lesNouvelles(
+  nouvelles: Nouvelle[],
+  recits: Recit[],
+  quetes: Quete[],
+  maintenant = Date.now(),
+): UneNouvelle[] {
   return [
     ...nouvelles
       .filter((n) => n.genre !== 'decouvertes')
       .map((n) => ({ cle: n.fait, quand: n.quand, nouvelle: n })),
     ...recits.filter((r) => !r.seul).map((r) => ({ cle: r.id, quand: r.quand, recit: r })),
+    ...quetes
+      .filter((q) => q.marque && maintenant - Date.parse(q.cree) < SEMAINE)
+      .map((q) => ({ cle: q.id, quand: q.cree, quete: q })),
   ].sort((a, b) => Date.parse(b.quand) - Date.parse(a.quand))
 }
 
@@ -36,6 +46,7 @@ export type Sorte = (typeof SORTES)[number]['cle']
 
 export function sorteDe(n: UneNouvelle): Sorte {
   if ('recit' in n) return 'recits'
+  if ('quete' in n) return 'communaute'
   return n.nouvelle.genre === 'ajout' ? 'lieux' : 'communaute'
 }
 

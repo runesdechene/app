@@ -113,6 +113,7 @@
 .lieuNeuf,
 .hautFait,
 .porteurNeuf,
+.queteNeuve,
 .photoNeuve,
 .recitNeuf {
   position: relative;
@@ -319,6 +320,29 @@
   width: 212px;
   padding: 14px 12px;
   text-align: center;
+}
+
+/* La quête de la marque sans photo : son emblème au centre, comme au tableau (maquette du 20/12). */
+.queteNeuve {
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 212px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.sceau {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 6px;
+  object-fit: contain;
+}
+
+.emblemeQuete {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .porteurNeuf::before {
@@ -659,6 +683,7 @@
 }
 
 .lieuNeuf:active,
+.queteNeuve:active,
 .photoNeuve:active,
 .recitNeuf:active {
   scale: 0.98;
@@ -704,7 +729,9 @@
   animation: none;
 }
 
-[data-ordinateur] .element > :is(.lieuNeuf, .hautFait, .porteurNeuf, .photoNeuve, .recitNeuf) {
+[data-ordinateur]
+  .element
+  > :is(.lieuNeuf, .hautFait, .porteurNeuf, .queteNeuve, .photoNeuve, .recitNeuf) {
   height: 100%;
 }
 

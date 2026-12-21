@@ -29,9 +29,10 @@ type Vue =
   | { nom: 'ma-quete'; quete: Quete | null }
   | { nom: 'archives' }
 
-export function Tableau({ onFermer }: { onFermer: () => void }) {
+// `quete` : ouverte d'emblée sur sa feuille, depuis les nouvelles.
+export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: () => void }) {
   const tableau = useTableau()
-  const [vue, setVue] = useState<Vue>({ nom: 'tableau' })
+  const [vue, setVue] = useState<Vue>(quete ? { nom: 'quete', quete } : { nom: 'tableau' })
   const [adresse, setAdresse] = useSearchParams()
   const racine = useContext(RacineDesFeuilles)
   const revenir = () => {
