@@ -324,6 +324,12 @@
   padding: 0 var(--bord);
 }
 
+/* Sur ordinateur, les filtres des nouvelles (Nouvelles.module.css) tiennent le haut à droite : un titre
+   long (« sous la neige ») passe à la ligne au lieu de glisser dessous. */
+.scene[data-ordinateur] .titre {
+  padding-right: 340px;
+}
+
 /* Le titre passe sur le parchemin : le même halo que « Autour du feu ». */
 .nom,
 .phrase {
