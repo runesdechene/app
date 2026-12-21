@@ -9,6 +9,7 @@
   --avatar-ombre: none;
 
   display: flex;
+  margin-block: auto; /* centrées dans la hauteur libre ; « Autour du feu » reste sur les cimes */
 }
 
 .liste {
