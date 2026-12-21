@@ -2,8 +2,8 @@
  * QUOI     — les nouvelles du camp en carrousel (maquette « Tour du feu », 20/12) : une carte au
  *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
- *            reliure). Sous chaque carte, écrire et réagir. Au-dessus, un filtre : lieux,
- *            communauté, récits, tous pris d'abord (Uriel, 21/12).
+ *            reliure). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre :
+ *            lieux, communauté, récits, tous pris d'abord (Uriel, 21/12).
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
  * ATTENTION — « écrire » ouvre le Registre du camp, « @Nom » déjà écrit dans le champ (`?mention`).
  */
@@ -16,7 +16,6 @@ import { ilYA } from '@/shared/lib/ilYA'
 import { aLaTaille } from '@/shared/lib/image'
 import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { Avatar } from '@/shared/ui/Avatar'
-import { PastilleChoix } from '@/shared/ui/PastilleChoix'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
 import { useGestesDuRecit } from '../hooks/useCampement'
@@ -34,33 +33,39 @@ export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
     setSortes(suite)
   }
   return (
-    <section className={styles.nouvelles} aria-label="Les nouvelles">
+    <>
       <div className={styles.filtres} role="group" aria-label="Montrer">
         {SORTES.map((s) => (
-          <PastilleChoix
+          <button
             key={s.cle}
-            libelle={s.nom}
-            choisie={sortes.has(s.cle)}
+            type="button"
+            className={styles.filtre}
+            aria-pressed={sortes.has(s.cle)}
             onClick={() => {
               basculer(s.cle)
             }}
-          />
+          >
+            <i className={styles.picto} style={{ '--icone': `url("${s.icone}")` }} />
+            {s.nom}
+          </button>
         ))}
       </div>
-      <ul className={styles.liste}>
-        {nouvelles
-          .filter((n) => sortes.has(sorteDe(n)))
-          .map((n) => (
-            <li key={n.cle} className={styles.element}>
-              {'recit' in n ? (
-                <CarteRecit recit={n.recit} />
-              ) : (
-                <CarteNouvelle nouvelle={n.nouvelle} />
-              )}
-            </li>
-          ))}
-      </ul>
-    </section>
+      <section className={styles.nouvelles} aria-label="Les nouvelles">
+        <ul className={styles.liste}>
+          {nouvelles
+            .filter((n) => sortes.has(sorteDe(n)))
+            .map((n) => (
+              <li key={n.cle} className={styles.element}>
+                {'recit' in n ? (
+                  <CarteRecit recit={n.recit} />
+                ) : (
+                  <CarteNouvelle nouvelle={n.nouvelle} />
+                )}
+              </li>
+            ))}
+        </ul>
+      </section>
+    </>
   )
 }
 

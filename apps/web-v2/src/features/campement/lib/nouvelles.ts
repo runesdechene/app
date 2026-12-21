@@ -3,6 +3,9 @@
  * POURQUOI — une découverte se lit au feu (« Aujourd'hui au camp »), pas dans le carrousel ; un
  *            sondage seul est la question du panneau.
  */
+import lieu from '@/assets/ui/lieu.svg'
+import profil from '@/assets/ui/menu-profil.svg'
+import plume from '@/assets/ui/plume.svg'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
 
@@ -24,9 +27,9 @@ export function lesNouvelles(nouvelles: Nouvelle[], recits: Recit[]): UneNouvell
 
 // Le filtre du carrousel (Uriel, 21/12) : un lieu ajouté, la vie des membres, un récit.
 export const SORTES = [
-  { cle: 'lieux', nom: 'Lieux' },
-  { cle: 'communaute', nom: 'Communauté' },
-  { cle: 'recits', nom: 'Récits' },
+  { cle: 'lieux', nom: 'Lieux', icone: lieu },
+  { cle: 'communaute', nom: 'Communauté', icone: profil },
+  { cle: 'recits', nom: 'Récits', icone: plume },
 ] as const
 
 export type Sorte = (typeof SORTES)[number]['cle']
