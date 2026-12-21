@@ -9,7 +9,7 @@
 import { useNavigate, useSearchParams } from 'react-router'
 import coupe from '@/assets/ui/coupe.svg'
 import lieu from '@/assets/ui/lieu.svg'
-import ecrire from '@/assets/ui/onglet-messages.svg'
+import ecrire from '@/assets/ui/camp-ecrire.svg'
 import { ilYA } from '@/shared/lib/ilYA'
 import { aLaTaille } from '@/shared/lib/image'
 import { PastilleEmotions } from '@/shared/ui/Emotions'
@@ -180,7 +180,7 @@ function Gestes({
           setAdresse({ tchat: REGISTRE, mention: qui.id })
         }}
       >
-        <i className={styles.picto} style={{ '--icone': `url("${ecrire}")` }} />
+        <img src={ecrire} alt="" />
       </button>
       {children}
     </div>
