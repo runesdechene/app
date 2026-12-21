@@ -212,7 +212,9 @@
 
 .bulle[data-moi] {
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
-  background: var(--color-rose);
+
+  /* Mes messages, en marron (Uriel, 21/12). */
+  background: color-mix(in srgb, var(--color-canal-tous) 70%, transparent);
   box-shadow: none;
   -webkit-touch-callout: none; /* l'appui long ouvre les actions, pas le menu du téléphone */
 }

@@ -81,7 +81,9 @@
 
 .ligne[data-moi] .bulle {
   border-radius: var(--radius-carte) var(--radius-carte) var(--radius-vignette) var(--radius-carte);
-  background: color-mix(in srgb, var(--color-rose) 70%, transparent);
+
+  /* Mes messages, en marron (Uriel, 21/12). */
+  background: color-mix(in srgb, var(--color-canal-tous) 70%, transparent);
   box-shadow: none;
 }
 
@@ -89,12 +91,14 @@
   border-top-right-radius: var(--radius-vignette);
 }
 
-/* Le nom, et devant lui la balise du message sur le fil unique (Porteurs, Bugs). */
+/* Le nom, puis « » » et le salon du message sur le fil unique (#PORTEURS, #BUGS). */
 .entete {
   display: flex;
   align-items: baseline;
   gap: 6px;
   margin-bottom: 1px;
+  color: var(--color-texte-doux);
+  font-size: var(--pilule-size);
 }
 
 .balise {
@@ -105,11 +109,6 @@
   font-family: var(--font-corps);
   font-size: var(--pilule-size); /* petite : le message passe devant (Uriel, 21/12) */
   font-weight: var(--weight-gras);
-}
-
-.balise[data-balise='tous'] {
-  background: var(--color-canal-tous);
-  color: var(--color-canal-tous-texte);
 }
 
 .balise[data-balise='porteurs'] {
@@ -237,6 +236,11 @@ button.cite {
    au travers (Uriel, 21/12). */
 .reactions [aria-pressed='false'] {
   background: color-mix(in srgb, var(--color-texte-doux) 12%, var(--color-sur-accent));
+}
+
+/* La gélule des émotions : la même bordure légère que les salons (Uriel, 21/12). */
+.reactions > :last-child {
+  border: 1px solid color-mix(in srgb, currentcolor 22%, transparent);
 }
 
 .qui {

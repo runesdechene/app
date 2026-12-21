@@ -30,9 +30,9 @@
   border: none;
   border-radius: var(--radius);
   font-family: var(--font-corps);
-  font-size: var(
-    --pilule-size
-  ); /* petites : les salons accompagnent, ils ne s'imposent pas (21/12) */
+
+  /* petites : les salons accompagnent, ils ne s'imposent pas (21/12) */
+  font-size: var(--pilule-size);
   white-space: nowrap;
   flex-shrink: 0;
   transition: opacity var(--duree-douce) var(--courbe-douce);
@@ -78,11 +78,14 @@
   min-height: 0;
   align-content: start;
   margin: 0;
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3); /* l'air du fondu */
   overflow-y: auto;
   scrollbar-width: none; /* on défile sans barre, comme partout dans l'app */
   list-style: none;
   overflow-anchor: none; /* useEnRemontant garde la place lui-même */
+
+  /* Les messages s'effacent sous les gélules, sans coupure nette (Uriel, 21/12). */
+  mask-image: linear-gradient(transparent, var(--color-encre) var(--space-4));
 }
 
 .messages::-webkit-scrollbar {
@@ -324,7 +327,7 @@
 .filtres button[aria-pressed='false'],
 .ecrireA button[aria-pressed='false'] {
   border-style: dashed;
-  border-color: currentcolor;
+  border-color: color-mix(in srgb, currentcolor 45%, transparent);
   background: none;
   color: var(--color-texte-doux);
   opacity: 0.55;

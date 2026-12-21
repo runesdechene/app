@@ -1,6 +1,6 @@
 /**
  * QUOI     — le Registre (maquette 45:278, spec V2 §10) : un seul fil (Uriel, 21/12), où chaque message
- *            porte la balise de son salon (#TOUS, #PORTEURS, #BUGS). Les gélules du
+ *            porte la balise de son salon (#PORTEURS, #BUGS ; rien pour #TOUS, qui va de soi). Les gélules du
  *            haut filtrent, toutes cochées d'office ; celles au-dessus du champ choisissent à qui
  *            on écrit, « Tout le monde » d'office. Une colonne dense de messages (le portrait, le nom,
  *            le texte, l'heure à droite), et la barre pour écrire.
@@ -57,8 +57,7 @@ const SALONS = [
   { id: CAMPEMENT.id, nom: '#PORTEURS' },
   { id: 'bugs', nom: '#BUGS' },
 ]
-const BALISES: Record<Canal, 'tous' | 'porteurs' | 'bugs' | undefined> = {
-  general: 'tous',
+const BALISES: Record<Canal, 'porteurs' | 'bugs' | undefined> = {
   bugs: 'bugs',
   [CAMPEMENT.id]: 'porteurs',
 }

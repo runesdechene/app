@@ -63,7 +63,7 @@ export function LigneMessage({
   balise,
 }: {
   message: Message
-  balise?: 'tous' | 'porteurs' | 'bugs' | undefined // le salon du message, sur le fil unique (Registre)
+  balise?: 'porteurs' | 'bugs' | undefined // le salon du message ; rien pour #TOUS, qui va de soi
   suite: boolean // la suite d'un même auteur : sans son nom
   fin: boolean // la dernière bulle d'un groupe : le portrait se pose à côté
   onReagir: (id: number, emotion: CleReaction | null) => void
@@ -158,15 +158,17 @@ export function LigneMessage({
         <div className={styles.bulle}>
           {!suite && (balise || !m.moi) && (
             <span className={styles.entete}>
-              {balise && (
-                <span className={styles.balise} data-balise={balise}>
-                  {`#${balise.toUpperCase()}`}
-                </span>
-              )}
               {!m.moi && (
                 <Link className={styles.nom} to={`/messages/explorateur/${m.auteur.id}`}>
                   {m.auteur.nom}
                 </Link>
+              )}
+              {/* « Tugdual » #PORTEURS » : le nom, puis le salon (Uriel, 21/12). */}
+              {balise && !m.moi && <span aria-hidden="true">»</span>}
+              {balise && (
+                <span className={styles.balise} data-balise={balise}>
+                  {`#${balise.toUpperCase()}`}
+                </span>
               )}
             </span>
           )}
