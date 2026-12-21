@@ -851,9 +851,11 @@
 
 /* « 12 km » : discret, à côté du type, jamais coupé (Uriel, 22/12). */
 .distance {
-  font-size: var(--micro-size);
+  font-family: var(--font-condensee);
+  font-size: var(--legende-size);
+  font-weight: var(--weight-gras);
   white-space: nowrap;
-  opacity: 0.4;
+  opacity: 0.6;
 }
 
 /* Sur la gravure, le type, le nom et la signature se détachent d'un halo clair, comme le logo de
