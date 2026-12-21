@@ -78,14 +78,19 @@ def boules(points):
     teintes = ['#a94842', '#d9a441', '#f3e6c8', '#4f7a4a']
     return ''.join(f'<circle class="scintille" cx="{x}" cy="{y}" r="{r}" fill="{teintes[i % 4]}"/>' for i, (x, y, r) in enumerate(points))
 
-def buche(x, y, l, a):
-    return (f'<g transform="translate({x} {y}) rotate({a})">'
-            f'<ellipse cx="0" cy="3" rx="{l/2+3}" ry="3" fill="#8f9c9e" opacity=".5"/>'
-            f'<rect x="{-l/2}" y="-6" width="{l}" height="9" rx="4.5" fill="#6b4f38"/>'
-            f'<rect x="{-l/2+2}" y="-6" width="{l-4}" height="3" rx="1.5" fill="#8a6a4c"/>'
-            f'<rect x="{-l/2+1}" y="-7.5" width="{l-2}" height="2.6" rx="1.3" fill="#fbfaf6"/>'
-            f'<ellipse cx="{l/2}" cy="-1.5" rx="3" ry="4.5" fill="#c9a77c"/>'
-            f'<ellipse cx="{l/2}" cy="-1.5" rx="1.6" ry="2.6" fill="none" stroke="#8a6a4c" stroke-width=".7"/></g>')
+# Une rondelle de tronc, posée debout : un siège autour du feu (Uriel, 21/12), coiffée de neige.
+def rondelle(x, y, r):
+    h = r * .75
+    return (f'<g transform="translate({x} {y})">'
+            f'<ellipse cx="0" cy="1" rx="{r+3}" ry="{r*.32+1.5}" fill="#8f9c9e" opacity=".5"/>'
+            f'<path fill="#6b4f38" d="M{-r} {-h}V0A{r} {r*.32} 0 0 0 {r} 0V{-h}Z"/>'
+            f'<path fill="#57402e" d="M{r*.35} {-h}V{r*.3}A{r} {r*.32} 0 0 0 {r} 0V{-h}Z"/>'
+            f'<path fill="none" stroke="#4a3727" stroke-width=".7" d="M{-r*.55} {-h+2}V{-1}M{-r*.1} {-h+3}V{1}"/>'
+            f'<ellipse cx="0" cy="{-h}" rx="{r}" ry="{r*.32}" fill="#c9a77c"/>'
+            f'<ellipse cx="0" cy="{-h}" rx="{r*.62}" ry="{r*.2}" fill="none" stroke="#a8865c" stroke-width=".7"/>'
+            f'<ellipse cx="0" cy="{-h}" rx="{r*.28}" ry="{r*.09}" fill="none" stroke="#a8865c" stroke-width=".7"/>'
+            f'<path fill="#fbfaf6" d="M{-r*.8} {-h-1}C{-r*.4} {-h-r*.36} {r*.5} {-h-r*.36} {r*.85} {-h-.5}C{r*.4} {-h+1.5} {-r*.4} {-h+1.5} {-r*.8} {-h-1}Z"/>'
+            '</g>')
 
 def houx(x, y, s=1.0, a=0):
     return (f'<g transform="translate({x} {y}) rotate({a}) scale({s})">'
@@ -143,7 +148,7 @@ def sapin(x, y, e):
             f'{etoile}</g>')
 
 # Premier paysage (coordonnées de la page) : bûches, table aux grogs, guirlande de la tente, gui, houx.
-premier = (buche(126, 290, 30, -6) + buche(226, 290, 36, 5) + buche(170, 300, 30, 0)
+premier = (rondelle(114, 292, 14) + rondelle(152, 308, 15) + rondelle(198, 308, 15) + rondelle(234, 292, 14)
            + grogs(346, 272)
            + guirlande(267, 168, 340, 180, 10, 11) + guirlande(340, 180, 378, 196, 8, 6)
            + gui(266, 188)
