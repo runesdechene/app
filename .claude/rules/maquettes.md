@@ -37,3 +37,7 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   refusées du tableau de quêtes) : un objet du décor s'ouvre en bulle avec sa pointe, comme le
   sondage, sur parchemin. Chaque élément a son fond, `--color-sur-accent` à 50 % (jamais un blanc
   opaque), sans lignes de séparation. Pas de défilement horizontal ajouté, pas de décor inventé.
+- **Un décor animé ne s'anime pas au téléphone** (payé le 21/12, « inutilisable tellement ça lag ») : une image
+  SVG animée se redessine entière à chaque image, filtres compris. Au téléphone, le décor est figé et seul
+  ce qui bouge (le feu) vit dans un petit calque à part (`scripts/decor-fige.py`) ; le PC garde l'animé.
+  Jamais de filtre SVG dans un décor : la neige est une copie blanche de la forme.
