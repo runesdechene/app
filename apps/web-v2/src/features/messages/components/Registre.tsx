@@ -22,7 +22,6 @@ import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { Pastille } from '@/shared/ui/Pastille'
-import { teinteCompagnie } from '@/shared/lib/teinte'
 import { CANAUX_FIXES, type Canal, type Mention, type Message } from '../api/lireRegistre'
 import { envoyerUnePhoto } from '../api/registre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
@@ -46,18 +45,14 @@ import { LignePassage } from './LignePassage'
 import { ListeMentions } from './ListeMentions'
 import styles from './Registre.module.css'
 
-const NOMS: Record<Canal, string> = {
-  general: 'Tout le monde',
-  bugs: 'Bugs & suggestions',
-  [CAMPEMENT.id]: 'Porteurs',
-}
 const INVITES: Record<Canal, string> = {
   general: 'Écrire à tout le monde',
   bugs: 'Signaler un bug, proposer une idée',
   [CAMPEMENT.id]: 'Écrire aux Porteurs',
 }
-// Les salons où écrire, dans cet ordre, en capitales, avec leur « # » (Uriel, 21/12).
-const ECRIRE_A = [
+// Les salons, dans cet ordre, en capitales, avec leur « # » (Uriel, 21/12) : on les coche pour les
+// voir, on en choisit un pour y écrire.
+const SALONS = [
   { id: 'general', nom: '#TOUS' },
   { id: CAMPEMENT.id, nom: '#PORTEURS' },
   { id: 'bugs', nom: '#BUGS' },
@@ -66,6 +61,7 @@ const BALISES: Record<Canal, 'porteurs' | 'bugs' | undefined> = {
   bugs: 'bugs',
   [CAMPEMENT.id]: 'porteurs',
 }
+// Marron pour #TOUS, vert pour #PORTEURS, pourpre pour #BUGS (Uriel, 21/12).
 const STYLES_DES_GELULES: Record<Canal, string | undefined> = {
   general: styles.filtre,
   bugs: styles.filtreBugs,
@@ -87,14 +83,6 @@ export function Registre() {
       <Fil canaux={[...CANAUX_FIXES, ...canaux.map((c) => c.id)]} depart={depart} />
     </div>
   )
-}
-
-// La gélule d'un canal : crème, violette pour les bugs, à l'encre du camp pour les Porteurs.
-function gelule(canal: Canal) {
-  return {
-    className: STYLES_DES_GELULES[canal],
-    style: canal === CAMPEMENT.id ? teinteCompagnie(CAMPEMENT.couleur) : undefined,
-  }
 }
 
 function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined }) {
@@ -168,19 +156,19 @@ function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined 
   return (
     <>
       <div ref={glisser} className={styles.filtres} role="group" aria-label="Montrer">
-        {canaux.map((c) => (
+        {SALONS.filter(({ id }) => canaux.includes(id)).map(({ id, nom }) => (
           <button
-            key={c}
+            key={id}
             type="button"
-            {...gelule(c)}
-            aria-pressed={montres.has(c)}
+            className={STYLES_DES_GELULES[id]}
+            aria-pressed={montres.has(id)}
             onClick={() => {
               const suite = new Set(montres)
-              if (!suite.delete(c)) suite.add(c)
+              if (!suite.delete(id)) suite.add(id)
               setMontres(suite)
             }}
           >
-            {NOMS[c]}
+            {nom}
           </button>
         ))}
       </div>
@@ -293,13 +281,13 @@ function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined 
         haut={
           <div className={styles.ecrireA} role="group" aria-label="Écrire à">
             À
-            {ECRIRE_A.map(({ id, nom }) => {
+            {SALONS.map(({ id, nom }) => {
               const ferme = !canaux.includes(id)
               return (
                 <button
                   key={id}
                   type="button"
-                  {...gelule(id)}
+                  className={STYLES_DES_GELULES[id]}
                   aria-pressed={id === canal}
                   disabled={ferme}
                   aria-label={ferme ? `${nom}, réservé aux Porteurs` : nom}

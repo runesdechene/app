@@ -106,8 +106,8 @@
 }
 
 .balise[data-balise='porteurs'] {
-  background: color-mix(in srgb, var(--color-camp-voile) 14%, transparent);
-  color: var(--color-encre);
+  background: var(--color-canal-porteurs);
+  color: var(--color-canal-porteurs-texte);
 }
 
 .balise[data-balise='bugs'] {

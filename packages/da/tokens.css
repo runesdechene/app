@@ -159,6 +159,11 @@
   /* Le Registre (Figma 45:278) : le canal « Bugs & suggestions » a sa couleur */
   --color-canal-bugs: #c4baeb;
   --color-canal-bugs-texte: #4f45a8;
+  /* Les autres salons (Uriel, 21/12) : #TOUS marron, #PORTEURS vert ; #BUGS garde son pourpre. */
+  --color-canal-tous: #dcbfa3;
+  --color-canal-tous-texte: #5e3d27;
+  --color-canal-porteurs: #d2e2c6;
+  --color-canal-porteurs-texte: #44663a;
   --color-ajoute: #38733f; /* ce qu'une version de fiche ajoute (05/10) */
   --color-retire: #b8736b; /* ce qu'elle retire */
 

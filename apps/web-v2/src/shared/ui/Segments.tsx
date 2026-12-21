@@ -4,7 +4,8 @@
  * POURQUOI — de vrais boutons radio, cachés sous leur libellé : le clavier (flèches), les
  *            lecteurs d'écran et le formulaire marchent sans code maison. La zone éclairée est
  *            un seul élément, déplacé en CSS selon le rang du choix (`--rang`).
- *            `marque` : ce qui se pose à côté d'un libellé (la pastille des Murmures non lus).
+ *            `marque` : ce qui se pose à côté d'un libellé (la pastille des Murmures non lus) ;
+ *            `icone` : une icône au trait devant lui, à l'encre du segment.
  * ATTENTION — le glissement se coupe quand le système demande moins d'animations.
  */
 import { useId, type ReactNode } from 'react'
@@ -17,7 +18,7 @@ export function Segments<T extends string>({
   onChange,
 }: {
   libelle: string
-  options: readonly { id: T; libelle: string; marque?: ReactNode }[]
+  options: readonly { id: T; libelle: string; icone?: string; marque?: ReactNode }[]
   valeur: T
   onChange: (valeur: T) => void
 }) {
@@ -44,6 +45,13 @@ export function Segments<T extends string>({
             }}
           />
           <span className={styles.libelle}>
+            {o.icone && (
+              <span
+                className={styles.icone}
+                style={{ '--icone': `url("${o.icone}")` }}
+                aria-hidden="true"
+              />
+            )}
             {o.libelle}
             {o.marque}
           </span>

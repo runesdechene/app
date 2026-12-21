@@ -99,8 +99,12 @@ test('un seul fil : tous les canaux, chacun sa balise ; rien pour « Tout le mon
   if (!general || !bug) throw new Error('ligne absente')
   expect(within(bug).getByText('Bugs')).toBeInTheDocument()
   expect(within(general).queryByText('Bugs')).toBeNull()
-  for (const nom of ['Tout le monde', 'Bugs & suggestions']) {
-    expect(screen.getByRole('button', { name: nom })).toHaveAttribute('aria-pressed', 'true')
+  const filtres = screen.getByRole('group', { name: 'Montrer' })
+  for (const nom of ['#TOUS', '#BUGS']) {
+    expect(within(filtres).getByRole('button', { name: nom })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   }
 })
 
@@ -108,7 +112,9 @@ test('décocher un filtre retire son canal du fil ; on écrit à tout le monde d
   monter()
   const registre = await screen.findByRole('list', { name: 'Registre' })
   await within(registre).findByText(/planter un lieu/)
-  await userEvent.click(screen.getByRole('button', { name: 'Bugs & suggestions' }))
+  await userEvent.click(
+    within(screen.getByRole('group', { name: 'Montrer' })).getByRole('button', { name: '#BUGS' }),
+  )
   expect(within(registre).queryByText(/planter un lieu/)).toBeNull()
   expect(within(registre).getByText(/Il y a du monde ici bas/)).toBeInTheDocument()
   const champ = screen.getByRole('textbox', { name: 'Écrire à tout le monde' })
@@ -260,7 +266,9 @@ test('les arrivées s’écrivent dans le canal général, discrètes et sans po
   expect(within(arrivee).queryByRole('button')).toBeNull()
   expect(within(arrivee).queryByRole('img')).toBeNull()
   // Elles vivent avec « Tout le monde » seulement.
-  await userEvent.click(screen.getByRole('button', { name: 'Tout le monde' }))
+  await userEvent.click(
+    within(screen.getByRole('group', { name: 'Montrer' })).getByRole('button', { name: '#TOUS' }),
+  )
   expect(screen.queryByText(/a rejoint EXPLORE/)).toBeNull()
 })
 
@@ -322,7 +330,7 @@ test('ceux du camp ont la gélule des Porteurs, et choisissent de leur écrire',
   api.fetchCanalDuCamp.mockResolvedValueOnce(true)
   monter('/campement')
   const filtres = await screen.findByRole('group', { name: 'Montrer' })
-  expect(within(filtres).getByRole('button', { name: 'Porteurs' })).toBeInTheDocument()
+  expect(within(filtres).getByRole('button', { name: '#PORTEURS' })).toBeInTheDocument()
   const ecrireA = screen.getByRole('group', { name: 'Écrire à' })
   await userEvent.click(within(ecrireA).getByRole('button', { name: '#PORTEURS' }))
   const champ = screen.getByRole('textbox', { name: 'Écrire aux Porteurs' })

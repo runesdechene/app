@@ -57,6 +57,14 @@
   align-items: center;
 }
 
+/* L'icône devant le libellé : un masque, à la couleur du segment (Messages, 21/12). */
+.icone {
+  width: 18px;
+  height: 18px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
 /* Le vrai bouton radio reste là pour le clavier et les lecteurs d'écran, mais invisible. */
 .radio {
   position: absolute;

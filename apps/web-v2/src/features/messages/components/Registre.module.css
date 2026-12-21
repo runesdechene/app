@@ -37,8 +37,8 @@
 }
 
 .filtre {
-  background: var(--color-pastille);
-  color: var(--color-texte);
+  background: var(--color-canal-tous);
+  color: var(--color-canal-tous-texte);
 }
 
 .filtreBugs {
@@ -46,11 +46,10 @@
   color: var(--color-canal-bugs-texte);
 }
 
-/* Le Campement : sa couleur en voile, son nom à son encre, mêlée à l'encre du site pour rester lisible
-   même si la couleur est très claire (mig 422). */
+/* Les Porteurs (le canal du camp) : vert (Uriel, 21/12). */
 .filtreCompagnie {
-  background: color-mix(in srgb, var(--couleur) 18%, var(--color-fond));
-  color: var(--encre-compagnie);
+  background: var(--color-canal-porteurs);
+  color: var(--color-canal-porteurs-texte);
 }
 
 /* Dans le cadre du champ, sur sa ligne du haut : « À » et les canaux où l'on peut écrire, celui
@@ -313,6 +312,7 @@
 /* Les salons où l'on écrit : en capitales, grasses, pour se lire d'un coup d'œil. Le choisi seul
    a son fond, les autres un contour en tirets ; le choisi garde un contour invisible, rien ne bouge
    quand on change. */
+.filtres button,
 .ecrireA button {
   border: 1px solid transparent;
   font-weight: var(--weight-gras);
@@ -320,17 +320,13 @@
   cursor: pointer;
 }
 
+.filtres button[aria-pressed='false'],
 .ecrireA button[aria-pressed='false'] {
   border-style: dashed;
   border-color: currentcolor;
   background: none;
   color: var(--color-texte-doux);
   opacity: 0.55;
-}
-
-.ecrireA .filtre[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--color-encre) 14%, transparent);
-  color: var(--color-encre);
 }
 
 .ecrireA button:disabled {

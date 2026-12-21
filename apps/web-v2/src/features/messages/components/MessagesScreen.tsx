@@ -7,6 +7,8 @@
  *            point brun, sans nombre, pour les messages ratés de la communauté.
  */
 import { useState } from 'react'
+import communaute from '@/assets/ui/onglet-messages.svg'
+import murmure from '@/assets/ui/murmure.svg'
 import { Pastille } from '@/shared/ui/Pastille'
 import { Segments } from '@/shared/ui/Segments'
 import { useNonLus } from '../hooks/useMurmures'
@@ -23,6 +25,7 @@ export function MessagesScreen() {
     {
       id: 'communaute',
       libelle: 'La communauté',
+      icone: communaute,
       marque:
         registre.mentions > 0 ? (
           <Pastille count={registre.mentions} />
@@ -30,7 +33,12 @@ export function MessagesScreen() {
           <Pastille count={registre.messages} discrete />
         ),
     },
-    { id: 'murmures', libelle: 'Les Murmures', marque: <Pastille count={murmures} /> },
+    {
+      id: 'murmures',
+      libelle: 'Les Murmures',
+      icone: murmure,
+      marque: <Pastille count={murmures} />,
+    },
   ] as const
   return (
     <div className={styles.messages}>
