@@ -10,7 +10,7 @@
  */
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import chevron from '@/assets/ui/chevron.svg'
 import coupe from '@/assets/ui/coupe.svg'
 import embleme from '@/assets/ui/embleme.png'
@@ -148,11 +148,14 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
     case 'ajout':
       return (
         <>
-          <button
-            type="button"
-            className={styles.lieuNeuf}
-            onClick={() => void navigate(`/campement/lieu/${n.lieu ?? ''}`)}
-          >
+          <div className={styles.lieuNeuf}>
+            {/* Toute la carte ouvre le lieu ; seule la signature ouvre le profil (Uriel, 21/12). */}
+            <button
+              type="button"
+              className={styles.ouvrir}
+              aria-label={`Ouvrir ${n.sujet ?? 'le lieu'}`}
+              onClick={() => void navigate(`/campement/lieu/${n.lieu ?? ''}`)}
+            />
             {n.images[0] && (
               <img className={styles.photo} src={aLaTaille(n.images[0], 580)} alt="" />
             )}
@@ -162,10 +165,13 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
             </small>
             <b className={styles.titreLieu}>{n.sujet}</b>
             <span className={styles.signature}>
-              <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
-              {n.qui.nom} a ajouté ce lieu {ilYA(n.quand)}
+              <Link className={styles.auteurLieu} to={`/campement/explorateur/${n.qui.id}`}>
+                <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
+                <b>{n.qui.nom}</b>
+              </Link>
+              a ajouté ce lieu {ilYA(n.quand)}
             </span>
-          </button>
+          </div>
           <Gestes qui={n.qui} lieu={n.lieu}>
             <ReagirALaNouvelle nouvelle={n} />
           </Gestes>

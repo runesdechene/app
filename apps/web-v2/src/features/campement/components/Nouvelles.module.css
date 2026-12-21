@@ -126,7 +126,10 @@
   border: 1px solid var(--color-camp-filet);
   border-radius: var(--radius-feuille);
   overflow: hidden;
-  background: var(--color-feuille) url('@runes/da/fond-parchemin.webp') center / cover;
+
+  /* Le parchemin nu, éclairci : l'entrelacs n'entre pas dans une carte (Uriel, 21/12). */
+  background: color-mix(in srgb, var(--color-feuille) 40%, var(--color-sur-accent))
+    url('@/assets/ui/fond-parchemin-nu.webp') center / cover;
   background-blend-mode: multiply;
   color: var(--color-encre);
   font-family: var(--font-corps);
@@ -195,6 +198,25 @@
   font-size: var(--titre-section-size);
   font-weight: var(--weight-normal);
   line-height: 1;
+}
+
+/* Le lieu s'ouvre de toute la carte ; la signature passe au-dessus, vers le profil. */
+.ouvrir {
+  position: absolute;
+  inset: 0;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.auteurLieu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-encre);
+  text-decoration: none;
 }
 
 .signature {
@@ -682,7 +704,7 @@
   text-align: center;
 }
 
-.lieuNeuf:active,
+.lieuNeuf:has(.ouvrir:active),
 .queteNeuve:active,
 .photoNeuve:active,
 .recitNeuf:active {

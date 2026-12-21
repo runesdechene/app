@@ -84,7 +84,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
       {surOrdinateur && (
         <header className={styles.titre}>
           <h1 className={styles.nom}>{hiver ? 'Le Campement sous la neige' : 'Le Campement'}</h1>
-          <p className={styles.phrase}>Ici, on se retrouve entre deux routes.</p>
+          <p className={styles.phrase}>Toute la communauté Runes de Chêne en un seul endroit</p>
         </header>
       )}
       <Nouvelles
