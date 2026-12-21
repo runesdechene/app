@@ -7,7 +7,7 @@
  *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse.
  *            Glisser du doigt change de paysage sur le décor seulement.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import type { Recit } from '../api/lireCampement'
@@ -34,13 +34,14 @@ export function Scene({ recits }: { recits: Recit[] }) {
       setLoin(false)
     },
   })
+  const scene = useEchelle()
   const question = recits.find((r) => r.sondage?.officiel)
   const fermer = () => {
     setOuvert(null)
   }
 
   return (
-    <article className={styles.scene} aria-label="Le camp">
+    <article ref={scene} className={styles.scene} aria-label="Le camp">
       <Nouvelles nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits)} />
       {camp && (
         <AutourDuFeu presents={camp.presents} passes={camp.passes} conteurs={conteurs(recits)} />
@@ -140,6 +141,25 @@ export function Scene({ recits }: { recits: Recit[] }) {
       )}
     </article>
   )
+}
+
+// Le décor est dessiné pour 390 px de large : `--echelle` l'étire à la largeur de l'écran.
+function useEchelle() {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const etirer = () => {
+      el.style.setProperty('--echelle', String(el.clientWidth / 390))
+    }
+    etirer()
+    const observateur = new ResizeObserver(etirer)
+    observateur.observe(el)
+    return () => {
+      observateur.disconnect()
+    }
+  }, [])
+  return ref
 }
 
 // Le panneau « ? » de la maquette, dessiné en ligne : posé en image, sa lueur serait coupée à sa
