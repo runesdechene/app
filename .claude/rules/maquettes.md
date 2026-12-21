@@ -10,6 +10,9 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   Cabin Condensed, IM Fell English).
 - Fond parchemin, icônes, lisière de la barre, photos des portes : `apps/web-v2/src/assets/ui/`,
   envoyés tels quels sur la maquette (icônes en masque, teinte `--color-encre`).
+- **Une bulle, une feuille, un fond d'écran PC : le parchemin nu** (`fond-parchemin-nu.webp`, Uriel, 21/12,
+  « toujours ce même bug de fond ») : l'entrelacs de `fond-parchemin` apparaît en haut de tout ce qui le
+  reprend. Avant de recopier une bulle existante, relire son `background`.
 - **Peu d'infos** (Uriel, 14/12 : « tu es trop bavard, ça fatigue l'esprit ») : un écran dit une
   chose, une phrase plutôt que trois, pas de liste de promesses ni de chiffres en plus. Pareil
   pour les réponses à Uriel : courtes.
@@ -28,6 +31,8 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
 - **Jamais d'italique** (Uriel, 14/12), ni en Cabin ni en IM Fell : citations et récits restent droits.
 - Briques : les styles de `apps/web-v2/src/shared/ui/` (Segments, Button, Pastille, Feuille…)
   et la vraie barre (`app/shell/TabBar.module.css`).
+- **Un texte posé à nu sur le parchemin porte un halo** (Uriel, 21/12, « tu oublies constamment que ça passe
+  par dessus des entrelacs ») : `text-shadow` parchemin en trois couches, comme « Autour du feu ».
 - **Une nouvelle bulle du Campement part d'une bulle déjà validée** (Uriel, 20/12, après cinq versions
   refusées du tableau de quêtes) : un objet du décor s'ouvre en bulle avec sa pointe, comme le
   sondage, sur parchemin. Chaque élément a son fond, `--color-sur-accent` à 50 % (jamais un blanc
