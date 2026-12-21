@@ -257,7 +257,7 @@
   width: 206px;
   padding: 12px;
   border-radius: var(--radius-feuille);
-  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / auto 190%;
+  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / 390px auto; /* le grain de la page : à 190 % d'une petite bulle, les taches grossissent */
   color: var(--color-encre);
   box-shadow: 0 14px 44px color-mix(in srgb, var(--color-ombre) 45%, transparent);
   translate: 0 -100%;
