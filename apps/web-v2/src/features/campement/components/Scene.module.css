@@ -374,3 +374,9 @@
     opacity: 0;
   }
 }
+
+/* En hiver, le sapin de Noël prend sa place : le panneau passe à droite de la tente (Uriel, 21/12). */
+.terrain[data-hiver] .panneau {
+  left: 338px;
+  bottom: 44px;
+}

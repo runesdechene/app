@@ -78,6 +78,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
       <div
         className={styles.terrain}
         data-loin={loin || undefined}
+        data-hiver={hiver || undefined}
         onTouchStart={(e) => {
           e.stopPropagation()
           balayer.onTouchStart(e)
