@@ -192,7 +192,7 @@ export function RouteNouveautes() {
 // /<onglet>/titres — tous les titres, ouverts depuis la coupe (maquette 112:107)
 export function RouteTitres() {
   return (
-    <DetailPane title="Tous les titres">
+    <DetailPane title="Tous les titres" paysage>
       <PageTitres />
     </DetailPane>
   )
@@ -204,7 +204,7 @@ export function RouteEnigmes() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   return (
-    <DetailPane title="Les énigmes">
+    <DetailPane title="Les énigmes" paysage>
       <PageEnigmes
         onOuvrirCulture={(id) => {
           void navigate(`${pathname}/${id}`)
@@ -218,7 +218,7 @@ export function RouteEnigmesCulture() {
   const { culture = '' } = useParams()
   const { maCulture } = useMaCulture(culture)
   return (
-    <DetailPane title={maCulture?.culture.nom ?? 'Les énigmes'}>
+    <DetailPane title={maCulture?.culture.nom ?? 'Les énigmes'} paysage>
       <PageCulture id={culture} />
     </DetailPane>
   )

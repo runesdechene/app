@@ -75,7 +75,7 @@ export function RoutePasseportTerritoire() {
 // /<onglet>/preferences
 export function RoutePreferences() {
   return (
-    <DetailPane title="Préférences">
+    <DetailPane title="Préférences" paysage>
       <PreferencesPage />
     </DetailPane>
   )

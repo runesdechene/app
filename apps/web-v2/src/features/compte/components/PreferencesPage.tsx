@@ -124,7 +124,7 @@ export function PreferencesPage() {
           'pushImportant',
           cloche,
           'Les nouvelles importantes',
-          'Ce qui touche tes lieux et tes Compagnies, et l’énigme qui t’attend sur la carte.',
+          'Ce qui touche tes lieux, et l’énigme qui t’attend sur la carte.',
         )}
         {ligne(
           'pushRecap',
@@ -158,7 +158,7 @@ export function PreferencesPage() {
           'showDepartement',
           repere,
           'Montrer ton département',
-          `« Noble ${explorateur(preferences.titleGender)} de… » sous ton nom. Ton passeport reste visible.`,
+          `« Noble ${explorateur(preferences.titleGender)} de… » sous ton nom : le département où tu as ajouté le plus de lieux.`,
         )}
         {ligne(
           'showEnvies',
