@@ -321,11 +321,25 @@ test('des arrivées d’affilée : une seule ligne, sans bouton de bienvenue', a
 test('ceux du camp ont la gélule des Porteurs, et choisissent de leur écrire', async () => {
   api.fetchCanalDuCamp.mockResolvedValueOnce(true)
   monter('/campement')
-  expect(await screen.findByRole('button', { name: 'Porteurs' })).toBeInTheDocument()
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Écrire à' }), 'Porteurs')
+  const filtres = await screen.findByRole('group', { name: 'Montrer' })
+  expect(within(filtres).getByRole('button', { name: 'Porteurs' })).toBeInTheDocument()
+  const ecrireA = screen.getByRole('group', { name: 'Écrire à' })
+  await userEvent.click(within(ecrireA).getByRole('button', { name: '#PORTEURS' }))
   const champ = screen.getByRole('textbox', { name: 'Écrire aux Porteurs' })
   await userEvent.type(champ, 'Bonsoir le camp{Enter}')
   expect(api.ecrire).toHaveBeenCalledWith('campement', 'Bonsoir le camp', [], null, null)
+})
+
+test('sans Fragment, « PORTEURS » reste sous cadenas', async () => {
+  monter()
+  const ecrireA = await screen.findByRole('group', { name: 'Écrire à' })
+  expect(
+    within(ecrireA).getByRole('button', { name: '#PORTEURS, réservé aux Porteurs' }),
+  ).toBeDisabled()
+  expect(within(ecrireA).getByRole('button', { name: '#TOUS' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 })
 
 test('les 50 derniers messages d’abord ; les précédents en remontant', async () => {

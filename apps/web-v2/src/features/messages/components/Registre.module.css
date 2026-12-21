@@ -53,24 +53,15 @@
   color: var(--encre-compagnie);
 }
 
-/* Sous le champ, la gélule du canal où l'on écrit : un vrai menu, transparent, posé dessus. */
+/* Dans le cadre du champ, sur sa ligne du haut : « À » et les canaux où l'on peut écrire, celui
+   choisi plein, les autres estompés. */
 .ecrireA {
-  margin: calc(-1 * var(--space-1)) var(--space-4) var(--space-3);
-}
-
-[data-choix] {
-  position: relative;
-}
-
-[data-choix]::after {
-  content: '▾';
-}
-
-.choix {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-texte-doux);
+  font-family: var(--font-corps);
+  font-size: var(--legende-size);
 }
 
 .filtre[aria-pressed='false'],
@@ -317,6 +308,36 @@
   color: var(--color-accent);
   font-family: var(--font-corps);
   font-size: var(--legende-size);
+}
+
+/* Les gélules où l'on écrit : en capitales, grasses, pour se lire d'un coup d'œil. */
+.ecrireA button {
+  font-weight: var(--weight-gras);
+  letter-spacing: var(--libelle-tracking);
+  cursor: pointer;
+}
+
+/* Le salon choisi se voit d'un coup d'œil : lui seul a son fond, les autres restent du texte. */
+.ecrireA button[aria-pressed='false'] {
+  background: none;
+  color: var(--color-texte-doux);
+  opacity: 0.55;
+}
+
+.ecrireA .filtre[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-encre) 14%, transparent);
+  color: var(--color-encre);
+}
+
+.ecrireA button:disabled {
+  cursor: default;
+}
+
+.cadenas {
+  width: 9px;
+  height: 11px;
+  background: currentcolor;
+  mask: url('../../../assets/ui/cadenas.svg') center / contain no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {

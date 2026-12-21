@@ -28,6 +28,7 @@ export function BarreEcrire({
   onEnvoyer,
   avant,
   dessus,
+  haut,
   saisie,
   pret = false,
 }: {
@@ -36,6 +37,7 @@ export function BarreEcrire({
   onEnvoyer: (texte: string) => Promise<void>
   avant?: ReactNode
   dessus?: ReactNode
+  haut?: ReactNode // une ligne dans le cadre, au-dessus du champ (à qui l'on écrit, Registre)
   saisie?: Saisie
   pret?: boolean // de quoi partir sans texte : une photo jointe (Registre)
 }) {
@@ -65,6 +67,7 @@ export function BarreEcrire({
       }}
     >
       {dessus}
+      {haut && <div className={styles.haut}>{haut}</div>}
       {avant}
       <textarea
         ref={saisie?.champ}

@@ -1,7 +1,7 @@
 /**
  * QUOI     — le Registre (maquette 45:278, spec V2 §10) : un seul fil (Uriel, 21/12), où chaque message
  *            porte la balise de son canal (Porteurs, Bugs ; rien pour « Tout le monde »). Les gélules du
- *            haut filtrent, toutes cochées d'office ; la gélule sur le bord du champ choisit à qui
+ *            haut filtrent, toutes cochées d'office ; celles au-dessus du champ choisissent à qui
  *            on écrit, « Tout le monde » d'office. Une colonne dense de messages (le portrait, le nom,
  *            le texte, l'heure à droite), et la barre pour écrire.
  *            On y joint une photo (migration 642) : l'appareil, à gauche du champ.
@@ -56,6 +56,12 @@ const INVITES: Record<Canal, string> = {
   bugs: 'Signaler un bug, proposer une idée',
   [CAMPEMENT.id]: 'Écrire aux Porteurs',
 }
+// Les salons où écrire, dans cet ordre, en capitales, avec leur « # » (Uriel, 21/12).
+const ECRIRE_A = [
+  { id: 'general', nom: '#TOUS' },
+  { id: CAMPEMENT.id, nom: '#PORTEURS' },
+  { id: 'bugs', nom: '#BUGS' },
+]
 const BALISES: Record<Canal, 'porteurs' | 'bugs' | undefined> = {
   bugs: 'bugs',
   [CAMPEMENT.id]: 'porteurs',
@@ -281,7 +287,33 @@ function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined 
           </button>
         </div>
       )}
+      {/* À qui j'écris, dans le cadre au-dessus du champ : « Tous » d'office ; les Porteurs, sous
+          cadenas pour qui n'en est pas (Uriel, 21/12). */}
       <BarreEcrire
+        haut={
+          <div className={styles.ecrireA} role="group" aria-label="Écrire à">
+            À
+            {ECRIRE_A.map(({ id, nom }) => {
+              const ferme = !canaux.includes(id)
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  {...gelule(id)}
+                  aria-pressed={id === canal}
+                  disabled={ferme}
+                  aria-label={ferme ? `${nom}, réservé aux Porteurs` : nom}
+                  onClick={() => {
+                    setCanal(id)
+                  }}
+                >
+                  {ferme && <span className={styles.cadenas} aria-hidden="true" />}
+                  {nom}
+                </button>
+              )
+            })}
+          </div>
+        }
         invite={INVITES[canal] ?? 'Écrire quelque chose'}
         maximum={500}
         pret={photo !== null && envoiPhoto !== 'en cours'}
@@ -345,27 +377,6 @@ function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined 
           )
         }
       />
-      {canaux.length > 1 && (
-        <div className={styles.ecrireA}>
-          <label {...gelule(canal)} data-choix>
-            {NOMS[canal]}
-            <select
-              className={styles.choix}
-              aria-label="Écrire à"
-              value={canal}
-              onChange={(e) => {
-                setCanal(e.target.value)
-              }}
-            >
-              {canaux.map((c) => (
-                <option key={c} value={c}>
-                  {NOMS[c]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      )}
       {envoiPhoto === 'raté' && (
         <p role="alert" className={styles.alerte}>
           La photo n’est pas partie. Réessaie dans un instant.
