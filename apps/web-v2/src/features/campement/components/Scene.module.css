@@ -26,25 +26,8 @@
   z-index: -1;
   height: calc(320px * var(--echelle, 1));
   touch-action: pan-y;
-  clip-path: inset(0); /* garde dans le terrain le parchemin fixe qui suit */
 }
 
-/* Le terrain isole le décor (son z-index) : son « multiply » n'aurait rien sous lui. On y repose le
-   parchemin de la page, fixe et cadré pareil, donc invisible : le dessin s'imprime dessus. */
-.terrain::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: url('@runes/da/fond-parchemin.webp') center top / cover no-repeat;
-  pointer-events: none;
-}
-
-@media (orientation: landscape) {
-  .terrain::before {
-    background-image: url('@runes/da/fond-parchemin-paysage.webp');
-    background-position: right center;
-  }
-}
 
 /* Le dessin et les objets glissent ensemble, mais séparément : un bloc déplacé isolerait le
    « multiply » du dessin. */
@@ -66,7 +49,6 @@
 
 /* Le haut du décor (cimes, montagnes) se fond dans le parchemin ; le feu et la tente restent pleins. */
 .decor {
-  mix-blend-mode: multiply;
   mask-image: linear-gradient(
     to bottom,
     transparent 45px,
@@ -156,16 +138,6 @@
     opacity: 1;
     transform: scale(1.25) rotate(45deg);
   }
-}
-
-/* Le feu animé, découpé du décor figé (scripts/decor-fige.py) : sa boîte du décor, 118 à 218 × 60 à 290. */
-.flammes {
-  position: absolute;
-  left: 118px;
-  bottom: 30px;
-  width: 100px;
-  height: 230px;
-  pointer-events: none;
 }
 
 .feu {
@@ -357,8 +329,24 @@
   background: url('@/assets/ui/fond-parchemin-nu-paysage.webp') center / cover fixed;
 }
 
+/* Sur PC, le dessin s'imprime sur le parchemin (« multiply »). Le terrain l'isole (son z-index) : on
+   y repose le parchemin de la page, fixe et cadré pareil, donc invisible. Au téléphone, ce mélange se
+   redessinait à chaque pas du défilement : son décor figé a la teinte du parchemin cuite dans ses
+   couleurs (scripts/decor-fige.py, 21/12). */
+.scene[data-ordinateur] .terrain {
+  clip-path: inset(0); /* garde dans le terrain le parchemin fixe qui suit */
+}
+
 .scene[data-ordinateur] .terrain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
   background: url('@/assets/ui/fond-parchemin-nu-paysage.webp') center / cover;
+  pointer-events: none;
+}
+
+.scene[data-ordinateur] .decor {
+  mix-blend-mode: multiply;
 }
 
 .titre {

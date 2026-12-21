@@ -1,0 +1,180 @@
+/*
+ * QUOI     — le feu du téléphone, en coordonnées du décor (sa boîte : 118 à 218 en x, 60 à 290 en y).
+ *            Rien ne bouge autrement que par transform et opacité. Rythmes repris du décor animé du PC.
+ */
+.feu {
+  position: absolute;
+  left: 118px;
+  bottom: 30px;
+  width: 100px;
+  height: 230px;
+  pointer-events: none;
+}
+
+.feu > * {
+  position: absolute;
+}
+
+/* Le pied des flammes au centre du foyer (168, 266 dans le décor). */
+.flamme {
+  left: 16px;
+  top: 138px;
+  width: 68px;
+  height: 70px;
+  transform-origin: 50% 97%;
+  animation: flamme 1.1s ease-in-out infinite alternate;
+}
+
+.flamme:nth-of-type(2) {
+  animation-duration: 0.83s;
+  animation-delay: -0.4s;
+}
+
+.flamme:nth-of-type(3) {
+  animation-duration: 0.67s;
+  animation-delay: -0.2s;
+}
+
+.flamme:nth-of-type(4) {
+  animation-duration: 0.52s;
+}
+
+@keyframes flamme {
+  0% {
+    transform: scale(1, 0.9) skewX(3deg);
+  }
+
+  35% {
+    transform: scale(0.94, 1.05) skewX(-3deg);
+  }
+
+  70% {
+    transform: scale(1.03, 0.96) skewX(2deg);
+  }
+
+  100% {
+    transform: scale(0.96, 1.1) skewX(-4deg);
+  }
+}
+
+.volute {
+  left: 32px;
+  top: 50px;
+  width: 40px;
+  height: 90px;
+  fill: none;
+  stroke: var(--color-camp-fumee);
+  stroke-linecap: round;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: fumee 7s linear infinite;
+}
+
+.volute:nth-of-type(2) {
+  animation-delay: -2.3s;
+}
+
+.volute:nth-of-type(3) {
+  animation-delay: -4.6s;
+}
+
+@keyframes fumee {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.7, 0.8);
+  }
+
+  25% {
+    opacity: 0.22;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(10px, -46px) scale(1.5, 1.15);
+  }
+}
+
+.etincelle {
+  top: 158px;
+  border-radius: 50%;
+  background: var(--color-camp-etincelle);
+  opacity: 0;
+  animation: etincelle 4s ease-out infinite;
+}
+
+.etincelle:nth-of-type(1) {
+  left: 40.3px;
+  width: 3.4px;
+  height: 3.4px;
+  animation-duration: 3.4s;
+}
+
+.etincelle:nth-of-type(2) {
+  left: 52.6px;
+  width: 2.8px;
+  height: 2.8px;
+  animation-delay: -0.9s;
+}
+
+.etincelle:nth-of-type(3) {
+  left: 47.8px;
+  width: 2.4px;
+  height: 2.4px;
+  animation-duration: 3.1s;
+  animation-delay: -1.7s;
+}
+
+.etincelle:nth-of-type(4) {
+  left: 58.4px;
+  width: 3.2px;
+  height: 3.2px;
+  animation-duration: 4.4s;
+  animation-delay: -2.4s;
+}
+
+.etincelle:nth-of-type(5) {
+  left: 43.7px;
+  width: 2.6px;
+  height: 2.6px;
+  animation-duration: 3.7s;
+  animation-delay: -3s;
+}
+
+.etincelle:nth-of-type(6) {
+  left: 54.8px;
+  width: 2.4px;
+  height: 2.4px;
+  animation-duration: 4.8s;
+  animation-delay: -3.5s;
+}
+
+@keyframes etincelle {
+  0% {
+    opacity: 0;
+    transform: translate(0, 10px);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), -96px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feu > * {
+    animation: none;
+  }
+
+  .volute,
+  .etincelle {
+    display: none;
+  }
+}

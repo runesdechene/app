@@ -9,16 +9,15 @@
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
  *            Au thème « hiver » (choisi dans le Hub), le décor passe à Noël, la neige tombe et le titre le dit.
- *            Au téléphone, le décor est figé et seul le feu, calque à part, s'anime : sinon il redessine
- *            tout le décor à chaque image et la scène rame (Uriel, 21/12, `scripts/decor-fige.py`). Le PC
- *            garde le décor animé entier.
+ *            Au téléphone, le décor est figé et le feu (`Feu`) s'anime par-dessus : une image SVG animée
+ *            se redessine entière et la scène ramait au défilement (Uriel, 21/12, `scripts/decor-fige.py`).
+ *            Le PC garde le décor animé entier.
  */
 import { useContext, useEffect, useRef, useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
 import decorFige from '@/assets/ui/camp-decor-fige.svg'
 import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
 import decorHiverFige from '@/assets/ui/camp-decor-hiver-fige.svg'
-import feu from '@/assets/ui/camp-feu.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { Pastille } from '@/shared/ui/Pastille'
@@ -32,6 +31,7 @@ import { useTheme } from '../hooks/useTheme'
 import { Activite } from './Activite'
 import { AujourdhuiAuCamp } from './AujourdhuiAuCamp'
 import { AutourDuFeu } from './AutourDuFeu'
+import { Feu } from './Feu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
 import { marquerRecitVu, marquerVus, pasVus, recitVu } from '../lib/vus'
 import { Neige } from './Neige'
@@ -109,7 +109,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         <img className={styles.decor} src={leDecor(hiver, surOrdinateur)} alt="" />
         {hiver && <Neige />}
         <div className={styles.paysages}>
-          {!surOrdinateur && <img className={styles.flammes} src={feu} alt="" />}
+          {!surOrdinateur && <Feu />}
           {question && (
             <button
               type="button"

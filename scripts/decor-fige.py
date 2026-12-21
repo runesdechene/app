@@ -1,15 +1,24 @@
-"""QUOI     — la version téléphone d'un décor du Campement : le dessin figé, et le feu (flammes, bûches,
-           fumée, étincelles) dans un petit calque animé à part.
-POURQUOI — dans une image SVG animée, le téléphone redessine tout le décor à chaque image, même si
-           seule la flamme bouge : la scène ramait (Uriel, 21/12). Figé, le décor se dessine une fois ;
-           seul le calque du feu, 100 × 230, se redessine. Le PC garde le décor animé entier.
+"""QUOI     — la version téléphone d'un décor du Campement : le dessin figé, ses couleurs cuites sur le
+           parchemin, sans flammes, fumée ni étincelles (le composant Feu les anime par-dessus).
+POURQUOI — une image SVG animée se redessine entière, sur le processeur, à chaque image : la scène
+           ramait et saccadait au défilement (Uriel, 21/12). Le PC garde le décor animé entier.
 USAGE    — après decor-hiver.py :
-           python scripts/decor-fige.py apps/web-v2/src/assets/ui/camp-decor.svg apps/web-v2/src/assets/ui/camp-decor-fige.svg apps/web-v2/src/assets/ui/camp-feu.svg
+           python scripts/decor-fige.py apps/web-v2/src/assets/ui/camp-decor.svg apps/web-v2/src/assets/ui/camp-decor-fige.svg
            python scripts/decor-fige.py apps/web-v2/src/assets/ui/camp-decor-hiver.svg apps/web-v2/src/assets/ui/camp-decor-hiver-fige.svg
 """
+import re
 import sys
 
-FEU = (118, 60, 100, 230)  # x, y, largeur, hauteur du calque, en coordonnées du décor
+PARCHEMIN = (228, 215, 192)  # la teinte moyenne de fond-parchemin.webp
+
+
+def cuire(s):
+    """Chaque couleur multipliée par le parchemin : le « multiply » du PC, sans mélange à recalculer.
+    Au téléphone, ce mélange sur un parchemin fixe se redessinait à chaque pas du défilement (21/12)."""
+    def fois(m):
+        rgb = [int(m.group(1)[i:i + 2], 16) * p // 255 for i, p in zip((0, 2, 4), PARCHEMIN)]
+        return '#' + ''.join(f'{c:02x}' for c in rgb)
+    return re.sub(r'#([0-9a-fA-F]{6})\b', fois, s)
 
 
 def element(s, debut):
@@ -30,31 +39,15 @@ def element(s, debut):
 
 
 def figer(s):
-    """Le décor sans animation, et le feu qu'on en a retiré."""
-    feu = ''
-    for debut_de in ['<g class="fumee"', '<g transform="translate(168 266)">', '<g fill="#c9753f">']:
-        if debut_de in s:
-            debut = s.index(debut_de)
-            fin = element(s, debut)
-            feu += s[debut:fin]
-            s = s[:debut] + s[fin:]
+    """Le décor sans animation ni ce qui bouge du feu (les bûches et les pierres restent)."""
+    for debut_de in ['<g class="fumee"', '<g class="flammes">', '<g fill="#c9753f">']:
+        debut = s.index(debut_de)
+        s = s[:debut] + s[element(s, debut):]
     # Les halos et la lueur de la tente gardent leur éclat moyen.
     fige = '*{animation:none!important}.halo{opacity:.85}.lueur-tente{opacity:.5}\n'
-    return s.replace('</style>', fige + '</style>', 1), feu
-
-
-def calque(decor, feu):
-    style = decor[decor.index('<style>'):decor.index('</style>') + 8]
-    x, y, l, h = FEU
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {l} {h}" width="{l}" height="{h}">\n'
-            f'{style}\n{feu}\n</svg>\n')
+    return cuire(s.replace('</style>', fige + '</style>', 1))
 
 
 if __name__ == '__main__':
     anime, sortie = sys.argv[1], sys.argv[2]
-    original = open(anime, encoding='utf-8').read()
-    fige, feu = figer(original)
-    assert '<g class="flammes">' not in fige
-    open(sortie, 'w', encoding='utf-8').write(fige)
-    if len(sys.argv) > 3:
-        open(sys.argv[3], 'w', encoding='utf-8').write(calque(original, feu))
+    open(sortie, 'w', encoding='utf-8').write(figer(open(anime, encoding='utf-8').read()))
