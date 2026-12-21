@@ -11,7 +11,7 @@
   gap: 12px;
   min-height: 100%;
   box-sizing: border-box;
-  padding: 12px 0 184px;
+  padding: 12px 0 231px; /* maquette : « Autour du feu » finit 238 px au-dessus du pied du décor (-7 px) */
   overflow: clip;
 }
 
