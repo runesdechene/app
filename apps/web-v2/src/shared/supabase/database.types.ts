@@ -992,6 +992,53 @@ export type Database = {
           },
         ]
       }
+      coeurs_mot_quete: {
+        Row: {
+          dernier_le: string
+          mot_id: number
+          nombre: number
+          premier_le: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dernier_le?: string
+          mot_id: number
+          nombre?: number
+          premier_le?: string
+          user_id: string
+        }
+        Update: {
+          dernier_le?: string
+          mot_id?: number
+          nombre?: number
+          premier_le?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coeurs_mot_quete_mot_id_fkey"
+            columns: ["mot_id"]
+            isOneToOne: false
+            referencedRelation: "mots_quete"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coeurs_mot_quete_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "coeurs_mot_quete_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coeurs_mot_recit: {
         Row: {
           dernier_le: string
@@ -3587,6 +3634,66 @@ export type Database = {
           },
         ]
       }
+      mots_quete: {
+        Row: {
+          created_at: string
+          id: number
+          images: NonNullable<Json>
+          parent_id: number | null
+          quete_id: string
+          texte: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          images?: NonNullable<Json>
+          parent_id?: number | null
+          quete_id: string
+          texte: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          images?: NonNullable<Json>
+          parent_id?: number | null
+          quete_id?: string
+          texte?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mots_quete_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "mots_quete"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_quete_quete_id_fkey"
+            columns: ["quete_id"]
+            isOneToOne: false
+            referencedRelation: "quetes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_quete_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mots_quete_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mots_recit: {
         Row: {
           created_at: string
@@ -3811,6 +3918,47 @@ export type Database = {
           plancher?: number
         }
         Relationships: []
+      }
+      partants_quete: {
+        Row: {
+          cree_le: string
+          quete_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cree_le?: string
+          quete_id: string
+          user_id: string
+        }
+        Update: {
+          cree_le?: string
+          quete_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partants_quete_quete_id_fkey"
+            columns: ["quete_id"]
+            isOneToOne: false
+            referencedRelation: "quetes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partants_quete_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partants_quete_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       password_resets: {
         Row: {
@@ -5341,6 +5489,9 @@ export type Database = {
           modifie_le: string
           photo: string | null
           quand: string | null
+          rdv_heure: string | null
+          rdv_lieu: string | null
+          rdv_mot: string | null
           souvenir: string | null
           titre: string
         }
@@ -5358,6 +5509,9 @@ export type Database = {
           modifie_le?: string
           photo?: string | null
           quand?: string | null
+          rdv_heure?: string | null
+          rdv_lieu?: string | null
+          rdv_mot?: string | null
           souvenir?: string | null
           titre: string
         }
@@ -5374,6 +5528,9 @@ export type Database = {
           modifie_le?: string
           photo?: string | null
           quand?: string | null
+          rdv_heure?: string | null
+          rdv_lieu?: string | null
+          rdv_mot?: string | null
           souvenir?: string | null
           titre?: string
         }
@@ -8445,6 +8602,7 @@ export type Database = {
         }
       }
       _mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
+      _mot_quete: { Args: { p_id: number }; Returns: Json }
       _mot_recit: { Args: { p_id: number }; Returns: Json }
       _nature_de: { Args: { p_id: string }; Returns: Json }
       _nom_titre: {
@@ -8802,8 +8960,10 @@ export type Database = {
       }
       basculer_coeur_mot: { Args: { p_id: number }; Returns: Json }
       basculer_coeur_mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
+      basculer_coeur_mot_quete: { Args: { p_id: number }; Returns: Json }
       basculer_coeur_mot_recit: { Args: { p_id: number }; Returns: Json }
       basculer_envie: { Args: { p_id: string }; Returns: boolean }
+      basculer_partant: { Args: { p_id: string }; Returns: Json }
       bilan_de_quete: {
         Args: { p_id: string; p_issue: string }
         Returns: undefined
@@ -8821,6 +8981,10 @@ export type Database = {
       }
       carnet_de_mise_a_jour: {
         Args: { p_id: number; p_limite?: number }
+        Returns: Json
+      }
+      carnet_de_quete: {
+        Args: { p_id: string; p_limite?: number }
         Returns: Json
       }
       carnet_du_lieu: {
@@ -9184,6 +9348,15 @@ export type Database = {
         }
         Returns: Json
       }
+      ecrire_sous_quete: {
+        Args: {
+          p_id: string
+          p_images?: Json
+          p_parent?: number
+          p_texte: string
+        }
+        Returns: Json
+      }
       ecrire_sous_recit: {
         Args: {
           p_id: string
@@ -9199,6 +9372,7 @@ export type Database = {
       }
       effacer_mot: { Args: { p_id: number }; Returns: Json }
       effacer_mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
+      effacer_mot_quete: { Args: { p_id: number }; Returns: Json }
       effacer_mot_recit: { Args: { p_id: number }; Returns: Json }
       eject_voyage_participant: {
         Args: {
@@ -9252,6 +9426,15 @@ export type Database = {
           place_id: string
           title: string
         }[]
+      }
+      fixer_rendez_vous: {
+        Args: {
+          p_heure?: string
+          p_id: string
+          p_lieu?: string
+          p_mot?: string
+        }
+        Returns: undefined
       }
       flag_voyage: {
         Args: {
