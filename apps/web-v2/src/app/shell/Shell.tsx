@@ -34,10 +34,7 @@ import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
 import { Conversation } from '@/features/messages/components/Conversation'
 import { Registre } from '@/features/messages/components/Registre'
-import {
-  usePrechargerRegistre,
-  useRegistreNonLus,
-} from '@/features/messages/hooks/useRegistre'
+import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
 import { useFils } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
@@ -434,7 +431,7 @@ function PortraitDuProfil() {
     <>
       <button
         type="button"
-        className={styles.action}
+        className={[styles.action, styles.portrait].join(' ')}
         aria-label="Compte"
         onClick={() => {
           setOuvert(true)

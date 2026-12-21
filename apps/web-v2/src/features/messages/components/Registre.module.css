@@ -13,7 +13,7 @@
 .filtres {
   display: flex;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6) var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
   overflow-x: auto;
   cursor: grab; /* à la souris : tenir et tirer (useGlisser) */
   scrollbar-width: none;
@@ -55,7 +55,7 @@
 
 /* Sous le champ, la gélule du canal où l'on écrit : un vrai menu, transparent, posé dessus. */
 .ecrireA {
-  margin: calc(-1 * var(--space-1)) var(--space-6) var(--space-3);
+  margin: calc(-1 * var(--space-1)) var(--space-4) var(--space-3);
 }
 
 [data-choix] {
@@ -86,7 +86,7 @@
   min-height: 0;
   align-content: start;
   margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
   overflow-y: auto;
   scrollbar-width: none; /* on défile sans barre, comme partout dans l'app */
   list-style: none;
@@ -313,7 +313,7 @@
 
 .alerte {
   margin: 0;
-  padding: 0 var(--space-6) var(--space-2);
+  padding: 0 var(--space-4) var(--space-2);
   color: var(--color-accent);
   font-family: var(--font-corps);
   font-size: var(--legende-size);

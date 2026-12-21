@@ -64,6 +64,16 @@
   height: 24px;
 }
 
+/* Le portrait, au téléphone : plus grand que les icônes, il se reconnaît d'un coup d'œil (Uriel, 21/12). */
+.portrait {
+  --avatar-taille: 32px;
+}
+
+.portrait img {
+  width: 32px;
+  height: 32px;
+}
+
 /* Sur la bande d'entrelacs, le logo et les icônes se détachent d'un halo de parchemin diffus
    (Uriel, 25/10 : illisibles sur téléphone). */
 .logo,
