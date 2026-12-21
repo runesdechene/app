@@ -22,6 +22,7 @@
   background:
     linear-gradient(transparent calc(100% - 28px), var(--color-camp-pointe)),
     var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / 390px auto; /* le parchemin nu : l'entrelacs ne passe pas dans une bulle (Uriel, 21/12) */
+
   color: var(--color-encre);
   box-shadow: 0 14px 44px color-mix(in srgb, var(--color-ombre) 45%, transparent);
   translate: 0 -100%;

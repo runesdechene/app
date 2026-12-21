@@ -23,6 +23,7 @@
   background:
     linear-gradient(transparent calc(100% - 28px), var(--color-camp-pointe)),
     var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / 390px auto; /* le parchemin nu, comme la bulle d'une tête (21/12) */
+
   box-shadow: var(--ombre-bulle);
   text-align: center;
   transform-origin: 191px calc(100% + 24px);
