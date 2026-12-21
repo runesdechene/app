@@ -180,3 +180,30 @@ button.pastille {
     animation: none;
   }
 }
+
+/* Qui a réagi, sous les émotions (Uriel, 21/12) : au-delà de cinq, la liste défile. */
+.personnes {
+  max-height: calc(5 * 44px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.personne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 44px;
+  padding: 0 var(--space-4);
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+}
+
+.nomPersonne {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -5,7 +5,7 @@
  * POURQUOI — rien n'est supposé : chaque champ est prouvé.
  */
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
-import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
+import { lireEmotions, lireReacteur, type Emotions, type Reacteur } from '@/shared/lib/emotions'
 
 export type Present = {
   id: string
@@ -27,6 +27,8 @@ export type Nouvelle = {
   lieu: string | null // l'id du lieu ajouté
   region: string | null
   images: string[]
+  type: { nom: string; icone: string | null; couleur: string | null } | null // le type du lieu ajouté (mig 662, 663)
+  reactions: Reacteur[] // qui a réagi (mig 662)
   emotions: Emotions
 }
 
@@ -72,6 +74,11 @@ const lirePresent = (v: unknown): Present => {
   }
 }
 
+const lireType = (v: unknown) => {
+  const t = objet(v)
+  return { nom: chaine(t.nom), icone: ouNull(chaine)(t.icone), couleur: ouNull(chaine)(t.couleur) }
+}
+
 const lireNouvelle = (v: unknown): Nouvelle => {
   const n = objet(v)
   const qui = objet(n.qui)
@@ -87,6 +94,8 @@ const lireNouvelle = (v: unknown): Nouvelle => {
     lieu: ouNull(chaine)(n.lieu),
     region: ouNull(chaine)(n.region),
     images: liste(chaine)(n.images),
+    type: ouNull(lireType)(n.type),
+    reactions: liste(lireReacteur)(n.reactions),
     emotions: lireEmotions(n.emotions, n.mienne),
   }
 }

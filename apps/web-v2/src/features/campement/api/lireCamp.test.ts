@@ -15,6 +15,8 @@ const NOUVELLE = {
   lieu: null,
   region: null,
   images: ['https://x/a.webp'],
+  type: { nom: 'Sanctuaires', icone: null, couleur: '#7a5c3e' },
+  reactions: [{ id: 'u2', nom: 'Tugdual', avatar: null, emotion: 'applaudir' }],
   emotions: { applaudir: 5 },
   mienne: 'applaudir',
 }
@@ -48,6 +50,8 @@ test('le camp se lit entier', () => {
         qui: { nom: 'Tom' },
         nombre: 12,
         images: ['https://x/a.webp'],
+        type: { nom: 'Sanctuaires', icone: null, couleur: '#7a5c3e' },
+        reactions: [{ id: 'u2', nom: 'Tugdual', avatar: null, emotion: 'applaudir' }],
         emotions: { compte: { applaudir: 5 }, mienne: 'applaudir' },
       },
     ],

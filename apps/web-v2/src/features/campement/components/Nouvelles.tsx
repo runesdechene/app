@@ -159,9 +159,17 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
             {n.images[0] && (
               <img className={styles.photo} src={aLaTaille(n.images[0], 580)} alt="" />
             )}
-            <small className={styles.surtitre}>
-              <i className={styles.picto} style={{ '--icone': `url("${lieu}")` }} />
-              Nouveau lieu
+            {/* Le sceau du type comme sur la carte : son icône claire sur un disque de sa couleur
+                (Uriel, 22/12). */}
+            <small className={[styles.surtitre, styles.surtitreLieu].join(' ')}>
+              <i
+                className={styles.sceauType}
+                style={{
+                  '--icone': `url("${n.type?.icone ?? lieu}")`,
+                  ...(n.type?.couleur && { '--type': n.type.couleur }),
+                }}
+              />
+              {n.type ? `Nouveau : ${n.type.nom}` : 'Nouveau lieu'}
             </small>
             <b className={styles.titreLieu}>{n.sujet}</b>
             <span className={styles.signature}>

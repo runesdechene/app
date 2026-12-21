@@ -7,7 +7,7 @@
  *            un récit, un haut fait, un mot, un message se touchent de la même façon. La base
  *            garde la clé ; le nom s'écrit ici.
  */
-import { nombre, objet } from '@/shared/lib/lire'
+import { chaine, nombre, objet, ouNull } from '@/shared/lib/lire'
 
 export const EMOTIONS = [
   { cle: 'emerveille', emoji: '🤩', nom: 'émerveillé' },
@@ -46,6 +46,19 @@ export type Emotions = {
 }
 
 export const estReaction = (v: unknown): v is CleReaction => REACTIONS.some((r) => r.cle === v)
+
+// Qui a réagi, et son émotion : une par personne.
+export type Reacteur = { id: string; nom: string; avatar: string | null; emotion: CleReaction }
+
+export function lireReacteur(v: unknown): Reacteur {
+  const r = objet(v)
+  return {
+    id: chaine(r.id),
+    nom: chaine(r.nom),
+    avatar: ouNull(chaine)(r.avatar),
+    emotion: estReaction(r.emotion) ? r.emotion : 'applaudir',
+  }
+}
 
 export function lireEmotions(emotions: unknown, mienne: unknown): Emotions {
   const compte: Emotions['compte'] = {}

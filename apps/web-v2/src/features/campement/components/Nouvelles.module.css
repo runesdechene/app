@@ -186,6 +186,33 @@
   line-height: 1;
 }
 
+/* Un lieu ajouté : « Nouveau : Sanctuaires » en brun clair, après le sceau de son type. */
+.surtitreLieu {
+  color: var(--color-brun);
+}
+
+.sceauType {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid
+    color-mix(in srgb, var(--type, var(--color-camp-surtitre)) 75%, var(--color-ombre));
+  border-radius: 50%;
+  background: var(--type, var(--color-camp-surtitre));
+  translate: 0 -1px; /* Bebas Neue garde de la place sous ses capitales : le disque remonte d'autant */
+}
+
+/* L'icône du type en blanc, à la même proportion que le sceau de la carte (sceauCouleur). */
+.sceauType::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--color-fiche-badge-texte);
+  mask: var(--icone) center / contain no-repeat;
+}
+
 .picto {
   width: 16px;
   height: 16px;

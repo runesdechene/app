@@ -28,7 +28,6 @@
   touch-action: pan-y;
 }
 
-
 /* Le dessin et les objets glissent ensemble, mais séparément : un bloc déplacé isolerait le
    « multiply » du dessin. */
 .decor,

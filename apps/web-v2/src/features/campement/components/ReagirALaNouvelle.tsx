@@ -15,6 +15,7 @@ export function ReagirALaNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
     <PastilleEmotions
       emotions={n.emotions}
       nom={n.qui.nom}
+      personnes={n.reactions}
       {...(n.qui.id !== moi && {
         onChoisir: (emotion: CleReaction | null) => {
           reagir(n.fait, emotion)

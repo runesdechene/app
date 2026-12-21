@@ -25,7 +25,9 @@ import {
   total,
   type CleReaction,
   type Emotions,
+  type Reacteur,
 } from '@/shared/lib/emotions'
+import { Avatar } from './Avatar'
 import styles from './Emotions.module.css'
 
 const CHOIX_PX = 36
@@ -34,6 +36,7 @@ const MARGE_PX = 8
 const ECART_PX = 4 // entre la palette et le menu
 const BORD_MENU_PX = 4
 const LIGNE_PX = 44
+const PERSONNES_VUES = 5 // au-delà, la liste défile
 
 // Les neuf réactions dessinées de la maquette « Tour du feu » (20/12), à la place des émojis.
 const DESSINS: Record<CleReaction, string> = {
@@ -58,18 +61,21 @@ export function Palette({
   onChoisir,
   onFermer,
   menu = [],
+  personnes = [],
 }: {
   ancre: DOMRect
   mienne: CleReaction | null
-  onChoisir: (cle: CleReaction | null) => void
+  onChoisir?: ((cle: CleReaction | null) => void) | undefined // absent : sa propre nouvelle, on lit seulement
   onFermer: () => void
   menu?: { nom: string; icone: string; faire: () => void }[] // sous l'objet : copier, modifier…
+  personnes?: Reacteur[] // qui a réagi, sous les émotions (Uriel, 21/12)
 }) {
   // Centrée au-dessus du bouton, le menu collé dessous (comme Telegram : ils cachent l'objet s'il le
   // faut), le tout sans sortir de l'écran.
   const largeur = REACTIONS.length * CHOIX_PX + 2 * BORD_PX
-  const hauteur = CHOIX_PX + 2 * BORD_PX
-  const sousMenu = menu.length > 0 ? ECART_PX + menu.length * LIGNE_PX + 2 * BORD_MENU_PX : 0
+  const hauteur = onChoisir ? CHOIX_PX + 2 * BORD_PX : 0
+  const lignes = menu.length + Math.min(personnes.length, PERSONNES_VUES)
+  const sousMenu = lignes > 0 ? ECART_PX + lignes * LIGNE_PX + 2 * BORD_MENU_PX : 0
   const centre = ancre.left + ancre.width / 2 - largeur / 2
   const left = Math.max(MARGE_PX, Math.min(centre, window.innerWidth - largeur - MARGE_PX))
   const top = Math.max(
@@ -84,31 +90,33 @@ export function Palette({
         aria-label="Fermer les émotions"
         onClick={onFermer}
       />
-      <div
-        role="group"
-        aria-label="Choisir une émotion"
-        className={styles.palette}
-        style={{ '--x': `${String(left)}px`, '--y': `${String(top)}px` }}
-      >
-        {REACTIONS.map((r) => (
-          <button
-            key={r.cle}
-            type="button"
-            className={styles.choix}
-            aria-label={r.nom}
-            aria-pressed={mienne === r.cle}
-            onClick={() => {
-              onChoisir(mienne === r.cle ? null : r.cle)
-              onFermer()
-            }}
-          >
-            <Signe cle={r.cle} />
-          </button>
-        ))}
-      </div>
-      {menu.length > 0 && (
+      {onChoisir && (
         <div
-          role="menu"
+          role="group"
+          aria-label="Choisir une émotion"
+          className={styles.palette}
+          style={{ '--x': `${String(left)}px`, '--y': `${String(top)}px` }}
+        >
+          {REACTIONS.map((r) => (
+            <button
+              key={r.cle}
+              type="button"
+              className={styles.choix}
+              aria-label={r.nom}
+              aria-pressed={mienne === r.cle}
+              onClick={() => {
+                onChoisir(mienne === r.cle ? null : r.cle)
+                onFermer()
+              }}
+            >
+              <Signe cle={r.cle} />
+            </button>
+          ))}
+        </div>
+      )}
+      {lignes > 0 && (
+        <div
+          role={menu.length > 0 ? 'menu' : undefined}
           className={styles.menu}
           style={{
             '--x': `${String(left)}px`,
@@ -130,6 +138,17 @@ export function Palette({
               {action.nom}
             </button>
           ))}
+          {personnes.length > 0 && (
+            <ul className={styles.personnes} aria-label="Ils ont réagi">
+              {personnes.map((p) => (
+                <li key={p.id} className={styles.personne}>
+                  <Avatar url={p.avatar} nom={p.nom} taille="mini" />
+                  <span className={styles.nomPersonne}>{p.nom}</span>
+                  <Signe cle={p.emotion} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </>,
@@ -142,10 +161,12 @@ export function PastilleEmotions({
   emotions,
   nom,
   onChoisir,
+  personnes = [],
 }: {
   emotions: Emotions
   nom: string // « au mot de Luna » : complète « Applaudir … »
   onChoisir?: (cle: CleReaction | null) => void
+  personnes?: Reacteur[] // qui a réagi : sous les émotions, à l'appui long ou au clic droit
 }) {
   const reagir = useReagir(emotions.mienne, (cle) => onChoisir?.(cle))
   const n = total(emotions)
@@ -158,13 +179,19 @@ export function PastilleEmotions({
       {n > 0 && <span className={styles.nombre}>{n}</span>}
     </>
   )
-  if (!onChoisir) return n > 0 && <span className={styles.pastille}>{contenu}</span>
+  // Sa propre nouvelle : la pastille ne réagit pas, mais l'appui long montre qui a réagi.
+  if (!onChoisir && personnes.length === 0)
+    return n > 0 && <span className={styles.pastille}>{contenu}</span>
   return (
     <>
       <button
         type="button"
         className={styles.pastille}
-        aria-label={`Applaudir ${nom} (${String(n)}), appui long pour une autre émotion`}
+        aria-label={
+          onChoisir
+            ? `Applaudir ${nom} (${String(n)}), appui long pour une autre émotion`
+            : `${String(n)} réactions, appui long pour voir qui`
+        }
         aria-pressed={emotions.mienne !== null}
         {...reagir.bouton}
       >
@@ -174,8 +201,9 @@ export function PastilleEmotions({
         <Palette
           ancre={reagir.ancre}
           mienne={emotions.mienne}
-          onChoisir={reagir.choisir}
+          onChoisir={onChoisir && reagir.choisir}
           onFermer={reagir.fermer}
+          personnes={personnes}
         />
       )}
     </>
