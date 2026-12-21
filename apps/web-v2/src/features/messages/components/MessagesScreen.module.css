@@ -10,6 +10,13 @@
   padding-top: 0;
 }
 
+/* Sur PC, pas de barre du haut : les onglets prennent l'air du tiroir (Uriel, 21/12). */
+@container app (width >= 1024px) {
+  .messages {
+    padding-top: var(--space-4);
+  }
+}
+
 /* Une seule marge sur les côtés, pour tout l'écran : celle du fil, des gélules et du champ (21/12). */
 .onglets {
   padding: 0 var(--space-4);

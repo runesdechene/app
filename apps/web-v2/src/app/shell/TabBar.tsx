@@ -41,8 +41,8 @@ type OngletDeLaBarre = 'accueil' | 'carte' | 'codex' | 'messages' | 'campement' 
 type Onglet = { id: OngletDeLaBarre; label: string }
 const onglets = (ids: OngletDeLaBarre[]): Onglet[] =>
   ids.map((id) => ({ id, label: TABS.find((tab) => tab.id === id)?.label ?? id }))
-const BARRE_PC = onglets(['carte', 'codex', 'messages', 'compte'])
-const BARRE_TELEPHONE = onglets(['campement', 'carte', 'codex', 'messages'])
+const BARRE_PC = onglets(['carte', 'messages', 'codex', 'compte'])
+const BARRE_TELEPHONE = onglets(['campement', 'carte', 'messages', 'codex'])
 
 // Sur PC, la barre n'a ni Carte ni Accueil (la carte y est toujours là, le sélecteur de mode
 // remplace l'entrée) : le curseur se range parmi les autres, et disparaît quand la Carte est active.
@@ -106,7 +106,7 @@ export function TabBar({
         {barre.map((tab) => (
           <Fragment key={tab.id}>
             {/* Le « + » de la carte descend dans la barre, au milieu (maquette du 20/12). */}
-            {!surOrdinateur && tab.id === 'codex' && (
+            {!surOrdinateur && tab.id === 'messages' && (
               <button
                 type="button"
                 className={styles.plus}

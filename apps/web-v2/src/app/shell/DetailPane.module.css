@@ -20,6 +20,12 @@
   padding-top: env(safe-area-inset-top);
 }
 
+.nu {
+  background:
+    url('@/assets/ui/fond-parchemin-nu.webp') center top / cover no-repeat,
+    var(--color-fond);
+}
+
 .header {
   position: relative;
   z-index: 1; /* le portrait du profil remonte sous l'en-tête : la flèche reste cliquable */
@@ -39,6 +45,15 @@
   background: none;
 }
 
+/* La flèche porte le même halo que le titre, sur l'entrelacs (Uriel, 21/12). */
+.close img {
+  filter: drop-shadow(0 0 6px var(--color-sur-accent)) drop-shadow(0 0 12px var(--color-sur-accent));
+}
+
+.surImage .close img {
+  filter: none;
+}
+
 .title {
   display: flex; /* centré sur la flèche, dans la même hauteur de 44 px */
   flex: 1;
@@ -50,6 +65,12 @@
   font-size: var(--titre-detail-size);
   line-height: var(--titre-leading);
   color: var(--color-encre);
+
+  /* Le halo de tout titre posé sur l'entrelacs, comme « Autour du feu » (Uriel, 21/12). */
+  text-shadow:
+    0 0 18px var(--color-sur-accent),
+    0 0 32px var(--color-sur-accent),
+    0 0 48px var(--color-sur-accent);
 }
 
 .titres {

@@ -11,6 +11,12 @@
 .entete {
   display: grid;
   gap: var(--space-1);
+
+  /* Le halo des titres posés sur l'entrelacs (Uriel, 21/12). */
+  text-shadow:
+    0 0 18px var(--color-sur-accent),
+    0 0 32px var(--color-sur-accent),
+    0 0 48px var(--color-sur-accent);
 }
 
 .sousTitre {

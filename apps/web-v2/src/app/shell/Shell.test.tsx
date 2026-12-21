@@ -294,12 +294,12 @@ function curseur() {
 }
 
 test('sur PC, le fond de l’onglet actif glisse d’un onglet à l’autre (Carte et Accueil exclus)', async () => {
-  // Sur PC : Codex, Messages, Compte ; le sélecteur de mode remplace Accueil (Uriel, 02/12).
+  // Sur PC : Messages, Codex, Compte ; le sélecteur de mode remplace Accueil (Uriel, 02/12 et 21/12).
   ecran.pc = true
-  renderAt('/codex')
-  await screen.findByRole('button', { name: 'Codex' })
+  renderAt('/messages')
+  await screen.findByRole('button', { name: 'Messages' })
   expect(curseur()?.getAttribute('style')).toContain('--rang: 0')
-  await userEvent.click(screen.getByRole('button', { name: 'Messages' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Codex' }))
   expect(curseur()?.getAttribute('style')).toContain('--rang: 1')
 })
 

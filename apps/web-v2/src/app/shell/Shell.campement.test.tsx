@@ -94,14 +94,14 @@ function renderAt(path: string | string[]) {
   return router
 }
 
-test('au téléphone : Campement, Carte, « + », Codex, Messages (Uriel, 21/12)', async () => {
+test('au téléphone : Campement, Carte, « + », Messages, Codex (Uriel, 21/12)', async () => {
   renderAt('/codex')
   const barre = await screen.findByRole('navigation', { name: 'Navigation principale' })
   await within(barre).findByRole('button', { name: 'Campement' })
   const noms = within(barre)
     .getAllByRole('button')
     .map((b) => b.getAttribute('aria-label') ?? b.textContent)
-  expect(noms).toEqual(['Campement', 'Carte', 'Partager une découverte', 'Codex', 'Messages'])
+  expect(noms).toEqual(['Campement', 'Carte', 'Partager une découverte', 'Messages', 'Codex'])
 })
 
 test('le « + » de la barre ouvre « Partager une découverte »', async () => {

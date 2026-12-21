@@ -29,6 +29,7 @@ export function DetailPane({
   sousTitre,
   plume = false,
   monte = false,
+  nu = false,
   onFermer,
   children,
 }: {
@@ -40,6 +41,7 @@ export function DetailPane({
   sousTitre?: string | undefined
   plume?: boolean
   monte?: boolean
+  nu?: boolean // le parchemin sans entrelacs, pour une liste à lire (les notifications, Uriel 21/12)
   // Un écran qui a quelque chose à perdre ferme lui-même (« Abandonner tes changements ? »).
   onFermer?: () => void
   children: ReactNode
@@ -54,7 +56,7 @@ export function DetailPane({
 
   return (
     <aside
-      className={[styles.pane, (surImage || titreCache) && styles.surImage]
+      className={[styles.pane, (surImage || titreCache) && styles.surImage, nu && styles.nu]
         .filter(Boolean)
         .join(' ')}
       aria-labelledby="detail-title"
