@@ -128,9 +128,9 @@
   overflow: hidden;
 
   /* Le parchemin nu, éclairci : l'entrelacs n'entre pas dans une carte (Uriel, 21/12). */
-  background: color-mix(in srgb, var(--color-feuille) 40%, var(--color-sur-accent))
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-sur-accent) 60%, transparent)),
     url('@/assets/ui/fond-parchemin-nu.webp') center / cover;
-  background-blend-mode: multiply;
   color: var(--color-encre);
   font-family: var(--font-corps);
   text-align: left;
