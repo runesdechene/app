@@ -84,11 +84,11 @@ export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: ()
         <div className={styles.defile}>
           {vue.nom === 'quete' && (
             <FeuilleDeQuete
-              quete={vue.quete}
+              // La quête relue : « J'en suis » et les mots changent pendant qu'on la regarde.
+              quete={tableau?.quetes.find((q) => q.id === vue.quete.id) ?? vue.quete}
               onRetour={revenir}
-              onAgir={() => {
-                if (vue.quete.mienne) setVue({ nom: 'ma-quete', quete: vue.quete })
-                else ecrireA(vue.quete)
+              onModifier={() => {
+                setVue({ nom: 'ma-quete', quete: vue.quete })
               }}
             />
           )}

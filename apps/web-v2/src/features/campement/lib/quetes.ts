@@ -39,3 +39,17 @@ export function issueLe(q: Quete) {
   const verbe = q.issue === 'reussie' ? 'réussie' : q.issue === 'echouee' ? 'échouée' : 'terminée'
   return `${auteur(q)}, ${verbe} le ${ecrire(q.fin, JOUR)}`
 }
+
+// L'heure d'un rendez-vous : « 9 h », « 9 h 30 ».
+export function heureDe(hhmm: string) {
+  const [h = '0', m = '00'] = hhmm.split(':')
+  return m === '00' ? `${String(Number(h))} h` : `${String(Number(h))} h ${m}`
+}
+
+// Qui en est : « 3 en sont », « Tu en es », « Toi et 3 autres en sont ».
+export function partantsDe(q: Pick<Quete, 'partants' | 'enSuis'>) {
+  const n = q.partants.length
+  if (!q.enSuis) return n === 1 ? '1 en est' : `${String(n)} en sont`
+  if (n === 1) return 'Tu en es'
+  return n === 2 ? 'Toi et 1 autre en êtes' : `Toi et ${String(n - 1)} autres en êtes`
+}

@@ -1,0 +1,77 @@
+/*
+ * QUOI     — le camp de base d'une quête, sous sa description : le rendez-vous, qui en est, « tu en
+ *            es », « On s'organise ». Valeurs de la maquette validée le 21/12 ; posé sur la bulle,
+ *            tout est translucide (`--color-sur-accent` à 50 %), comme la DA le veut.
+ */
+.rdv {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-carte);
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  font-family: var(--font-corps);
+  font-size: var(--corps-size);
+}
+
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-encre);
+}
+
+.picto {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--color-pilule-texte);
+  opacity: 0.7;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.mot {
+  margin: 2px 0 0 24px;
+  color: var(--color-texte);
+  font-size: var(--surtitre-size);
+}
+
+.partants {
+  --avatar-lisere: 2px solid var(--color-camp-bulle);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 4px 16px;
+  color: var(--color-texte);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+}
+
+.visages {
+  display: flex;
+}
+
+.visages > * + * {
+  margin-left: -8px;
+}
+
+.enSuis {
+  display: block;
+  width: calc(100% - 28px);
+  margin: 0 14px;
+  border: none;
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-pilule-texte);
+  font-family: var(--font-corps);
+  font-size: var(--surtitre-size);
+  text-align: center;
+}
+
+.discussion {
+  margin: 18px 14px 0;
+}

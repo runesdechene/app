@@ -15,6 +15,7 @@ export function phraseDe(n: Notification): Morceau[] {
   const combien = String(n.nombre ?? 0)
   // Sous une mise à jour (mig 478) : son titre tient lieu d'extrait.
   const note: Morceau = { texte: n.extrait ?? 'une mise à jour', sorte: 'lieu' }
+  const quete: Morceau = { texte: n.extrait ?? 'ta quête', sorte: 'lieu' }
 
   switch (n.type) {
     case 'like_contribution':
@@ -104,6 +105,17 @@ export function phraseDe(n: Notification): Morceau[] {
       if (n.evenement === 'adhesion') return [qui, t(' a salué ton entrée dans une Compagnie')]
       if (n.evenement === 'recit') return [qui, t(' a réagi à ton récit')] // mig 630
       return [qui, t(' a salué ton arrivée')]
+    // Le camp de base d'une quête (mig 661) : son titre tient lieu d'extrait.
+    case 'partant_quete':
+      return [qui, t(' en est : '), quete]
+    case 'rdv_quete':
+      return [qui, t(' a changé le rendez-vous : '), quete]
+    case 'mot_quete':
+      return [qui, t(' s’organise sous ta quête : '), quete]
+    case 'reponse_quete':
+      return [qui, t(' t’a répondu sous une quête')]
+    case 'coeur_mot_quete':
+      return [qui, t(' a aimé ton mot sous une quête')]
     default:
       return [qui, t(' a laissé une trace sur '), lieu]
   }

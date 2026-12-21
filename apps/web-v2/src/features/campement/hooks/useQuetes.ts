@@ -1,10 +1,11 @@
 /**
  * QUOI     — le tableau de quêtes, ses archives et mes gestes (lancer, modifier, retirer, bilan,
- *            souvenir).
+ *            souvenir, « J'en suis »).
  * POURQUOI — le cache de TanStack Query : chaque geste relit le tableau et les archives.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  basculerPartant,
   bilanDeQuete,
   fetchArchives,
   fetchTableau,
@@ -15,7 +16,7 @@ import {
 } from '../api/quetes'
 import { campementKey } from './useCampement'
 
-const quetesKey = [...campementKey, 'quetes'] as const
+export const quetesKey = [...campementKey, 'quetes'] as const
 
 export function useTableau() {
   return useQuery({ queryKey: quetesKey, queryFn: fetchTableau }).data ?? null
@@ -38,5 +39,6 @@ export function useGestesDesQuetes() {
     mutationFn: (s: { id: string; fichier: File }) => souvenirDeQuete(s.id, s.fichier),
     onSuccess: relire,
   })
-  return { poser, retirer, bilan, souvenir }
+  const partant = useMutation({ mutationFn: basculerPartant, onSuccess: relire })
+  return { poser, retirer, bilan, souvenir, partant }
 }

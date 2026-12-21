@@ -152,3 +152,12 @@ test('un salut sur une énigme percée (mig 481)', () => {
     'Kelpie a salué ton énigme percée',
   )
 })
+
+test('le camp de base d’une quête', () => {
+  expect(texte({ ...base, type: 'partant_quete', lieu: null, extrait: 'Explorer Osselle' })).toBe(
+    'Kelpie en est : Explorer Osselle',
+  )
+  expect(texte({ ...base, type: 'rdv_quete', lieu: null, extrait: 'Explorer Osselle' })).toBe(
+    'Kelpie a changé le rendez-vous : Explorer Osselle',
+  )
+})

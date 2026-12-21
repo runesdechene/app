@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Quete } from '../api/quetes'
-import { dater, issueLe, signature } from './quetes'
+import { dater, heureDe, issueLe, partantsDe, signature } from './quetes'
 
 const quete = (autres: Partial<Quete>): Quete => ({
   id: 'q',
@@ -17,6 +17,10 @@ const quete = (autres: Partial<Quete>): Quete => ({
   cree: '2026-12-20T10:00:00Z',
   mienne: false,
   auteur: { id: 'r', nom: 'Rémy', avatar: null },
+  rdv: { heure: null, lieu: null, mot: null },
+  partants: [],
+  enSuis: false,
+  mots: 0,
   ...autres,
 })
 
@@ -46,4 +50,16 @@ test('les archives disent l’issue et le jour', () => {
     'Rémy, échouée le 8 novembre',
   )
   expect(issueLe(quete({ fin: '2026-11-08' }))).toBe('Rémy, terminée le 8 novembre')
+})
+
+test('l’heure d’un rendez-vous', () => {
+  expect(heureDe('09:00')).toBe('9 h')
+  expect(heureDe('18:30')).toBe('18 h 30')
+})
+
+test('qui en est', () => {
+  const p = { id: 'a', nom: 'A', avatar: null }
+  expect(partantsDe({ partants: [p, p, p], enSuis: false })).toBe('3 en sont')
+  expect(partantsDe({ partants: [p], enSuis: true })).toBe('Tu en es')
+  expect(partantsDe({ partants: [p, p, p, p], enSuis: true })).toBe('Toi et 3 autres en êtes')
 })
