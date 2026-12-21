@@ -5220,6 +5220,73 @@ export type Database = {
         }
         Relationships: []
       }
+      quetes: {
+        Row: {
+          auteur: string
+          cree_le: string
+          debut: string | null
+          description: string | null
+          fin: string
+          fin_saisie: string | null
+          id: string
+          issue: string | null
+          marque: boolean
+          modifie_le: string
+          photo: string | null
+          quand: string | null
+          souvenir: string | null
+          titre: string
+        }
+        ComputedFields: never
+        Insert: {
+          auteur: string
+          cree_le?: string
+          debut?: string | null
+          description?: string | null
+          fin: string
+          fin_saisie?: string | null
+          id?: string
+          issue?: string | null
+          marque?: boolean
+          modifie_le?: string
+          photo?: string | null
+          quand?: string | null
+          souvenir?: string | null
+          titre: string
+        }
+        Update: {
+          auteur?: string
+          cree_le?: string
+          debut?: string | null
+          description?: string | null
+          fin?: string
+          fin_saisie?: string | null
+          id?: string
+          issue?: string | null
+          marque?: boolean
+          modifie_le?: string
+          photo?: string | null
+          quand?: string | null
+          souvenir?: string | null
+          titre?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quetes_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quetes_auteur_fkey"
+            columns: ["auteur"]
+            isOneToOne: false
+            referencedRelation: "users_admin"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reactions_mots: {
         Row: {
           auteur: string
@@ -7912,6 +7979,7 @@ export type Database = {
       }
       _au_camp: { Args: { p_moi: string }; Returns: boolean }
       _au_canal_du_camp: { Args: { p_user: string }; Returns: boolean }
+      _aujourdhui: { Args: Record<PropertyKey, never>; Returns: string }
       _auteur_du_chemin: { Args: { p_evenement: string }; Returns: string }
       _barem: { Args: { p_default?: number; p_key: string }; Returns: number }
       _blob_dominant_faction: {
@@ -8201,6 +8269,7 @@ export type Database = {
           scans: number
         }[]
       }
+      _mon_fichier: { Args: { p_moi: string; p_url: string }; Returns: boolean }
       _mot: { Args: { p_id: number }; Returns: Json }
       _mot_a_viser: {
         Args: { p_auteur: string }
@@ -8314,6 +8383,16 @@ export type Database = {
         }[]
       }
       _pseudo_instagram: { Args: { p_saisie: string }; Returns: string }
+      _quete_json: {
+        Args: {
+          p_moi: string
+          q: Omit<
+            Database["public"]["Tables"]["quetes"]["Row"],
+            Database["public"]["Tables"]["quetes"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       _rattacher_lieu: {
         Args: { p_lat: number; p_lng: number }
         Returns: {
@@ -8555,6 +8634,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      archives_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
       avis_du_vetement: { Args: { p_type_shopify: string }; Returns: Json }
       award_crowns_manual: {
         Args: { p_amount: number; p_reason: string; p_user_id: string }
@@ -8563,6 +8643,10 @@ export type Database = {
       basculer_coeur_mot: { Args: { p_id: number }; Returns: Json }
       basculer_coeur_mot_mise_a_jour: { Args: { p_id: number }; Returns: Json }
       basculer_envie: { Args: { p_id: string }; Returns: boolean }
+      bilan_de_quete: {
+        Args: { p_id: string; p_issue: string }
+        Returns: undefined
+      }
       bilan_suppression_compte: { Args: { p_id: string }; Returns: Json }
       broadcast_announcement_push: { Args: { p_id: string }; Returns: Json }
       campement: {
@@ -9906,6 +9990,7 @@ export type Database = {
         Returns: undefined
       }
       ouvrir_enigme: { Args: { p_eveil: number }; Returns: Json }
+      pantheon: { Args: Record<PropertyKey, never>; Returns: Json }
       partager_recit: {
         Args: {
           p_bonne?: number
@@ -9958,6 +10043,18 @@ export type Database = {
           p_precision: number
         }
         Returns: undefined
+      }
+      poser_quete: {
+        Args: {
+          p_debut?: string
+          p_description?: string
+          p_fin?: string
+          p_id?: string
+          p_photo?: string
+          p_quand?: string
+          p_titre: string
+        }
+        Returns: string
       }
       pres_de_moi: {
         Args: { p_latitude: number; p_longitude: number }
@@ -10184,6 +10281,7 @@ export type Database = {
       retirer_mot: { Args: { p_auteur?: string }; Returns: undefined }
       retirer_murmure: { Args: { p_murmure: number }; Returns: undefined }
       retirer_photo: { Args: { p_message: number }; Returns: undefined }
+      retirer_quete: { Args: { p_id: string }; Returns: undefined }
       retirer_recit: { Args: { p_recit: string }; Returns: undefined }
       revendiquer_lieu: {
         Args: {
@@ -10356,6 +10454,10 @@ export type Database = {
       }
       signer_charte: { Args: Record<PropertyKey, never>; Returns: undefined }
       soundex: { Args: { "": string }; Returns: string }
+      souvenir_de_quete: {
+        Args: { p_id: string; p_souvenir: string }
+        Returns: undefined
+      }
       suites_preparer: { Args: Record<PropertyKey, never>; Returns: undefined }
       supprimer_compte_du_hub: { Args: { p_id: string }; Returns: undefined }
       supprimer_mise_a_jour: { Args: { p_id: number }; Returns: Json }
@@ -10369,6 +10471,7 @@ export type Database = {
         Args: { p_illustrations: Json }
         Returns: number
       }
+      tableau_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
       territoire_en: { Args: { p_lat: number; p_lng: number }; Returns: Json }
       territory_radius_km: { Args: { p_score: number }; Returns: number }
       text_soundex: { Args: { "": string }; Returns: string }
@@ -10554,24 +10657,6 @@ export type Database = {
       validate_emoji_throw: { Args: { p_emoji: string }; Returns: Json }
       version_du_lieu: { Args: { p_version: number }; Returns: Json }
       vie_du_camp: { Args: Record<PropertyKey, never>; Returns: Json }
-      tableau_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
-      pantheon: { Args: Record<PropertyKey, never>; Returns: Json }
-      archives_des_quetes: { Args: Record<PropertyKey, never>; Returns: Json }
-      poser_quete: {
-        Args: {
-          p_debut?: string
-          p_description?: string
-          p_fin?: string
-          p_id?: string
-          p_photo?: string
-          p_quand?: string
-          p_titre: string
-        }
-        Returns: string
-      }
-      retirer_quete: { Args: { p_id: string }; Returns: undefined }
-      bilan_de_quete: { Args: { p_id: string; p_issue: string }; Returns: undefined }
-      souvenir_de_quete: { Args: { p_id: string; p_souvenir: string }; Returns: undefined }
       visit_place_gps: {
         Args: {
           p_place_id: string
