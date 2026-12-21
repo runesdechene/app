@@ -175,7 +175,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
               {n.type ? `Nouveau : ${n.type.nom}` : 'Nouveau lieu'}
               {ici && n.position && (
                 <span className={styles.distance}>
-                  à {formatDistance(distanceKm(ici, n.position))}
+                  {formatDistance(distanceKm(ici, n.position))}
                 </span>
               )}
             </small>

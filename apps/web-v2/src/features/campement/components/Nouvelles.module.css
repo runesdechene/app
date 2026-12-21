@@ -849,11 +849,11 @@
   text-decoration: none;
 }
 
-/* « à 12 km » : discret, à côté du type, jamais coupé (Uriel, 22/12). */
+/* « 12 km » : discret, à côté du type, jamais coupé (Uriel, 22/12). */
 .distance {
-  font-size: var(--legende-size);
+  font-size: var(--micro-size);
   white-space: nowrap;
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
 /* Sur la gravure, le type, le nom et la signature se détachent d'un halo clair, comme le logo de
