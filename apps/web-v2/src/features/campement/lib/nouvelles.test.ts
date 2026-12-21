@@ -5,7 +5,7 @@
 import { expect, test } from 'vitest'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
-import { conteurs, lesNouvelles } from './nouvelles'
+import { conteurs, lesNouvelles, sorteDe } from './nouvelles'
 
 const nouvelle = (fait: string, quand: string, genre: Nouvelle['genre']) =>
   ({ fait, quand, genre }) as Nouvelle
@@ -30,4 +30,16 @@ test('les braises : un récit de moins de sept jours', () => {
     maintenant,
   )
   expect([...qui]).toEqual(['a-r1'])
+})
+
+test('le filtre : un lieu ajouté, la vie des membres, un récit', () => {
+  const sortes = lesNouvelles(
+    [
+      nouvelle('n1', '2026-12-20T10:00:00', 'ajout'),
+      nouvelle('n2', '2026-12-20T11:00:00', 'lieux'),
+      nouvelle('n3', '2026-12-20T12:00:00', 'fragment'),
+    ],
+    [recit('r1', '2026-12-20T13:00:00')],
+  ).map(sorteDe)
+  expect(sortes).toEqual(['recits', 'communaute', 'communaute', 'lieux'])
 })

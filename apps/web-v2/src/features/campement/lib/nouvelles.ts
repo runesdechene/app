@@ -22,6 +22,20 @@ export function lesNouvelles(nouvelles: Nouvelle[], recits: Recit[]): UneNouvell
   ].sort((a, b) => Date.parse(b.quand) - Date.parse(a.quand))
 }
 
+// Le filtre du carrousel (Uriel, 21/12) : un lieu ajouté, la vie des membres, un récit.
+export const SORTES = [
+  { cle: 'lieux', nom: 'Lieux' },
+  { cle: 'communaute', nom: 'Communauté' },
+  { cle: 'recits', nom: 'Récits' },
+] as const
+
+export type Sorte = (typeof SORTES)[number]['cle']
+
+export function sorteDe(n: UneNouvelle): Sorte {
+  if ('recit' in n) return 'recits'
+  return n.nouvelle.genre === 'ajout' ? 'lieux' : 'communaute'
+}
+
 // Qui a raconté depuis moins de sept jours : des braises autour de sa tête.
 export const conteurs = (recits: Recit[], maintenant = Date.now()) =>
   new Set(recits.filter((r) => maintenant - Date.parse(r.quand) < SEMAINE).map((r) => r.auteur.id))

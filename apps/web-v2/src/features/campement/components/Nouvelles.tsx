@@ -2,10 +2,12 @@
  * QUOI     — les nouvelles du camp en carrousel (maquette « Tour du feu », 20/12) : une carte au
  *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
- *            reliure). Sous chaque carte, écrire et réagir.
+ *            reliure). Sous chaque carte, écrire et réagir. Au-dessus, un filtre : lieux,
+ *            communauté, récits, tous pris d'abord (Uriel, 21/12).
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
  * ATTENTION — « écrire » ouvre le Registre du camp, « @Nom » déjà écrit dans le champ (`?mention`).
  */
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import coupe from '@/assets/ui/coupe.svg'
 import lieu from '@/assets/ui/lieu.svg'
@@ -14,28 +16,49 @@ import { ilYA } from '@/shared/lib/ilYA'
 import { aLaTaille } from '@/shared/lib/image'
 import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { Avatar } from '@/shared/ui/Avatar'
+import { PastilleChoix } from '@/shared/ui/PastilleChoix'
 import type { Nouvelle } from '../api/lireCamp'
 import type { Recit } from '../api/lireCampement'
 import { useGestesDuRecit } from '../hooks/useCampement'
-import type { UneNouvelle } from '../lib/nouvelles'
+import { SORTES, sorteDe, type Sorte, type UneNouvelle } from '../lib/nouvelles'
 import { ReagirALaNouvelle } from './ReagirALaNouvelle'
 import { REGISTRE } from './TchatDuFeu'
 import styles from './Nouvelles.module.css'
 
 export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
+  const [sortes, setSortes] = useState<ReadonlySet<Sorte>>(new Set(SORTES.map((s) => s.cle)))
   if (nouvelles.length === 0) return null
+  const basculer = (cle: Sorte) => {
+    const suite = new Set(sortes)
+    if (!suite.delete(cle)) suite.add(cle)
+    setSortes(suite)
+  }
   return (
     <section className={styles.nouvelles} aria-label="Les nouvelles">
-      <ul className={styles.liste}>
-        {nouvelles.map((n) => (
-          <li key={n.cle} className={styles.element}>
-            {'recit' in n ? (
-              <CarteRecit recit={n.recit} />
-            ) : (
-              <CarteNouvelle nouvelle={n.nouvelle} />
-            )}
-          </li>
+      <div className={styles.filtres} role="group" aria-label="Montrer">
+        {SORTES.map((s) => (
+          <PastilleChoix
+            key={s.cle}
+            libelle={s.nom}
+            choisie={sortes.has(s.cle)}
+            onClick={() => {
+              basculer(s.cle)
+            }}
+          />
         ))}
+      </div>
+      <ul className={styles.liste}>
+        {nouvelles
+          .filter((n) => sortes.has(sorteDe(n)))
+          .map((n) => (
+            <li key={n.cle} className={styles.element}>
+              {'recit' in n ? (
+                <CarteRecit recit={n.recit} />
+              ) : (
+                <CarteNouvelle nouvelle={n.nouvelle} />
+              )}
+            </li>
+          ))}
       </ul>
     </section>
   )

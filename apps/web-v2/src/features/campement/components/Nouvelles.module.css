@@ -9,7 +9,16 @@
   --avatar-ombre: none;
 
   display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin-block: auto; /* centrées dans la hauteur libre ; « Autour du feu » reste sur les cimes */
+}
+
+/* Le filtre, au bord gauche des cartes. */
+.filtres {
+  display: flex;
+  gap: 8px;
+  padding: 0 28px;
 }
 
 .liste {
