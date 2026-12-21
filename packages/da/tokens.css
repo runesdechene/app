@@ -107,6 +107,14 @@
   --color-braise: #f2b35a;
   --color-braise-pale: #f2c98a;
   --color-camp-filet: #d9c39b; /* le filet des cartes de nouvelles et des feuilles du camp (20/12) */
+  /* Le fond des avatars par défaut, tiré de la première lettre : sept couleurs sourdes, pas de marron (20/12). */
+  --color-avatar-1: #6d4f63;
+  --color-avatar-2: #47706a;
+  --color-avatar-3: #5b5f6b;
+  --color-avatar-4: #4d6475;
+  --color-avatar-5: #5f6b52;
+  --color-avatar-6: #8a4a42;
+  --color-avatar-7: #5c5a7a;
 
   /* Le Registre (Figma 45:278) : le canal « Bugs & suggestions » a sa couleur */
   --color-canal-bugs: #c4baeb;

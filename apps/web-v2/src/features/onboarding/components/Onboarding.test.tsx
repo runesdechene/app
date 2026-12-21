@@ -139,7 +139,7 @@ test('la photo choisie s’enregistre, puis la bienvenue la montre', async () =>
   URL.createObjectURL = vi.fn(() => 'blob:apercu')
   URL.revokeObjectURL = vi.fn()
   const router = monter('/bienvenue/photo')
-  expect(await screen.findByRole('img', { name: 'Gautier' })).toHaveTextContent('G')
+  expect(await screen.findByRole('img', { name: 'Gautier' })).not.toHaveAttribute('src')
   expect(screen.getByRole('button', { name: /Suivant/ })).toBeDisabled()
 
   const photo = new File(['x'], 'moi.jpg', { type: 'image/jpeg' })
