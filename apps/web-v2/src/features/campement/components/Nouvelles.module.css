@@ -149,7 +149,7 @@
   inset: -8px 0 auto;
   z-index: -1;
   width: 100%;
-  aspect-ratio: 966 / 660;
+  height: 70%; /* suit la carte, qui s'étire sur ordinateur (au téléphone : le 966 × 660 de la maquette) */
   object-fit: cover;
   filter: saturate(0.6);
   mix-blend-mode: multiply;
@@ -162,7 +162,7 @@
   position: absolute;
   inset: -8px 0 auto;
   z-index: -1;
-  aspect-ratio: 966 / 660;
+  height: 70%;
   background: repeating-linear-gradient(
     135deg,
     transparent 0 1.5px,
