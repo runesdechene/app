@@ -149,12 +149,12 @@ def sapin(x, y, e):
 
 # La rune de Runes de Chêne, en discret sur le flanc de la tente (Uriel, 21/12) : la toile un peu foncée.
 rune = re.search(r'd="([^"]+)"', open(src.replace('camp-decor.svg', 'rune.svg'), encoding='utf-8').read()).group(1)
-marque = (f'<g style="transform-box:view-box;transform-origin:0 0" transform="translate(311 206) skewX(14) scale(.15)">'
+marque = (f'<g style="transform-box:view-box;transform-origin:0 0" transform="translate(307 208) skewX(14) scale(.12)">'
           f'<path fill="#a58a66" opacity=".55" d="{rune}"/></g>')
 s = s.replace('<path fill="none" stroke="#a58a66" stroke-width=".9" opacity=".7"', marque + '<path fill="none" stroke="#a58a66" stroke-width=".9" opacity=".7"', 1)
 
 # Premier paysage (coordonnées de la page) : bûches, table aux grogs, guirlande de la tente, gui, houx.
-premier = (rondelle(114, 292, 14) + rondelle(152, 308, 15) + rondelle(198, 308, 15) + rondelle(234, 292, 14)
+premier = (rondelle(116, 292, 11) + rondelle(153, 306, 12) + rondelle(196, 306, 12) + rondelle(232, 292, 11)
            + guirlande(267, 168, 340, 180, 10, 11) + guirlande(340, 180, 378, 196, 8, 6)
            + gui(266, 188)
            + sapin(54, 265, 1.9)
@@ -168,7 +168,7 @@ s = s.replace('<svg x="389"', premier + '\n<svg x="389"', 1)
 # Second paysage (coordonnées de son cadre) : le tableau décoré et le sapin, entre lui et le râtelier.
 tableau = (guirlande(40, 183, 102, 183, 7, 0) + '<path fill="none" stroke="#3f5a3e" stroke-width="3.6" stroke-linecap="round" d="M40 183Q71 197 102 183Q133 197 164 183"/>'
            + boules([(55, 189, 1.6), (71, 191.5, 1.6), (87, 189, 1.6), (117, 189, 1.6), (133, 191.5, 1.6), (149, 189, 1.6)])
-           + houx(40, 181, 1.1, -15) + houx(164, 181, 1.1, 15) + gui(158, 196))
+           + houx(47, 183, 1.1, -15) + houx(164, 181, 1.1, 15) + gui(158, 196))
 fin = s.rindex('</svg>', 0, s.rindex('</svg>'))  # fin du second paysage
 s = s[:fin] + (tableau + grogs(206, 276)).replace('<g transform="', VUE) + '<ellipse cx="120" cy="292" rx="46" ry="5" fill="#fbfaf6"/>' + s[fin:]
 open(dst, 'w', encoding='utf-8').write(s)

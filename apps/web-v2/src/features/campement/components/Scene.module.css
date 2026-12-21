@@ -377,6 +377,6 @@
 
 /* En hiver, le sapin de Noël prend sa place : le panneau passe à droite de la tente (Uriel, 21/12). */
 .terrain[data-hiver] .panneau {
-  left: 338px;
-  bottom: 44px;
+  left: 272px; /* sur mobile, le premier paysage finit à 390 et la flèche du passage le borde */
+  bottom: 14px;
 }
