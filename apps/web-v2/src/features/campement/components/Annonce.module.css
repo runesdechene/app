@@ -1,5 +1,6 @@
 /*
- * QUOI     — la bulle du râtelier : parchemin, pointe vers le râtelier (maquette « Ratelier », 20/12).
+ * QUOI     — la petite bulle d'un objet du décor : parchemin, pointe vers le râtelier (maquette « Ratelier »,
+ *            20/12) ou vers le tableau (`data-objet`).
  */
 .voile {
   position: absolute;
@@ -69,11 +70,27 @@
   }
 }
 
-/* Sur ordinateur, la pointe vise le râtelier (centre à 688 px du décor, pointe à 191 px du bord). */
+/* Au-dessus du tableau, la pointe à gauche, comme la bulle du tableau de quêtes. */
+.bulle[data-objet='tableau'] {
+  left: 20px;
+  right: auto;
+  transform-origin: 85px calc(100% + 24px);
+}
+
+.bulle[data-objet='tableau']::after {
+  left: 76px;
+}
+
+/* Sur ordinateur, la pointe vise son objet : le râtelier (688 px du décor, pointe à 191 px du bord),
+   le tableau (498 px, pointe à 85 px). */
 [data-ordinateur] .bulle {
   left: calc(688px * var(--echelle, 1) - 191px);
   right: auto;
   bottom: calc(184px * var(--echelle, 1));
+}
+
+[data-ordinateur] .bulle[data-objet='tableau'] {
+  left: calc(498px * var(--echelle, 1) - 85px);
 }
 
 @media (prefers-reduced-motion: reduce) {

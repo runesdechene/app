@@ -4,7 +4,8 @@
  *            panneau « ? » ouvre la question du camp ; le feu, « Aujourd'hui au camp ».
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
- *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse.
+ *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse. Sans Fragment,
+ *            les deux disent qu'ils sont réservés aux Porteurs (Uriel, 21/12).
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
  */
@@ -22,11 +23,11 @@ import { AutourDuFeu } from './AutourDuFeu'
 import { conteurs, lesNouvelles } from '../lib/nouvelles'
 import { Nouvelles } from './Nouvelles'
 import { QuestionDuCamp } from './QuestionDuCamp'
-import { Ratelier } from './Ratelier'
+import { Annonce } from './Annonce'
 import { Tableau } from './Tableau'
 import styles from './Scene.module.css'
 
-export function Scene({ recits }: { recits: Recit[] }) {
+export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }) {
   const camp = useCamp()
   const [loin, setLoin] = useState(false)
   const [ouvert, setOuvert] = useState<'question' | 'feu' | 'tableau' | 'ratelier' | null>(null)
@@ -162,8 +163,29 @@ export function Scene({ recits }: { recits: Recit[] }) {
         {ouvert === 'question' && question?.sondage && (
           <QuestionDuCamp recit={question} sondage={question.sondage} onFermer={fermer} />
         )}
-        {ouvert === 'tableau' && <Tableau onFermer={fermer} />}
-        {ouvert === 'ratelier' && <Ratelier onFermer={fermer} />}
+        {ouvert === 'tableau' &&
+          (porteur ? (
+            <Tableau onFermer={fermer} />
+          ) : (
+            <Annonce
+              objet="tableau"
+              titre="Réservé aux Porteurs"
+              phrase="Un Fragment de Runes de Chêne ouvre le tableau de quêtes."
+              onFermer={fermer}
+            />
+          ))}
+        {ouvert === 'ratelier' && (
+          <Annonce
+            objet="ratelier"
+            titre={porteur ? 'Quelque chose se trame par ici' : 'Réservé aux Porteurs'}
+            phrase={
+              porteur
+                ? 'Bientôt, une boutique réservée aux Porteurs'
+                : 'Un Fragment de Runes de Chêne ouvre le râtelier.'
+            }
+            onFermer={fermer}
+          />
+        )}
       </RacineDesFeuilles.Provider>
       {ouvert === 'feu' && camp && (
         <AujourdhuiAuCamp nouvelles={camp.nouvelles} onFermer={fermer} />

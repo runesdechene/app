@@ -11,7 +11,7 @@ import styles from './Fil.module.css'
 import { Scene } from './Scene'
 import { REGISTRE } from './TchatDuFeu'
 
-export function Fil({ recits }: { recits: LeRecit[] }) {
+export function Fil({ recits, porteur }: { recits: LeRecit[]; porteur: boolean }) {
   const [, setAdresse] = useSearchParams()
   const balayer = useBalayer({
     gauche: () => {
@@ -22,7 +22,7 @@ export function Fil({ recits }: { recits: LeRecit[] }) {
   return (
     <section className={styles.fil} {...balayer}>
       <div className={styles.defile}>
-        <Scene recits={recits} />
+        <Scene recits={recits} porteur={porteur} />
       </div>
     </section>
   )

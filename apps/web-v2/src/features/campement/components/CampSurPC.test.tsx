@@ -39,7 +39,7 @@ function Adresse() {
 function ouvrir(adresse: string) {
   render(
     <MemoryRouter initialEntries={[adresse]}>
-      <CampSurPC recits={[recit('r1'), recit('r2'), recit('r3')]} />
+      <CampSurPC recits={[recit('r1'), recit('r2'), recit('r3')]} porteur />
       <Adresse />
     </MemoryRouter>,
   )

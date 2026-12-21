@@ -15,7 +15,7 @@ import { Recit } from './Recit'
 import { Scene } from './Scene'
 import styles from './CampSurPC.module.css'
 
-export function CampSurPC({ recits }: { recits: LeRecit[] }) {
+export function CampSurPC({ recits, porteur }: { recits: LeRecit[]; porteur: boolean }) {
   const [adresse, setAdresse] = useSearchParams()
   const rang = recits.findIndex((r) => r.id === adresse.get('recit'))
   const ouvert = recits[rang]
@@ -25,7 +25,7 @@ export function CampSurPC({ recits }: { recits: LeRecit[] }) {
   }
 
   if (!ouvert) {
-    return <Scene recits={recits} />
+    return <Scene recits={recits} porteur={porteur} />
   }
   return (
     <section className={styles.scene} aria-label={`Le récit de ${ouvert.auteur.nom}`}>

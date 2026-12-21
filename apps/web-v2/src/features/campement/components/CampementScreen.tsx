@@ -42,7 +42,11 @@ export function CampementScreen({
   const choisi = recits.find((r) => r.id === adresse.get('recit'))
   return (
     <div className={styles.ecran}>
-      {surOrdinateur ? <CampSurPC recits={recits} /> : <Fil recits={recits} />}
+      {surOrdinateur ? (
+        <CampSurPC recits={recits} porteur={campement.porteur} />
+      ) : (
+        <Fil recits={recits} porteur={campement.porteur} />
+      )}
       {!surOrdinateur && choisi && <Conteur key={choisi.id} recit={choisi} />}
       {!surOrdinateur && adresse.has('tchat') && <TchatDuFeu tchat={tchat} nonLus={nonLus} />}
     </div>
