@@ -121,7 +121,7 @@
   --color-camp-discret: #6d5c5c; /* « 14 passés aujourd'hui », l'heure sous un nom (20/12) */
   --color-camp-en-ligne: #46703a; /* « en ligne », sous un nom (20/12) */
   --color-camp-bulle: #f3e3c4; /* la petite bulle d'une tête, sur parchemin ; le disque de l'emblème sur une photo (20/12) */
-  --color-camp-pointe: #f1e2c6; /* la pointe des bulles du camp (20/12) */
+  --color-camp-pointe: #e6d9c0; /* la pointe des bulles du camp : la teinte du bas du parchemin nu (21/12) */
   --color-camp-voile: #2f241b; /* le voile sous le tableau de quêtes et le râtelier, à 50 % (20/12) */
   --color-camp-fumee: #8a7358; /* la fumée du feu du décor, au téléphone (Feu.tsx, 21/12) */
   --color-camp-etincelle: #c9753f; /* ses étincelles */
