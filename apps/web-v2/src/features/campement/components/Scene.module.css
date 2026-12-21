@@ -1,7 +1,7 @@
 /*
  * QUOI     — le camp au téléphone : les nouvelles, « Autour du feu », et le décor posé en bas
  *            (780 × 320, deux paysages de 390 px). Valeurs de la maquette « Tour du feu » (20/12),
- *            ramenées au bas de l'écran du camp (la barre n'est plus dans la scène).
+ *            ramenées au bas du décor : la maquette compte depuis le bas de l'écran, 78 px plus bas.
  */
 .scene {
   position: relative;
@@ -24,8 +24,29 @@
   z-index: -1;
   height: 320px;
   touch-action: pan-y;
+  clip-path: inset(0); /* garde dans le terrain le parchemin fixe qui suit */
 }
 
+/* Le terrain isole le décor (son z-index) : son « multiply » n'aurait rien sous lui. On y repose le
+   parchemin de la page, fixe et cadré pareil, donc invisible : le dessin s'imprime dessus. */
+.terrain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('@runes/da/fond-parchemin.webp') center top / cover no-repeat;
+  pointer-events: none;
+}
+
+@media (orientation: landscape) {
+  .terrain::before {
+    background-image: url('@runes/da/fond-parchemin-paysage.webp');
+    background-position: right center;
+  }
+}
+
+/* Le dessin et les objets glissent ensemble, mais séparément : un bloc déplacé isolerait le
+   « multiply » du dessin. */
+.decor,
 .paysages {
   position: absolute;
   left: 0;
@@ -35,15 +56,12 @@
   transition: translate 0.7s cubic-bezier(0.3, 0.75, 0.2, 1);
 }
 
-.terrain[data-loin] .paysages {
+.terrain[data-loin] :is(.decor, .paysages) {
   translate: -390px 0;
 }
 
 /* Le haut du décor (cimes, montagnes) se fond dans le parchemin ; le feu et la tente restent pleins. */
 .decor {
-  display: block;
-  width: 780px;
-  height: 320px;
   mix-blend-mode: multiply;
   mask-image: linear-gradient(
     to bottom,
@@ -62,20 +80,78 @@
   border: none;
   background: none;
   cursor: pointer;
-  transition: scale var(--duree-douce) var(--courbe-douce);
 }
 
+/* Au-dessus du feu, qui le chevauche. */
 .panneau {
   left: 58px;
   bottom: 52px;
+  z-index: 1;
   width: 80px;
   height: 84px;
   transform-origin: 50% 92%;
+  transition: scale var(--duree-douce) var(--courbe-douce);
 }
 
-.panneau img {
+.panneau svg {
   display: block;
   overflow: visible;
+}
+
+.panneau:active {
+  scale: 0.94;
+}
+
+.panneau:focus-visible {
+  border-radius: 12px;
+}
+
+.signe {
+  font-family: var(--font-titre);
+}
+
+.aura,
+.eclat {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.aura {
+  animation: aura 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes aura {
+  from {
+    opacity: 0.7;
+    transform: scale(1.05);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+.eclat {
+  animation: eclat 3.2s ease-in-out infinite;
+}
+
+.eclatSecond {
+  animation-delay: -1.5s;
+}
+
+@keyframes eclat {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0);
+  }
+
+  75% {
+    opacity: 1;
+    transform: scale(1.25) rotate(45deg);
+  }
 }
 
 .feu {
@@ -86,19 +162,68 @@
   border-radius: 50%;
 }
 
+/* La lueur du feu, qui respire. */
+.feu::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-lueur-feu) 50%, transparent),
+    transparent 66%
+  );
+  animation: rougeoie 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes rougeoie {
+  from {
+    opacity: 0.45;
+    scale: 0.92;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+
 /* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus). */
 .tableau {
   left: 430px;
-  bottom: 118px;
+  bottom: 40px;
   width: 136px;
   height: 114px;
 }
 
 .ratelier {
   left: 620px;
-  bottom: 112px;
+  bottom: 34px;
   width: 136px;
   height: 124px;
+}
+
+/* Sous le doigt, une lueur. */
+.tableau,
+.ratelier {
+  border-radius: 16px;
+}
+
+.tableau:active,
+.ratelier:active {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-lueur-objet) 45%, transparent),
+    transparent
+  );
+}
+
+.panneau:focus-visible,
+.feu:focus-visible,
+.tableau:focus-visible,
+.ratelier:focus-visible {
+  outline: 2px solid var(--color-accent);
 }
 
 .sablier {
@@ -123,14 +248,9 @@
   mask: var(--icone) center / contain no-repeat;
 }
 
-.tableau:active,
-.ratelier:active {
-  scale: 0.96;
-}
-
+/* Une flèche de chaque côté : celle du paysage où l'on est s'efface. */
 .passage {
   position: absolute;
-  right: 8px;
   bottom: 53px;
   display: grid;
   place-items: center;
@@ -140,11 +260,11 @@
   border: none;
   border-radius: 50%;
   background: color-mix(in srgb, var(--color-ombre) 50%, transparent);
-  color: var(--color-sur-accent);
+  color: var(--color-fleche);
   cursor: pointer;
   transition:
-    right 0.7s cubic-bezier(0.3, 0.75, 0.2, 1),
-    rotate 0.7s cubic-bezier(0.3, 0.75, 0.2, 1);
+    opacity var(--duree-douce) var(--courbe-douce),
+    visibility var(--duree-douce);
 }
 
 /* Une cible tactile plus large que le rond. */
@@ -154,26 +274,49 @@
   inset: -7px;
 }
 
-.terrain[data-loin] .passage {
-  right: calc(100% - 38px);
-  rotate: 180deg;
+.passage[data-sens='aller'] {
+  right: 8px;
 }
 
-.fleche {
-  width: 18px;
-  height: 18px;
-  background: currentcolor;
-  mask: var(--icone) center / contain no-repeat;
+.passage[data-sens='retour'] {
+  left: 8px;
 }
 
-.panneau:active,
-.feu:active {
-  scale: 0.94;
+.terrain:not([data-loin]) .passage[data-sens='retour'],
+.terrain[data-loin] .passage[data-sens='aller'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.passage svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.passage:focus-visible {
+  outline: 2px solid var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .decor,
   .paysages,
+  .panneau,
   .passage {
     transition: none;
+  }
+
+  .aura,
+  .eclat,
+  .feu::before {
+    animation: none;
+  }
+
+  .eclat {
+    opacity: 0;
   }
 }

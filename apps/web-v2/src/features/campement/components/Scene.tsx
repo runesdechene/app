@@ -3,14 +3,12 @@
  *            « Autour du feu », puis le décor dessiné et ses deux paysages. Dans le décor, le
  *            panneau « ? » ouvre la question du camp ; le feu, « Aujourd'hui au camp ».
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
- * ATTENTION — tout ce qui est posé dans le décor glisse d'un bloc d'un paysage à l'autre
- *            (`data-loin`). Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse.
+ * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
+ *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse.
  *            Glisser du doigt change de paysage sur le décor seulement.
  */
 import { useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
-import chevron from '@/assets/ui/chevron.svg'
-import panneau from '@/assets/ui/camp-panneau.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
@@ -61,8 +59,8 @@ export function Scene({ recits }: { recits: Recit[] }) {
           balayer.onTouchEnd(e)
         }}
       >
+        <img className={styles.decor} src={decor} alt="" />
         <div className={styles.paysages}>
-          <img className={styles.decor} src={decor} alt="" />
           {question && (
             <button
               type="button"
@@ -72,7 +70,7 @@ export function Scene({ recits }: { recits: Recit[] }) {
                 setOuvert('question')
               }}
             >
-              <img src={panneau} alt="" />
+              <Panneau />
             </button>
           )}
           <button
@@ -107,12 +105,28 @@ export function Scene({ recits }: { recits: Recit[] }) {
         <button
           type="button"
           className={styles.passage}
-          aria-label={loin ? 'Revenir au feu' : 'Aller au camp d’entraînement'}
+          data-sens="aller"
+          aria-label="Aller au camp d’entraînement"
           onClick={() => {
-            setLoin(!loin)
+            setLoin(true)
           }}
         >
-          <i className={styles.fleche} style={{ '--icone': `url("${chevron}")` }} />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5L16 12L9 19" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={styles.passage}
+          data-sens="retour"
+          aria-label="Revenir au feu"
+          onClick={() => {
+            setLoin(false)
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5L8 12L15 19" />
+          </svg>
         </button>
       </div>
 
@@ -125,5 +139,52 @@ export function Scene({ recits }: { recits: Recit[] }) {
         <AujourdhuiAuCamp nouvelles={camp.nouvelles} onFermer={fermer} />
       )}
     </article>
+  )
+}
+
+// Le panneau « ? » de la maquette, dessiné en ligne : posé en image, sa lueur serait coupée à sa
+// boîte et le « ? » perdrait le Bebas Neue de la page.
+function Panneau() {
+  return (
+    <svg viewBox="0 0 80 84" width="80" height="84" aria-hidden="true">
+      <defs>
+        <radialGradient id="panneau-lueur">
+          <stop offset="0" stopColor="#ffd67a" stopOpacity="1" />
+          <stop offset=".45" stopColor="#fbc766" stopOpacity=".6" />
+          <stop offset="1" stopColor="#f9cd7c" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse className={styles.aura} cx="40" cy="33" rx="40" ry="33" fill="url(#panneau-lueur)" />
+      <ellipse cx="41" cy="77" rx="13" ry="3" fill="#57463a" opacity=".35" />
+      <path fill="#6b5340" d="M37 10L43 9L44 77L36 77Z" />
+      <path fill="#8a6d52" d="M37 10L39.5 9.6L39.5 77L36 77Z" />
+      <path fill="#7d624a" d="M14 17L65 14L67 47L15 50Z" />
+      <path fill="none" stroke="#5d4634" strokeWidth="1" d="M14.5 28L65.7 25M14.8 39L66.4 36" />
+      <path
+        fill="#fff3d3"
+        d="M21 19L59 17C58 21 60 24 59 29C58.5 34 61 38 60 43C50 45 33 44 22 46C23 40 20 35 21 30C22 26 20 23 21 19Z"
+      />
+      <circle cx="40" cy="20" r="1.5" fill="#5d4634" />
+      <text
+        x="40.5"
+        y="40"
+        textAnchor="middle"
+        fontSize="21"
+        className={styles.signe}
+        fill="#a94842"
+      >
+        ?
+      </text>
+      <g fill="#fff6d8">
+        <path
+          className={styles.eclat}
+          d="M63 9l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z"
+        />
+        <path
+          className={[styles.eclat, styles.eclatSecond].join(' ')}
+          d="M15 41l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z"
+        />
+      </g>
+    </svg>
   )
 }

@@ -1,11 +1,15 @@
 /*
  * QUOI     — « Autour du feu » posé sur le décor, et la petite bulle d'une tête (parchemin, pointe
- *            vers la tête, boutons translucides).
+ *            vers la tête, boutons translucides). Valeurs de la maquette « Tour du feu » (20/12).
  */
 .presence {
+  --avatar-lisere: none;
+  --avatar-taille: 50px;
+  --avatar-ombre: 0 0 12px color-mix(in srgb, var(--color-sur-accent) 45%, transparent);
+
   display: flex;
   flex-direction: column;
-  padding: 0 12px;
+  padding: 12px;
 }
 
 .entete {
@@ -18,10 +22,11 @@
 .titre,
 .compte,
 .nom,
-.la {
+.quand {
   text-shadow:
     0 0 18px var(--color-sur-accent),
-    0 0 32px var(--color-sur-accent);
+    0 0 32px var(--color-sur-accent),
+    0 0 48px var(--color-sur-accent);
 }
 
 .titre {
@@ -30,37 +35,48 @@
   font-family: var(--font-titre);
   font-size: var(--titre-carte-size);
   font-weight: var(--weight-normal);
+  letter-spacing: var(--inscription-tracking);
   line-height: 1;
 }
 
 .compte {
-  color: var(--color-texte-doux);
+  color: var(--color-camp-discret);
   font-family: var(--font-corps);
   font-size: var(--flux-size);
 }
 
+/* La rangée déborde (marges négatives) pour que lueurs, étincelles et halos ne soient pas coupés. */
 .liste {
   display: flex;
   gap: 2px;
-  margin: 0 -12px 0 0;
-  padding: 6px 28px 6px 10px;
+  margin: -24px -12px -44px 0;
+  padding: 28px 28px 44px 10px;
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-encre) 16px,
+    var(--color-encre) calc(100% - 28px),
+    transparent
+  );
 }
 
 .liste::-webkit-scrollbar {
   display: none;
 }
 
+/* Les têtes arrivent l'une après l'autre. */
 .passant {
   display: grid;
   flex: none;
   justify-items: center;
   width: 62px;
   text-align: center;
-  animation: arrive var(--duree-douce) var(--courbe-douce) backwards;
+  animation: arrive var(--duree-elan) var(--courbe-elan) backwards;
+  animation-delay: calc(var(--rang) * 60ms);
 }
 
 @keyframes arrive {
@@ -72,6 +88,10 @@
 
 .tete {
   position: relative;
+  z-index: 1;
+  display: grid;
+  width: 50px;
+  height: 50px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -83,18 +103,32 @@
   cursor: default;
 }
 
-/* Un récit de la semaine : un anneau de braises qui tourne. */
+.tete:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Un récit de la semaine : un anneau de braises qui tourne, une lueur, des étincelles. */
+.tete[data-conteur] {
+  animation: rougeoie 2.2s ease-in-out infinite alternate;
+}
+
 .tete[data-conteur]::before {
   content: '';
   position: absolute;
   inset: -5px;
   border-radius: 50%;
   background: conic-gradient(
-    var(--color-accent),
-    var(--color-braise) 18%,
-    var(--color-accent) 42%,
-    var(--color-braise-pale) 61%,
-    var(--color-accent)
+    var(--color-braise-rouge),
+    var(--color-braise-orange) 12%,
+    var(--color-braise-or) 18%,
+    var(--color-braise-vive) 28%,
+    var(--color-braise-sombre) 42%,
+    var(--color-braise-orange) 55%,
+    var(--color-braise-claire) 61%,
+    var(--color-braise-vive) 70%,
+    var(--color-braise-rouge) 85%,
+    var(--color-braise-rouge)
   );
   mask: radial-gradient(
     closest-side,
@@ -104,38 +138,105 @@
   animation: braises 9s linear infinite;
 }
 
+.tete[data-conteur]::after {
+  content: '';
+  position: absolute;
+  inset: -14px -4px 30px;
+  background:
+    radial-gradient(circle 1.5px at 22% 80%, var(--color-braise-orange) 90%, transparent),
+    radial-gradient(circle 1.2px at 58% 45%, var(--color-braise-vive) 90%, transparent),
+    radial-gradient(circle 1.6px at 80% 75%, var(--color-etincelle) 90%, transparent);
+  animation: etincelles 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
 @keyframes braises {
   to {
     rotate: 1turn;
   }
 }
 
+@keyframes rougeoie {
+  from {
+    box-shadow:
+      0 0 3px 0 var(--color-braise-vive),
+      0 0 9px 2px color-mix(in srgb, var(--color-braise-orange) 35%, transparent);
+  }
+
+  to {
+    box-shadow:
+      0 0 7px 2px var(--color-braise-orange),
+      0 0 22px 8px color-mix(in srgb, var(--color-etincelle) 70%, transparent);
+  }
+}
+
+@keyframes etincelles {
+  0% {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 3px -10px;
+  }
+}
+
+/* En ligne : un point vert qui bat. */
 .point {
   position: absolute;
   right: 0;
   bottom: 0;
   width: 11px;
   height: 11px;
+  box-sizing: border-box;
   border: 2px solid var(--color-fond);
   border-radius: 50%;
   background: var(--color-succes);
+  animation: pouls 2.4s ease-out infinite;
 }
 
+@keyframes pouls {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-succes) 50%, transparent);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+/* Le nom déborde de sa colonne par son padding : son halo n'est pas coupé. */
 .nom {
-  max-width: 100%;
+  box-sizing: border-box;
+  max-width: calc(100% + 48px);
+  margin: -18px -24px -24px;
+  padding: 24px;
   overflow: hidden;
   color: var(--color-encre);
   font-family: var(--font-corps);
   font-size: var(--flux-size);
   font-weight: var(--weight-semi);
+  line-height: var(--camp-nom-leading);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.la {
-  color: var(--color-succes);
+.quand {
+  color: var(--color-camp-discret);
   font-family: var(--font-corps);
   font-size: var(--legende-size);
+  line-height: var(--camp-legende-leading);
+}
+
+.la {
+  composes: quand;
+  color: var(--color-camp-en-ligne);
   font-weight: var(--weight-semi);
 }
 
@@ -148,7 +249,7 @@
 .bulle {
   position: fixed;
   left: var(--x);
-  top: calc(var(--y) - 14px);
+  top: calc(var(--y) - 12px);
   z-index: 7;
   display: grid;
   gap: 6px;
@@ -156,12 +257,12 @@
   width: 206px;
   padding: 12px;
   border-radius: var(--radius-feuille);
-  background: var(--color-surface) url('@runes/da/fond-parchemin.webp') center / auto 190%;
+  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / auto 190%;
   color: var(--color-encre);
-  box-shadow: var(--ombre-flottante);
+  box-shadow: 0 14px 44px color-mix(in srgb, var(--color-ombre) 45%, transparent);
   translate: 0 -100%;
   transform-origin: var(--pointe) 100%;
-  animation: ouvre var(--duree-douce) var(--courbe-douce);
+  animation: ouvre var(--duree-elan) var(--courbe-elan);
 }
 
 .bulle::after {
@@ -172,7 +273,7 @@
   width: 18px;
   height: 18px;
   border-radius: 3px;
-  background: var(--color-surface);
+  background: var(--color-camp-pointe);
   transform: rotate(45deg);
 }
 
@@ -218,7 +319,10 @@
 @media (prefers-reduced-motion: reduce) {
   .passant,
   .bulle,
-  .tete[data-conteur]::before {
+  .point,
+  .tete[data-conteur],
+  .tete[data-conteur]::before,
+  .tete[data-conteur]::after {
     animation: none;
   }
 }

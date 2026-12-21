@@ -19,7 +19,7 @@ const NOUVELLE = {
   mienne: 'applaudir',
 }
 const CAMP = {
-  presents: [{ id: 'u1', nom: 'Luna', avatar: null, en_ligne: true }],
+  presents: [{ id: 'u1', nom: 'Luna', avatar: null, en_ligne: true, vu_a: '2026-12-20T18:00:00Z' }],
   en_ligne: 1,
   passes: 15,
   chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },
@@ -29,7 +29,7 @@ const CAMP = {
 test('le camp se lit entier', () => {
   expect(lireCamp(CAMP)).toMatchObject({
     bientot: false,
-    presents: [{ id: 'u1', nom: 'Luna', avatar: null, enLigne: true }],
+    presents: [{ id: 'u1', nom: 'Luna', avatar: null, enLigne: true, vuA: '2026-12-20T18:00:00Z' }],
     enLigne: 1,
     passes: 15,
     chiffres: { lieux: 8, decouvertes: 439, porteurs: 3 },

@@ -76,7 +76,9 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
         <>
           <div className={styles.hautFait}>
             <i className={styles.coupe} style={{ '--icone': `url("${coupe}")` }} />
-            <b className={styles.titreHautFait}>{n.nombre} lieux découverts</b>
+            <b className={styles.titreHautFait}>
+              {n.nombre?.toLocaleString('fr')} lieux découverts
+            </b>
             <span className={styles.signature}>
               <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="mini" />
               {n.qui.nom}, {ilYA(n.quand)}
@@ -94,7 +96,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
           <div className={styles.porteurNeuf}>
             <Avatar url={n.qui.avatar} nom={n.qui.nom} taille="grand" />
             <b className={styles.titrePorteur}>{n.qui.nom}</b>
-            {n.sujet && <small className={styles.phrase}>Nouveau Porteur de {n.sujet}</small>}
+            {n.sujet && <small className={styles.collection}>Nouveau Porteur de {n.sujet}</small>}
             {n.nombre !== null && <span className={styles.numero}>Porteur n° {n.nombre}</span>}
           </div>
           <button
@@ -138,6 +140,12 @@ function CarteRecit({ recit: r }: { recit: Recit }) {
         </button>
       ) : (
         <button type="button" className={styles.recitNeuf} onClick={ouvrir}>
+          <i className={styles.dos} aria-hidden="true">
+            <i className={styles.nerf} />
+            <i className={styles.nerf} />
+            <i className={styles.nerf} />
+            <i className={styles.nerf} />
+          </i>
           {surtitre}
           <b className={styles.titreReliure}>{r.titre}</b>
           {r.texte && <p className={styles.debut}>{r.texte}</p>}

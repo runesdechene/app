@@ -116,8 +116,8 @@ test('un sondage reste en tête du fil, même plus ancien que les nouvelles', ()
 
 test('toucher quelqu’un dans « Qui est là » ouvre ses Murmures, pas les miens', async () => {
   const presents = [
-    { id: 'moi', nom: 'Uriel', avatar: null, enLigne: true },
-    { id: 'luna', nom: 'Luna', avatar: null, enLigne: false },
+    { id: 'moi', nom: 'Uriel', avatar: null, enLigne: true, vuA: null },
+    { id: 'luna', nom: 'Luna', avatar: null, enLigne: false, vuA: null },
   ]
   ouvrir(<Presence presents={presents} enLigne={1} passes={2} />)
   await userEvent.click(screen.getByRole('button', { name: /1 en ligne/ }))

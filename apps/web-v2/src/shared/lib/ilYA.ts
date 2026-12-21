@@ -16,3 +16,16 @@ export function ilYA(quand: string, maintenant = Date.now()): string {
   if (ecart < JOUR) return RELATIF.format(-Math.floor(ecart / HEURE), 'hour')
   return RELATIF.format(-Math.floor(ecart / JOUR), 'day')
 }
+
+const EN_MINUTES = new Intl.NumberFormat('fr', {
+  style: 'unit',
+  unit: 'minute',
+  unitDisplay: 'short',
+})
+const EN_HEURES = new Intl.NumberFormat('fr', { style: 'unit', unit: 'hour', unitDisplay: 'short' })
+
+// « 12 min », « 3 h » : la même chose sans « il y a », sous un nom (Campement, 20/12).
+export function depuis(quand: string, maintenant = Date.now()): string {
+  const minutes = Math.max(1, Math.floor((maintenant - new Date(quand).getTime()) / MINUTE))
+  return minutes < 60 ? EN_MINUTES.format(minutes) : EN_HEURES.format(Math.floor(minutes / 60))
+}

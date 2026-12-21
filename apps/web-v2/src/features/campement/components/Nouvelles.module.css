@@ -2,7 +2,12 @@
  * QUOI     — le carrousel des nouvelles (maquette « Tour du feu », 20/12) : des cartes de 284 px de
  *            haut, une au centre, qui s'éclairent en passant au milieu.
  */
+
+/* Les portraits des cartes sont nus, à la taille de la maquette. */
 .nouvelles {
+  --avatar-lisere: none;
+  --avatar-ombre: none;
+
   display: flex;
 }
 
@@ -112,11 +117,26 @@
   mask-image: linear-gradient(var(--color-encre) 60%, transparent);
 }
 
+/* Les hachures de la gravure, par-dessus la photo. */
+.lieuNeuf::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0 auto;
+  z-index: -1;
+  aspect-ratio: 966 / 660;
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 1.5px,
+    color-mix(in srgb, var(--color-sur-accent) 22%, transparent) 1.5px 2.5px
+  );
+  mask-image: linear-gradient(var(--color-encre) 60%, transparent);
+}
+
 .surtitre {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--color-accent);
+  color: var(--color-camp-surtitre);
   font-family: var(--font-titre);
   font-size: var(--rubrique-size);
   letter-spacing: var(--camp-surtitre-tracking);
@@ -138,6 +158,8 @@
 }
 
 .signature {
+  --avatar-taille: 26px;
+
   display: flex;
   align-items: center;
   gap: 8px;
@@ -146,12 +168,21 @@
   line-height: 1;
 }
 
-/* Un haut fait : la coupe dans un soleil qui tourne. */
+/* Un haut fait : la coupe dans un soleil qui tourne, sur un parchemin doré. */
 .hautFait {
   align-items: center;
   width: 228px;
-  border-color: var(--color-rarete-rare);
+  padding: 16px 14px;
+  border-color: var(--color-haut-fait-filet);
+  background-color: var(--color-haut-fait);
   text-align: center;
+}
+
+.hautFait .signature {
+  --avatar-taille: 28px;
+
+  color: var(--color-encre);
+  font-weight: var(--weight-semi);
 }
 
 .hautFait::before {
@@ -164,10 +195,18 @@
   height: 620px;
   margin: -310px;
   border-radius: 50%;
-  background: repeating-conic-gradient(
-    color-mix(in srgb, var(--color-rarete-rare) 34%, transparent) 0deg 5deg,
-    transparent 9deg 18deg
-  );
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-haut-fait-lueur) 95%, transparent),
+      color-mix(in srgb, var(--color-rarete-rare-lueur) 40%, transparent) 22%,
+      transparent 46%
+    ),
+    repeating-conic-gradient(
+      color-mix(in srgb, var(--color-haut-fait-rayon) 34%, transparent) 0deg 5deg,
+      transparent 9deg 18deg,
+      color-mix(in srgb, var(--color-haut-fait-rayon) 34%, transparent) 22.5deg
+    );
   mask-image: radial-gradient(circle, var(--color-encre) 25%, transparent 70%);
   animation: tourne 90s linear infinite;
 }
@@ -178,16 +217,28 @@
   }
 }
 
+/* L'ombre se pose sur la coupe entière : sur la forme masquée, le masque la couperait. */
 .coupe {
   width: 96px;
   height: 96px;
-  background: linear-gradient(160deg, var(--color-rarete-rare-lueur), var(--color-rarete-rare));
-  mask: var(--icone) center / contain no-repeat;
+  filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--color-coupe-ombre) 35%, transparent));
+}
+
+.coupe::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+    160deg,
+    var(--color-coupe-claire),
+    var(--color-or-sombre) 55%,
+    var(--color-coupe-sombre)
+  );
+  mask: var(--icone) center / 122% no-repeat;
 }
 
 .titreHautFait,
 .titrePorteur {
-  margin: 8px 0;
   font-family: var(--font-titre);
   font-size: var(--titre-ecran-size);
   font-weight: var(--weight-normal);
@@ -195,19 +246,38 @@
   text-wrap: balance;
 }
 
+.titreHautFait {
+  margin: 8px 0 9px;
+}
+
+.titrePorteur {
+  margin: 10px 0 0;
+}
+
 .phrase {
-  margin: 4px 0 0;
+  max-width: 165px;
+  margin: 8px 0 0;
   color: var(--color-texte);
   font-size: var(--surtitre-size);
   line-height: var(--camp-carte-leading);
+  text-wrap: pretty;
+}
+
+.collection {
+  margin-top: 3px;
+  color: var(--color-texte);
+  font-size: var(--surtitre-size);
+  line-height: var(--camp-legende-leading);
 }
 
 /* Un nouveau Porteur : son portrait sur la gravure du Fragment. */
 .porteurNeuf {
+  --avatar-taille: 88px;
+
   justify-content: flex-end;
   align-items: center;
   width: 212px;
-  padding-bottom: 63px;
+  padding: 14px 12px 63px;
   text-align: center;
 }
 
@@ -240,14 +310,27 @@
 }
 
 .numero {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-top: 8px;
-  padding: 3px 12px;
+  padding: 3px 12px 3px 6px;
   border: 1.5px solid var(--color-rarete-commune);
   border-radius: var(--radius-rond);
-  color: var(--color-pilule-texte);
+  color: var(--color-porteur-texte);
   font-family: var(--font-condensee);
   font-size: var(--surtitre-size);
   font-weight: var(--weight-gras);
+  line-height: var(--camp-nom-leading);
+}
+
+/* Le sceau du Porteur : un rond, son anneau et son trait. */
+.numero::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: var(--color-rarete-commune);
+  mask: url('@/assets/ui/camp-porteur.svg') center / contain no-repeat;
 }
 
 /* Un récit en photo : sa photo, un voile, le titre. */
@@ -270,7 +353,7 @@
     to top,
     color-mix(in srgb, var(--color-ombre) 92%, transparent),
     color-mix(in srgb, var(--color-ombre) 62%, transparent) 38%,
-    transparent 70%
+    color-mix(in srgb, var(--color-encre) 24%, transparent) 70%
   );
 }
 
@@ -302,11 +385,13 @@
 }
 
 .photoNeuve .qui {
-  color: var(--color-braise-pale);
+  color: var(--color-camp-surtitre-clair);
 }
 
 .recitNeuf .qui {
-  color: var(--color-accent);
+  margin-left: -2px;
+  color: var(--color-camp-surtitre);
+  white-space: nowrap;
 }
 
 .auteur {
@@ -316,7 +401,11 @@
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: inherit;
+  color: var(--color-encre);
+}
+
+.photoNeuve .auteur {
+  color: var(--color-sur-accent);
 }
 
 .titreRecit {
@@ -328,13 +417,100 @@
   text-wrap: balance;
 }
 
-/* Un récit sans photo : sa reliure. */
+/* Un récit sans photo : un livre relié, le dos de cuir à gauche, deux coins de cuir à droite. */
 .recitNeuf {
   align-items: flex-start;
   width: 284px;
-  padding: 16px 28px 16px 32px;
+  padding: 16px 28px 16px 52px;
   border-radius: 7px 10px 10px 7px;
   cursor: pointer;
+}
+
+/* Les coins : un triangle de cuir en haut, un en bas, bordés d'un filet d'or (le triangle du dessous). */
+.recitNeuf::before,
+.recitNeuf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-rarete-rare);
+  clip-path: polygon(
+    calc(100% - 43px) 0,
+    100% 0,
+    100% 100%,
+    calc(100% - 43px) 100%,
+    100% calc(100% - 43px),
+    100% 43px
+  );
+}
+
+.recitNeuf::after {
+  clip-path: polygon(
+    calc(100% - 41px) 0,
+    100% 0,
+    100% 100%,
+    calc(100% - 41px) 100%,
+    100% calc(100% - 41px),
+    100% 41px
+  );
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-sur-accent) 12%, transparent),
+      color-mix(in srgb, var(--color-ombre) 18%, transparent)
+    ),
+    url('@/assets/ui/camp-cuir.svg'), var(--color-cuir-fauve);
+  background-blend-mode: normal, multiply, normal;
+}
+
+.dos {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  width: 36px;
+  background:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-ombre) 45%, transparent),
+      color-mix(in srgb, var(--color-sur-accent) 22%, transparent) 38%,
+      transparent 62%,
+      color-mix(in srgb, var(--color-ombre) 40%, transparent)
+    ),
+    url('@/assets/ui/camp-cuir.svg'), var(--color-cuir-fauve);
+  background-blend-mode: normal, multiply, normal;
+  box-shadow:
+    1px 0 0 var(--color-rarete-rare),
+    2px 0 5px color-mix(in srgb, var(--color-cuir-ombre) 45%, transparent);
+}
+
+/* Le fer doré, frappé le long du dos. */
+.dos::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    var(--color-or-sombre),
+    var(--color-or-clair) 50%,
+    var(--color-or-sombre)
+  );
+  mask: url('@/assets/ui/camp-fer.svg') center / 17px 20% repeat-y;
+}
+
+/* Les nerfs du dos, en relief par-dessus le fer. */
+.nerf {
+  position: relative;
+  height: 7px;
+  border-block: 1px solid var(--color-rarete-rare);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-sur-accent) 40%, transparent),
+      color-mix(in srgb, var(--color-ombre) 5%, transparent) 45%,
+      color-mix(in srgb, var(--color-ombre) 50%, transparent)
+    ),
+    var(--color-cuir-fauve);
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--color-ombre) 35%, transparent);
 }
 
 .titreReliure {
@@ -351,10 +527,10 @@
   min-height: 0;
   margin: 7px 0 0;
   overflow: hidden;
-  color: var(--color-pilule-texte);
+  color: var(--color-recit-texte);
   font-family: var(--font-inscription);
   font-size: var(--camp-reliure-size);
-  line-height: var(--camp-carte-leading);
+  line-height: var(--camp-reliure-leading);
   mask-image: linear-gradient(var(--color-encre) 35%, transparent 96%);
 }
 

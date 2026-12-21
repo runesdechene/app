@@ -1,6 +1,6 @@
 /**
  * QUOI     — « Autour du feu » (maquette « Tour du feu », 20/12) : les têtes des derniers passés,
- *            un point vert sur qui est en ligne, des braises autour de qui a un récit de la semaine.
+ *            depuis quand chacun est passé, un point vert sur qui est en ligne, des braises autour de qui a un récit de la semaine.
  *            Toucher une tête ouvre sa petite bulle : « Voir son profil », « Lui écrire ».
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
  * ATTENTION — la bulle se pose en `position: fixed` au-dessus de la tête : la rangée défile en
@@ -11,6 +11,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import profil from '@/assets/ui/menu-profil.svg'
 import murmure from '@/assets/ui/murmure.svg'
 import { useMoi } from '@/shared/hooks/useMoi'
+import { depuis } from '@/shared/lib/ilYA'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { Present } from '../api/lireCamp'
 import styles from './AutourDuFeu.module.css'
@@ -52,8 +53,8 @@ export function AutourDuFeu({
         </span>
       </header>
       <ul className={styles.liste}>
-        {presents.map((p) => (
-          <li key={p.id} className={styles.passant}>
+        {presents.map((p, i) => (
+          <li key={p.id} className={styles.passant} style={{ '--rang': String(i) }}>
             <button
               type="button"
               className={styles.tete}
@@ -68,7 +69,11 @@ export function AutourDuFeu({
               {p.enLigne && <i className={styles.point} />}
             </button>
             <b className={styles.nom}>{p.nom}</b>
-            {p.enLigne && <small className={styles.la}>en ligne</small>}
+            {p.enLigne ? (
+              <small className={styles.la}>en ligne</small>
+            ) : (
+              p.vuA && <small className={styles.quand}>{depuis(p.vuA)}</small>
+            )}
           </li>
         ))}
       </ul>

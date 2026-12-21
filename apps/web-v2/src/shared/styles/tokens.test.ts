@@ -14,6 +14,9 @@ import { ENCRE, FOND } from '../lib/teinte'
 const SRC = path.resolve(import.meta.dirname, '../..')
 const PASSED_INLINE = new Set([
   '--avatar',
+  '--avatar-lisere', // posées par le parent d'un Avatar : le camp les montre sans liseré, à sa taille
+  '--avatar-ombre',
+  '--avatar-taille',
   '--motif', // l'illustration d'un Fragment (Panthéon)
   '--k', // le rang d'une carte dans l'éventail du Panthéon
   '--nuance',

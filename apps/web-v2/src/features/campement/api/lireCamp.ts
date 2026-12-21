@@ -7,7 +7,13 @@
 import { booleen, chaine, liste, nombre, objet, ouNull } from '@/shared/lib/lire'
 import { lireEmotions, type Emotions } from '@/shared/lib/emotions'
 
-export type Present = { id: string; nom: string; avatar: string | null; enLigne: boolean }
+export type Present = {
+  id: string
+  nom: string
+  avatar: string | null
+  enLigne: boolean
+  vuA: string | null // le dernier passage (mig 654)
+}
 
 const GENRES = ['ajout', 'decouvertes', 'fragment', 'lieux'] as const
 
@@ -42,6 +48,8 @@ const lirePresent = (v: unknown): Present => {
     nom: chaine(p.nom),
     avatar: ouNull(chaine)(p.avatar),
     enLigne: booleen(p.en_ligne),
+    // shortcut: tolère son absence tant que la 654 n'est pas appliquée ; obligatoire ensuite.
+    vuA: p.vu_a === undefined ? null : ouNull(chaine)(p.vu_a),
   }
 }
 

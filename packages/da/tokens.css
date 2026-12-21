@@ -107,14 +107,46 @@
   --color-braise: #f2b35a;
   --color-braise-pale: #f2c98a;
   --color-camp-filet: #d9c39b; /* le filet des cartes de nouvelles et des feuilles du camp (20/12) */
-  /* Le fond des avatars par défaut, tiré de la première lettre : sept couleurs sourdes, pas de marron (20/12). */
-  --color-avatar-1: #6d4f63;
-  --color-avatar-2: #47706a;
-  --color-avatar-3: #5b5f6b;
-  --color-avatar-4: #4d6475;
-  --color-avatar-5: #5f6b52;
-  --color-avatar-6: #8a4a42;
-  --color-avatar-7: #5c5a7a;
+  --color-lueur-feu: #ffbe5a; /* la lueur qui respire autour du feu du décor (20/12) */
+  --color-lueur-objet: #f6cd84; /* la lueur sous le doigt, sur un objet du décor (20/12) */
+  --color-fleche: #fbeccb; /* les flèches d'un paysage à l'autre (20/12) */
+  /* L'anneau de braises autour de qui a raconté cette semaine (20/12), du rouge à l'or. */
+  --color-braise-rouge: #a8331f;
+  --color-braise-orange: #e8752a;
+  --color-braise-or: #f7c66a;
+  --color-braise-vive: #d9542a;
+  --color-braise-sombre: #8f2a1c;
+  --color-braise-claire: #fbd98a;
+  --color-etincelle: #f0a03c; /* les étincelles qui montent de l'anneau, sa lueur */
+  --color-camp-discret: #6d5c5c; /* « 14 passés aujourd'hui », l'heure sous un nom (20/12) */
+  --color-camp-en-ligne: #46703a; /* « en ligne », sous un nom (20/12) */
+  --color-camp-bulle: #f3e3c4; /* la petite bulle d'une tête, sur parchemin (20/12) */
+  --color-camp-pointe: #f1e2c6; /* la pointe des bulles du camp (20/12) */
+  /* Les cartes des nouvelles (20/12) : le surtitre, la coupe d'un haut fait, la reliure d'un récit. */
+  --color-camp-surtitre: #a9260f; /* « Nouveau lieu », « Nouveau récit » */
+  --color-camp-surtitre-clair: #f0d9ac; /* le même, sur la photo d'un récit */
+  --color-haut-fait: #fff3d2;
+  --color-haut-fait-filet: #d9b968;
+  --color-haut-fait-lueur: #fff6d6; /* le cœur du soleil, derrière la coupe */
+  --color-haut-fait-rayon: #e2ac34;
+  --color-coupe-claire: #e3b94f;
+  --color-coupe-sombre: #8f611a;
+  --color-coupe-ombre: #785014;
+  --color-or-sombre: #b98426; /* le fer doré du dos, le milieu de la coupe */
+  --color-or-clair: #f0d28a;
+  --color-cuir-fauve: #8a5430;
+  --color-cuir-ombre: #3c230f;
+  --color-porteur-texte: #6f614f; /* « Porteur n° 81 » */
+  --color-recit-texte: #4a3626; /* le début d'un récit sur sa reliure */
+  /* Le fond des avatars par défaut, tiré de la première lettre : sept couleurs sourdes, pas de marron (20/12).
+     Dans l'ordre de la maquette : « Pandora » (p, 112 % 7 = 0) prend la première. */
+  --color-avatar-1: #8a4a42;
+  --color-avatar-2: #5c5a7a;
+  --color-avatar-3: #4d6475;
+  --color-avatar-4: #47706a;
+  --color-avatar-5: #5b5f6b;
+  --color-avatar-6: #6d4f63;
+  --color-avatar-7: #5f6b52;
 
   /* Le Registre (Figma 45:278) : le canal « Bugs & suggestions » a sa couleur */
   --color-canal-bugs: #c4baeb;
@@ -172,6 +204,9 @@
   --camp-pantheon-nombre-size: 3.875rem; /* le nombre de Porteurs au Panthéon : Bebas 62 px (20/12) */
   --camp-pantheon-titre-size: 2.125rem; /* le nom du premier, « Les trois premiers » : Bebas 34 px (20/12) */
   --camp-carte-leading: 1.35; /* les phrases des cartes de nouvelles (20/12) */
+  --camp-reliure-leading: 1.4118; /* le début d'un récit sur sa reliure : 17 px sur 24 (20/12) */
+  --camp-nom-leading: 1.2; /* un nom sous une tête, une signature (20/12) */
+  --camp-legende-leading: 1.3; /* l'heure ou « en ligne » sous un nom (20/12) */
   --camp-surtitre-tracking: 0.05em; /* « Nouveau château », « Nouveau récit » : Bebas espacé (20/12) */
   --geste-feu-size: 1.3125rem; /* les gros gestes rouges du camp : Rejoindre, Partager une découverte */ /* le nom du territoire sur la carte : 30 px (maquette 200:192) */
   --inscription-tracking: 0.02em;
