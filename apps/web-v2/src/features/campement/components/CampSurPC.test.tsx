@@ -9,8 +9,7 @@ import { expect, test, vi } from 'vitest'
 import type { Recit } from '../api/lireCampement'
 import { CampSurPC } from './CampSurPC'
 
-vi.mock('./Camp', () => ({ Camp: () => <p>le camp</p> }))
-vi.mock('./EnTete', () => ({ EnTete: () => null }))
+vi.mock('./Scene', () => ({ Scene: () => <p>le camp</p> }))
 vi.mock('./Recit', () => ({ Recit: ({ recit }: { recit: Recit }) => <h2>{recit.titre}</h2> }))
 
 const recit = (id: string): Recit => ({

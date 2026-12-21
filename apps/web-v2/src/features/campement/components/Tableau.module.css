@@ -28,7 +28,7 @@
   box-sizing: border-box;
   border-radius: var(--radius-feuille);
   color: var(--color-encre);
-  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / 390px auto; /* le grain de la page, comme la bulle d'une tête */
+  background: var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / 390px auto; /* le parchemin nu, comme la bulle d'une tête (21/12) */
   box-shadow: var(--ombre-bulle);
   transform-origin: 85px calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
@@ -709,6 +709,16 @@
     opacity: 0;
     transform: scale(0.1);
   }
+}
+
+/* Sur ordinateur (maquette PC, 21/12), les deux paysages sont là : la bulle garde la largeur du
+   téléphone et sa pointe vise le tableau (centre à 498 px du décor, pointe à 85 px de son bord). */
+[data-ordinateur] .bulle {
+  left: calc(498px * var(--echelle, 1) - 85px);
+  right: auto;
+  width: 350px;
+  bottom: calc(184px * var(--echelle, 1));
+  max-height: calc(100% - 184px * var(--echelle, 1) - 24px);
 }
 
 @media (prefers-reduced-motion: reduce) {

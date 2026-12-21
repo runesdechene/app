@@ -1,5 +1,6 @@
 /**
- * QUOI     — le Campement sur ordinateur (maquette PC, 14/12) : le camp à la place de la carte ; un
+ * QUOI     — le Campement sur ordinateur (maquettes PC, 14/12 et 21/12) : la scène du camp, en
+ *            panorama, à la place de la carte ; un
  *            récit touché s'ouvre en grand à sa place, au format du téléphone, ses voisins à
  *            portée de flèche, et « Retour au camp ».
  * POURQUOI — sur grand écran, le fil plein écran n'a pas de sens : on arrive au camp, on lit le
@@ -10,9 +11,8 @@ import { useSearchParams } from 'react-router'
 import chevron from '@/assets/ui/chevron.svg'
 import retour from '@/assets/ui/fleche-retour-claire.svg'
 import type { Recit as LeRecit } from '../api/lireCampement'
-import { Camp } from './Camp'
-import { EnTete } from './EnTete'
 import { Recit } from './Recit'
+import { Scene } from './Scene'
 import styles from './CampSurPC.module.css'
 
 export function CampSurPC({ recits }: { recits: LeRecit[] }) {
@@ -25,7 +25,7 @@ export function CampSurPC({ recits }: { recits: LeRecit[] }) {
   }
 
   if (!ouvert) {
-    return <Camp recits={recits} entete={<EnTete className={styles.entete} />} onRevoir={ouvrir} />
+    return <Scene recits={recits} />
   }
   return (
     <section className={styles.scene} aria-label={`Le récit de ${ouvert.auteur.nom}`}>

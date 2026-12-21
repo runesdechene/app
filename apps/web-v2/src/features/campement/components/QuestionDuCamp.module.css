@@ -101,6 +101,16 @@
   }
 }
 
+/* Sur ordinateur, la bulle garde la largeur du téléphone ; sa pointe vise le panneau (centre à
+   98 px du décor, pointe à 78 px du bord). */
+[data-ordinateur] .question {
+  left: calc(98px * var(--echelle, 1) - 78px);
+  right: auto;
+  width: 350px;
+  bottom: calc(148px * var(--echelle, 1));
+  max-height: calc(100% - 148px * var(--echelle, 1) - 24px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .voile,
   .question {

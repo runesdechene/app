@@ -14,13 +14,14 @@ pendant l'essai, le camp devient l'accueil au téléphone : la goutte du Registr
 - `hooks/` — le fil et les gestes sur un récit (`useCampement`), l'archive par pages
   (`useTousLesRecits`), le micro (`useEnregistreur`), la page du camp et sa réaction (`useCamp`).
 - `lib/bande.ts` — qui est dans la bande du Registre du camp (ceux avec qui on a parlé, non-lus en tête).
-- `lib/fil.ts` — nouvelles et sondages mêlés, la une, le rangement par jour. `lib/nouvelles.ts` — le carrousel
-  de la scène et qui a raconté cette semaine.
-- `components/` — au téléphone, `Fil` pose `Scene` (plan du 20/12, tranche 2) : `Nouvelles` (le carrousel),
-  `AutourDuFeu` (les têtes et leur bulle), le décor (`assets/ui/camp-decor.svg`, deux paysages), `QuestionDuCamp`
+- `lib/nouvelles.ts` — le carrousel de la scène et qui a raconté cette semaine. `lib/activite.ts` — ce que
+  dit une gélule de « L'activité ». `lib/passage.ts` — combien une tête d'« Autour du feu » a pâli.
+  `lib/bulle.ts` — où poser la bulle d'une personne.
+- `components/` — `Scene` (plan du 20/12, maquette PC du 21/12), posée par `Fil` au téléphone et par
+  `CampSurPC` sur ordinateur (les deux paysages côte à côte, sous le titre) : `Nouvelles` (le carrousel),
+  `Activite` (les gélules des petits faits), `AutourDuFeu` (les têtes), `Bulle` (la bulle d'une personne), le décor (`assets/ui/camp-decor.svg`, deux paysages), `QuestionDuCamp`
   (le panneau « ? ») et `AujourdhuiAuCamp` (le feu). `CampementScreen` (ouvert à tous, fil au téléphone, `CampSurPC` sur ordinateur ; par-dessus,
   `Conteur`, un récit en plein écran ; au téléphone, `TchatDuFeu`, le Registre à côté d'une bande de
-  portraits, posé par la coquille), `EnTete`, `Fil`, `Recit` (plein écran, et `Voix`),
+  portraits, posé par la coquille), `Fil`, `Recit` (plein écran, et `Voix`),
   `Partager` (la page d'ajout), `Decouverte` (la feuille du « + » de la barre : un lieu ou un récit),
-  `TousLesRecits` ; `Camp` (la page du camp) avec `Une` (la nouvelle du
-  moment et `Presence`, qui est là) et `VieDuCamp` (le fil).
+  `TousLesRecits`.

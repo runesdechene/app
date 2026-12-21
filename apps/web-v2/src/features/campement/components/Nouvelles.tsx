@@ -3,16 +3,18 @@
  *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
  *            reliure). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre : lieux,
- *            communauté, récits, tous pris d'abord (Uriel, 21/12).
+ *            communauté, récits, tous pris d'abord (Uriel, 21/12). Sur ordinateur, des flèches.
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
  * ATTENTION — « écrire » ouvre le carnet de passage d'un lieu ; ailleurs, le Registre du camp, « @Nom »
  *            déjà écrit dans le champ (`?mention`).
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import chevron from '@/assets/ui/chevron.svg'
 import coupe from '@/assets/ui/coupe.svg'
 import lieu from '@/assets/ui/lieu.svg'
 import ecrire from '@/assets/ui/camp-ecrire.svg'
+import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { ilYA } from '@/shared/lib/ilYA'
 import { aLaTaille } from '@/shared/lib/image'
 import { PastilleEmotions } from '@/shared/ui/Emotions'
@@ -27,7 +29,18 @@ import styles from './Nouvelles.module.css'
 
 export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
   const [sortes, setSortes] = useState<ReadonlySet<Sorte>>(new Set(SORTES.map((s) => s.cle)))
+  const surOrdinateur = useSurOrdinateur()
+  const liste = useRef<HTMLUListElement>(null)
+  const [bords, setBords] = useState({ debut: true, fin: false })
   if (nouvelles.length === 0) return null
+  // Sur ordinateur, on avance aux flèches : la souris ne fait pas défiler en travers.
+  const defiler = (sens: 1 | -1) => {
+    const l = liste.current
+    l?.scrollBy({ left: sens * l.clientWidth * 0.8, behavior: 'smooth' })
+  }
+  const mesurer = (l: HTMLUListElement) => {
+    setBords({ debut: l.scrollLeft < 4, fin: l.scrollLeft + l.clientWidth >= l.scrollWidth - 4 })
+  }
   const basculer = (cle: Sorte) => {
     const suite = new Set(sortes)
     if (!suite.delete(cle)) suite.add(cle)
@@ -52,7 +65,39 @@ export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
         ))}
       </div>
       <section className={styles.nouvelles} aria-label="Les nouvelles">
-        <ul className={styles.liste}>
+        {surOrdinateur && (
+          <>
+            <button
+              type="button"
+              className={styles.defiler}
+              data-sens="avant"
+              aria-label="Nouvelles précédentes"
+              disabled={bords.debut}
+              style={{ '--icone': `url("${chevron}")` }}
+              onClick={() => {
+                defiler(-1)
+              }}
+            />
+            <button
+              type="button"
+              className={styles.defiler}
+              data-sens="apres"
+              aria-label="Nouvelles suivantes"
+              disabled={bords.fin}
+              style={{ '--icone': `url("${chevron}")` }}
+              onClick={() => {
+                defiler(1)
+              }}
+            />
+          </>
+        )}
+        <ul
+          ref={liste}
+          className={styles.liste}
+          onScroll={(e) => {
+            mesurer(e.currentTarget)
+          }}
+        >
           {nouvelles
             .filter((n) => sortes.has(sorteDe(n)))
             .map((n) => (

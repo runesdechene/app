@@ -4,6 +4,8 @@
  *            ramenées au bas du décor : la maquette compte depuis le bas de l'écran, 78 px plus bas.
  */
 .scene {
+  --bord: 16px; /* le bord gauche de tout ce qui est posé : celui du logo */
+
   position: relative;
   isolation: isolate;
   display: flex;
@@ -302,6 +304,50 @@
 
 .passage:focus-visible {
   outline: 2px solid var(--color-accent);
+}
+
+/* Sur ordinateur (maquette PC, 21/12) : les deux paysages côte à côte sous le titre, le contenu
+   décollé du rail, le parchemin nu couché en paysage (l'entrelacs gênerait sous le titre). */
+.scene[data-ordinateur] {
+  --bord: 56px;
+
+  height: 100%;
+  padding: 24px 0 calc(225px * var(--echelle, 1)); /* « Autour du feu » juste au-dessus des montagnes */
+  background: url('@/assets/ui/fond-parchemin-nu-paysage.webp') center / cover fixed;
+}
+
+.scene[data-ordinateur] .terrain::before {
+  background: url('@/assets/ui/fond-parchemin-nu-paysage.webp') center / cover;
+}
+
+.titre {
+  padding: 0 var(--bord);
+}
+
+/* Le titre passe sur le parchemin : le même halo que « Autour du feu ». */
+.nom,
+.phrase {
+  text-shadow:
+    0 0 18px var(--color-sur-accent),
+    0 0 32px var(--color-sur-accent),
+    0 0 48px var(--color-sur-accent);
+}
+
+.nom {
+  margin: 0;
+  color: var(--color-encre);
+  font-family: var(--font-titre);
+  font-size: var(--camp-titre-pc-size);
+  font-weight: var(--weight-normal);
+  letter-spacing: var(--inscription-tracking);
+  line-height: 1;
+}
+
+.phrase {
+  margin: 4px 0 0;
+  color: var(--color-camp-discret);
+  font-family: var(--font-corps);
+  font-size: var(--rubrique-size);
 }
 
 @media (prefers-reduced-motion: reduce) {

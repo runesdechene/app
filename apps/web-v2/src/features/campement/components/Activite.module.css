@@ -1,6 +1,6 @@
 /*
  * QUOI     — « L'activité » : une ligne de gélules translucides qui défile en travers, au bord du
- *            logo (16 px) comme les nouvelles et « Autour du feu ». Valeurs de la maquette du 21/12.
+ *            logo (`--bord`) comme les nouvelles et « Autour du feu ». Valeurs de la maquette du 21/12.
  */
 .activite {
   margin-bottom: 5px; /* avec l'écart de la scène, 17 px avant « Autour du feu » */
@@ -10,7 +10,7 @@
   display: flex;
   gap: 6px;
   margin: 0;
-  padding: 0 40px 4px 16px;
+  padding: 0 40px 4px var(--bord, 16px);
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;

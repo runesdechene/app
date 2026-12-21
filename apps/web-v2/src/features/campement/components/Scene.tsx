@@ -5,11 +5,14 @@
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
  *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse.
- *            Glisser du doigt change de paysage sur le décor seulement.
+ *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
+ *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import decor from '@/assets/ui/camp-decor.svg'
 import sablier from '@/assets/ui/sablier.svg'
+import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
+import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
@@ -35,14 +38,28 @@ export function Scene({ recits }: { recits: Recit[] }) {
       setLoin(false)
     },
   })
-  const scene = useEchelle()
+  const surOrdinateur = useSurOrdinateur()
+  const racine = useContext(RacineDesFeuilles)
+  const scene = useEchelle(surOrdinateur ? 780 : 390)
+  const auLoin = loin || surOrdinateur // sur ordinateur, le second paysage est toujours là
   const question = recits.find((r) => r.sondage?.officiel)
   const fermer = () => {
     setOuvert(null)
   }
 
   return (
-    <article ref={scene} className={styles.scene} aria-label="Le camp">
+    <article
+      ref={scene}
+      className={styles.scene}
+      data-ordinateur={surOrdinateur || undefined}
+      aria-label="Le camp"
+    >
+      {surOrdinateur && (
+        <header className={styles.titre}>
+          <h1 className={styles.nom}>Le Campement</h1>
+          <p className={styles.phrase}>Ici, on se retrouve entre deux routes.</p>
+        </header>
+      )}
       <Nouvelles nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits)} />
       {camp && (
         <>
@@ -90,7 +107,7 @@ export function Scene({ recits }: { recits: Recit[] }) {
             type="button"
             className={styles.tableau}
             aria-label="Le tableau de quêtes"
-            tabIndex={loin ? 0 : -1}
+            tabIndex={auLoin ? 0 : -1}
             onClick={() => {
               setOuvert('tableau')
             }}
@@ -99,7 +116,7 @@ export function Scene({ recits }: { recits: Recit[] }) {
             type="button"
             className={styles.ratelier}
             aria-label="Le râtelier"
-            tabIndex={loin ? 0 : -1}
+            tabIndex={auLoin ? 0 : -1}
             onClick={() => {
               setOuvert('ratelier')
             }}
@@ -107,39 +124,47 @@ export function Scene({ recits }: { recits: Recit[] }) {
             <i className={styles.sablier} style={{ '--icone': `url("${sablier}")` }} />
           </button>
         </div>
-        <button
-          type="button"
-          className={styles.passage}
-          data-sens="aller"
-          aria-label="Aller au camp d’entraînement"
-          onClick={() => {
-            setLoin(true)
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 5L16 12L9 19" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          className={styles.passage}
-          data-sens="retour"
-          aria-label="Revenir au feu"
-          onClick={() => {
-            setLoin(false)
-          }}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5L8 12L15 19" />
-          </svg>
-        </button>
+        {!surOrdinateur && (
+          <>
+            <button
+              type="button"
+              className={styles.passage}
+              data-sens="aller"
+              aria-label="Aller au camp d’entraînement"
+              onClick={() => {
+                setLoin(true)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5L16 12L9 19" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={styles.passage}
+              data-sens="retour"
+              aria-label="Revenir au feu"
+              onClick={() => {
+                setLoin(false)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5L8 12L15 19" />
+              </svg>
+            </button>
+          </>
+        )}
       </div>
 
-      {ouvert === 'question' && question?.sondage && (
-        <QuestionDuCamp recit={question} sondage={question.sondage} onFermer={fermer} />
-      )}
-      {ouvert === 'tableau' && <Tableau onFermer={fermer} />}
-      {ouvert === 'ratelier' && <Ratelier onFermer={fermer} />}
+      {/* Sur ordinateur, les bulles du décor restent dans la scène, au-dessus de leur objet ; au
+          téléphone, elles couvrent l'en-tête et la barre. */}
+      <RacineDesFeuilles.Provider value={surOrdinateur ? null : racine}>
+        {ouvert === 'question' && question?.sondage && (
+          <QuestionDuCamp recit={question} sondage={question.sondage} onFermer={fermer} />
+        )}
+        {ouvert === 'tableau' && <Tableau onFermer={fermer} />}
+        {ouvert === 'ratelier' && <Ratelier onFermer={fermer} />}
+      </RacineDesFeuilles.Provider>
       {ouvert === 'feu' && camp && (
         <AujourdhuiAuCamp nouvelles={camp.nouvelles} onFermer={fermer} />
       )}
@@ -147,14 +172,15 @@ export function Scene({ recits }: { recits: Recit[] }) {
   )
 }
 
-// Le décor est dessiné pour 390 px de large : `--echelle` l'étire à la largeur de l'écran.
-function useEchelle() {
+// Un paysage est dessiné pour 390 px de large : `--echelle` étire le décor à la largeur de
+// l'écran, un paysage au téléphone, les deux sur ordinateur.
+function useEchelle(largeur: number) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const etirer = () => {
-      el.style.setProperty('--echelle', String(el.clientWidth / 390))
+      el.style.setProperty('--echelle', String(el.clientWidth / largeur))
     }
     etirer()
     const observateur = new ResizeObserver(etirer)
@@ -162,7 +188,7 @@ function useEchelle() {
     return () => {
       observateur.disconnect()
     }
-  }, [])
+  }, [largeur])
   return ref
 }
 

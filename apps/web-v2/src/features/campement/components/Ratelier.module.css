@@ -19,7 +19,7 @@
   padding: 18px 20px 19px;
   border-radius: var(--radius-feuille);
   color: var(--color-encre);
-  background: var(--color-camp-bulle) url('@runes/da/fond-parchemin.webp') center / 390px auto; /* le grain de la page, comme la bulle d'une tête */
+  background: var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / 390px auto; /* le parchemin nu, comme la bulle d'une tête (21/12) */
   box-shadow: var(--ombre-bulle);
   text-align: center;
   transform-origin: 191px calc(100% + 24px);
@@ -67,6 +67,13 @@
     opacity: 0;
     transform: scale(0.1);
   }
+}
+
+/* Sur ordinateur, la pointe vise le râtelier (centre à 688 px du décor, pointe à 191 px du bord). */
+[data-ordinateur] .bulle {
+  left: calc(688px * var(--echelle, 1) - 191px);
+  right: auto;
+  bottom: calc(184px * var(--echelle, 1));
 }
 
 @media (prefers-reduced-motion: reduce) {

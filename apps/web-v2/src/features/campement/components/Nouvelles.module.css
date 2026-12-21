@@ -19,7 +19,7 @@
 .filtres {
   display: flex;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 var(--bord, 16px);
 }
 
 .filtre {
@@ -54,7 +54,7 @@
   flex: 1;
   gap: 38px;
   margin: -8px 0 0; /* l'ombre des cartes passe aussi au-dessus */
-  padding: 8px calc(50% - 145px) 24px 16px; /* le bord du logo, comme « Autour du feu » */
+  padding: 8px calc(50% - 145px) 24px var(--bord, 16px); /* le bord du logo, comme « Autour du feu » */
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -79,7 +79,7 @@
 
 .element:first-child {
   scroll-snap-align: start;
-  scroll-margin-left: 16px;
+  scroll-margin-left: var(--bord, 16px);
 }
 
 @supports (animation-timeline: view()) {
@@ -668,6 +668,97 @@
   width: 14px;
   height: 14px;
   opacity: 0.7;
+}
+
+/* Sur ordinateur (maquette PC, 21/12) : les filtres en haut à droite, à hauteur du titre ; les
+   nouvelles s'étirent jusqu'à « L'activité » ; toutes celles qu'on voit sont actives, celle coupée à
+   droite s'estompe, et on avance aux flèches. */
+[data-ordinateur] .filtres {
+  position: absolute;
+  top: 36px;
+  right: 38px;
+  padding: 0;
+}
+
+[data-ordinateur] .nouvelles {
+  flex: 1;
+  min-height: 0;
+  margin-block: 0;
+  position: relative;
+}
+
+[data-ordinateur] .liste {
+  padding-right: 120px;
+  scroll-padding-inline: var(--bord);
+  mask-image: linear-gradient(
+    to right,
+    transparent 24px,
+    var(--color-encre) var(--bord),
+    var(--color-encre) calc(100% - 140px),
+    transparent
+  );
+}
+
+[data-ordinateur] .element {
+  scroll-snap-align: start;
+  animation: none;
+}
+
+[data-ordinateur] .element > :is(.lieuNeuf, .hautFait, .porteurNeuf, .photoNeuve, .recitNeuf) {
+  height: 100%;
+}
+
+[data-ordinateur] .hautFait {
+  justify-content: center;
+}
+
+.defiler {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition:
+    opacity var(--duree-douce) var(--courbe-douce),
+    scale var(--duree-elan) var(--courbe-elan);
+}
+
+.defiler[data-sens='avant'] {
+  left: 8px;
+}
+
+.defiler[data-sens='apres'] {
+  right: 16px;
+}
+
+.defiler:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.defiler:active {
+  scale: 0.92;
+}
+
+.defiler::after {
+  content: '';
+  width: 20px;
+  height: 20px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.defiler[data-sens='avant']::after {
+  scale: -1 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

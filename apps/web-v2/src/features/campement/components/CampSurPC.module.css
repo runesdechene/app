@@ -1,14 +1,7 @@
 /*
- * QUOI     — le Campement sur ordinateur : l'en-tête dans la bande marron du camp ; un récit ouvert,
- *            au format du téléphone, au milieu de la nuit, ses flèches de part et d'autre.
+ * QUOI     — le Campement sur ordinateur : un récit ouvert, au format du téléphone, au milieu de la
+ *            nuit, ses flèches de part et d'autre.
  */
-.entete {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-}
-
 .scene {
   position: relative;
   height: 100%;
