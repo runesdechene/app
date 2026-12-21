@@ -17,7 +17,7 @@
   flex: 1;
   gap: 38px;
   margin: -8px 0 0; /* l'ombre des cartes passe aussi au-dessus */
-  padding: 8px calc(50% - 145px) 24px 16px;
+  padding: 8px calc(50% - 145px) 24px 28px; /* même bord que « Autour du feu » */
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -42,7 +42,7 @@
 
 .element:first-child {
   scroll-snap-align: start;
-  scroll-margin-left: 16px;
+  scroll-margin-left: 28px;
 }
 
 @supports (animation-timeline: view()) {
