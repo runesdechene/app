@@ -6,6 +6,10 @@ import re, sys
 src, dst = sys.argv[1], sys.argv[2]
 s = open(src, encoding='utf-8').read()
 
+# 0. Le grand sapin sombre du bord gauche gênait le sapin de Noël : il part (Uriel, 21/12).
+s, n = re.subn(r'<path [^>]*d="M-2 66Q[^"]*"[^>]*/>', '', s)
+assert n == 1
+
 # 1. Les couleurs de l'hiver : sol et collines enneigés, sapins plus sombres pour trancher.
 couleurs = {
     '#ebe0c8': '#ccd3d3',  # montagnes, bleutées (leurs cimes blanchissent au filtre)
