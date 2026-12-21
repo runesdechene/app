@@ -4,6 +4,7 @@
  *            ouvre la bulle de la personne : « Voir son profil », « Lui écrire ».
  * POURQUOI — entre les nouvelles et « Autour du feu », le camp montre qu'on y fait des choses.
  */
+import { useGlisser } from '@/shared/hooks/useGlisser'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
@@ -36,10 +37,11 @@ export function Activite({ activite }: { activite: Fait[] }) {
   const [, setAdresse] = useSearchParams()
   const navigate = useNavigate()
   const moi = useMoi()?.id
+  const glisser = useGlisser()
   if (activite.length === 0) return null
   return (
     <section className={styles.activite} aria-label="L’activité">
-      <ul className={styles.liste}>
+      <ul ref={glisser} className={styles.liste}>
         {activite.map((a, i) => (
           <li key={a.fait} className={styles.element} style={{ '--rang': String(i) }}>
             <button

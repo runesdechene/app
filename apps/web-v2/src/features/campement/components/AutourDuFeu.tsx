@@ -6,6 +6,7 @@
  *            sa petite bulle : « Revoir son récit » s'il en a un, « Voir son profil », « Lui écrire ».
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
  */
+import { useGlisser } from '@/shared/hooks/useGlisser'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import profil from '@/assets/ui/menu-profil.svg'
@@ -37,6 +38,7 @@ export function AutourDuFeu({
   const [, setAdresse] = useSearchParams()
   const navigate = useNavigate()
   const moi = useMoi()?.id
+  const glisser = useGlisser()
   return (
     <section className={styles.presence} aria-label="Autour du feu">
       <header className={styles.entete}>
@@ -45,7 +47,7 @@ export function AutourDuFeu({
           {passes} passé{passes > 1 ? 's' : ''} en deux jours
         </span>
       </header>
-      <ul className={styles.liste}>
+      <ul ref={glisser} className={styles.liste}>
         {presents.map((p, i) => {
           const recit = conteurs.get(p.id)
           const neuf = recit && !recitVu(recit.id)

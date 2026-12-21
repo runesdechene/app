@@ -8,6 +8,7 @@
  * ATTENTION — « écrire » ouvre le carnet de passage d'un lieu ; ailleurs, le Registre du camp, « @Nom »
  *            déjà écrit dans le champ (`?mention`).
  */
+import { useGlisser } from '@/shared/hooks/useGlisser'
 import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import chevron from '@/assets/ui/chevron.svg'
@@ -31,6 +32,7 @@ export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
   const [sortes, setSortes] = useState<ReadonlySet<Sorte>>(new Set(SORTES.map((s) => s.cle)))
   const surOrdinateur = useSurOrdinateur()
   const liste = useRef<HTMLUListElement>(null)
+  const glisser = useGlisser()
   const [bords, setBords] = useState({ debut: true, fin: false })
   if (nouvelles.length === 0) return null
   // Sur ordinateur, on avance aux flèches : la souris ne fait pas défiler en travers.
@@ -92,7 +94,10 @@ export function Nouvelles({ nouvelles }: { nouvelles: UneNouvelle[] }) {
           </>
         )}
         <ul
-          ref={liste}
+          ref={(l) => {
+            liste.current = l
+            glisser(l)
+          }}
           className={styles.liste}
           onScroll={(e) => {
             mesurer(e.currentTarget)
