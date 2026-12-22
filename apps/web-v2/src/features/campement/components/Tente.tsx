@@ -1,6 +1,6 @@
 /**
- * QUOI     — la tente du camp (maquette « Marque-tente », 22/12) : une bulle de parchemin dont la
- *            pointe descend vers la tente. En haut, le cap (la direction de la marque) et ses deux
+ * QUOI     — la tente du camp (maquette « Marque-tente », 22/12) : une bulle de parchemin qui prend
+ *            tout l'écran (16 px d'air, sans pointe). En haut, le cap (la direction de la marque) et ses deux
  *            appels ; dessous, les nouveautés en affiches, MARQUE puis APP. Toucher une affiche la lit.
  * POURQUOI — la marque parle au camp depuis sa tente : une direction à la fois (Uriel, 22/12).
  * ATTENTION — les appels du cap ne changent pas (Uriel, 22/12) : tous deux ouvrent un murmure à
@@ -15,6 +15,7 @@ import appareil from '@/assets/ui/appareil-photo.svg'
 import chevron from '@/assets/ui/chevron.svg'
 import croix from '@/assets/ui/croix.svg'
 import plume from '@/assets/ui/plume.svg'
+import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { aLaTaille } from '@/shared/lib/image'
 import { blocsDuTexte } from '@/shared/lib/texte'
 import { Avatar } from '@/shared/ui/Avatar'
@@ -34,6 +35,7 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
   const [ouverte, setOuverte] = useState<string | null>(lue)
   const [adresse, setAdresse] = useSearchParams()
   const racine = useContext(RacineDesFeuilles)
+  const surOrdinateur = useSurOrdinateur()
 
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
@@ -45,7 +47,9 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
     }
   }, [onFermer])
 
-  if (adresse.has('tchat')) return null
+  // Au téléphone, le tchat ouvert passe devant : la bulle attend, cachée, qu'on en revienne. Sur
+  // ordinateur, il vit à côté du camp : la bulle reste (22/12, `?tchat` cachait la tente et le tableau).
+  if (!surOrdinateur && adresse.has('tchat')) return null
   const annonce = [cap, ...nouveautes].find((a) => a?.id === ouverte) ?? null
   const bulle = (
     <>

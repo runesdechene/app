@@ -11,6 +11,7 @@ import { useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import ecrire from '@/assets/ui/onglet-messages.svg'
+import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { aLaTaille } from '@/shared/lib/image'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Quete } from '../api/quetes'
@@ -35,6 +36,7 @@ export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: ()
   const [vue, setVue] = useState<Vue>(quete ? { nom: 'quete', quete } : { nom: 'tableau' })
   const [adresse, setAdresse] = useSearchParams()
   const racine = useContext(RacineDesFeuilles)
+  const surOrdinateur = useSurOrdinateur()
   const revenir = () => {
     setVue({ nom: 'tableau' })
   }
@@ -69,8 +71,9 @@ export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: ()
       }}
     />
   )
-  // Le Registre ouvert par « écrire » passe devant : la bulle attend, cachée, qu'on en revienne.
-  if (adresse.has('tchat')) return null
+  // Au téléphone, le tchat ouvert passe devant : la bulle attend, cachée, qu'on en revienne. Sur
+  // ordinateur, il vit à côté du camp : la bulle reste (22/12, `?tchat` cachait la tente et le tableau).
+  if (!surOrdinateur && adresse.has('tchat')) return null
   const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />

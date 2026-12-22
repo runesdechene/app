@@ -175,7 +175,6 @@
   }
 }
 
-/* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus). */
 /* La tente, à droite du feu : elle ouvre les annonces de la marque (22/12). */
 .tente {
   left: 212px;
@@ -185,11 +184,7 @@
   border-radius: 16px;
 }
 
-.tente .pastille {
-  top: 6px;
-  right: 34px;
-}
-
+/* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus). */
 .tableau {
   left: 430px;
   bottom: 40px;
@@ -221,6 +216,11 @@
   top: -4px;
   right: -4px;
   display: flex;
+}
+
+.tente .pastille {
+  top: 6px;
+  right: 34px;
 }
 
 .sapin .pastille {
