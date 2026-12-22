@@ -396,7 +396,7 @@
   right: auto;
   bottom: auto;
   width: min(520px, calc(100% - 32px));
-  height: calc(100dvh - 32px); /* la scène dépasse l'écran : la bulle s'arrête au bas de l'écran */
+  max-height: calc(100dvh - 32px); /* à la hauteur de son contenu ; la scène dépasse l'écran : elle s'arrête au bas de l'écran */
   translate: -50% 0;
 }
 
