@@ -52,7 +52,8 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
   // Au téléphone, le tchat ouvert passe devant : la bulle attend, cachée, qu'on en revienne. Sur
   // ordinateur, il vit à côté du camp : la bulle reste (22/12, `?tchat` cachait la tente et le tableau).
   if (!surOrdinateur && adresse.has('tchat')) return null
-  const annonce = [cap, ...nouveautes].find((a) => a?.id === ouverte) ?? null
+  // Le cap ne se lit pas à part : il est la tente elle-même (ouvert depuis les nouvelles, on y arrive).
+  const annonce = nouveautes.find((a) => a.id === ouverte) ?? null
   const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />
@@ -178,7 +179,7 @@ function Lecture({ annonce: a }: { annonce: AnnonceDeLaMarque }) {
       {a.image && <img className={styles.couverture} src={aLaTaille(a.image, 360)} alt="" />}
       <article className={styles.lecture}>
         <small className={styles.pretitreLu}>
-          {a.sorte === 'direction' ? 'Le cap' : a.sorte === 'app' ? 'App' : 'Marque'},{' '}
+          {a.sorte === 'app' ? 'App' : 'Marque'},{' '}
           {leJour(a.quand)}
         </small>
         <h2 className={styles.titreLu}>{a.titre}</h2>
