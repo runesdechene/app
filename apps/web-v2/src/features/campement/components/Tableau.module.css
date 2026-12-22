@@ -4,7 +4,7 @@
  *            Tout ce qui se pose sur le parchemin est translucide (sur-accent à 50 %), sans filet.
  */
 .voile {
-  position: absolute;
+  position: fixed; /* toute l'appli, même posée dans le calque de la scène sur ordinateur */
   inset: 0;
   z-index: 4; /* par-dessus l'en-tête et la barre */
   background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);

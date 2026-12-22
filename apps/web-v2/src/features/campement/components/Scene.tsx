@@ -14,7 +14,9 @@
  *            se redessine entière et la scène ramait au défilement (Uriel, 21/12, `scripts/decor-fige.py`).
  *            Le PC garde le décor animé entier.
  */
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import decor from '@/assets/ui/camp-decor.svg'
 import decorFige from '@/assets/ui/camp-decor-fige.svg'
 import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
@@ -64,7 +66,6 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
     },
   })
   const surOrdinateur = useSurOrdinateur()
-  const racine = useContext(RacineDesFeuilles)
   const scene = useEchelle(surOrdinateur ? 780 : 390)
   const auLoin = loin || surOrdinateur // sur ordinateur, le second paysage est toujours là
   const question = recits.find((r) => r.sondage?.officiel)
@@ -253,9 +254,9 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         )}
       </div>
 
-      {/* Sur ordinateur, les bulles du décor restent dans la scène, au-dessus de leur objet ; au
-          téléphone, elles couvrent l'en-tête et la barre. */}
-      <RacineDesFeuilles.Provider value={surOrdinateur ? null : racine}>
+      {/* Au téléphone, chaque bulle se pose dans la coquille ; sur ordinateur, dans un calque calé
+          sur la scène, au-dessus de leur objet. Dans les deux cas, le voile couvre toute l'appli. */}
+      <Calque scene={scene} actif={surOrdinateur && ouvert !== null && ouvert !== 'feu'}>
         {ouvert === 'question' && question?.sondage && (
           <QuestionDuCamp
             recit={question}
@@ -289,11 +290,53 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             onFermer={fermer}
           />
         )}
-      </RacineDesFeuilles.Provider>
+      </Calque>
       {ouvert === 'feu' && camp && (
         <AujourdhuiAuCamp nouvelles={camp.nouvelles} onFermer={fermer} />
       )}
     </article>
+  )
+}
+
+// Le calque des bulles sur ordinateur : monté dans la coquille (son voile passe sur le tchat et la
+// barre, Uriel, 22/12), calé sur la scène pour que chaque pointe vise encore son objet.
+function Calque({
+  scene,
+  actif,
+  children,
+}: {
+  scene: RefObject<HTMLElement | null>
+  actif: boolean
+  children: ReactNode
+}) {
+  const racine = useContext(RacineDesFeuilles)
+  const calque = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = calque.current
+    const sous = scene.current
+    if (!el || !sous || !racine) return
+    const caler = () => {
+      const cadre = sous.getBoundingClientRect()
+      const coquille = racine.getBoundingClientRect()
+      el.style.left = `${String(cadre.left - coquille.left)}px`
+      el.style.top = `${String(cadre.top - coquille.top)}px`
+      el.style.width = `${String(cadre.width)}px`
+      el.style.height = `${String(cadre.height)}px`
+      el.style.setProperty('--echelle', sous.style.getPropertyValue('--echelle'))
+    }
+    caler()
+    const observateur = new ResizeObserver(caler)
+    observateur.observe(sous)
+    return () => {
+      observateur.disconnect()
+    }
+  }, [scene, racine, actif])
+  if (!actif || !racine) return children
+  return createPortal(
+    <div ref={calque} className={styles.calque} data-ordinateur>
+      <RacineDesFeuilles.Provider value={null}>{children}</RacineDesFeuilles.Provider>
+    </div>,
+    racine,
   )
 }
 
