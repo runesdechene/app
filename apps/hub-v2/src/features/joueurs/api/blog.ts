@@ -14,7 +14,7 @@ import { versHtml } from '../lib/markdown'
 import { BUCKET, cheminDeImage } from '../lib/miseAJour'
 
 export type Article = Tables<'announcements'>
-export type TypeArticle = 'produit' | 'app' | 'marque'
+export type TypeArticle = 'produit' | 'app' | 'marque' | 'direction' // « direction » : le cap de la tente du camp (mig 668)
 export type Brouillon = {
   titre: string; type: string; texte: string; ctaUrl: string; ctaLibelle: string; fichier: File | null; retirer: boolean
 }

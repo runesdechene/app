@@ -19,7 +19,7 @@ import styles from './Joueurs.module.css'
 
 const LISTE = '/joueurs/blog'
 const TYPES: { valeur: TypeArticle; libelle: string }[] = [
-  { valeur: 'produit', libelle: 'produit' }, { valeur: 'app', libelle: 'app' }, { valeur: 'marque', libelle: 'marque' },
+  { valeur: 'produit', libelle: 'produit' }, { valeur: 'app', libelle: 'app' }, { valeur: 'marque', libelle: 'marque' }, { valeur: 'direction', libelle: 'cap' },
 ]
 
 function Creation() {

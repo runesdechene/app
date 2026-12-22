@@ -58,6 +58,7 @@
 
 .panneau,
 .feu,
+.tente,
 .tableau,
 .ratelier {
   position: absolute;
@@ -175,6 +176,20 @@
 }
 
 /* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus). */
+/* La tente, à droite du feu : elle ouvre les annonces de la marque (22/12). */
+.tente {
+  left: 212px;
+  bottom: 56px;
+  width: 150px;
+  height: 100px;
+  border-radius: 16px;
+}
+
+.tente .pastille {
+  top: 6px;
+  right: 34px;
+}
+
 .tableau {
   left: 430px;
   bottom: 40px;
@@ -226,6 +241,7 @@
   border-radius: 16px;
 }
 
+.tente:active,
 .tableau:active,
 .ratelier:active {
   background: radial-gradient(

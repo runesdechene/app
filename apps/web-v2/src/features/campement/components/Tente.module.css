@@ -1,0 +1,420 @@
+/*
+ * QUOI     — la bulle de la tente (maquette « Marque-tente » et cartes « AB », 22/12) : parchemin
+ *            nu, pointe vers la tente. Les blocs à 14 px du bord, le texte à 26 px.
+ *            Tout ce qui se pose sur le parchemin est translucide (sur-accent à 50 %), sans filet.
+ */
+.voile {
+  position: absolute;
+  inset: 0;
+  z-index: 4; /* par-dessus l'en-tête et la barre */
+  background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);
+  animation: apparait var(--duree-douce) var(--courbe-douce);
+}
+
+/* Le parchemin couvre la bulle (`cover`) : à 390 px de large, il est moins haut qu'elle (22/12). */
+.bulle {
+  --pointe: 267px;
+
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: calc(262px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 270px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border-radius: var(--radius-feuille);
+  color: var(--color-encre);
+  background: var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / cover;
+  box-shadow: var(--ombre-bulle);
+  transform-origin: var(--pointe) calc(100% + 24px);
+  animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.bulle::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--pointe) - 9px);
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--color-camp-pointe);
+  transform: rotate(45deg);
+}
+
+.defile {
+  min-height: 0;
+  padding-bottom: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* La croix, ou le retour à la tente quand on lit. */
+.rond {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-texte);
+  cursor: pointer;
+}
+
+.rond i {
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.rond .revenir {
+  rotate: 180deg;
+}
+
+/* Le cap : la direction de la marque, en haut de la tente. */
+.cap {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px 26px 22px;
+}
+
+.rose {
+  position: absolute;
+  top: -46px;
+  right: -58px;
+  z-index: -1;
+  width: 220px;
+  height: 220px;
+  background: var(--color-camp-pied);
+  opacity: 0.2;
+  mask: url('@/assets/ui/rose-des-vents.svg') center / contain no-repeat;
+}
+
+.signature {
+  --avatar-lisere: none;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-right: 40px; /* la croix */
+  color: var(--color-camp-pied);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-nom-leading);
+}
+
+.signature strong {
+  display: block;
+  color: var(--color-encre);
+  font-size: var(--corps-size);
+  font-weight: var(--weight-normal);
+}
+
+.titreCap {
+  position: relative;
+  margin: 16px 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--camp-cap-size);
+  font-weight: var(--weight-normal);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.cap p,
+.lecture p {
+  margin: 10px 0 0;
+  color: var(--color-recit-texte);
+  font-family: var(--font-inscription);
+  font-size: var(--camp-reliure-size);
+  line-height: var(--camp-reliure-leading);
+  text-wrap: pretty;
+}
+
+.campagne {
+  margin: 20px 0 6px;
+  color: var(--color-accent);
+  font-family: var(--font-titre);
+  font-size: var(--camp-campagne-size);
+  font-weight: var(--weight-normal);
+  line-height: 1;
+}
+
+.appels {
+  display: grid;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: 0;
+  list-style: none;
+}
+
+.appel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--cible-tactile);
+  padding: 8px 12px;
+  border: none;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  font-weight: var(--weight-semi);
+  text-align: left;
+  cursor: pointer;
+}
+
+.appel i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--color-recit-texte);
+  opacity: 0.7;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.appel .aller {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  background: var(--color-accent);
+  opacity: 1;
+}
+
+/* Les nouveautés : la marque en affiche (l'image en fond), l'appli image au-dessus des mots. */
+.affiches {
+  display: grid;
+  gap: 10px;
+  margin: 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.affiche {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.mots {
+  display: block;
+}
+
+.pretitre {
+  display: block;
+  font-family: var(--font-titre);
+  font-size: var(--corps-size);
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.titreAffiche {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-titre);
+  font-weight: var(--weight-normal);
+  text-wrap: balance;
+}
+
+.quand {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-corps);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.affiche[data-sorte='marque'] {
+  height: 210px;
+  background: radial-gradient(
+    circle at 80% 40%,
+    var(--color-camp-pied),
+    var(--color-camp-voile) 70%
+  ); /* sans image, un fond sombre de la marque */
+
+  color: var(--color-sur-accent);
+}
+
+.affiche[data-sorte='marque'] .image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  height: 100%;
+}
+
+.affiche[data-sorte='marque']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-ombre) 88%, transparent),
+    color-mix(in srgb, var(--color-ombre) 15%, transparent) 60%,
+    transparent
+  );
+}
+
+.affiche[data-sorte='marque'] .mots {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+}
+
+.affiche[data-sorte='marque'] :is(.pretitre, .quand) {
+  color: var(--color-camp-surtitre-clair);
+}
+
+.affiche[data-sorte='marque'] .titreAffiche {
+  max-width: 230px;
+  font-size: var(--camp-affiche-size);
+  line-height: 0.92;
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--color-ombre) 45%, transparent);
+}
+
+.affiche[data-sorte='app'] {
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+}
+
+.affiche[data-sorte='app'] .image {
+  height: 150px;
+  filter: saturate(0.8);
+}
+
+.affiche[data-sorte='app'] .mots {
+  padding: 12px 12px 14px;
+}
+
+.affiche[data-sorte='app'] .pretitre {
+  color: var(--color-accent);
+}
+
+.affiche[data-sorte='app'] .titreAffiche {
+  font-size: var(--camp-affiche-app-size);
+  line-height: 0.95;
+}
+
+.affiche[data-sorte='app'] .quand {
+  color: var(--color-texte);
+}
+
+/* Une annonce lue : sa couverture, puis le texte. */
+.couverture {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
+  object-fit: cover;
+}
+
+.lecture {
+  padding: 16px 26px 0;
+}
+
+.defile > .lecture:first-child {
+  padding-top: 22px;
+  padding-right: 64px; /* le retour */
+}
+
+.pretitreLu {
+  display: block;
+  color: var(--color-accent);
+  font-family: var(--font-titre);
+  font-size: var(--corps-size);
+  letter-spacing: 0.14em;
+}
+
+.titreLu {
+  margin: 4px 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--camp-affiche-size);
+  font-weight: var(--weight-normal);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+.liste {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--color-recit-texte);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-porte-texte-leading);
+}
+
+.liste li + li {
+  margin-top: 6px;
+}
+
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible-tactile);
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  font-weight: var(--weight-semi);
+  text-decoration: none;
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tombe {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+}
+
+/* Sur ordinateur, la bulle garde la largeur du téléphone et sa pointe vise la tente (centre à
+   287 px du décor, haut à 156 px), comme celle du tableau. */
+[data-ordinateur] .bulle {
+  left: calc(287px * var(--echelle, 1) - var(--pointe));
+  right: auto;
+  width: 350px;
+  bottom: calc(186px * var(--echelle, 1));
+  max-height: calc(100% - 186px * var(--echelle, 1) - 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voile,
+  .bulle {
+    animation: none;
+  }
+}

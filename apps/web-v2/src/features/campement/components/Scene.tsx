@@ -4,7 +4,8 @@
  *            panneau « ? » ouvre la question du camp ; le feu, « Aujourd'hui au camp ».
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
- *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse. Sans Fragment,
+ *            La tente ouvre les annonces de la marque (le cap, les nouveautés, 22/12). Au second
+ *            paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse. Sans Fragment,
  *            les deux disent qu'ils sont réservés aux Porteurs (Uriel, 21/12).
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
@@ -25,6 +26,7 @@ import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import { useMarque } from '../hooks/useMarque'
 import type { Quete } from '../api/quetes'
 import { useTableau } from '../hooks/useQuetes'
 import { useVoeux } from '../hooks/useVoeux'
@@ -41,6 +43,7 @@ import { QuestionDuCamp } from './QuestionDuCamp'
 import { Sapin } from './Sapin'
 import { Annonce } from './Annonce'
 import { Tableau } from './Tableau'
+import { Tente } from './Tente'
 import styles from './Scene.module.css'
 
 export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }) {
@@ -48,9 +51,10 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const hiver = useTheme() === 'hiver'
   const [loin, setLoin] = useState(false)
   const [ouvert, setOuvert] = useState<
-    'question' | 'feu' | 'tableau' | 'ratelier' | 'sapin' | null
+    'question' | 'feu' | 'tableau' | 'ratelier' | 'sapin' | 'tente' | null
   >(null)
   const [quete, setQuete] = useState<Quete | null>(null) // ouverte depuis les nouvelles
+  const [lue, setLue] = useState<string | null>(null) // l'annonce ouverte depuis les nouvelles
   const balayer = useBalayer({
     gauche: () => {
       setLoin(true)
@@ -69,9 +73,19 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const tableau = useTableau()
   const quetes = porteur ? (tableau?.quetes.filter((q) => !q.mienne).map((q) => q.id) ?? []) : []
   const voeux = (useVoeux(hiver) ?? []).filter((v) => !v.mien).map((v) => v.id)
+  const annonces = useMarque()
+  const ouvrirLaTente = (id: string | null) => {
+    marquerVus(
+      'annonces',
+      annonces.map((a) => a.id),
+    )
+    setLue(id)
+    setOuvert('tente')
+  }
   const fermer = () => {
     setOuvert(null)
     setQuete(null)
+    setLue(null)
   }
 
   return (
@@ -88,10 +102,13 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         </header>
       )}
       <Nouvelles
-        nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits, tableau?.quetes ?? [])}
+        nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits, tableau?.quetes ?? [], annonces)}
         onQuete={(q) => {
           setQuete(q)
           setOuvert('tableau')
+        }}
+        onAnnonce={(a) => {
+          ouvrirLaTente(a.id)
         }}
       />
       {camp && (
@@ -150,6 +167,23 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               </span>
             </button>
           )}
+          <button
+            type="button"
+            className={styles.tente}
+            aria-label="La tente de la marque"
+            onClick={() => {
+              ouvrirLaTente(null)
+            }}
+          >
+            <span className={styles.pastille}>
+              <Pastille
+                count={pasVus(
+                  'annonces',
+                  annonces.map((a) => a.id),
+                )}
+              />
+            </span>
+          </button>
           <button
             type="button"
             className={styles.feu}
@@ -242,6 +276,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             />
           ))}
         {ouvert === 'sapin' && <Sapin onFermer={fermer} />}
+        {ouvert === 'tente' && <Tente lue={lue} onFermer={fermer} />}
         {ouvert === 'ratelier' && (
           <Annonce
             objet="ratelier"
