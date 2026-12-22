@@ -142,7 +142,7 @@ function Cap({ cap, onAppel }: { cap: AnnonceDeLaMarque; onAppel: () => void }) 
         <footer className={styles.signature}>
           <Avatar url={cap.auteur.avatar} nom={cap.auteur.nom} taille="petit" />
           <span>
-            <b>{cap.auteur.nom}</b>, Créateur de Runes de Chêne · le {leJour(cap.quand)}
+            <b>{cap.auteur.nom}</b>, de Runes de Chêne · le {leJour(cap.quand)}
           </span>
         </footer>
       )}
