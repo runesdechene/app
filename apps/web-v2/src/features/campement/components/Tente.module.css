@@ -392,12 +392,10 @@
 
 /* Sur ordinateur, elle couvre le camp, à la largeur d'une page : les affiches ne s'étirent pas. */
 [data-ordinateur] .bulle {
-  left: 50%;
-  right: auto;
-  bottom: auto;
+  inset: calc(var(--vue-haut, 0px) + 50dvh) auto auto 50%;
   width: min(520px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px); /* à la hauteur de son contenu ; la scène dépasse l'écran : elle s'arrête au bas de l'écran */
-  translate: -50% 0;
+  max-height: calc(100dvh - 32px); /* à la hauteur de son contenu ; la scène dépasse l'écran : elle s'arrête au bas de l'écran */ /* centrée dans l'écran visible */
+  translate: -50% -50%;
 }
 
 @media (prefers-reduced-motion: reduce) {

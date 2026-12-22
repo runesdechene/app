@@ -323,6 +323,8 @@ function Calque({
       el.style.width = `${String(cadre.width)}px`
       el.style.height = `${String(cadre.height)}px`
       el.style.setProperty('--echelle', sous.style.getPropertyValue('--echelle'))
+      // Le haut de l'écran, mesuré dans le calque : une bulle s'y centre même si la scène a défilé.
+      el.style.setProperty('--vue-haut', `${String(coquille.top - cadre.top)}px`)
     }
     caler()
     const observateur = new ResizeObserver(caler)
