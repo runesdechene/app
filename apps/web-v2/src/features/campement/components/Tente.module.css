@@ -276,7 +276,7 @@
   color: var(--color-fond);
 }
 
-/* Les réactions au cap, sous les appels : la pastille prend la couleur claire du voile. */
+/* Les réactions au cap, sous le texte : la pastille prend la couleur claire du voile. */
 .reactions {
   margin-top: 14px;
   color: var(--color-fond);

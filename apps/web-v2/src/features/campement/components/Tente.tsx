@@ -109,8 +109,8 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
 }
 
 // Le cap, une harangue (Uriel, 22/12) : centré, impérial, sur la photo de l'étendard (ou la sienne),
-// sous un voile où montent des braises. Les deux appels ouvrent un murmure à son auteur ; dessous,
-// on y réagit comme à un message (migration 669).
+// sous un voile où montent des braises. On y réagit sous le texte, comme à un message
+// (migration 669) ; les deux appels ouvrent un murmure à son auteur.
 function Cap({ cap, onAppel }: { cap: AnnonceDeLaMarque; onAppel: () => void }) {
   const { reactions, reagir } = useReactionsALAnnonce(cap.id)
   return (
@@ -126,6 +126,16 @@ function Cap({ cap, onAppel }: { cap: AnnonceDeLaMarque; onAppel: () => void }) 
       <h2 className={styles.titreCap}>{cap.titre}</h2>
       {blocsDuTexte(cap.texte.replaceAll('**', '')).map(
         (b, i) => b.sorte === 'paragraphe' && <p key={i}>{b.texte}</p>,
+      )}
+      {reactions && (
+        <div className={styles.reactions}>
+          <PastilleEmotions
+            emotions={reactions.emotions}
+            nom="le cap"
+            onChoisir={reagir}
+            personnes={reactions.personnes}
+          />
+        </div>
       )}
       {cap.auteur && (
         <footer className={styles.signature}>
@@ -143,16 +153,6 @@ function Cap({ cap, onAppel }: { cap: AnnonceDeLaMarque; onAppel: () => void }) 
               {appel}
             </button>
           ))}
-        </div>
-      )}
-      {reactions && (
-        <div className={styles.reactions}>
-          <PastilleEmotions
-            emotions={reactions.emotions}
-            nom="le cap"
-            onChoisir={reagir}
-            personnes={reactions.personnes}
-          />
         </div>
       )}
     </article>
