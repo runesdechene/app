@@ -24,6 +24,7 @@ const brouillon = {
   shopify_article_id: null as string | null, channels: {}, published_at: null, created_at: '2026-10-01T10:00:00Z', updated_at: '2026-10-01T10:00:00Z',
 }
 const enLigne = { ...brouillon, id: 'a2', title: 'Déjà en ligne', type: 'app', shopify_article_id: '42' }
+const dansLApp = { ...brouillon, id: 'a4', title: 'Dans la tente', status: 'published', channels: { app: 'published' } }
 
 const appels: string[] = []
 function monter(adresse: string, liste = [brouillon, enLigne]) {
@@ -50,12 +51,27 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn()
 })
 
-test('la liste montre titre, type et « Brouillon » ou « Sur la boutique »', async () => {
-  monter('/joueurs/blog')
+test('la liste montre titre, type, et « Brouillon », « Dans l’appli » ou « Sur la boutique »', async () => {
+  monter('/joueurs/blog', [brouillon, enLigne, dansLApp])
   const premiere = await screen.findByRole('link', { name: /Le nouveau jeu/ })
   expect(premiere).toHaveTextContent('Brouillon')
   expect(premiere).toHaveTextContent('produit')
   expect(screen.getByRole('link', { name: /Déjà en ligne/ })).toHaveTextContent('Sur la boutique')
+  const app = screen.getByRole('link', { name: /Dans la tente/ })
+  expect(app).toHaveTextContent('Dans l’appli')
+  expect(app).not.toHaveTextContent('Brouillon')
+})
+
+test('« Retirer de l’appli » ferme le canal app', async () => {
+  monter('/joueurs/blog/a4', [brouillon, enLigne, dansLApp])
+  await userEvent.click(await screen.findByRole('button', { name: 'Retirer de l’appli' }))
+  await waitFor(() => { expect(mockRpc).toHaveBeenCalledWith('set_announcement_channel', { p_id: 'a4', p_channel: 'app', p_state: 'none' }) })
+})
+
+test('un brouillon se met dans l’appli', async () => {
+  monter('/joueurs/blog/a1')
+  await userEvent.click(await screen.findByRole('button', { name: 'Mettre dans l’appli' }))
+  await waitFor(() => { expect(mockRpc).toHaveBeenCalledWith('publish_announcement', { p_id: 'a1' }) })
 })
 
 test('sans article Shopify le bouton dit « Publier sur la boutique »', async () => {

@@ -1,6 +1,6 @@
 /**
  * QUOI     — « Blog de la boutique » : les articles écrits en Markdown et publiés sur le blog Shopify (titre, type,
- *            « Sur la boutique » ou « Brouillon », date). « + Nouvel article » et chaque ligne ouvrent l'éditeur
+ *            « Dans l'appli », « Sur la boutique », ou « Brouillon » s'il n'est nulle part, date). « + Nouvel article » et chaque ligne ouvrent l'éditeur
  *            par-dessus (route enfant).
  * POURQUOI — la ligne garde la recherche de la liste dans son lien (le tiroir revient à la liste telle qu'on l'a quittée).
  */
@@ -10,19 +10,22 @@ import { Balise } from '@/shared/ui/Balise'
 import { Bloc } from '@/shared/ui/Bloc'
 import { EnTeteDePage } from '@/shared/ui/EnTeteDePage'
 import { TitreDeSection } from '@/shared/ui/TitreDeSection'
-import type { Article } from '../api/blog'
+import { dansLAppli, type Article } from '../api/blog'
 import { useBlog } from '../hooks/useBlog'
 import styles from './Joueurs.module.css'
 
 function LigneDArticle({ article }: { article: Article }) {
   const { search } = useLocation()
-  const enLigne = article.shopify_article_id !== null
+  const surLaBoutique = article.shopify_article_id !== null
+  const appli = dansLAppli(article)
   return (
     <Link className={styles.ligne} to={{ pathname: article.id, search }}>
       <span className={styles.titreDeLigne}>{article.title}</span>
       <span className={styles.etiquettes}>
         <Balise texte={article.type} teinte="boutique" />
-        <Balise texte={enLigne ? 'Sur la boutique' : 'Brouillon'} teinte={enLigne ? 'nouveau' : 'sommeil'} />
+        {appli && <Balise texte="Dans l’appli" teinte="nouveau" />}
+        {surLaBoutique && <Balise texte="Sur la boutique" teinte="nouveau" />}
+        {!appli && !surLaBoutique && <Balise texte="Brouillon" teinte="sommeil" />}
         <span>{dateCourte(article.updated_at)}</span>
       </span>
     </Link>

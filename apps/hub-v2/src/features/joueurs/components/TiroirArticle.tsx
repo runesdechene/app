@@ -1,6 +1,7 @@
 /**
  * QUOI     — l'éditeur d'un article (tiroir) : titre, type, texte en Markdown, couverture, bouton d'appel (lien et texte),
  *            puis « Enregistrer » et « Publier sur la boutique » (« Mettre à jour l'article » s'il est déjà sur Shopify).
+ *            « Retirer de l'appli » / « Mettre dans l'appli » règle sa place dans la tente du camp, sans toucher la boutique.
  *            Sur /nouveau, un petit formulaire (type et titre) crée le brouillon, qui s'ouvre aussitôt.
  * POURQUOI — publier enregistre d'abord : la boutique reçoit ce qui est à l'écran. Le bouton marche sur tout brouillon
  *            (plus besoin de publier dans l'app). Le fichier choisi ne s'envoie qu'à l'enregistrement ; l'erreur de la
@@ -11,8 +12,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { verifierFichier } from '@/shared/lib/envoi'
 import { ChoixSegmente } from '@/shared/ui/ChoixSegmente'
 import { Tiroir } from '@/shared/ui/Tiroir'
-import type { Article, TypeArticle } from '../api/blog'
-import { useBlog, useCreerArticle, useEnregistrerArticle, usePublierArticle } from '../hooks/useBlog'
+import { dansLAppli, type Article, type TypeArticle } from '../api/blog'
+import { useBlog, useChangerLAppli, useCreerArticle, useEnregistrerArticle, usePublierArticle } from '../hooks/useBlog'
 import { versHtml } from '../lib/markdown'
 import { REGLE_IMAGE } from '../lib/miseAJour'
 import styles from './Joueurs.module.css'
@@ -51,6 +52,8 @@ function Creation() {
 function Formulaire({ fiche }: { fiche: Article }) {
   const enregistrer = useEnregistrerArticle()
   const publier = usePublierArticle()
+  const appli = useChangerLAppli()
+  const dedans = dansLAppli(fiche)
   const [titre, setTitre] = useState(fiche.title)
   const [type, setType] = useState(fiche.type) // un type inconnu reste tel quel tant qu'on n'en choisit pas un autre
   const [texte, setTexte] = useState(fiche.body)
@@ -68,7 +71,7 @@ function Formulaire({ fiche }: { fiche: Article }) {
 
   const image = choix?.apercu ?? (retirer ? null : fiche.cover_image)
   const apercu = useMemo(() => versHtml(texte, { url: ctaUrl, libelle: ctaLibelle }), [texte, ctaUrl, ctaLibelle])
-  const occupe = enregistrer.isPending || publier.isPending
+  const occupe = enregistrer.isPending || publier.isPending || appli.isPending
   const brouillon = { titre, type, texte, ctaUrl, ctaLibelle, fichier: choix?.fichier ?? null, retirer }
 
   // Une fois enregistré, le fichier est en ligne : l'enregistrement suivant ne doit pas le renvoyer.
@@ -133,11 +136,16 @@ function Formulaire({ fiche }: { fiche: Article }) {
         <button type="button" className={styles.boutonContour} disabled={!titre.trim() || occupe}
           onClick={() => { publier.mutate({ fiche, brouillon }, { onSuccess: oublierLeFichier }) }}>
           {fiche.shopify_article_id ? 'Mettre à jour l’article' : 'Publier sur la boutique'}
+        </button>{' '}
+        <button type="button" className={styles.boutonContour} disabled={occupe}
+          onClick={() => { appli.mutate({ fiche, dedans: !dedans }) }}>
+          {dedans ? 'Retirer de l’appli' : 'Mettre dans l’appli'}
         </button>
         {enregistrer.isSuccess && <span role="status"> Enregistré.</span>}
         {publier.isSuccess && <span role="status"> Publié sur la boutique.</span>}
         {enregistrer.isError && <p role="alert">{enregistrer.error.message}</p>}
         {publier.isError && <p role="alert">{publier.error.message}</p>}
+        {appli.isError && <p role="alert">{appli.error.message}</p>}
       </div>
     </form>
   )

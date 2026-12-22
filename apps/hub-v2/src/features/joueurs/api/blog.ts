@@ -71,6 +71,21 @@ export async function enregistrerArticle(fiche: Article, b: Brouillon): Promise<
   return article
 }
 
+/** L'appli (tente du camp) lit les articles publiés dont le canal « app » est publié. */
+export function dansLAppli(article: Article): boolean {
+  const canaux = article.channels
+  const app = canaux && typeof canaux === 'object' && !Array.isArray(canaux) ? canaux.app : undefined
+  return article.status === 'published' && app === 'published'
+}
+
+/** Mettre dans l'appli publie l'article (et son canal « app ») ; l'en retirer ferme le canal, la boutique n'y est pour rien. */
+export async function changerLAppli(article: Article, dedans: boolean): Promise<void> {
+  const { error } = dedans
+    ? await supabase.rpc('publish_announcement', { p_id: article.id })
+    : await supabase.rpc('set_announcement_channel', { p_id: article.id, p_channel: 'app', p_state: 'none' })
+  if (error) throw new Error(error.message)
+}
+
 /** Crée l'article Shopify (sans article lié) ou le met à jour, puis marque le canal « blog » publié. */
 export async function publierSurLaBoutique(article: Article): Promise<void> {
   const appel = { url: article.cta_url ?? '', libelle: article.cta_label ?? '' }
