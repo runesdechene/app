@@ -202,6 +202,11 @@
   list-style: none;
 }
 
+/* Sans cap, les affiches commencent sous la croix (22/12 : la première passait dessous). */
+.affiches:first-child {
+  margin-top: 68px;
+}
+
 .affiche {
   position: relative;
   isolation: isolate;

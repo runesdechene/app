@@ -37,6 +37,7 @@ const DESCRIPTIONS: Record<string, { nom: string; quand: string; pour: string }>
   mise_a_jour: { nom: 'Mise à jour de l’app', quand: 'une mise à jour est publiée depuis le Hub', pour: 'tout le monde' },
   mot_mise_a_jour: { nom: 'Mot sous une mise à jour', quand: 'quelqu’un écrit sous une mise à jour', pour: 'les admins' },
   reponse_mise_a_jour: { nom: 'Réponse sous une mise à jour', quand: 'quelqu’un répond à un mot sous une mise à jour', pour: 'l’auteur du mot' },
+  reponse_message: { nom: 'Réponse à un message du Registre', quand: 'quelqu’un répond à ton message du Registre', pour: 'l’auteur du message' },
   coeur_mot_mise_a_jour: { nom: 'Mot aimé sous une mise à jour', quand: 'quelqu’un aime un mot sous une mise à jour', pour: 'l’auteur du mot' },
   coeur_mise_a_jour: { nom: 'Mise à jour aimée', quand: 'quelqu’un envoie des cœurs à une mise à jour (le premier)', pour: 'l’admin qui l’a publiée' },
   visite: { nom: 'Visite d’un lieu', quand: 'un Explorateur visite un lieu pour la première fois', pour: 'l’auteur du lieu' },
