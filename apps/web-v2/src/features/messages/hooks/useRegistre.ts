@@ -15,7 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { canauxKey, registreKey } from '@/shared/lib/cles'
 import { choisir, type CleReaction } from '@/shared/lib/emotions'
-import { CANAUX_FIXES, type Canal, type Message } from '../api/lireRegistre'
+import type { Canal, Message } from '../api/lireRegistre'
 import {
   ecouterRegistre,
   ecrire,
@@ -151,16 +151,4 @@ export function useCanauxDuRegistre(): CanalCompagnie[] | null {
   const camp = useQuery({ queryKey: [...canauxKey, 'campement'], queryFn: fetchCanalDuCamp })
   if (camp.isPending) return null
   return camp.data === true ? [CAMPEMENT] : []
-}
-
-// Au camp, le Registre se lit d'avance : la bulle l'ouvre sans attendre ses trois lectures (15/12).
-// Rien n'est marqué lu : seul le Registre ouvert le fait.
-export function usePrechargerRegistre() {
-  const canaux = useCanauxDuRegistre()
-  const ids: Canal[] = [...CANAUX_FIXES, ...(canaux ?? []).map((c) => c.id)]
-  useQuery({
-    queryKey: [...filKey, ...ids],
-    queryFn: () => fetchRegistre(ids),
-    enabled: canaux !== null,
-  })
 }

@@ -21,7 +21,7 @@ export function DaCoquille() {
         <span className={styles.avatar} />
       </div>
       <EmptyState>Le Campement est à venir</EmptyState>
-      <TabBar campement={false} cache={false} onScrollTop={ignore} onToucher={ignore} />
+      <TabBar campement={false} onScrollTop={ignore} onToucher={ignore} />
     </div>
   )
 }

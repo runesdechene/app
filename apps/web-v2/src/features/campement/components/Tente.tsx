@@ -4,13 +4,12 @@
  *            appels ; dessous, les nouveautés en affiches, MARQUE puis APP. Toucher une affiche la lit.
  * POURQUOI — la marque parle au camp depuis sa tente : une direction à la fois (Uriel, 22/12).
  * ATTENTION — les appels du cap ne changent pas (Uriel, 22/12) : tous deux ouvrent un murmure à
- *            l'auteur du cap. Le murmure passe devant : la bulle attend, cachée, qu'on en revienne.
+ *            l'auteur du cap. Au téléphone, les Murmures sont dans l'onglet Messages : la bulle se ferme.
  *            Une affiche à image forte (la marque) prend toute la carte ; une nouveauté de l'appli
  *            pose son image au-dessus des mots (cartes « AB », Uriel, 22/12).
  */
 import { useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useSearchParams } from 'react-router'
 import appareil from '@/assets/ui/appareil-photo.svg'
 import chevron from '@/assets/ui/chevron.svg'
 import croix from '@/assets/ui/croix.svg'
@@ -24,6 +23,7 @@ import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import { rangerLaTente, type AnnonceDeLaMarque } from '../api/marque'
 import { useMarque, useReactionsALAnnonce } from '../hooks/useMarque'
+import { useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import styles from './Tente.module.css'
 
 const APPELS = ['Envoyer un contenu', 'Faire une proposition'] as const
@@ -35,7 +35,7 @@ const leJour = (quand: string) =>
 export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => void }) {
   const { cap, nouveautes } = rangerLaTente(useMarque())
   const [ouverte, setOuverte] = useState<string | null>(lue)
-  const [adresse, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   const racine = useContext(RacineDesFeuilles)
   const surOrdinateur = useSurOrdinateur()
 
@@ -49,9 +49,6 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
     }
   }, [onFermer])
 
-  // Au téléphone, le tchat ouvert passe devant : la bulle attend, cachée, qu'on en revienne. Sur
-  // ordinateur, il vit à côté du camp : la bulle reste (22/12, `?tchat` cachait la tente et le tableau).
-  if (!surOrdinateur && adresse.has('tchat')) return null
   // Le cap ne se lit pas à part : il est la tente elle-même (ouvert depuis les nouvelles, on y arrive).
   const annonce = nouveautes.find((a) => a.id === ouverte) ?? null
   const bulle = (
@@ -82,7 +79,10 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
                 <Cap
                   cap={cap}
                   onAppel={() => {
-                    if (cap.auteur) setAdresse({ tchat: cap.auteur.id })
+                    if (!cap.auteur) return
+                    // Au téléphone, les Murmures sont un autre onglet : la bulle se ferme. Sur ordinateur, elle reste.
+                    if (!surOrdinateur) onFermer()
+                    ouvrirLeTchat(cap.auteur.id)
                   }}
                 />
               )}
@@ -179,8 +179,7 @@ function Lecture({ annonce: a }: { annonce: AnnonceDeLaMarque }) {
       {a.image && <img className={styles.couverture} src={aLaTaille(a.image, 360)} alt="" />}
       <article className={styles.lecture}>
         <small className={styles.pretitreLu}>
-          {a.sorte === 'app' ? 'App' : 'Marque'},{' '}
-          {leJour(a.quand)}
+          {a.sorte === 'app' ? 'App' : 'Marque'}, {leJour(a.quand)}
         </small>
         <h2 className={styles.titreLu}>{a.titre}</h2>
         {blocsDuTexte(a.texte.replaceAll('**', '')).map((b, i) =>

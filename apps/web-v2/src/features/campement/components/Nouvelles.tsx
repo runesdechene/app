@@ -30,8 +30,8 @@ import type { Recit } from '../api/lireCampement'
 import type { Quete } from '../api/quetes'
 import { useGestesDuRecit } from '../hooks/useCampement'
 import { SORTES, sorteDe, type Sorte, type UneNouvelle } from '../lib/nouvelles'
+import { REGISTRE, useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import { ReagirALaNouvelle } from './ReagirALaNouvelle'
-import { REGISTRE } from './TchatDuFeu'
 import styles from './Nouvelles.module.css'
 
 export function Nouvelles({
@@ -157,7 +157,7 @@ export function Nouvelles({
 function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
   const navigate = useNavigate()
   const ici = useMaPosition()
-  const [, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   switch (n.genre) {
     case 'ajout':
       return (
@@ -247,7 +247,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
             type="button"
             className={styles.bienvenue}
             onClick={() => {
-              setAdresse({ tchat: n.qui.id })
+              ouvrirLeTchat(n.qui.id)
             }}
           >
             Souhaiter la bienvenue
@@ -376,6 +376,7 @@ function Gestes({
   children: React.ReactNode
 }) {
   const [, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   const navigate = useNavigate()
   return (
     <div className={styles.gestes}>
@@ -392,7 +393,7 @@ function Gestes({
         onClick={() => {
           if (lieu) void navigate(`/campement/lieu/${lieu}/carnet`)
           else if (recit) setAdresse({ recit, mots: '1' })
-          else setAdresse({ tchat: REGISTRE, mention: qui.id })
+          else ouvrirLeTchat(REGISTRE, qui.id)
         }}
       >
         <img src={ecrire} alt="" />

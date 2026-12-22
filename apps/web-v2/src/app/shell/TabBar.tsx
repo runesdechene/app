@@ -59,12 +59,10 @@ const ICONS: Record<Exclude<OngletDeLaBarre, 'compte'>, string> = {
 
 export function TabBar({
   campement,
-  cache,
   onScrollTop,
   onToucher,
 }: {
   campement: boolean // sur PC, le fond de page est le Campement (sinon la carte)
-  cache: boolean
   onScrollTop: (tab: TabId) => void
   onToucher: () => void
 }) {
@@ -90,12 +88,7 @@ export function TabBar({
   }
 
   return (
-    <nav
-      className={styles.bar}
-      aria-label="Navigation principale"
-      data-cache={cache ? true : undefined}
-      inert={cache}
-    >
+    <nav className={styles.bar} aria-label="Navigation principale">
       {surOrdinateur && <SelecteurDeMode campement={campement} />}
       {/* Les onglets et leur curseur : le curseur se place depuis le haut de CE bloc, pas de la
           barre — le sélecteur de mode, au-dessus, ne le décale pas. */}
