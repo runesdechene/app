@@ -37,6 +37,11 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   refusées du tableau de quêtes) : un objet du décor s'ouvre en bulle avec sa pointe, comme le
   sondage, sur parchemin. Chaque élément a son fond, `--color-sur-accent` à 50 % (jamais un blanc
   opaque), sans lignes de séparation. Pas de défilement horizontal ajouté, pas de décor inventé.
+- **Une bulle, une seule règle de marges** (Uriel, 22/12, « tu continues à niquer les marges ») : les blocs
+  à 14 px du bord, le texte à 26 px (14 + 12), titre de la bulle compris. Mesurer les bords gauches
+  (`getBoundingClientRect`) avant de montrer : à l'œil, un écart de 4 px passe. Dans une copie d'une
+  maquette `.dc.html`, ses classes globales (`.defile`, `.photo`, `.fond`, `.tente`) s'appliquent aux
+  ajouts : préfixer les nôtres.
 - **Un décor animé ne s'anime pas au téléphone** (payé le 21/12, « inutilisable tellement ça lag ») : une image
   SVG animée se redessine entière à chaque image, filtres compris. Au téléphone, le décor est figé et seul
   ce qui bouge (le feu) vit dans un petit calque à part (`scripts/decor-fige.py`) ; le PC garde l'animé.
