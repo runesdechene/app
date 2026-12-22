@@ -226,8 +226,9 @@
 
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-top: 16px;
+  white-space: nowrap;
   color: var(--color-camp-surtitre-clair);
   font-family: var(--font-corps);
   font-size: var(--camp-porte-texte-size);
