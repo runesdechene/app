@@ -10507,6 +10507,11 @@ export type Database = {
         Args: { p_place_id: string; p_rating: number; p_user_id: string }
         Returns: Json
       }
+      reactions_a_l_annonce: { Args: { p_annonce: string }; Returns: Json }
+      reagir_a_l_annonce: {
+        Args: { p_annonce: string; p_emotion?: string }
+        Returns: undefined
+      }
       reagir_au_fait: {
         Args: { p_emotion?: string; p_fait: string }
         Returns: undefined

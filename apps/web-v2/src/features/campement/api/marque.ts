@@ -5,6 +5,14 @@
  *            direction en cours à la fois : la plus récente est le cap (Uriel, 22/12).
  * ATTENTION — la lecture passe par la règle « publiée » de la table (anon et membres).
  */
+import {
+  lireEmotions,
+  lireReacteur,
+  type CleReaction,
+  type Emotions,
+  type Reacteur,
+} from '@/shared/lib/emotions'
+import { liste, objet } from '@/shared/lib/lire'
 import { supabase } from '@/shared/supabase/client'
 
 export type AnnonceDeLaMarque = {
@@ -54,4 +62,23 @@ export function rangerLaTente(annonces: AnnonceDeLaMarque[]) {
     cap: annonces.find((a) => a.sorte === 'direction') ?? null,
     nouveautes: annonces.filter((a) => a.sorte !== 'direction'),
   }
+}
+
+// Les réactions à une annonce (migration 669) : qui, combien de chaque, et la mienne.
+export type ReactionsDeLAnnonce = { emotions: Emotions; personnes: Reacteur[] }
+
+export async function fetchReactionsALAnnonce(id: string): Promise<ReactionsDeLAnnonce> {
+  const { data, error } = await supabase.rpc('reactions_a_l_annonce', { p_annonce: id })
+  if (error) throw error
+  const r = objet(data)
+  return { emotions: lireEmotions(r.emotions, r.mienne), personnes: liste(lireReacteur)(r.reactions) }
+}
+
+// Sans émotion : retirer la mienne.
+export async function reagirALAnnonce(id: string, cle: CleReaction | null): Promise<void> {
+  const { error } = await supabase.rpc('reagir_a_l_annonce', {
+    p_annonce: id,
+    ...(cle && { p_emotion: cle }),
+  })
+  if (error) throw error
 }

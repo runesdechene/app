@@ -14,17 +14,19 @@ import { useSearchParams } from 'react-router'
 import appareil from '@/assets/ui/appareil-photo.svg'
 import chevron from '@/assets/ui/chevron.svg'
 import croix from '@/assets/ui/croix.svg'
+import etendard from '@/assets/ui/camp-etendard.webp'
 import plume from '@/assets/ui/plume.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { aLaTaille } from '@/shared/lib/image'
 import { blocsDuTexte } from '@/shared/lib/texte'
 import { Avatar } from '@/shared/ui/Avatar'
+import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import { rangerLaTente, type AnnonceDeLaMarque } from '../api/marque'
-import { useMarque } from '../hooks/useMarque'
+import { useMarque, useReactionsALAnnonce } from '../hooks/useMarque'
 import styles from './Tente.module.css'
 
-const APPELS = ['Envoie ta photo ou tes vidéos', 'Propose une opportunité à la marque'] as const
+const APPELS = ['Envoyer un contenu', 'Faire une proposition'] as const
 
 const leJour = (quand: string) =>
   new Date(quand).toLocaleDateString('fr', { day: 'numeric', month: 'long' })
@@ -83,18 +85,20 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
                   }}
                 />
               )}
-              <ul className={styles.affiches}>
-                {nouveautes.map((a) => (
-                  <li key={a.id}>
-                    <Affiche
-                      annonce={a}
-                      onLire={() => {
-                        setOuverte(a.id)
-                      }}
-                    />
-                  </li>
-                ))}
-              </ul>
+              {nouveautes.length > 0 && (
+                <ul className={styles.affiches}>
+                  {nouveautes.map((a) => (
+                    <li key={a.id}>
+                      <Affiche
+                        annonce={a}
+                        onLire={() => {
+                          setOuverte(a.id)
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </>
         )}
@@ -104,37 +108,53 @@ export function Tente({ lue, onFermer }: { lue: string | null; onFermer: () => v
   return racine ? createPortal(bulle, racine) : bulle
 }
 
+// Le cap, une harangue (Uriel, 22/12) : centré, impérial, sur la photo de l'étendard (ou la sienne),
+// sous un voile où montent des braises. Les deux appels ouvrent un murmure à son auteur ; dessous,
+// on y réagit comme à un message (migration 669).
 function Cap({ cap, onAppel }: { cap: AnnonceDeLaMarque; onAppel: () => void }) {
+  const { reactions, reagir } = useReactionsALAnnonce(cap.id)
   return (
     <article className={styles.cap}>
+      <img
+        className={styles.fondCap}
+        src={cap.image ? aLaTaille(cap.image, 1040) : etendard}
+        alt=""
+      />
+      <i className={styles.braises} aria-hidden="true" />
       <i className={styles.rose} aria-hidden="true" />
-      {cap.auteur && (
-        <header className={styles.signature}>
-          <Avatar url={cap.auteur.avatar} nom={cap.auteur.nom} taille="petit" />
-          <span>
-            <strong>
-              <b>{cap.auteur.nom}</b>, Créateur de Runes de Chêne
-            </strong>
-            Le {leJour(cap.quand)}
-          </span>
-        </header>
-      )}
+      <small className={styles.pretitreCap}>Le cap de la marque</small>
       <h2 className={styles.titreCap}>{cap.titre}</h2>
       {blocsDuTexte(cap.texte.replaceAll('**', '')).map(
         (b, i) => b.sorte === 'paragraphe' && <p key={i}>{b.texte}</p>,
       )}
-      <h3 className={styles.campagne}>Participe à cette campagne</h3>
-      <ul className={styles.appels}>
-        {APPELS.map((appel, i) => (
-          <li key={appel}>
-            <button type="button" className={styles.appel} onClick={onAppel}>
+      {cap.auteur && (
+        <footer className={styles.signature}>
+          <Avatar url={cap.auteur.avatar} nom={cap.auteur.nom} taille="petit" />
+          <span>
+            <b>{cap.auteur.nom}</b>, Créateur de Runes de Chêne · le {leJour(cap.quand)}
+          </span>
+        </footer>
+      )}
+      {cap.auteur && (
+        <div className={styles.appels}>
+          {APPELS.map((appel, i) => (
+            <button key={appel} type="button" className={styles.appel} onClick={onAppel}>
               <i style={{ '--icone': `url("${i === 0 ? appareil : plume}")` }} />
               {appel}
-              <i className={styles.aller} style={{ '--icone': `url("${chevron}")` }} />
             </button>
-          </li>
-        ))}
-      </ul>
+          ))}
+        </div>
+      )}
+      {reactions && (
+        <div className={styles.reactions}>
+          <PastilleEmotions
+            emotions={reactions.emotions}
+            nom="le cap"
+            onChoisir={reagir}
+            personnes={reactions.personnes}
+          />
+        </div>
+      )}
     </article>
   )
 }
