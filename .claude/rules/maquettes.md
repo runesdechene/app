@@ -48,3 +48,6 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   SVG animée se redessine entière à chaque image, filtres compris. Au téléphone, le décor est figé et seul
   ce qui bouge (le feu) vit dans un petit calque à part (`scripts/decor-fige.py`) ; le PC garde l'animé.
   Jamais de filtre SVG dans un décor : la neige est une copie blanche de la forme.
+- **Une bulle du camp se ferme avant d'emmener ailleurs** (payé le 22/12) : elle se rend en portail dans la coquille,
+  hors de l'onglet ; l'onglet Campement reste monté, caché, et la bulle resterait par-dessus Messages. Au téléphone,
+  un geste qui mène à un autre onglet appelle `onFermer()` puis `useOuvrirLeTchat`.
