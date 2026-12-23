@@ -6614,37 +6614,6 @@ export type Database = {
         }
         Relationships: []
       }
-      testeurs_du_camp: {
-        Row: {
-          ajoute_le: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          ajoute_le?: string
-          user_id: string
-        }
-        Update: {
-          ajoute_le?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "testeurs_du_camp_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "users"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "testeurs_du_camp_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: true
-            referencedRelation: "users_admin"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       title_fragments: {
         Row: {
           ability_cooldown_hours: number | null
@@ -8443,7 +8412,6 @@ export type Database = {
           le: string
         }[]
       }
-      _essai_du_camp: { Args: { p_user: string }; Returns: boolean }
       _est_porteur: { Args: { p_user: string }; Returns: boolean }
       _etat_du_lieu: {
         Args: { p_id: string }
