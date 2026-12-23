@@ -9,8 +9,8 @@
  */
 import { useContext, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useSearchParams } from 'react-router'
 import ecrire from '@/assets/ui/onglet-messages.svg'
+import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { aLaTaille } from '@/shared/lib/image'
 import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Quete } from '../api/quetes'
@@ -19,7 +19,7 @@ import { signature } from '../lib/quetes'
 import { ArchivesDesQuetes } from './ArchivesDesQuetes'
 import { FeuilleDeQuete } from './FeuilleDeQuete'
 import { MaQuete } from './MaQuete'
-import { REGISTRE } from './TchatDuFeu'
+import { REGISTRE, useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import { Visage } from './Visage'
 import styles from './Tableau.module.css'
 
@@ -33,13 +33,16 @@ type Vue =
 export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: () => void }) {
   const tableau = useTableau(true)
   const [vue, setVue] = useState<Vue>(quete ? { nom: 'quete', quete } : { nom: 'tableau' })
-  const [adresse, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   const racine = useContext(RacineDesFeuilles)
+  const surOrdinateur = useSurOrdinateur()
   const revenir = () => {
     setVue({ nom: 'tableau' })
   }
   const ecrireA = (q: Quete) => {
-    setAdresse({ tchat: REGISTRE, mention: q.auteur.id })
+    // Au téléphone, le Registre est un autre onglet : la bulle se ferme. Sur ordinateur, elle reste.
+    if (!surOrdinateur) onFermer()
+    ouvrirLeTchat(REGISTRE, q.auteur.id)
   }
 
   useEffect(() => {
@@ -69,8 +72,6 @@ export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: ()
       }}
     />
   )
-  // Le Registre ouvert par « écrire » passe devant : la bulle attend, cachée, qu'on en revienne.
-  if (adresse.has('tchat')) return null
   const bulle = (
     <>
       <div className={styles.voile} onClick={onFermer} />

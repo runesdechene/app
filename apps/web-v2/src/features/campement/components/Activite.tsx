@@ -6,7 +6,7 @@
  */
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useNavigate } from 'react-router'
 import ajouter from '@/assets/ui/ajouter.svg'
 import carte from '@/assets/ui/carte-pliee.svg'
 import visite from '@/assets/ui/chemin-visite.svg'
@@ -20,8 +20,8 @@ import { useMoi } from '@/shared/hooks/useMoi'
 import type { Activite as Fait } from '../api/lireCamp'
 import { action, moment } from '../lib/activite'
 import { placer, type Place } from '../lib/bulle'
+import { REGISTRE, useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import { Bulle, Choix } from './Bulle'
-import { REGISTRE } from './TchatDuFeu'
 import styles from './Activite.module.css'
 
 const ICONE: Record<Fait['sorte'], string> = {
@@ -36,7 +36,7 @@ const ICONE: Record<Fait['sorte'], string> = {
 
 export function Activite({ activite }: { activite: Fait[] }) {
   const [ouverte, setOuverte] = useState<{ qui: Fait['qui']; place: Place } | null>(null)
-  const [, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   const navigate = useNavigate()
   const moi = useMoi()?.id
   const glisser = useGlisser()
@@ -79,7 +79,7 @@ export function Activite({ activite }: { activite: Fait[] }) {
             icone={registre}
             onClick={() => {
               setOuverte(null)
-              setAdresse({ tchat: REGISTRE, mention: ouverte.qui.id })
+              ouvrirLeTchat(REGISTRE, ouverte.qui.id)
             }}
           >
             @Mentionner
@@ -88,7 +88,7 @@ export function Activite({ activite }: { activite: Fait[] }) {
             icone={murmure}
             onClick={() => {
               setOuverte(null)
-              setAdresse({ tchat: ouverte.qui.id })
+              ouvrirLeTchat(ouverte.qui.id)
             }}
           >
             Murmurer

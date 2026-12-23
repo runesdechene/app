@@ -1,6 +1,6 @@
 /**
  * QUOI     — la coquille : logotype, le scanner (téléphone) et la cloche (et sur PC les énigmes, la coupe, la boutique, l'engrenage, la
- *            sortie ; au camp, sur téléphone, la goutte du Registre), barre d'onglets, les cinq écrans
+ *            sortie), barre d'onglets, les cinq écrans
  *            racines, le détail, et sur desktop le tiroir et son bouton pour le replier.
  * POURQUOI — les cinq écrans restent MONTÉS : leur état et leur défilement survivent au
  *            changement d'onglet sans aucun code de restauration. Sur mobile, seul l'actif est
@@ -32,13 +32,8 @@ import { useMonIdentifiant } from '@/features/compte/hooks/useMonIdentifiant'
 import { JaugeEnergie } from '@/features/energie/components/JaugeEnergie'
 import { CompteScreen } from '@/features/compte/components/CompteScreen'
 import { MessagesScreen } from '@/features/messages/components/MessagesScreen'
-import { Conversation } from '@/features/messages/components/Conversation'
-import { Registre } from '@/features/messages/components/Registre'
-import { usePrechargerRegistre, useRegistreNonLus } from '@/features/messages/hooks/useRegistre'
-import { useFils } from '@/features/messages/hooks/useMurmures'
 import { CodexScreen } from '@/features/codex/components/CodexScreen'
 import { CampementScreen } from '@/features/campement/components/CampementScreen'
-import { REGISTRE } from '@/features/campement/components/TchatDuFeu'
 import { PageCompagnies } from '@/features/compagnies/components/PageCompagnies'
 import { seDeconnecter } from '@/features/compte/api/session'
 import { InvitationPosition } from '@/features/carte/components/InvitationPosition'
@@ -78,27 +73,10 @@ const SCREENS: Record<TabId, () => ReactNode> = {
   accueil: Entree,
   carte: CarteDeLaCoquille,
   codex: CodexScreen,
-  campement: CampementAvecSonTchat,
+  campement: CampementScreen,
   messages: MessagesScreen,
   compagnies: PageCompagnies,
   compte: CompteScreen,
-}
-
-// Le Campement et le tchat à côté (le Registre, ou les Murmures d'un portrait) : un seul tchat dans
-// l'appli, celui de la zone Messages.
-function CampementAvecSonTchat() {
-  const registre = useRegistreNonLus().messages
-  const fils = useFils().fils ?? []
-  // La bande du tchat : les messages ratés du Registre, et ceux avec qui on a déjà parlé.
-  const conversations = fils.map((f) => ({ ...f.avec, nonLus: f.nonLus, quand: f.dernier.quand }))
-  const nonLus = { registre, conversations }
-  usePrechargerRegistre()
-  return (
-    <CampementScreen
-      tchat={(sur) => (sur === REGISTRE ? <Registre /> : <Conversation key={sur} avec={sur} />)}
-      nonLus={nonLus}
-    />
-  )
 }
 
 // La carte et son moteur (MapLibre, le plus gros morceau de l'app) ne se chargent qu'à l'ouverture
@@ -190,7 +168,6 @@ function CarteDeLaCoquille() {
 export function Shell() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [adresse] = useSearchParams()
   // Tant que l'app est ouverte : la position suivie, et partagée (carte des autres, compagnons).
   useSuivrePosition()
   useSignalerPresence()
@@ -201,8 +178,6 @@ export function Shell() {
   const nonLues = useNonLues()
   const { actif: active, detail, feuille, tiroir } = disposition(pathname)
   const overlayOpen = detail || feuille
-  // Le Registre ouvert à côté du camp prend toute la hauteur : la barre descend (Uriel, 15/12).
-  const tchatOuvert = active === 'campement' && adresse.has('tchat')
   // L'adresse sur laquelle on a replié le tiroir : ailleurs, il est déplié.
   const [replieSur, setReplieSur] = useState<string | null>(null)
   const tiroirVisible = tiroir && replieSur !== pathname
@@ -261,7 +236,6 @@ export function Shell() {
         className={styles.shell}
         data-tiroir={tiroirVisible ? 'open' : undefined}
         data-accueil={active === 'accueil' ? true : undefined}
-        data-tchat={tchatOuvert ? true : undefined}
       >
         {/* Desktop seulement (le CSS le cache sur mobile), comme la V1. */}
         <button
@@ -410,7 +384,6 @@ export function Shell() {
         {active !== 'accueil' && (
           <TabBar
             campement={campSurPC}
-            cache={tchatOuvert}
             onScrollTop={scrollTop}
             onToucher={() => {
               setReplieSur(null)

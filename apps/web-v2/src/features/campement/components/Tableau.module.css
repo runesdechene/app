@@ -4,7 +4,7 @@
  *            Tout ce qui se pose sur le parchemin est translucide (sur-accent à 50 %), sans filet.
  */
 .voile {
-  position: absolute;
+  position: fixed; /* toute l'appli, même posée dans le calque de la scène sur ordinateur */
   inset: 0;
   z-index: 4; /* par-dessus l'en-tête et la barre */
   background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);
@@ -30,16 +30,11 @@
   color: var(--color-encre);
   background:
     linear-gradient(transparent calc(100% - 28px), var(--color-camp-pointe)),
-    var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / 390px auto; /* le parchemin nu, comme la bulle d'une tête (21/12) */
+    var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / cover; /* le parchemin nu, comme la bulle d'une tête (21/12), qui la couvre : à 390 px de large, il est moins haut qu'elle et se répétait (22/12) */
 
   box-shadow: var(--ombre-bulle);
   transform-origin: var(--pointe, 85px) calc(100% + 24px);
   animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
-}
-
-/* Une quête ouverte : le parchemin entier, comme sur la maquette. */
-.bulle[data-vue='quete'] {
-  background-size: cover;
 }
 
 .defile {

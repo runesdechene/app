@@ -2,7 +2,8 @@
  * QUOI     — les nouvelles du camp en carrousel (maquette « Tour du feu », 20/12) : une carte au
  *            centre, la première calée à gauche. Un lieu ajouté (sa photo redessinée), un haut fait
  *            (la coupe), un nouveau Porteur (« Souhaiter la bienvenue »), un récit (sa photo, ou sa
- *            reliure), une quête de la marque (sa photo, ou son emblème). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre : lieux,
+ *            reliure), une quête de la marque (sa photo, ou son emblème), une annonce de la marque
+ *            (elle ouvre la tente). Sous chaque carte, écrire et réagir. En haut de l'écran, un filtre : lieux,
  *            communauté, récits, tous pris d'abord (Uriel, 21/12). Sur ordinateur, des flèches.
  * POURQUOI — on arrive au camp pour voir ce qui s'y passe (Uriel, 20/12) : les nouvelles d'abord.
  * ATTENTION — « écrire » ouvre le carnet de passage d'un lieu ; ailleurs, le Registre du camp, « @Nom »
@@ -24,20 +25,23 @@ import { aLaTaille } from '@/shared/lib/image'
 import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { Avatar } from '@/shared/ui/Avatar'
 import type { Nouvelle } from '../api/lireCamp'
+import type { AnnonceDeLaMarque } from '../api/marque'
 import type { Recit } from '../api/lireCampement'
 import type { Quete } from '../api/quetes'
 import { useGestesDuRecit } from '../hooks/useCampement'
 import { SORTES, sorteDe, type Sorte, type UneNouvelle } from '../lib/nouvelles'
+import { REGISTRE, useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import { ReagirALaNouvelle } from './ReagirALaNouvelle'
-import { REGISTRE } from './TchatDuFeu'
 import styles from './Nouvelles.module.css'
 
 export function Nouvelles({
   nouvelles,
   onQuete,
+  onAnnonce,
 }: {
   nouvelles: UneNouvelle[]
   onQuete: (q: Quete) => void
+  onAnnonce: (a: AnnonceDeLaMarque) => void
 }) {
   const [sortes, setSortes] = useState<ReadonlySet<Sorte>>(new Set(SORTES.map((s) => s.cle)))
   const surOrdinateur = useSurOrdinateur()
@@ -125,6 +129,13 @@ export function Nouvelles({
             <li key={n.cle} className={styles.element}>
               {'recit' in n ? (
                 <CarteRecit recit={n.recit} />
+              ) : 'annonce' in n ? (
+                <CarteAnnonce
+                  annonce={n.annonce}
+                  onOuvrir={() => {
+                    onAnnonce(n.annonce)
+                  }}
+                />
               ) : 'quete' in n ? (
                 <CarteQuete
                   quete={n.quete}
@@ -146,7 +157,7 @@ export function Nouvelles({
 function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
   const navigate = useNavigate()
   const ici = useMaPosition()
-  const [, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   switch (n.genre) {
     case 'ajout':
       return (
@@ -236,7 +247,7 @@ function CarteNouvelle({ nouvelle: n }: { nouvelle: Nouvelle }) {
             type="button"
             className={styles.bienvenue}
             onClick={() => {
-              setAdresse({ tchat: n.qui.id })
+              ouvrirLeTchat(n.qui.id)
             }}
           >
             Souhaiter la bienvenue
@@ -319,6 +330,38 @@ function CarteQuete({ quete: q, onOuvrir }: { quete: Quete; onOuvrir: () => void
   )
 }
 
+// Une annonce de la marque : sa couverture comme un récit, sinon l'emblème. Elle ouvre la tente.
+function CarteAnnonce({
+  annonce: a,
+  onOuvrir,
+}: {
+  annonce: AnnonceDeLaMarque
+  onOuvrir: () => void
+}) {
+  const surtitre =
+    a.sorte === 'direction'
+      ? 'Un nouveau cap'
+      : a.sorte === 'app'
+        ? 'Nouveau dans l’appli'
+        : 'Runes de Chêne'
+  return a.image ? (
+    <button type="button" className={styles.photoNeuve} onClick={onOuvrir}>
+      <img className={styles.tirage} src={aLaTaille(a.image, 480)} alt="" />
+      <span className={styles.qui}>
+        <img className={styles.emblemeQuete} src={embleme} alt="" />
+        <span>{surtitre}</span>
+      </span>
+      <b className={styles.titreRecit}>{a.titre}</b>
+    </button>
+  ) : (
+    <button type="button" className={styles.queteNeuve} onClick={onOuvrir}>
+      <img className={styles.sceau} src={embleme} alt="" />
+      <small className={styles.collection}>{surtitre}</small>
+      <b className={styles.titrePorteur}>{a.titre}</b>
+    </button>
+  )
+}
+
 // Écrire : sur un lieu, dans son carnet de passage ; sur un récit, dans ses commentaires (là où le
 // mot reste) ; ailleurs, au Registre.
 function Gestes({
@@ -333,6 +376,7 @@ function Gestes({
   children: React.ReactNode
 }) {
   const [, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   const navigate = useNavigate()
   return (
     <div className={styles.gestes}>
@@ -349,7 +393,7 @@ function Gestes({
         onClick={() => {
           if (lieu) void navigate(`/campement/lieu/${lieu}/carnet`)
           else if (recit) setAdresse({ recit, mots: '1' })
-          else setAdresse({ tchat: REGISTRE, mention: qui.id })
+          else ouvrirLeTchat(REGISTRE, qui.id)
         }}
       >
         <img src={ecrire} alt="" />

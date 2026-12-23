@@ -3,7 +3,7 @@
  *            20/12) ou vers le tableau (`data-objet`).
  */
 .voile {
-  position: absolute;
+  position: fixed; /* toute l'appli, même posée dans le calque de la scène sur ordinateur */
   inset: 0;
   z-index: 4; /* par-dessus l'en-tête et la barre */
   background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);

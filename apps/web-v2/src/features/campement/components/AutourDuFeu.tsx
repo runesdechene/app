@@ -28,10 +28,10 @@ import { useGestesDuMot } from '../hooks/useCamp'
 import { gris } from '../lib/passage'
 import { recitVu } from '../lib/vus'
 import { placer, type Place } from '../lib/bulle'
+import { REGISTRE, useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import { Bulle, Choix } from './Bulle'
 import { MotAuCamp, type Facon } from './MotAuCamp'
 import { MotVoix } from './MotVoix'
-import { REGISTRE } from './TchatDuFeu'
 import styles from './AutourDuFeu.module.css'
 
 // L'identifiant, pas la personne : la bulle suit le camp relu (une réaction, un mot posé).
@@ -48,6 +48,7 @@ export function AutourDuFeu({
 }) {
   const [ouverte, setOuverte] = useState<Ouverte | null>(null)
   const [, setAdresse] = useSearchParams()
+  const ouvrirLeTchat = useOuvrirLeTchat()
   const navigate = useNavigate()
   const moi = useMoi()?.id
   const glisser = useGlisser()
@@ -191,7 +192,7 @@ export function AutourDuFeu({
               icone={registre}
               onClick={() => {
                 setOuverte(null)
-                setAdresse({ tchat: REGISTRE, mention: present.id })
+                ouvrirLeTchat(REGISTRE, present.id)
               }}
             >
               @Mentionner
@@ -202,7 +203,7 @@ export function AutourDuFeu({
               icone={murmure}
               onClick={() => {
                 setOuverte(null)
-                setAdresse({ tchat: present.id })
+                ouvrirLeTchat(present.id)
               }}
             >
               Murmurer

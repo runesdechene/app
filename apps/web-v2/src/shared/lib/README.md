@@ -20,4 +20,5 @@
 - `carnet.ts` — un carnet (mots, réponses) et des cœurs, lus du JSON, et le cœur d'un mot qui bascule :
   le Carnet de passage d'un lieu et celui d'une mise à jour (Nouveautés) le partagent.
 - `liens.ts` — découpe un texte d'Explorateur en texte, liens `https://` et mentions `@instagram`
+- `texte.ts` — découpe un texte écrit dans le Hub en paragraphes et listes (une mise à jour, une annonce de la marque)
   (`TexteAvecLiens`).

@@ -3,7 +3,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  creerArticle, enregistrerArticle, lireArticles, MarquageEchoue, publierSurLaBoutique, type Article, type Brouillon, type TypeArticle,
+  changerLAppli, creerArticle, enregistrerArticle, lireArticles, MarquageEchoue, publierSurLaBoutique, type Article, type Brouillon, type TypeArticle,
 } from '../api/blog'
 
 const CLE = ['hub-blog']
@@ -29,6 +29,14 @@ export function useEnregistrerArticle() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ fiche, brouillon }: { fiche: Article; brouillon: Brouillon }) => enregistrerArticle(fiche, brouillon),
+    onSettled: () => client.invalidateQueries({ queryKey: CLE }),
+  })
+}
+
+export function useChangerLAppli() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ fiche, dedans }: { fiche: Article; dedans: boolean }) => changerLAppli(fiche, dedans),
     onSettled: () => client.invalidateQueries({ queryKey: CLE }),
   })
 }

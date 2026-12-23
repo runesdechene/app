@@ -3,7 +3,7 @@
  *            du feu », 20/12). Après le vote, l'affiche se resserre.
  */
 .voile {
-  position: absolute;
+  position: fixed; /* toute l'appli, même posée dans le calque de la scène sur ordinateur */
   inset: 0;
   z-index: 4; /* par-dessus l'en-tête et la barre */
   background: color-mix(in srgb, var(--color-nuit) 66%, transparent);

@@ -58,6 +58,7 @@
 
 .panneau,
 .feu,
+.tente,
 .tableau,
 .ratelier {
   position: absolute;
@@ -174,6 +175,15 @@
   }
 }
 
+/* La tente, à droite du feu : elle ouvre les annonces de la marque (22/12). */
+.tente {
+  left: 212px;
+  bottom: 56px;
+  width: 150px;
+  height: 100px;
+  border-radius: 16px;
+}
+
 /* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus ; un cadenas sans Fragment). */
 .tableau {
   left: 430px;
@@ -208,6 +218,11 @@
   display: flex;
 }
 
+.tente .pastille {
+  top: 6px;
+  right: 34px;
+}
+
 .sapin .pastille {
   top: 2px;
   right: 34px; /* sur l'étoile */
@@ -226,6 +241,7 @@
   border-radius: 16px;
 }
 
+.tente:active,
 .tableau:active,
 .ratelier:active {
   background: radial-gradient(
@@ -242,7 +258,7 @@
   outline: 2px solid var(--color-accent);
 }
 
-.signe {
+.etat {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -255,7 +271,7 @@
   background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
 }
 
-.signe::before {
+.etat::before {
   content: '';
   width: 16px;
   height: 16px;
@@ -407,4 +423,10 @@
 .terrain[data-hiver] .panneau {
   left: 272px; /* sur mobile, le premier paysage finit à 390 et la flèche du passage le borde */
   bottom: 14px;
+}
+
+/* Sur ordinateur, le calque des bulles du décor : posé sur la scène, au-dessus du tchat et de la barre. */
+.calque {
+  position: absolute;
+  z-index: 20;
 }

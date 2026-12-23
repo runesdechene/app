@@ -12,7 +12,9 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   envoyés tels quels sur la maquette (icônes en masque, teinte `--color-encre`).
 - **Une bulle, une feuille, un fond d'écran PC : le parchemin nu** (`fond-parchemin-nu.webp`, Uriel, 21/12,
   « toujours ce même bug de fond ») : l'entrelacs de `fond-parchemin` apparaît en haut de tout ce qui le
-  reprend. Avant de recopier une bulle existante, relire son `background`.
+  reprend. Avant de recopier une bulle existante, relire son `background`. Taille `cover`, jamais `390px auto` : à 390 px
+  de large le parchemin ne fait que 552 px de haut, une bulle plus haute le répète et montre une couture en haut
+  et en bas (Uriel, 22/12).
 - **Peu d'infos** (Uriel, 14/12 : « tu es trop bavard, ça fatigue l'esprit ») : un écran dit une
   chose, une phrase plutôt que trois, pas de liste de promesses ni de chiffres en plus. Pareil
   pour les réponses à Uriel : courtes.
@@ -46,3 +48,6 @@ même quand Uriel demande « plus épuré » ou « plus moderne » : on épure *
   SVG animée se redessine entière à chaque image, filtres compris. Au téléphone, le décor est figé et seul
   ce qui bouge (le feu) vit dans un petit calque à part (`scripts/decor-fige.py`) ; le PC garde l'animé.
   Jamais de filtre SVG dans un décor : la neige est une copie blanche de la forme.
+- **Une bulle du camp se ferme avant d'emmener ailleurs** (payé le 22/12) : elle se rend en portail dans la coquille,
+  hors de l'onglet ; l'onglet Campement reste monté, caché, et la bulle resterait par-dessus Messages. Au téléphone,
+  un geste qui mène à un autre onglet appelle `onFermer()` puis `useOuvrirLeTchat`.

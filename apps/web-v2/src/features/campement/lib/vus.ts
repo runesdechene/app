@@ -6,7 +6,7 @@
  *            reviennent une fois. S'ils ne peuvent pas l'être (navigation privée), ils restent, sans plus.
  */
 const RECITS = 'recits-vus-2' // changée le 17/12 : tout redevient « pas vu », pour l'essai d'Uriel
-const OBJETS = { quetes: 'quetes-vues', voeux: 'voeux-vus' }
+const OBJETS = { quetes: 'quetes-vues', voeux: 'voeux-vus', annonces: 'annonces-vues' }
 const GARDES = 200 // un récit dure sept jours, une quête quelques semaines : les plus anciens ne servent plus
 
 function lire(cle: string): string[] {
@@ -37,7 +37,8 @@ export function marquerRecitVu(id: string) {
   marquer(RECITS, [id])
 }
 
-// Ce qu'un objet du décor a de neuf pour moi : les quêtes du tableau, les vœux du sapin.
+// Ce qu'un objet du décor a de neuf pour moi : les quêtes du tableau, les vœux du sapin, les
+// annonces de la tente.
 export function pasVus(objet: keyof typeof OBJETS, ids: string[]) {
   const vus = lire(OBJETS[objet])
   return ids.filter((id) => !vus.includes(id)).length

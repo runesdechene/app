@@ -12,24 +12,12 @@ import { useFils } from '../hooks/useMurmures'
 import { moment } from '../lib/moment'
 import styles from './Murmures.module.css'
 
-// Au camp, la liste s'ouvre dans le tchat du feu : son en-tête porte déjà le titre, et une ligne
-// ouvre la conversation au même endroit (`lien`).
-export function ListeMurmures({
-  lien = (id) => `/messages/murmures/${id}`,
-  titre = true,
-}: {
-  lien?: (id: string) => string
-  titre?: boolean
-}) {
+export function ListeMurmures() {
   const { fils, erreur } = useFils()
   return (
     <div className={styles.liste}>
-      {titre && (
-        <>
-          <h2 className={styles.titre}>Les murmures</h2>
-          <p className={styles.sousTitre}>Ce qu’on se dit à voix basse.</p>
-        </>
-      )}
+      <h2 className={styles.titre}>Les murmures</h2>
+      <p className={styles.sousTitre}>Ce qu’on se dit à voix basse.</p>
       {erreur && <p className={styles.alerte}>Les murmures n’ont pas pu être lus.</p>}
       {fils && fils.length === 0 && (
         <p className={styles.vide}>
@@ -41,7 +29,7 @@ export function ListeMurmures({
           <li key={f.avec.id}>
             <Link
               className={styles.fil}
-              to={lien(f.avec.id)}
+              to={`/messages/murmures/${f.avec.id}`}
               data-non-lu={f.nonLus > 0 || undefined}
             >
               <Avatar url={f.avec.avatar} nom={f.avec.nom} taille="moyen" />

@@ -4,7 +4,8 @@
  *            panneau « ? » ouvre la question du camp ; le feu, « Aujourd'hui au camp ».
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
- *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse. Sans Fragment,
+ *            La tente ouvre les annonces de la marque (le cap, les nouveautés, 22/12). Au second
+ *            paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse. Sans Fragment,
  *            les deux portent un cadenas et disent qu'ils sont réservés aux Porteurs (Uriel, 21-23/12).
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
@@ -13,7 +14,9 @@
  *            se redessine entière et la scène ramait au défilement (Uriel, 21/12, `scripts/decor-fige.py`).
  *            Le PC garde le décor animé entier.
  */
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode, RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import decor from '@/assets/ui/camp-decor.svg'
 import decorFige from '@/assets/ui/camp-decor-fige.svg'
 import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
@@ -26,6 +29,7 @@ import { RacineDesFeuilles } from '@/shared/ui/racineDesFeuilles'
 import type { Recit } from '../api/lireCampement'
 import { useBalayer } from '../hooks/useBalayer'
 import { useCamp } from '../hooks/useCamp'
+import { useMarque } from '../hooks/useMarque'
 import type { Quete } from '../api/quetes'
 import { useTableau } from '../hooks/useQuetes'
 import { useVoeux } from '../hooks/useVoeux'
@@ -42,6 +46,7 @@ import { QuestionDuCamp } from './QuestionDuCamp'
 import { Sapin } from './Sapin'
 import { Annonce } from './Annonce'
 import { Tableau } from './Tableau'
+import { Tente } from './Tente'
 import styles from './Scene.module.css'
 
 export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }) {
@@ -49,9 +54,10 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const hiver = useTheme() === 'hiver'
   const [loin, setLoin] = useState(false)
   const [ouvert, setOuvert] = useState<
-    'question' | 'feu' | 'tableau' | 'ratelier' | 'sapin' | null
+    'question' | 'feu' | 'tableau' | 'ratelier' | 'sapin' | 'tente' | null
   >(null)
   const [quete, setQuete] = useState<Quete | null>(null) // ouverte depuis les nouvelles
+  const [lue, setLue] = useState<string | null>(null) // l'annonce ouverte depuis les nouvelles
   const balayer = useBalayer({
     gauche: () => {
       setLoin(true)
@@ -61,7 +67,6 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
     },
   })
   const surOrdinateur = useSurOrdinateur()
-  const racine = useContext(RacineDesFeuilles)
   const scene = useEchelle(surOrdinateur ? 780 : 390)
   const auLoin = loin || surOrdinateur // sur ordinateur, le second paysage est toujours là
   const question = recits.find((r) => r.sondage?.officiel)
@@ -70,9 +75,19 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const tableau = useTableau(porteur)
   const quetes = porteur ? (tableau?.quetes.filter((q) => !q.mienne).map((q) => q.id) ?? []) : []
   const voeux = (useVoeux(hiver) ?? []).filter((v) => !v.mien).map((v) => v.id)
+  const annonces = useMarque()
+  const ouvrirLaTente = (id: string | null) => {
+    marquerVus(
+      'annonces',
+      annonces.map((a) => a.id),
+    )
+    setLue(id)
+    setOuvert('tente')
+  }
   const fermer = () => {
     setOuvert(null)
     setQuete(null)
+    setLue(null)
   }
 
   return (
@@ -89,10 +104,13 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         </header>
       )}
       <Nouvelles
-        nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits, tableau?.quetes ?? [])}
+        nouvelles={lesNouvelles(camp?.nouvelles ?? [], recits, tableau?.quetes ?? [], annonces)}
         onQuete={(q) => {
           setQuete(q)
           setOuvert('tableau')
+        }}
+        onAnnonce={(a) => {
+          ouvrirLaTente(a.id)
         }}
       />
       {camp && (
@@ -153,6 +171,23 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
           )}
           <button
             type="button"
+            className={styles.tente}
+            aria-label="La tente de la marque"
+            onClick={() => {
+              ouvrirLaTente(null)
+            }}
+          >
+            <span className={styles.pastille}>
+              <Pastille
+                count={pasVus(
+                  'annonces',
+                  annonces.map((a) => a.id),
+                )}
+              />
+            </span>
+          </button>
+          <button
+            type="button"
             className={styles.feu}
             aria-label="Aujourd’hui au camp"
             onClick={() => {
@@ -174,7 +209,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
                 <Pastille count={pasVus('quetes', quetes)} />
               </span>
             ) : (
-              <i className={styles.signe} style={{ '--icone': `url("${cadenas}")` }} />
+              <i className={styles.etat} style={{ '--icone': `url("${cadenas}")` }} />
             )}
           </button>
           <button
@@ -187,7 +222,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             }}
           >
             <i
-              className={styles.signe}
+              className={styles.etat}
               style={{ '--icone': `url("${porteur ? sablier : cadenas}")` }}
             />
           </button>
@@ -227,9 +262,9 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
         )}
       </div>
 
-      {/* Sur ordinateur, les bulles du décor restent dans la scène, au-dessus de leur objet ; au
-          téléphone, elles couvrent l'en-tête et la barre. */}
-      <RacineDesFeuilles.Provider value={surOrdinateur ? null : racine}>
+      {/* Au téléphone, chaque bulle se pose dans la coquille ; sur ordinateur, dans un calque calé
+          sur la scène, au-dessus de leur objet. Dans les deux cas, le voile couvre toute l'appli. */}
+      <Calque scene={scene} actif={surOrdinateur && ouvert !== null && ouvert !== 'feu'}>
         {ouvert === 'question' && question?.sondage && (
           <QuestionDuCamp
             recit={question}
@@ -250,6 +285,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             />
           ))}
         {ouvert === 'sapin' && <Sapin onFermer={fermer} />}
+        {ouvert === 'tente' && <Tente lue={lue} onFermer={fermer} />}
         {ouvert === 'ratelier' && (
           <Annonce
             objet="ratelier"
@@ -262,11 +298,55 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
             onFermer={fermer}
           />
         )}
-      </RacineDesFeuilles.Provider>
+      </Calque>
       {ouvert === 'feu' && camp && (
         <AujourdhuiAuCamp nouvelles={camp.nouvelles} onFermer={fermer} />
       )}
     </article>
+  )
+}
+
+// Le calque des bulles sur ordinateur : monté dans la coquille (son voile passe sur le tchat et la
+// barre, Uriel, 22/12), calé sur la scène pour que chaque pointe vise encore son objet.
+function Calque({
+  scene,
+  actif,
+  children,
+}: {
+  scene: RefObject<HTMLElement | null>
+  actif: boolean
+  children: ReactNode
+}) {
+  const racine = useContext(RacineDesFeuilles)
+  const calque = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = calque.current
+    const sous = scene.current
+    if (!el || !sous || !racine) return
+    const caler = () => {
+      const cadre = sous.getBoundingClientRect()
+      const coquille = racine.getBoundingClientRect()
+      el.style.left = `${String(cadre.left - coquille.left)}px`
+      el.style.top = `${String(cadre.top - coquille.top)}px`
+      el.style.width = `${String(cadre.width)}px`
+      el.style.height = `${String(cadre.height)}px`
+      el.style.setProperty('--echelle', sous.style.getPropertyValue('--echelle'))
+      // Le haut de l'écran, mesuré dans le calque : une bulle s'y centre même si la scène a défilé.
+      el.style.setProperty('--vue-haut', `${String(coquille.top - cadre.top)}px`)
+    }
+    caler()
+    const observateur = new ResizeObserver(caler)
+    observateur.observe(sous)
+    return () => {
+      observateur.disconnect()
+    }
+  }, [scene, racine, actif])
+  if (!actif || !racine) return children
+  return createPortal(
+    <div ref={calque} className={styles.calque} data-ordinateur>
+      <RacineDesFeuilles.Provider value={null}>{children}</RacineDesFeuilles.Provider>
+    </div>,
+    racine,
   )
 }
 

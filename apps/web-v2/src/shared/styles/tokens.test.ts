@@ -15,6 +15,8 @@ const SRC = path.resolve(import.meta.dirname, '../..')
 const PASSED_INLINE = new Set([
   '--avatar',
   '--echelle', // le décor du camp étiré à la largeur de l'écran (Scene)
+  '--vue-haut', // le haut de l'écran visible, posé par la Scene pour centrer la tente
+  '--halo', // le halo d'un titre des nouvelles, posé dans sa propre règle (Nouvelles)
   '--avatar-lisere', // posées par le parent d'un Avatar : le camp les montre sans liseré, à sa taille
   '--avatar-ombre',
   '--avatar-taille',

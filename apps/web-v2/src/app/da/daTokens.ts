@@ -93,6 +93,7 @@ export const COLOR_TOKENS = [
   '--color-camp-discret',
   '--color-camp-en-ligne',
   '--color-camp-bulle',
+  '--color-bulle-bd',
   '--color-camp-pointe',
   '--color-camp-fumee',
   '--color-camp-etincelle',

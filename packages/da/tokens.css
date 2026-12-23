@@ -216,6 +216,12 @@
   --camp-quete-photo-size: 1.4375rem; /* le titre d'une quête posée sur sa photo : IM Fell 23 px (20/12) */
   --camp-quete-feuille-size: 1.5625rem; /* le titre d'une quête dans sa feuille : IM Fell 25 px (20/12) */
   --camp-quete-saisie-size: 1.1875rem; /* le titre de ma quête, pendant que je l'écris : IM Fell 19 px (20/12) */
+  --camp-cap-size: 3rem; /* le titre du cap, dans la tente : Bebas 48 px (22/12) */
+  --camp-affiche-size: 2.25rem; /* le titre d'une affiche de la marque, dans la tente : Bebas 36 px (22/12) */
+  --camp-affiche-app-size: 1.875rem; /* celui d'une nouveauté de l'appli, sous son image : Bebas 30 px (22/12) */
+  --camp-affiche-leading: 0.92; /* le titre du cap et d'une affiche de la marque, serré (22/12) */
+  --camp-affiche-app-leading: 0.95; /* celui d'une nouveauté de l'appli, d'une annonce lue (22/12) */
+  --camp-pretitre-tracking: 0.14em; /* « MARQUE », « APP » au-dessus d'une affiche : Bebas espacé (22/12) */
   --camp-question-size: 1.4375rem; /* la question du camp, la part d'un choix : Bebas 23 px (20/12) */
   --camp-choix-size: 1.0625rem; /* un choix de la question du camp : Cabin 17 px (20/12) */
   --camp-pantheon-nombre-size: 3.875rem; /* le nombre de Porteurs au Panthéon : Bebas 62 px (20/12) */

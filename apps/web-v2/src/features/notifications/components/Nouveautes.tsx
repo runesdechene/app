@@ -13,7 +13,7 @@ import { Button } from '@/shared/ui/Button'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import type { MiseAJour } from '../api/nouveautes'
 import { useNouveautes } from '../hooks/useNouveautes'
-import { blocsDuTexte } from '../lib/texte'
+import { blocsDuTexte } from '@/shared/lib/texte'
 import styles from './Nouveautes.module.css'
 import { SousMiseAJour } from './SousMiseAJour'
 

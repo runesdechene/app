@@ -24,7 +24,7 @@ test('sans Fragment, on entre au camp et la flèche mène au second paysage', ()
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
-        <CampementScreen tchat={() => null} nonLus={{ registre: 0, conversations: [] }} />
+        <CampementScreen />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -38,7 +38,7 @@ test('sans Fragment, le tableau et le râtelier portent un cadenas, et le tablea
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter>
-        <CampementScreen tchat={() => null} nonLus={{ registre: 0, conversations: [] }} />
+        <CampementScreen />
       </MemoryRouter>
     </QueryClientProvider>,
   )

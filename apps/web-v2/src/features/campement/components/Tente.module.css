@@ -1,0 +1,526 @@
+/*
+ * QUOI     — la bulle de la tente (maquette « Marque-tente » et cartes « AB », 22/12) : parchemin
+ *            nu, tout l’écran. Les blocs à 14 px du bord, le texte à 26 px.
+ *            Tout ce qui se pose sur le parchemin est translucide (sur-accent à 50 %), sans filet.
+ */
+.voile {
+  position: fixed; /* toute l'appli, même posée dans le calque de la scène sur ordinateur */
+  inset: 0;
+  z-index: 4; /* par-dessus l'en-tête et la barre */
+  background: color-mix(in srgb, var(--color-camp-voile) 50%, transparent);
+  animation: apparait var(--duree-douce) var(--courbe-douce);
+}
+
+/* La bulle prend la hauteur de son contenu, centrée, 16 px d'air au moins, sans pointe (Uriel, 22/12).
+   Le parchemin la couvre (`cover`) : à 390 px de large, il est moins haut qu'elle. */
+.bulle {
+  position: absolute;
+  inset: calc(var(--vue-haut, 0px) + 50dvh) 16px auto; /* centrée dans l'écran visible */
+  z-index: 5;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-radius: var(--radius-feuille);
+  color: var(--color-encre);
+  background: var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / cover;
+  box-shadow: var(--ombre-bulle);
+  animation: tombe 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.defile {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+/* La croix, ou le retour à la tente quand on lit. */
+.rond {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--cible-tactile);
+  height: var(--cible-tactile);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-texte);
+  cursor: pointer;
+}
+
+/* Sur la photo du cap, la croix est une vitre sombre, comme le bouton d'envoi. */
+.bulle:has(.cap) > .rond {
+  background: color-mix(in srgb, var(--color-ombre) 45%, transparent);
+  color: var(--color-fond);
+  backdrop-filter: blur(8px);
+}
+
+.rond i {
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.rond .revenir {
+  rotate: 180deg;
+}
+
+
+
+
+
+
+.lecture p {
+  margin: 10px 0 0;
+  color: var(--color-recit-texte);
+  font-family: var(--font-inscription);
+  font-size: var(--camp-reliure-size);
+  line-height: var(--camp-reliure-leading);
+  text-wrap: pretty;
+}
+
+
+
+
+
+
+/* Les nouveautés : la marque en affiche (l'image en fond), l'appli image au-dessus des mots. */
+
+
+
+
+
+
+/* Le cap, une harangue (Uriel, 22/12) : centré, impérial. La photo sous un voile brun, des braises
+   qui montent, la rose des vents dans l'axe, puis le titre, la voix, la signature et les deux appels. */
+.cap {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  min-height: min(620px, calc(100dvh - 32px));
+  justify-content: flex-end;
+  padding: 72px 26px 22px;
+  border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
+  color: var(--color-camp-bulle);
+  text-align: center;
+}
+
+.cap:only-child {
+  border-radius: inherit;
+}
+
+.fondCap {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 15%; /* l'étendard et son porteur, en haut, au-dessus du titre */
+}
+
+.cap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-voile-bord) 94%, transparent) 22%,
+    color-mix(in srgb, var(--color-voile-bord) 50%, transparent) 55%,
+    transparent 85%
+  );
+}
+
+/* Des braises montent du bas, comme au-dessus du feu. */
+.braises,
+.braises::after {
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle 1.6px at 12% 90%, var(--color-braise-orange) 90%, transparent),
+    radial-gradient(circle 1.2px at 27% 70%, var(--color-braise-vive) 90%, transparent),
+    radial-gradient(circle 1.8px at 46% 95%, var(--color-etincelle) 90%, transparent),
+    radial-gradient(circle 1.3px at 63% 78%, var(--color-braise-orange) 90%, transparent),
+    radial-gradient(circle 1.6px at 81% 92%, var(--color-braise-vive) 90%, transparent),
+    radial-gradient(circle 1.2px at 92% 66%, var(--color-etincelle) 90%, transparent);
+  animation: montent 5.5s linear infinite;
+  pointer-events: none;
+}
+
+.braises::after {
+  content: '';
+  inset: 0;
+  rotate: 180deg;
+  scale: -1 1;
+  animation-duration: 7.5s;
+  animation-delay: -3s;
+}
+
+@keyframes montent {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 12px -180px;
+  }
+}
+
+/* La rose des vents, dans l'axe, au-dessus du titre : le sceau du cap. */
+.rose {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 12px;
+  background: var(--color-camp-surtitre-clair);
+  opacity: 0.8;
+  mask: url('@/assets/ui/rose-des-vents.svg') center / contain no-repeat;
+}
+
+.pretitreCap {
+  color: var(--color-camp-surtitre-clair);
+  font-family: var(--font-titre);
+  font-size: var(--corps-size);
+  letter-spacing: var(--camp-pretitre-tracking);
+  line-height: 1;
+}
+
+.titreCap {
+  margin: 10px 0 0;
+  color: var(--color-fond);
+  font-family: var(--font-titre);
+  font-size: var(--camp-cap-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--camp-affiche-leading);
+  text-wrap: balance;
+}
+
+.cap p {
+  max-width: 34ch;
+  margin: 14px 0 0;
+  font-family: var(--font-inscription);
+  font-size: var(--camp-quete-saisie-size);
+  line-height: var(--camp-carte-leading);
+  text-wrap: pretty;
+}
+
+.signature {
+  --avatar-lisere: none;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  white-space: nowrap;
+  color: var(--color-camp-surtitre-clair);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-nom-leading);
+}
+
+.signature b {
+  color: var(--color-fond);
+  font-weight: var(--weight-semi);
+}
+
+/* Les deux appels, côte à côte, à la même largeur : des pilules de verre sur le voile, comme les ronds
+   posés sur une photo. Envoyer, le geste principal, prend le brun presque noir (Uriel, 22/12). */
+.appels {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.appel {
+  display: inline-flex;
+  flex: 1 1 180px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 220px;
+  min-height: var(--cible-tactile);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-rond);
+  background: color-mix(in srgb, var(--color-ombre) 85%, transparent);
+  color: var(--color-fond);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  font-weight: var(--weight-semi);
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: scale var(--duree-douce) var(--courbe-douce);
+}
+
+.appel + .appel {
+  background: color-mix(in srgb, var(--color-camp-surtitre-clair) 18%, transparent);
+  color: var(--color-fond);
+}
+
+/* Les réactions au cap, sous le texte : la pastille prend la couleur claire du voile. */
+.reactions {
+  margin-top: 14px;
+  color: var(--color-fond);
+}
+
+.appel:active {
+  scale: 0.97;
+}
+
+.appel i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentcolor;
+  opacity: 0.85;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.affiches {
+  display: grid;
+  gap: 10px;
+  margin: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sans cap, les affiches commencent sous la croix (22/12 : la première passait dessous). */
+.affiches:first-child {
+  margin-top: 68px;
+}
+
+.affiche {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+
+.mots {
+  display: block;
+}
+
+.pretitre {
+  display: block;
+  font-family: var(--font-titre);
+  font-size: var(--corps-size);
+  letter-spacing: var(--camp-pretitre-tracking);
+  line-height: 1;
+}
+
+.titreAffiche {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-titre);
+  font-weight: var(--weight-normal);
+  text-wrap: balance;
+}
+
+.quand {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-corps);
+  font-size: var(--flux-size);
+  line-height: var(--camp-nom-leading);
+}
+
+.affiche[data-sorte='marque'] {
+  height: 210px;
+  background: radial-gradient(
+    circle at 80% 40%,
+    var(--color-camp-pied),
+    var(--color-camp-voile) 70%
+  ); /* sans image, un fond sombre de la marque */
+
+  color: var(--color-fond);
+}
+
+.affiche[data-sorte='marque'] .image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  height: 100%;
+}
+
+.affiche[data-sorte='marque']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-ombre) 88%, transparent),
+    color-mix(in srgb, var(--color-ombre) 15%, transparent) 60%,
+    transparent
+  );
+}
+
+.affiche[data-sorte='marque'] .mots {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+}
+
+.affiche[data-sorte='marque'] :is(.pretitre, .quand) {
+  color: var(--color-camp-surtitre-clair);
+}
+
+.affiche[data-sorte='marque'] .titreAffiche {
+  max-width: 230px;
+  font-size: var(--camp-affiche-size);
+  line-height: var(--camp-affiche-leading);
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--color-ombre) 45%, transparent);
+}
+
+.affiche[data-sorte='app'] {
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+}
+
+.affiche[data-sorte='app'] .image {
+  height: 150px;
+  filter: saturate(0.8);
+}
+
+.affiche[data-sorte='app'] .mots {
+  padding: 12px 12px 14px;
+}
+
+.affiche[data-sorte='app'] .pretitre {
+  color: var(--color-accent);
+}
+
+.affiche[data-sorte='app'] .titreAffiche {
+  font-size: var(--camp-affiche-app-size);
+  line-height: var(--camp-affiche-app-leading);
+}
+
+.affiche[data-sorte='app'] .quand {
+  color: var(--color-texte);
+}
+
+/* Une annonce lue : sa couverture, puis le texte. */
+.couverture {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  border-radius: var(--radius-feuille) var(--radius-feuille) 0 0;
+  object-fit: cover;
+}
+
+.lecture {
+  padding: 16px 26px 0;
+}
+
+.defile > .lecture:first-child {
+  padding-top: 22px;
+  padding-right: 64px; /* le retour */
+}
+
+.pretitreLu {
+  display: block;
+  color: var(--color-accent);
+  font-family: var(--font-titre);
+  font-size: var(--corps-size);
+  letter-spacing: var(--camp-pretitre-tracking);
+}
+
+.titreLu {
+  margin: 4px 0 0;
+  font-family: var(--font-titre);
+  font-size: var(--camp-affiche-size);
+  font-weight: var(--weight-normal);
+  line-height: var(--camp-affiche-app-leading);
+  text-wrap: balance;
+}
+
+.liste {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--color-recit-texte);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  line-height: var(--camp-porte-texte-leading);
+}
+
+.liste li + li {
+  margin-top: 6px;
+}
+
+.lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cible-tactile);
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  color: var(--color-encre);
+  font-family: var(--font-corps);
+  font-size: var(--camp-porte-texte-size);
+  font-weight: var(--weight-semi);
+  text-decoration: none;
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tombe {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Sur ordinateur, elle couvre le camp, à la largeur d'une page : les affiches ne s'étirent pas. */
+[data-ordinateur] .bulle {
+  inset: calc(var(--vue-haut, 0px) + 50dvh) auto auto 50%;
+  width: min(520px, calc(100% - 32px));
+  translate: -50% -50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voile,
+  .bulle,
+  .braises,
+  .braises::after {
+    animation: none;
+  }
+}
