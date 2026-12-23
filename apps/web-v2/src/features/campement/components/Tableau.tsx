@@ -31,7 +31,7 @@ type Vue =
 
 // `quete` : ouverte d'emblée sur sa feuille, depuis les nouvelles.
 export function Tableau({ quete, onFermer }: { quete: Quete | null; onFermer: () => void }) {
-  const tableau = useTableau()
+  const tableau = useTableau(true)
   const [vue, setVue] = useState<Vue>(quete ? { nom: 'quete', quete } : { nom: 'tableau' })
   const [adresse, setAdresse] = useSearchParams()
   const racine = useContext(RacineDesFeuilles)

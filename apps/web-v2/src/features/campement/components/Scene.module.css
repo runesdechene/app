@@ -174,7 +174,7 @@
   }
 }
 
-/* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus). */
+/* Au second paysage : le tableau de quêtes et le râtelier (gris, un sablier dessus ; un cadenas sans Fragment). */
 .tableau {
   left: 430px;
   bottom: 40px;
@@ -242,7 +242,7 @@
   outline: 2px solid var(--color-accent);
 }
 
-.sablier {
+.signe {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -255,7 +255,7 @@
   background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
 }
 
-.sablier::before {
+.signe::before {
   content: '';
   width: 16px;
   height: 16px;

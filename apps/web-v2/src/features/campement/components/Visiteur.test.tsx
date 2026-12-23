@@ -17,6 +17,8 @@ vi.mock('../api/camp', () => ({
   fetchCamp: vi.fn(() => new Promise(() => {})),
   reagirAuFait: vi.fn(),
 }))
+const { fetchTableau } = vi.hoisted(() => ({ fetchTableau: vi.fn() }))
+vi.mock('../api/quetes', () => ({ fetchTableau, fetchArchives: vi.fn() }))
 
 test('sans Fragment, on entre au camp et la flèche mène au second paysage', () => {
   render(
@@ -30,4 +32,19 @@ test('sans Fragment, on entre au camp et la flèche mène au second paysage', ()
   expect(screen.getByRole('button', { name: 'Aller au camp d’entraînement' })).toBeTruthy()
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(screen.queryByText('Rejoindre la Confrérie')).toBeNull()
+})
+
+test('sans Fragment, le tableau et le râtelier portent un cadenas, et le tableau ne se lit pas', () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <CampementScreen tchat={() => null} nonLus={{ registre: 0, conversations: [] }} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  for (const nom of ['Le tableau de quêtes', 'Le râtelier']) {
+    const icone = screen.getByRole('button', { name: nom }).querySelector('i')
+    expect(icone?.getAttribute('style')).toContain('cadenas')
+  }
+  expect(fetchTableau).not.toHaveBeenCalled()
 })

@@ -5,7 +5,7 @@
  * POURQUOI — le camp devient l'accueil : on y voit la vie de la plateforme d'un regard.
  * ATTENTION — le décor et tout ce qui y est posé glissent d'un paysage à l'autre (`data-loin`).
  *            Au second paysage, le tableau ouvre les quêtes ; le râtelier, sa promesse. Sans Fragment,
- *            les deux disent qu'ils sont réservés aux Porteurs (Uriel, 21/12).
+ *            les deux portent un cadenas et disent qu'ils sont réservés aux Porteurs (Uriel, 21-23/12).
  *            Glisser du doigt change de paysage sur le décor seulement. Sur ordinateur (maquette
  *            PC, 21/12), les deux paysages tiennent côte à côte, sous le titre du Campement.
  *            Au thème « hiver » (choisi dans le Hub), le décor passe à Noël, la neige tombe et le titre le dit.
@@ -18,6 +18,7 @@ import decor from '@/assets/ui/camp-decor.svg'
 import decorFige from '@/assets/ui/camp-decor-fige.svg'
 import decorHiver from '@/assets/ui/camp-decor-hiver.svg'
 import decorHiverFige from '@/assets/ui/camp-decor-hiver-fige.svg'
+import cadenas from '@/assets/ui/cadenas.svg'
 import sablier from '@/assets/ui/sablier.svg'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
 import { Pastille } from '@/shared/ui/Pastille'
@@ -66,7 +67,7 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
   const question = recits.find((r) => r.sondage?.officiel)
   // Chaque objet du décor porte une pastille quand il a du nouveau, sauf le feu, qui en aurait trop
   // (Uriel, 21/12) : la question pas encore ouverte, les quêtes et les vœux des autres pas encore vus.
-  const tableau = useTableau()
+  const tableau = useTableau(porteur)
   const quetes = porteur ? (tableau?.quetes.filter((q) => !q.mienne).map((q) => q.id) ?? []) : []
   const voeux = (useVoeux(hiver) ?? []).filter((v) => !v.mien).map((v) => v.id)
   const fermer = () => {
@@ -168,9 +169,13 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               setOuvert('tableau')
             }}
           >
-            <span className={styles.pastille}>
-              <Pastille count={pasVus('quetes', quetes)} />
-            </span>
+            {porteur ? (
+              <span className={styles.pastille}>
+                <Pastille count={pasVus('quetes', quetes)} />
+              </span>
+            ) : (
+              <i className={styles.signe} style={{ '--icone': `url("${cadenas}")` }} />
+            )}
           </button>
           <button
             type="button"
@@ -181,7 +186,10 @@ export function Scene({ recits, porteur }: { recits: Recit[]; porteur: boolean }
               setOuvert('ratelier')
             }}
           >
-            <i className={styles.sablier} style={{ '--icone': `url("${sablier}")` }} />
+            <i
+              className={styles.signe}
+              style={{ '--icone': `url("${porteur ? sablier : cadenas}")` }}
+            />
           </button>
         </div>
         {!surOrdinateur && (

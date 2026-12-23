@@ -18,8 +18,9 @@ import { campementKey } from './useCampement'
 
 export const quetesKey = [...campementKey, 'quetes'] as const
 
-export function useTableau() {
-  return useQuery({ queryKey: quetesKey, queryFn: fetchTableau }).data ?? null
+// Le tableau ne se lit qu'avec un Fragment (mig 668) : sans, on ne le demande pas.
+export function useTableau(porteur: boolean) {
+  return useQuery({ queryKey: quetesKey, queryFn: fetchTableau, enabled: porteur }).data ?? null
 }
 
 export function useArchives() {
