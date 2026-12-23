@@ -3,8 +3,8 @@
  *            « Choisis ton chemin », puis trois portes bord à bord — la Carte, le Campement, le
  *            Codex — chacune sur sa photo, avec son icône, son titre et son sous-titre.
  * POURQUOI — la voie de la découverte, celle de la camaraderie, celle de la culture : l'appli
- *            s'ouvre sur ce choix à chaque fois. Le Campement n'est pas encore ouvert : sa porte reste
- *            fermée sous une gélule « Bientôt », sauf pour l'équipe et ses testeurs qui l'essaient (Uriel, 15/12).
+ *            s'ouvrait sur ce choix ; depuis le 21/12 elle s'ouvre au Campement, l'entrée reste sous ce
+ *            qui s'ouvre par-dessus (/accueil/lieu/…).
  * ATTENTION — les photos sont celles d'origine, dans `assets/ui/entree-*.webp` ; elles devront se
  *            changer depuis le Hub (voire varier). Le logo brun est recoloré depuis le blanc :
  *            une vraie version brune reste à produire.

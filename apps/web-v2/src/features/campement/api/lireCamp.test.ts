@@ -51,7 +51,6 @@ const CAMP = {
 
 test('le camp se lit entier', () => {
   expect(lireCamp(CAMP)).toMatchObject({
-    bientot: false,
     presents: [
       {
         id: 'u1',
@@ -79,10 +78,6 @@ test('le camp se lit entier', () => {
     ],
     activite: [{ sorte: 'enigmes_reussies', qui: { id: 'u3', nom: 'Reini' }, nombre: 3 }],
   })
-})
-
-test('fermé, le camp dit « bientôt »', () => {
-  expect(lireCamp({ bientot: true })).toEqual({ bientot: true })
 })
 
 test('une nouvelle d’un genre inconnu est refusée', () => {

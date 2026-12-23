@@ -42,10 +42,6 @@ test('les autres lisent la porte', () => {
   })
 })
 
-test('fermé, le camp dit « bientôt »', () => {
-  expect(lireCampement({ bientot: true })).toEqual({ bientot: true, porteur: false })
-})
-
 test('un récit sans titre est refusé', () => {
   expect(() => lireCampement({ porteur: true, recits: [{ ...RECIT, titre: null }] })).toThrow()
 })

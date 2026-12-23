@@ -14,10 +14,10 @@ import { campementKey } from './useCampement'
 // Sous la clé du Campement : un récit partagé ou retiré fait relire le camp aussi.
 export const campKey = [...campementKey, 'camp'] as const
 
-// `null` tant qu'il n'est pas lu, ou s'il est fermé à cette personne.
+// `null` tant qu'il n'est pas lu.
 export function useCamp() {
   const { data } = useQuery({ queryKey: campKey, queryFn: fetchCamp, refetchInterval: 60_000 })
-  return data && !data.bientot ? data : null
+  return data ?? null
 }
 
 export function useReagirAuFait() {
@@ -29,7 +29,7 @@ export function useReagirAuFait() {
       const suivre = (n: Nouvelle) =>
         n.fait === fait ? { ...n, emotions: choisir(n.emotions, emotion) } : n
       queryClient.setQueryData<Camp>(campKey, (c) =>
-        c && !c.bientot ? { ...c, nouvelles: c.nouvelles.map(suivre) } : c,
+        c && { ...c, nouvelles: c.nouvelles.map(suivre) },
       )
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: campKey }),
@@ -53,7 +53,7 @@ export function useGestesDuMot() {
           ? { ...p, mot: { ...p.mot, emotions: choisir(p.mot.emotions, emotion) } }
           : p
       queryClient.setQueryData<Camp>(campKey, (c) =>
-        c && !c.bientot ? { ...c, presents: c.presents.map(suivre) } : c,
+        c && { ...c, presents: c.presents.map(suivre) },
       )
     },
     onSettled: relire,

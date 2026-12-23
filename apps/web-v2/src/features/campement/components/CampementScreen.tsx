@@ -7,7 +7,6 @@
  */
 import { useSearchParams } from 'react-router'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
-import { Text } from '@/shared/ui/Text'
 import { useCampement } from '../hooks/useCampement'
 import { CampSurPC } from './CampSurPC'
 import { Conteur } from './Conteur'
@@ -21,14 +20,6 @@ export function CampementScreen() {
 
   if (erreur) return <p className={styles.erreur}>Le camp ne répond pas. Réessaie plus tard.</p>
   if (!campement) return null
-  if ('bientot' in campement) {
-    return (
-      <section className={styles.bientot}>
-        <Text variant="titre-ecran">Le Campement</Text>
-        <Text variant="corps">Il ouvre bientôt aux Porteurs.</Text>
-      </section>
-    )
-  }
   const recits = campement.porteur ? campement.recits : []
   const choisi = recits.find((r) => r.id === adresse.get('recit'))
   return (

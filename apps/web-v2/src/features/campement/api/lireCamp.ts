@@ -64,17 +64,14 @@ export type Activite = {
   nombre: number | null // les énigmes ou les découvertes du jour
 }
 
-export type Camp =
-  | { bientot: true }
-  | {
-      bientot: false
-      presents: Present[] // les trente derniers passés, le plus récent d'abord
-      enLigne: number
-      passes: number
-      chiffres: { lieux: number; decouvertes: number; porteurs: number }
-      nouvelles: Nouvelle[]
-      activite: Activite[] // les vingt derniers faits, le plus récent d'abord
-    }
+export type Camp = {
+  presents: Present[] // les trente derniers passés, le plus récent d'abord
+  enLigne: number
+  passes: number
+  chiffres: { lieux: number; decouvertes: number; porteurs: number }
+  nouvelles: Nouvelle[]
+  activite: Activite[] // les vingt derniers faits, le plus récent d'abord
+}
 
 const lirePresent = (v: unknown): Present => {
   const p = objet(v)
@@ -149,10 +146,8 @@ const lireActivite = (v: unknown): Activite => {
 
 export function lireCamp(v: unknown): Camp {
   const c = objet(v)
-  if (c.bientot === true) return { bientot: true }
   const chiffres = objet(c.chiffres)
   return {
-    bientot: false,
     presents: liste(lirePresent)(c.presents),
     enLigne: nombre(c.en_ligne),
     passes: nombre(c.passes),

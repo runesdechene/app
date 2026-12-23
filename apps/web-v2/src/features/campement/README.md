@@ -6,7 +6,7 @@ la porte et les récits (migrations 613-615). Tranche 2 : la page « Le camp »,
 (migration 617 ; signé Runes de Chêne par l'équipe, 646 ; seul, sans récit, 647), l'énigme (618), la vidéo et « Sur la Carte » (619). Tranche 4 : l'ordinateur, le
 camp à la place de la carte et le récit en grand. Le 20/12, le coin du feu, les
 mots et les statuts laissent la place à la vie du camp (migration 649). Le 20/12 (plan `2026-12-20-campement-accueil`),
-pendant l'essai, le camp devient l'accueil au téléphone : la goutte du Registre est dans la coquille.
+le camp devient l'accueil au téléphone ; ouvert à tous le 21/12 (migration 658), l'essai est retiré le 23/12 (672) : la goutte du Registre est dans la coquille.
 
 - `api/` — `campement()` (le fil, l'archive, ou la porte), `partager_recit`, `lever_chope`,
   `retirer_recit` ; `lireCampement` prouve la forme reçue. `camp.ts` : `vie_du_camp()`, `passer_au_feu`,
