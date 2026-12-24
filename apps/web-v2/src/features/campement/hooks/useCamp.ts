@@ -28,8 +28,9 @@ export function useReagirAuFait() {
     onMutate: ({ fait, emotion }) => {
       const suivre = (n: Nouvelle) =>
         n.fait === fait ? { ...n, emotions: choisir(n.emotions, emotion) } : n
-      queryClient.setQueryData<Camp>(campKey, (c) =>
-        c && { ...c, nouvelles: c.nouvelles.map(suivre) },
+      queryClient.setQueryData<Camp>(
+        campKey,
+        (c) => c && { ...c, nouvelles: c.nouvelles.map(suivre) },
       )
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: campKey }),
@@ -52,8 +53,9 @@ export function useGestesDuMot() {
         p.id === auteur && p.mot
           ? { ...p, mot: { ...p.mot, emotions: choisir(p.mot.emotions, emotion) } }
           : p
-      queryClient.setQueryData<Camp>(campKey, (c) =>
-        c && { ...c, presents: c.presents.map(suivre) },
+      queryClient.setQueryData<Camp>(
+        campKey,
+        (c) => c && { ...c, presents: c.presents.map(suivre) },
       )
     },
     onSettled: relire,

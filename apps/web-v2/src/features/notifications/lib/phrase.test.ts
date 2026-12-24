@@ -77,9 +77,7 @@ test('une mention cite le message ; un salut dit ce qui est salué', () => {
 })
 
 test('un lieu disparu, un compte effacé : la phrase tient quand même', () => {
-  expect(texte({ ...base, qui: null, lieu: null })).toBe(
-    'Quelqu’un a réagi à un lieu disparu',
-  )
+  expect(texte({ ...base, qui: null, lieu: null })).toBe('Quelqu’un a réagi à un lieu disparu')
 })
 
 test('les demandes d’une Compagnie', () => {

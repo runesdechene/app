@@ -25,6 +25,11 @@ export function CoeursDesAuteurs({ coeurs, onChoisir, onVoir, auteurs }: Proprie
   const reagir = useReagir(coeurs.emotions.mienne, (cle) => onChoisir?.(cle))
   const n = total(coeurs.emotions)
   const tete = coeurs.personnes.slice(0, 3)
+  // Ma réaction d'abord, pour que je la voie ; puis les plus données, trois au plus.
+  const { mienne } = coeurs.emotions
+  const signes = [
+    ...new Set([...(mienne ? [mienne] : []), ...lesPlusDonnees(coeurs.emotions)]),
+  ].slice(0, 3)
   return (
     <div className={styles.auteurs}>
       {onChoisir && (
@@ -34,7 +39,11 @@ export function CoeursDesAuteurs({ coeurs, onChoisir, onVoir, auteurs }: Proprie
           aria-pressed={coeurs.emotions.mienne !== null}
           {...reagir.bouton}
         >
-          <Signe cle={lesPlusDonnees(coeurs.emotions)[0] ?? 'applaudir'} />
+          <span className={styles.signes}>
+            {(signes.length > 0 ? signes : (['applaudir'] as const)).map((cle) => (
+              <Signe key={cle} cle={cle} />
+            ))}
+          </span>
           <span className={styles.libelle}>{libelleFeliciter(auteurs)}</span>
           {n > 0 && n}
         </button>

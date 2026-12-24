@@ -70,8 +70,7 @@ const lireSondage = (v: unknown): Sondage => {
 }
 
 export type Campement =
-  | { porteur: true; recits: Recit[] }
-  | { porteur: false; porteurs: number; avatars: string[] }
+  { porteur: true; recits: Recit[] } | { porteur: false; porteurs: number; avatars: string[] }
 
 const lireLieu = (v: unknown) => {
   const l = objet(v)

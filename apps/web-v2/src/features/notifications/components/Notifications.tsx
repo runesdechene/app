@@ -57,7 +57,8 @@ function cibleDe(n: Notification) {
   if (n.type === 'mention' || n.type === 'reponse_message') return '/messages'
   if (n.type === 'salut' && n.evenement === 'message') return '/messages'
   // Un récit (630, 655), une quête (661), un haut fait, un vœu, un mot ou une annonce du camp (675).
-  if (['recit', 'quete', 'fait', 'voeu', 'mot', 'annonce'].includes(n.evenement ?? '')) return '/campement'
+  if (['recit', 'quete', 'fait', 'voeu', 'mot', 'annonce'].includes(n.evenement ?? ''))
+    return '/campement'
   // Une mise à jour, ou ce qu'on en dit (mig 478).
   if (n.type === 'mise_a_jour' || n.type.endsWith('_mise_a_jour')) return '../nouveautes'
   if (n.type === 'enigme_acceptee') return '../enigmes'

@@ -72,11 +72,6 @@
   rotate: 180deg;
 }
 
-
-
-
-
-
 .lecture p {
   margin: 10px 0 0;
   color: var(--color-recit-texte);
@@ -86,17 +81,7 @@
   text-wrap: pretty;
 }
 
-
-
-
-
-
 /* Les nouveautés : la marque en affiche (l'image en fond), l'appli image au-dessus des mots. */
-
-
-
-
-
 
 /* Le cap, une harangue (Uriel, 22/12) : centré, impérial. La photo sous un voile brun, des braises
    qui montent, la rose des vents dans l'axe, puis le titre, la voix, la signature et les deux appels. */

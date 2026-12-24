@@ -27,8 +27,9 @@ export function useReactionsALAnnonce(id: string) {
   const reagir = useMutation({
     mutationFn: (emotion: CleReaction | null) => reagirALAnnonce(id, emotion),
     onMutate: (emotion) => {
-      client.setQueryData<ReactionsDeLAnnonce>(cle, (r) =>
-        r && { ...r, emotions: choisir(r.emotions, emotion) },
+      client.setQueryData<ReactionsDeLAnnonce>(
+        cle,
+        (r) => r && { ...r, emotions: choisir(r.emotions, emotion) },
       )
     },
     onSettled: () => client.invalidateQueries({ queryKey: cle }),

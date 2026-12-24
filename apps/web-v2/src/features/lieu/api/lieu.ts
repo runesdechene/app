@@ -121,7 +121,10 @@ export async function fetchCoeurs(id: string): Promise<ReactionsDuLieu | null> {
 
 // Sans émotion : retirer la mienne. Jamais sur son propre lieu.
 export async function reagirAuLieu(id: string, cle: CleReaction | null) {
-  const { error } = await supabase.rpc('reagir_au_lieu', { p_id: id, ...(cle && { p_emotion: cle }) })
+  const { error } = await supabase.rpc('reagir_au_lieu', {
+    p_id: id,
+    ...(cle && { p_emotion: cle }),
+  })
   if (error) throw error
 }
 

@@ -45,6 +45,9 @@ export async function decrocherVoeu(id: string) {
 
 // Sans émotion : retirer la mienne.
 export async function reagirAuVoeu(id: string, cle: CleReaction | null) {
-  const { error } = await supabase.rpc('reagir_au_voeu', { p_voeu: id, ...(cle && { p_emotion: cle }) })
+  const { error } = await supabase.rpc('reagir_au_voeu', {
+    p_voeu: id,
+    ...(cle && { p_emotion: cle }),
+  })
   if (error) throw error
 }

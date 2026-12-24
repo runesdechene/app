@@ -35,6 +35,12 @@
   scale: 0.95;
 }
 
+.signes {
+  display: flex;
+  gap: 2px;
+  font-size: var(--titre-carte-size); /* les émotions se voient (Uriel, 24/12) */
+}
+
 .libelle {
   flex: 1;
   text-align: left;

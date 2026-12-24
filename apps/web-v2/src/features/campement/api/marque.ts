@@ -71,7 +71,10 @@ export async function fetchReactionsALAnnonce(id: string): Promise<ReactionsDeLA
   const { data, error } = await supabase.rpc('reactions_a_l_annonce', { p_annonce: id })
   if (error) throw error
   const r = objet(data)
-  return { emotions: lireEmotions(r.emotions, r.mienne), personnes: liste(lireReacteur)(r.reactions) }
+  return {
+    emotions: lireEmotions(r.emotions, r.mienne),
+    personnes: liste(lireReacteur)(r.reactions),
+  }
 }
 
 // Sans émotion : retirer la mienne.

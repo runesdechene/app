@@ -10,7 +10,9 @@ test('qui a réagi, en une phrase', () => {
   expect(phraseDesCoeurs([])).toBe('')
   expect(phraseDesCoeurs([p('Kelpie')])).toBe('Kelpie a réagi')
   expect(phraseDesCoeurs([p('Kelpie'), p('Luna')])).toBe('Kelpie et Luna ont réagi')
-  expect(phraseDesCoeurs([p('Kelpie'), p('Luna'), p('Aelis')])).toBe('Kelpie, Luna et 1 autre ont réagi')
+  expect(phraseDesCoeurs([p('Kelpie'), p('Luna'), p('Aelis')])).toBe(
+    'Kelpie, Luna et 1 autre ont réagi',
+  )
   expect(phraseDesCoeurs(['Kelpie', 'Luna', 'A', 'B', 'C', 'D'].map(p))).toBe(
     'Kelpie, Luna et 4 autres ont réagi',
   )
