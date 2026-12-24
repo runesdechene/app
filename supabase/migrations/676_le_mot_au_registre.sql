@@ -7,8 +7,10 @@
 --
 -- SCHEMA CHECKED (2026-12-24, live) : chat_messages(id, channel, user_id, user_name, content,
 -- created_at, modifie_le, retire_le, repond_a, photo, cite jsonb) ; mots_au_camp(auteur PK, texte,
--- voix, created_at) ; saluts(evenement 'message:<id>'). poser_mot, retirer_mot, modifier_message :
--- définitions live copiées entières.
+-- voix, created_at) ; saluts(evenement 'message:<id>'). poser_mot, retirer_mot, modifier_message,
+-- retirer_message : définitions live copiées entières.
+-- Un mot retiré, d'un côté ou de l'autre, part des deux, sans rien laisser dans `cite` (registre()
+-- la rend même pour un message retiré).
 
 CREATE OR REPLACE FUNCTION public.poser_mot(p_texte text DEFAULT NULL::text, p_voix text DEFAULT NULL::text)
  RETURNS void
@@ -82,7 +84,7 @@ BEGIN
       SELECT 'message:' || c.id FROM chat_messages c
        WHERE c.user_id = v_mot.auteur AND c.cite->>'auteur' = v_mot.auteur AND c.retire_le IS NULL
          AND (c.cite->>'mot_le')::timestamptz = v_mot.created_at);
-    UPDATE chat_messages SET content = NULL, retire_le = now()
+    UPDATE chat_messages SET content = NULL, cite = NULL, retire_le = now()
      WHERE user_id = v_mot.auteur AND cite->>'auteur' = v_mot.auteur AND retire_le IS NULL
        AND (cite->>'mot_le')::timestamptz = v_mot.created_at;
   END IF;
@@ -111,6 +113,38 @@ BEGIN
      AND (cite IS NULL OR cite->>'auteur' IS DISTINCT FROM user_id);
   IF NOT FOUND THEN
     PERFORM _refus('Ce message ne se modifie plus', 'delai');
+  END IF;
+END;
+$function$;
+
+-- Retirer le mot au Registre (son auteur, ou l'équipe) le retire aussi du feu ; la citation part
+-- avec le texte.
+CREATE OR REPLACE FUNCTION public.retirer_message(p_message bigint)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_cite jsonb;
+  v_auteur text;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'Connexion requise' USING ERRCODE = '42501';
+  END IF;
+  SELECT c.cite, c.user_id INTO v_cite, v_auteur FROM chat_messages c WHERE c.id = p_message;
+  -- 644 : l'équipe retire aussi le message d'un autre.
+  UPDATE chat_messages SET content = NULL, photo = NULL, cite = NULL, retire_le = now()
+   WHERE id = p_message AND (user_id = (auth.uid())::text OR public._is_admin()) AND retire_le IS NULL;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Introuvable' USING ERRCODE = 'P0002';
+  END IF;
+  DELETE FROM saluts WHERE evenement = 'message:' || p_message;
+  DELETE FROM chat_mentions WHERE message_id = p_message;
+  -- 676 : c'était son mot du feu, encore là : il part aussi du feu.
+  IF v_cite->>'auteur' = v_auteur THEN
+    DELETE FROM mots_au_camp
+     WHERE auteur = v_auteur AND created_at = (v_cite->>'mot_le')::timestamptz;
   END IF;
 END;
 $function$;
