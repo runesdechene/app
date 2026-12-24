@@ -180,20 +180,21 @@ test('« Garder le lieu » revient aux options sans rien supprimer', async () =>
   expect(api.supprimerLieu).not.toHaveBeenCalled()
 })
 
-test('« Les cœurs » : qui en a envoyé, et combien, les plus généreux d’abord', async () => {
+test('« Les réactions » : qui a réagi au lieu, et son émotion', async () => {
   api.fetchCoeurs.mockResolvedValue({
-    total: 29,
+    total: 2,
     miens: 0,
-    gens: [
-      { id: 'k', nom: 'Kelpie', avatar: null, nombre: 18 },
-      { id: 'l', nom: 'Luna', avatar: null, nombre: 11 },
+    gens: [],
+    emotions: { compte: { applaudir: 1, coeur: 1 }, mienne: null },
+    personnes: [
+      { id: 'k', nom: 'Kelpie', avatar: null, emotion: 'applaudir' },
+      { id: 'l', nom: 'Luna', avatar: null, emotion: 'coeur' },
     ],
   })
   dans(<FeuilleCoeurs id="a" onFermer={vi.fn()} />)
-  expect(await screen.findByRole('heading', { name: 'Les cœurs · 29' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Les réactions · 2' })).toBeInTheDocument()
   const lignes = screen.getAllByRole('listitem')
   expect(lignes[0]).toHaveTextContent('Kelpie')
-  expect(lignes[0]).toHaveTextContent('18')
   expect(lignes[1]).toHaveTextContent('Luna')
 })
 

@@ -1,6 +1,6 @@
 /**
  * QUOI     — les émotions d'un objet du camp (maquette « Une émotion partout », 17/12) : `Signe` (le
- *            dessin d'une réaction), `Palette` (les neuf choix, au-dessus du bouton ;
+ *            dessin d'une réaction), `Palette` (les huit choix, au-dessus du bouton ;
  *            et, pour un message, un petit menu dessous, comme Telegram) et
  *            `PastilleEmotions` (les trois plus données et le total, sous un mot, un haut fait, un
  *            message). Un toucher applaudit, un appui long choisit (`useReagir`).
@@ -11,11 +11,10 @@
 import { createPortal } from 'react-dom'
 import amuse from '@/assets/ui/reaction-amuse.svg'
 import applaudir from '@/assets/ui/reaction-applaudir.svg'
-import bisou from '@/assets/ui/reaction-bisou.svg'
+import coeur from '@/assets/ui/reaction-coeur.svg'
 import emerveille from '@/assets/ui/reaction-emerveille.svg'
 import emu from '@/assets/ui/reaction-emu.svg'
 import merci from '@/assets/ui/reaction-merci.svg'
-import songeur from '@/assets/ui/reaction-songeur.svg'
 import surpris from '@/assets/ui/reaction-surpris.svg'
 import triste from '@/assets/ui/reaction-triste.svg'
 import { useReagir } from '@/shared/hooks/useReagir'
@@ -38,12 +37,12 @@ const BORD_MENU_PX = 4
 const LIGNE_PX = 44
 const PERSONNES_VUES = 5 // au-delà, la liste défile
 
-// Les neuf réactions dessinées de la maquette « Tour du feu » (20/12), à la place des émojis.
+// Les huit réactions dessinées de la maquette « Tour du feu » (20/12), à la place des émojis ; le
+// cœur remplace le bisou et le songeur part (Uriel, 24/12).
 const DESSINS: Record<CleReaction, string> = {
   applaudir,
   amuse,
-  songeur,
-  bisou,
+  coeur,
   surpris,
   triste,
   emu,

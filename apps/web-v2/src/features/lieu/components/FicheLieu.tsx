@@ -42,7 +42,7 @@ import { adresseCourte } from '../lib/adresse'
 import { enrichisseurs, liaison } from '../lib/credit'
 import { ligneDeFaits } from '../lib/faits'
 import { CarnetDuLieu } from './CarnetDuLieu'
-import { PastilleCoeurs } from '@/shared/ui/PastilleCoeurs'
+import { PastilleEmotions } from '@/shared/ui/Emotions'
 import { TexteAvecLiens } from '@/shared/ui/TexteAvecLiens'
 import { CoeursDesAuteurs } from './CoeursLieu'
 import styles from './FicheLieu.module.css'
@@ -73,7 +73,7 @@ export function FicheLieu({
 }) {
   const { fiche, erreur, reessayer } = useFiche(id)
   const { basculer, echec } = useEnvie(id)
-  const { coeurs, aimer } = useCoeurs(id)
+  const { coeurs, reagir } = useCoeurs(id)
   const moi = useMoi()
   const calendrier = useCalendrier()
   const [grande, setGrande] = useState(0)
@@ -152,11 +152,11 @@ export function FicheLieu({
             <Vignettes photos={fiche.photos} active={grande} onChoisir={setGrande} />
           )}
           {coeurs && moi && (
-            <PastilleCoeurs
-              coeurs={coeurs}
-              peutAimer={peutAimer}
-              onAimer={aimer}
-              onVoir={onCoeurs}
+            <PastilleEmotions
+              emotions={coeurs.emotions}
+              nom={fiche.nom}
+              personnes={coeurs.personnes}
+              {...(peutAimer && { onChoisir: reagir })}
             />
           )}
         </div>
@@ -308,8 +308,7 @@ export function FicheLieu({
           {coeurs && moi && (
             <CoeursDesAuteurs
               coeurs={coeurs}
-              peutAimer={peutAimer}
-              onAimer={aimer}
+              {...(peutAimer && { onChoisir: reagir })}
               onVoir={onCoeurs}
               auteurs={[
                 ...new Set(

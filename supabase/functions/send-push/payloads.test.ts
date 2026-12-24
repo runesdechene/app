@@ -86,3 +86,9 @@ Deno.test('les mots et les cœurs sous une mise à jour (mig 478) partent vers �
     assertEquals(formatPayload(type, {})?.url, '/accueil/nouveautes')
   }
 })
+
+Deno.test('une réaction au camp ouvre le Campement (630, 675)', () => {
+  assertEquals(formatPayload('salut', { evenement: 'recit:r1', actorName: 'Luna' })?.title, 'Luna a réagi à ton récit')
+  assertEquals(formatPayload('salut', { evenement: 'voeu:v1' })?.url, '/campement')
+  assertEquals(formatPayload('mot_quete', { extrait: 'Le Vercors' })?.url, '/campement')
+})

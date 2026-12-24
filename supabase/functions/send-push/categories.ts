@@ -31,6 +31,14 @@ export const CATEGORY_BY_TYPE: Record<string, Category> = {
   nouveau_membre: 'important', // mig 464 : quelqu'un rejoint ta Compagnie
   enigme_du_jour: 'important', // mig 464 : une énigme t'attend sur la carte (une fois par jour)
   enigme_acceptee: 'important', // mig 473 : le Hub accepte la réponse qu'on avait signalée
+  mot_recit: 'important', // mig 655 : un mot sous ton récit du camp
+  reponse_recit: 'important', // mig 655 : on te répond sous un récit
+  coeur_mot_recit: 'important', // mig 655 : on aime ton mot sous un récit
+  partant_quete: 'important', // mig 661 : quelqu'un en est, sur ta quête
+  rdv_quete: 'important', // mig 661 : le rendez-vous d'une quête change
+  mot_quete: 'important', // mig 661 : on s'organise sous ta quête
+  reponse_quete: 'important', // mig 661 : on te répond sous une quête
+  coeur_mot_quete: 'important', // mig 661 : on aime ton mot sous une quête
   exploration: 'recap',
   milestone_exploration: 'recap',
   milestone_vues: 'recap',

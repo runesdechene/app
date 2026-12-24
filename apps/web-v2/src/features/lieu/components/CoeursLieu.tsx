@@ -1,51 +1,51 @@
 /**
- * QUOI     — les cœurs d'un lieu sous les crédits (maquette Figma « Lieu — aimer » B, 30/09) :
- *            « Féliciter Luna et Mathéo », puis la rangée de ceux qui ont envoyé des cœurs (elle
- *            ouvre la liste). La pastille ♥ du haut de la fiche est commune (`shared/ui`).
- * POURQUOI — Uriel, 30/09 : aimer un lieu félicite ceux qui l'ont fait, « addictif comme pour
- *            les Activités » : chaque toucher envoie un cœur qui s'envole. Sur son propre lieu,
- *            on lit ses cœurs sans pouvoir s'en envoyer.
+ * QUOI     — les réactions d'un lieu sous les crédits (maquette Figma « Lieu — aimer » B, 30/09) :
+ *            « Féliciter Luna et Mathéo », puis la rangée de ceux qui ont réagi (elle ouvre la liste).
+ *            La pastille d'émotions du haut de la fiche est commune (`shared/ui/Emotions`).
+ * POURQUOI — Uriel, 30/09 : aimer un lieu félicite ceux qui l'ont fait. Depuis le 24/12, une
+ *            réaction par compte, comme partout : un toucher applaudit (ou retire), un appui long
+ *            choisit l'émotion. Sur son propre lieu, on lit ses réactions sans pouvoir réagir.
  */
+import { useReagir } from '@/shared/hooks/useReagir'
+import { lesPlusDonnees, total, type CleReaction } from '@/shared/lib/emotions'
 import { Avatar } from '@/shared/ui/Avatar'
-import { useEnvols } from '@/shared/hooks/useEnvols'
-import { Envols } from '@/shared/ui/Envols'
-import type { Coeurs } from '@/shared/lib/carnet'
+import { Palette, Signe } from '@/shared/ui/Emotions'
+import type { ReactionsDuLieu } from '../api/lieu'
 import { libelleFeliciter, phraseDesCoeurs } from '../lib/coeurs'
 import styles from './CoeursLieu.module.css'
 
 type Proprietes = {
-  coeurs: Coeurs
-  peutAimer: boolean
-  onAimer: () => void
+  coeurs: ReactionsDuLieu
+  onChoisir?: ((cle: CleReaction | null) => void) | undefined // absent : son propre lieu
   onVoir: () => void
+  auteurs: string[]
 }
 
-export function CoeursDesAuteurs({
-  coeurs,
-  peutAimer,
-  onAimer,
-  onVoir,
-  auteurs,
-}: Proprietes & { auteurs: string[] }) {
-  const { envols, lancer, finir } = useEnvols()
-  const tete = coeurs.gens.slice(0, 3)
+export function CoeursDesAuteurs({ coeurs, onChoisir, onVoir, auteurs }: Proprietes) {
+  const reagir = useReagir(coeurs.emotions.mienne, (cle) => onChoisir?.(cle))
+  const n = total(coeurs.emotions)
+  const tete = coeurs.personnes.slice(0, 3)
   return (
     <div className={styles.auteurs}>
-      {peutAimer && (
+      {onChoisir && (
         <button
           type="button"
           className={styles.feliciter}
-          aria-pressed={coeurs.miens > 0}
-          onClick={() => {
-            onAimer()
-            lancer()
-          }}
+          aria-pressed={coeurs.emotions.mienne !== null}
+          {...reagir.bouton}
         >
-          <span className={styles.coeur} aria-hidden="true" />
+          <Signe cle={lesPlusDonnees(coeurs.emotions)[0] ?? 'applaudir'} />
           <span className={styles.libelle}>{libelleFeliciter(auteurs)}</span>
-          {coeurs.total > 0 && coeurs.total}
-          <Envols envols={envols} onFin={finir} />
+          {n > 0 && n}
         </button>
+      )}
+      {reagir.ancre && (
+        <Palette
+          ancre={reagir.ancre}
+          mienne={coeurs.emotions.mienne}
+          onChoisir={onChoisir && reagir.choisir}
+          onFermer={reagir.fermer}
+        />
       )}
       {tete.length > 0 && (
         <button type="button" className={styles.qui} onClick={onVoir}>
@@ -54,7 +54,7 @@ export function CoeursDesAuteurs({
               <Avatar key={p.id} url={p.avatar} nom={p.nom} taille="mini" />
             ))}
           </span>
-          <span>{phraseDesCoeurs(coeurs.gens, coeurs.total)}</span>
+          <span>{phraseDesCoeurs(coeurs.personnes)}</span>
           <span aria-hidden="true">›</span>
         </button>
       )}

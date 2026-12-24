@@ -49,6 +49,7 @@
     var(--color-sur-accent) 50%,
     transparent
   ); /* plus lisible (Uriel, 21/12) */
+
   color: var(--color-encre);
   text-decoration: none;
   transition: background-color var(--duree-douce) var(--courbe-douce);

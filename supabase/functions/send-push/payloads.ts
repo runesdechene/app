@@ -17,6 +17,7 @@ const texte = (v: unknown, repli = ''): string =>
   v === undefined || v === null || v === '' ? repli : String(v)
 
 const NOUVEAUTES = '/accueil/nouveautes'
+const CAMPEMENT = '/campement'
 
 const ficheDuLieu = (data: Data): string => {
   const id = texte(data.placeId)
@@ -47,7 +48,7 @@ export function formatPayload(type: string, data: Data): PushPayload | null {
     case 'like_carnet':
       return surLeLieu(`${qui} a aimé ton récit`, `Celui de ${lieu}.`)
     case 'like_contribution':
-      return surLeLieu(`${qui} a envoyé des cœurs à ${lieu}`, 'Ton lieu plaît.')
+      return surLeLieu(`${qui} a réagi à ${lieu}`, 'Ton lieu plaît.')
     case 'description_edited':
       return surLeLieu(`${qui} a enrichi le récit de ${lieu}`, 'Va lire ce qui a changé.')
     case 'lieu_modifie':
@@ -94,6 +95,16 @@ export function formatPayload(type: string, data: Data): PushPayload | null {
           url: '/messages',
         }
       }
+      // Au camp (630, 675) : le récit, le haut fait, le vœu, le mot, l'annonce.
+      const auCamp: Record<string, string> = {
+        recit: 'ton récit',
+        fait: 'ta nouvelle au camp',
+        voeu: 'ton vœu',
+        mot: 'ton mot au camp',
+        annonce: 'ton annonce',
+      }
+      const objet = auCamp[evenement]
+      if (objet) return { title: `${qui} a réagi à ${objet}`, body: 'Au Campement.', url: CAMPEMENT }
       return data.placeId
         ? surLeLieu(`${qui} t’a salué`, `Pour ${lieu}.`)
         : { title: `${qui} t’a salué`, body: 'Sur les chemins.', url: '/accueil' }
@@ -152,6 +163,25 @@ export function formatPayload(type: string, data: Data): PushPayload | null {
         body: texte(data.titre, 'Une mise à jour est arrivée.'),
         url: NOUVEAUTES,
       }
+
+    // Sous un récit du camp (mig 655).
+    case 'mot_recit':
+      return { title: `${qui} a écrit sous ton récit`, body: texte(data.extrait, 'Au Campement.').slice(0, 120), url: CAMPEMENT }
+    case 'reponse_recit':
+      return { title: `${qui} t’a répondu sous un récit`, body: texte(data.extrait, 'Au Campement.').slice(0, 120), url: CAMPEMENT }
+    case 'coeur_mot_recit':
+      return { title: `${qui} a aimé ton mot`, body: 'Sous un récit, au Campement.', url: CAMPEMENT }
+    // Le camp de base d'une quête (mig 661) : son titre tient lieu d'extrait.
+    case 'partant_quete':
+      return { title: `${qui} en est`, body: texte(data.extrait, 'Ta quête.'), url: CAMPEMENT }
+    case 'rdv_quete':
+      return { title: `${qui} a changé le rendez-vous`, body: texte(data.extrait, 'Une quête.'), url: CAMPEMENT }
+    case 'mot_quete':
+      return { title: `${qui} s’organise sous ta quête`, body: texte(data.extrait, 'Ta quête.'), url: CAMPEMENT }
+    case 'reponse_quete':
+      return { title: `${qui} t’a répondu sous une quête`, body: texte(data.extrait, 'Au Campement.').slice(0, 120), url: CAMPEMENT }
+    case 'coeur_mot_quete':
+      return { title: `${qui} a aimé ton mot`, body: 'Sous une quête, au Campement.', url: CAMPEMENT }
 
     default:
       return null

@@ -1,7 +1,7 @@
 /*
  * QUOI     — les cœurs d'un lieu sous les crédits (maquette « Lieu — aimer » B) : « Féliciter … »
- *            en large bouton ; la rangée des visages. Rose quand j'ai déjà envoyé un cœur. La
- *            pastille ♥ du haut de la fiche a son propre module (`shared/ui/PastilleCoeurs`).
+ *            en large bouton ; la rangée des visages. Rose quand j'ai déjà réagi. La pastille
+ *            d'émotions du haut de la fiche a son propre module (`shared/ui/Emotions`).
  */
 .feliciter {
   position: relative;
@@ -33,20 +33,6 @@
 
 .feliciter:active {
   scale: 0.95;
-}
-
-.coeur {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  background: currentcolor;
-  mask: url('../../../assets/ui/coeur.svg') center / contain no-repeat;
-}
-
-/* Les cœurs s'envolent du cœur du bouton. */
-.feliciter [data-envol] {
-  top: 15px;
-  left: var(--space-4);
 }
 
 .libelle {

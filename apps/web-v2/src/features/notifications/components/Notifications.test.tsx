@@ -96,7 +96,7 @@ test('rangées par moment ; une notification mène au lieu, une mention au Regis
   afficher()
   const aujourdhui = await screen.findByRole('region', { name: 'Aujourd’hui' })
   const coeurs = within(aujourdhui).getByRole('link', {
-    name: /Kelpie a envoyé des cœurs à Château de Jonjeac/,
+    name: /Kelpie a réagi à Château de Jonjeac/,
   })
   expect(coeurs).toHaveAttribute('href', '/accueil/lieu/l1')
   expect(within(coeurs).getByRole('img', { name: 'Non lue' })).toBeInTheDocument()

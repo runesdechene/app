@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -10,7 +10,7 @@ const api = vi.hoisted(() => ({
   basculerEnvie: vi.fn(() => Promise.resolve(true)),
   fetchMoi: vi.fn(),
   fetchCoeurs: vi.fn(),
-  aimerLieu: vi.fn(() => Promise.resolve()),
+  reagirAuLieu: vi.fn(() => Promise.resolve()),
   fetchCarnet: vi.fn(() => Promise.resolve({ total: 0, mots: [] })),
   ecrireAuCarnet: vi.fn(),
   basculerCoeurMot: vi.fn(),
@@ -47,11 +47,16 @@ const FICHE = {
 }
 
 const COEURS = {
-  total: 42,
+  total: 2,
   miens: 0,
   gens: [
-    { id: 'k', nom: 'Kelpie', avatar: null, nombre: 30 },
-    { id: 'x', nom: 'Aelis', avatar: null, nombre: 12 },
+    { id: 'k', nom: 'Kelpie', avatar: null, nombre: 1 },
+    { id: 'x', nom: 'Aelis', avatar: null, nombre: 1 },
+  ],
+  emotions: { compte: { applaudir: 1, coeur: 1 }, mienne: null },
+  personnes: [
+    { id: 'k', nom: 'Kelpie', avatar: null, emotion: 'applaudir' },
+    { id: 'x', nom: 'Aelis', avatar: null, emotion: 'coeur' },
   ],
 }
 
@@ -178,41 +183,37 @@ test('si la base refuse l’envie, le signet revient et le dit', async () => {
   expect(signet).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('aimer un lieu : à volonté, chaque toucher envoie un cœur qui s’envole', async () => {
+test('réagir à un lieu : un toucher sur la pastille applaudit, une fois par compte', async () => {
   afficher()
-  const coeur = await screen.findByRole('button', { name: 'Envoyer un cœur (42)' })
-  // La base, après la rafale : deux cœurs de plus, les miens.
-  api.fetchCoeurs.mockResolvedValue({ ...COEURS, total: 44, miens: 2 })
-  await userEvent.click(coeur)
-  await userEvent.click(coeur)
-  expect(api.aimerLieu).toHaveBeenCalledTimes(2)
-  expect(await screen.findByRole('button', { name: 'Envoyer un cœur (44)' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  expect(coeur.querySelectorAll('[data-envol]').length).toBeGreaterThan(0)
+  const pastille = await screen.findByRole('button', { name: /Applaudir Château de Jonjeac \(2\)/ })
+  // La base, après le geste : mon applaudissement compte.
+  api.fetchCoeurs.mockResolvedValue({
+    ...COEURS,
+    emotions: { compte: { applaudir: 2, coeur: 1 }, mienne: 'applaudir' },
+  })
+  await userEvent.click(pastille)
+  expect(api.reagirAuLieu).toHaveBeenCalledWith('a', 'applaudir')
+  expect(
+    await screen.findByRole('button', { name: /Applaudir Château de Jonjeac \(3\)/ }),
+  ).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('sous les crédits : féliciter ceux qui ont fait le lieu, et voir qui a envoyé des cœurs', async () => {
+test('sous les crédits : féliciter ceux qui ont fait le lieu, et voir qui a réagi', async () => {
   afficher()
   const feliciter = await screen.findByRole('button', { name: /Féliciter Luna et Mathéo/ })
   await userEvent.click(feliciter)
-  expect(api.aimerLieu).toHaveBeenCalledWith('a')
-  await userEvent.click(
-    screen.getByRole('button', { name: /Kelpie et Aelis ont envoyé 4\d cœurs/ }),
-  )
+  expect(api.reagirAuLieu).toHaveBeenCalledWith('a', 'applaudir')
+  await userEvent.click(screen.getByRole('button', { name: /Kelpie et Aelis ont réagi/ }))
   expect(onCoeurs).toHaveBeenCalled()
 })
 
-test('sur son propre lieu, on lit ses cœurs sans pouvoir s’en envoyer', async () => {
+test('sur son propre lieu, on lit ses réactions sans pouvoir réagir', async () => {
   api.fetchMoi.mockResolvedValue({ id: 'l', admin: false })
   afficher()
-  const pastille = await screen.findByRole('button', { name: 'Voir les cœurs (42)' })
+  const pastille = await screen.findByRole('button', { name: /2 réactions/ })
   await userEvent.click(pastille)
-  expect(onCoeurs).toHaveBeenCalled()
   expect(screen.queryByRole('button', { name: /Féliciter/ })).not.toBeInTheDocument()
-  expect(api.aimerLieu).not.toHaveBeenCalled()
-  expect(within(pastille).getByText('42')).toBeInTheDocument()
+  expect(api.reagirAuLieu).not.toHaveBeenCalled()
 })
 
 test('une revendication pour une Compagnie le dit, et mène à sa fiche', async () => {

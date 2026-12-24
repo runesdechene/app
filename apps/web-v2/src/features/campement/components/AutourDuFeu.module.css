@@ -48,8 +48,8 @@
 .liste {
   display: flex;
   gap: 2px;
-  margin: -24px 0 -44px;
-  padding: 28px 28px 44px calc(var(--bord, 16px) - 6px); /* la tête (50 px) au bord, dans sa colonne de 62 px */
+  margin: -24px 0 -60px;
+  padding: 28px 28px 60px calc(var(--bord, 16px) - 6px); /* la tête (50 px) au bord, dans sa colonne de 62 px */
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -269,7 +269,7 @@
   }
 }
 
-/* Un mot du jour, sous l'heure de passage : son début sur une ligne, ou son vocal à écouter. Dans la
+/* Un mot du jour, sous l'heure de passage : son début sur trois lignes, ou son vocal à écouter. Dans la
    largeur de sa colonne, pour ne jamais chevaucher le voisin (Uriel, 22/12). */
 .motDessous {
   position: absolute;
@@ -277,9 +277,9 @@
   left: 50%;
   z-index: 2;
   width: max-content;
-  max-width: 60px;
+  max-width: 62px;
   box-sizing: border-box;
-  padding: 2px 6px;
+  padding: 3px 6px;
   border-radius: 10px;
   background: var(--color-bulle-bd);
   filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--color-ombre) 21%, transparent));
@@ -299,17 +299,22 @@
 }
 
 .motDebut {
-  display: block;
   max-width: 100%;
   padding: 0;
   border: none;
   background: none;
   color: var(--color-encre);
   font-family: var(--font-corps);
-  font-size: var(--legende-size);
-  white-space: nowrap;
+  font-size: var(--pilule-size);
+  line-height: var(--camp-nom-leading);
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  /* Ses premiers mots sur trois lignes, pour qu'on les lise (Uriel, 24/12). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
 }
 

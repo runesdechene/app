@@ -807,6 +807,7 @@ export type Database = {
       coeurs_lieu: {
         Row: {
           dernier_le: string
+          emotion: string
           nombre: number
           place_id: string
           premier_le: string
@@ -815,6 +816,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           dernier_le?: string
+          emotion?: string
           nombre?: number
           place_id: string
           premier_le?: string
@@ -822,6 +824,7 @@ export type Database = {
         }
         Update: {
           dernier_le?: string
+          emotion?: string
           nombre?: number
           place_id?: string
           premier_le?: string
@@ -8667,6 +8670,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      _prevenir_d_une_reaction: {
+        Args: { p_auteur: string; p_evenement: string }
+        Returns: undefined
+      }
       _pseudo_instagram: { Args: { p_saisie: string }; Returns: string }
       _quete_json: {
         Args: {
@@ -8683,6 +8690,13 @@ export type Database = {
         Returns: {
           departement: string
           pays: string
+        }[]
+      }
+      _reactions_du_fait: {
+        Args: { p_fait: string }
+        Returns: {
+          emotion: string
+          user_id: string
         }[]
       }
       _refus: {
@@ -10482,6 +10496,10 @@ export type Database = {
       }
       reagir_au_fait: {
         Args: { p_emotion?: string; p_fait: string }
+        Returns: undefined
+      }
+      reagir_au_lieu: {
+        Args: { p_emotion?: string; p_id: string }
         Returns: undefined
       }
       reagir_au_message: {

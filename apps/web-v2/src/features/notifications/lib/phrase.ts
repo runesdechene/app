@@ -19,7 +19,7 @@ export function phraseDe(n: Notification): Morceau[] {
 
   switch (n.type) {
     case 'like_contribution':
-      return [qui, t(' a envoyé des cœurs à '), lieu]
+      return [qui, t(' a réagi à '), lieu] // une réaction par compte depuis la mig 675
     case 'like_carnet':
       return [qui, t(' a aimé ton récit de '), lieu]
     case 'new_carnet':
@@ -104,7 +104,19 @@ export function phraseDe(n: Notification): Morceau[] {
       if (n.evenement === 'souvenir') return [qui, t(' a salué tes souvenirs')]
       if (n.evenement === 'adhesion') return [qui, t(' a salué ton entrée dans une Compagnie')]
       if (n.evenement === 'recit') return [qui, t(' a réagi à ton récit')] // mig 630
+      // Les réactions du camp (mig 675).
+      if (n.evenement === 'fait') return [qui, t(' a réagi à ta nouvelle au camp')]
+      if (n.evenement === 'voeu') return [qui, t(' a réagi à ton vœu')]
+      if (n.evenement === 'mot') return [qui, t(' a réagi à ton mot au camp')]
+      if (n.evenement === 'annonce') return [qui, t(' a réagi à ton annonce')]
       return [qui, t(' a salué ton arrivée')]
+    // Sous un récit du camp (mig 655).
+    case 'mot_recit':
+      return [qui, t(' a écrit sous ton récit')]
+    case 'reponse_recit':
+      return [qui, t(' t’a répondu sous un récit')]
+    case 'coeur_mot_recit':
+      return [qui, t(' a aimé ton mot sous un récit')]
     // Le camp de base d'une quête (mig 661) : son titre tient lieu d'extrait.
     case 'partant_quete':
       return [qui, t(' en est : '), quete]

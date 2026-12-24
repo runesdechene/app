@@ -1,44 +1,33 @@
 /**
- * QUOI     — les cœurs d'un lieu (mig 384) : les lire, et en envoyer un de plus à chaque toucher.
- * POURQUOI — à volonté, comme les saluts (useSaluer, Accueil) : le compteur monte tout de suite
- *            (mise à jour optimiste), et quand le dernier envoi d'une rafale est revenu, les
- *            cœurs se relisent — la base fait foi, un refus s'efface de lui-même.
+ * QUOI     — les réactions d'un lieu (mig 675) : les lire, et poser la mienne.
+ * POURQUOI — une réaction par compte, comme sur un récit ou un message (Uriel, 24/12) : elle se pose
+ *            tout de suite (`choisir`), la base confirme ensuite.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { aimerLieu, fetchCoeurs } from '../api/lieu'
-import type { Coeurs } from '@/shared/lib/carnet'
+import { choisir, type CleReaction } from '@/shared/lib/emotions'
 import { cheminsKey, coeursDuLieuKey } from '@/shared/lib/cles'
-const aimerKey = ['lieu', 'aimer'] as const
+import { fetchCoeurs, reagirAuLieu, type ReactionsDuLieu } from '../api/lieu'
 
 export function useCoeurs(id: string) {
   const queryClient = useQueryClient()
-  const coeurs =
-    useQuery({ queryKey: coeursDuLieuKey(id), queryFn: () => fetchCoeurs(id) }).data ?? null
+  const cle = coeursDuLieuKey(id)
+  const coeurs = useQuery({ queryKey: cle, queryFn: () => fetchCoeurs(id) }).data ?? null
 
   const mutation = useMutation({
-    mutationKey: aimerKey,
-    mutationFn: () => aimerLieu(id),
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: coeursDuLieuKey(id) })
-      queryClient.setQueryData<Coeurs | null>(
-        coeursDuLieuKey(id),
-        (c) => c && { ...c, total: c.total + 1, miens: c.miens + 1 },
+    mutationFn: (emotion: CleReaction | null) => reagirAuLieu(id, emotion),
+    onMutate: async (emotion) => {
+      await queryClient.cancelQueries({ queryKey: cle })
+      queryClient.setQueryData<ReactionsDuLieu | null>(
+        cle,
+        (r) => r && { ...r, emotions: choisir(r.emotions, emotion) },
       )
     },
     onSettled: () => {
-      // Cet envoi compte encore parmi ceux en cours : 1, c'est le dernier de la rafale.
-      if (queryClient.isMutating({ mutationKey: aimerKey }) === 1) {
-        void queryClient.invalidateQueries({ queryKey: coeursDuLieuKey(id) })
-        // Les cœurs de la fiche sont aussi ceux de son ajout dans « Sur les chemins » (413).
-        void queryClient.invalidateQueries({ queryKey: cheminsKey })
-      }
+      void queryClient.invalidateQueries({ queryKey: cle })
+      // Les réactions de la fiche sont aussi celles de son ajout dans « Sur les chemins » (413).
+      void queryClient.invalidateQueries({ queryKey: cheminsKey })
     },
   })
 
-  return {
-    coeurs,
-    aimer: () => {
-      mutation.mutate()
-    },
-  }
+  return { coeurs, reagir: mutation.mutate }
 }

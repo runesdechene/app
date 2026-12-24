@@ -1,19 +1,17 @@
 /**
- * QUOI     — les phrases des cœurs d'un lieu : qui en a envoyé, et qui féliciter.
- * POURQUOI — sous les crédits, une ligne dit qui a aimé le lieu (« Kelpie, Luna et 4 autres ont
- *            envoyé 42 cœurs ») ; le bouton nomme ceux qu'on félicite (l'auteur, qui l'a enrichi).
+ * QUOI     — les phrases des réactions d'un lieu : qui a réagi, et qui féliciter.
+ * POURQUOI — sous les crédits, une ligne dit qui a réagi au lieu (« Kelpie, Luna et 4 autres ont
+ *            réagi ») ; le bouton nomme ceux qu'on félicite (l'auteur, qui l'a enrichi).
  */
-import type { Coeurs } from '@/shared/lib/carnet'
+import type { Personne } from '@/shared/lib/carnet'
 
-const coeurs = (n: number) => `${String(n)} ${n > 1 ? 'cœurs' : 'cœur'}`
-
-export function phraseDesCoeurs(gens: Coeurs['gens'], total: number) {
-  const [a, b, ...autres] = gens.map((p) => p.nom)
+export function phraseDesCoeurs(personnes: Personne[]) {
+  const [a, b, ...autres] = personnes.map((p) => p.nom)
   if (!a) return ''
-  if (!b) return `${a} a envoyé ${coeurs(total)}`
-  if (autres.length === 0) return `${a} et ${b} ont envoyé ${coeurs(total)}`
+  if (!b) return `${a} a réagi`
+  if (autres.length === 0) return `${a} et ${b} ont réagi`
   const reste = `${String(autres.length)} ${autres.length > 1 ? 'autres' : 'autre'}`
-  return `${a}, ${b} et ${reste} ont envoyé ${coeurs(total)}`
+  return `${a}, ${b} et ${reste} ont réagi`
 }
 
 export function libelleFeliciter(noms: string[]) {

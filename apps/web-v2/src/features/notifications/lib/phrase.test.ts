@@ -25,7 +25,7 @@ const texte = (n: Notification) =>
 test('les cœurs, les récits, les photos : qui, puis le lieu', () => {
   expect(phraseDe(base)).toEqual([
     { texte: 'Kelpie', sorte: 'qui' },
-    { texte: ' a envoyé des cœurs à ', sorte: 'texte' },
+    { texte: ' a réagi à ', sorte: 'texte' },
     { texte: 'Château de Jonjeac', sorte: 'lieu' },
   ])
   expect(texte({ ...base, type: 'coeur_mot' })).toBe('Kelpie a aimé ton mot sur Château de Jonjeac')
@@ -78,7 +78,7 @@ test('une mention cite le message ; un salut dit ce qui est salué', () => {
 
 test('un lieu disparu, un compte effacé : la phrase tient quand même', () => {
   expect(texte({ ...base, qui: null, lieu: null })).toBe(
-    'Quelqu’un a envoyé des cœurs à un lieu disparu',
+    'Quelqu’un a réagi à un lieu disparu',
   )
 })
 

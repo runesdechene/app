@@ -3,12 +3,19 @@
  * POURQUOI — chaque fonction rend une donnée typée ou lève : jamais un `{ error }` à vérifier
  *            plus loin. Les fonctions de la base lisent `auth.uid()` : on n'envoie jamais qui on est.
  */
-import { booleen, chaine, objet } from '@/shared/lib/lire'
+import { booleen, chaine, liste, objet } from '@/shared/lib/lire'
 import { supabase } from '@/shared/supabase/client'
 import type { Point } from '@/shared/lib/distance'
 import type { PhotoAEnvoyer } from '@/shared/lib/photo'
 import { envoyerPhotos } from '@/shared/supabase/photos'
-import { lireCarnet, lireCoeurs } from '@/shared/lib/carnet'
+import { lireCarnet, lireCoeurs, type Coeurs } from '@/shared/lib/carnet'
+import {
+  lireEmotions,
+  lireReacteur,
+  type CleReaction,
+  type Emotions,
+  type Reacteur,
+} from '@/shared/lib/emotions'
 import {
   lireCompagnons,
   lireCoutDecouverte,
@@ -96,15 +103,25 @@ export async function supprimerLieu(id: string, moi: string) {
   if (refus !== undefined) throw new Error(chaine(refus))
 }
 
-export async function fetchCoeurs(id: string) {
+// Les réactions d'un lieu (mig 675) : une par compte, comme partout ; `gens` garde la liste d'avant.
+export type ReactionsDuLieu = Coeurs & { emotions: Emotions; personnes: Reacteur[] }
+
+export async function fetchCoeurs(id: string): Promise<ReactionsDuLieu | null> {
   const { data, error } = await supabase.rpc('coeurs_du_lieu', { p_id: id })
   if (error) throw error
-  return lireCoeurs(data)
+  const coeurs = lireCoeurs(data)
+  if (!coeurs) return null
+  const o = objet(data)
+  return {
+    ...coeurs,
+    emotions: lireEmotions(o.emotions, o.mienne),
+    personnes: liste(lireReacteur)(o.reactions),
+  }
 }
 
-// Un cœur de plus (mig 384) : à volonté, jamais sur son propre lieu.
-export async function aimerLieu(id: string) {
-  const { error } = await supabase.rpc('aimer_lieu', { p_id: id })
+// Sans émotion : retirer la mienne. Jamais sur son propre lieu.
+export async function reagirAuLieu(id: string, cle: CleReaction | null) {
+  const { error } = await supabase.rpc('reagir_au_lieu', { p_id: id, ...(cle && { p_emotion: cle }) })
   if (error) throw error
 }
 
