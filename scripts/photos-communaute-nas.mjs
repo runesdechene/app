@@ -3,7 +3,8 @@
  *            1. télécharge sur le NAS les photos des contributions **validées** (`status = approved`) pas encore
  *               prises, à plat dans `VISUELS\0. INBOX\Communauté\`, renommées avec leur date ;
  *            2. écrit le rapport du Hub que le point du matin de 9 h reprend : ce qui est nouveau depuis
- *               24 h, ce qui attend (les pastilles du menu), et les photos arrivées sur le NAS.
+ *               24 h, ce qui attend (les pastilles du menu), les lettres d'Écho et le Campement, et les photos
+ *               arrivées sur le NAS.
  * POURQUOI — Uriel range ses visuels sur le NAS (Savoir-faire « Ranger les photos de com », 13/12/2026) :
  *            les photos arrivent à plat, datées (Uriel, 13/12/2026 : pas de dossier par envoi). La trace des photos prises vit
  *            hors du NAS : Uriel vide l'INBOX en triant, et un dossier vidé ne doit pas tout faire retélécharger.
@@ -73,11 +74,70 @@ async function telecharger(contributions) {
   return lignes
 }
 
+const date = (t) => new Date(t).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit' })
+
+/** Toutes les lignes d'une requête, par pages : PostgREST n'en rend que 1 000 à la fois. */
+async function toutes(requete) {
+  const lignes = []
+  for (let de = 0; ; de += 1000) {
+    const { data, error } = await requete().range(de, de + 999)
+    if (error) throw new Error(error.message)
+    lignes.push(...data)
+    if (data.length < 1000) return lignes
+  }
+}
+
+// Écho : les lettres des 7 derniers jours, comptées comme l'écran des lettres (hub_missives, 0001_socle d'Écho) :
+// envoyés = envoye, rebond, plainte ; ouvertures et clics posés par le webhook Resend.
+async function echo(supabase, compter, depuis, semaine) {
+  const { data: lettres, error } = await supabase.from('missives').select('id, objet, liste, envoyee_le')
+    .neq('statut', 'automatique').is('supprimee_le', null).gte('envoyee_le', semaine).order('envoyee_le', { ascending: false })
+  if (error) throw new Error(`missives : ${error.message}`)
+  const envois = (id, filtre) => compter('missive_envois', (q) => filtre(q.eq('missive_id', id)))
+  const reponses = (filtre) => compter('echo_reponses', (q) => filtre(q.eq('genre', 'reponse')))
+  const details = []
+  for (const l of lettres) {
+    const envoyes = await envois(l.id, (q) => q.in('statut', ['envoye', 'rebond', 'plainte']))
+    const ouverts = await envois(l.id, (q) => q.not('ouvert_le', 'is', null))
+    const clics = await envois(l.id, (q) => q.not('clique_le', 'is', null))
+    const reponsesLettre = await reponses((q) => q.eq('missive_id', l.id))
+    const recente = new Date(l.envoyee_le) >= new Date(depuis) ? ', depuis 24 h' : ''
+    details.push(`« ${l.objet} » (liste ${l.liste}, ${date(l.envoyee_le)}${recente}) : ${pluriel(envoyes, 'envoi')}, ${dire(['ouverture', 'ouvertures', ouverts])}, ${pluriel(clics, 'clic')}, ${pluriel(reponsesLettre, 'réponse')}`)
+  }
+  const desabonnes = await compter('echo_reponses', (q) => q.eq('genre', 'desabonnement').gte('recu_le', depuis))
+  return [
+    `- **Écho, lettres sur 7 jours** : ${details.length ? details.join(' ; ') : 'aucune lettre envoyée'}.`,
+    `- **Écho, réponses reçues** : ${pluriel(await reponses((q) => q.gte('recu_le', depuis)), 'réponse')} depuis 24 h, ${await reponses((q) => q.gte('recu_le', semaine))} sur 7 jours${desabonnes ? `, ${pluriel(desabonnes, 'désabonnement')} depuis 24 h` : ''}.`,
+    '- **Écho, essais** : le Hub ne les garde pas (un essai part sans rien écrire en base), ils ne sont donc pas comptés.',
+  ]
+}
+
+// Le Campement, ouvert à tout compte depuis le 21/12 (mig 651) : ses inscrits sont les nouveaux comptes. Un Porteur
+// a un Fragment visible ; nouveau = son premier Fragment visible depuis 24 h (_hauts_faits, mig 650).
+async function campement(supabase, compter, depuis) {
+  const fragments = await toutes(() => supabase.from('user_fragments').select('user_id, unlocked_at, title_fragments!inner(visible)')
+    .eq('title_fragments.visible', true).order('user_id').order('fragment_id'))
+  const premier = new Map()
+  for (const f of fragments) if (!premier.has(f.user_id) || new Date(f.unlocked_at) < premier.get(f.user_id)) premier.set(f.user_id, new Date(f.unlocked_at))
+  const nouveaux = [...premier.values()].filter((t) => t >= new Date(depuis)).length
+  const activite = [
+    ['passé au camp', 'passés au camp', await compter('au_feu', (q) => q.gte('vu_a', depuis))],
+    ['récit', 'récits', await compter('recits', (q) => q.eq('masque', false).gte('created_at', depuis))],
+    ['commentaire de récit', 'commentaires de récits', await compter('mots_recit', (q) => q.gte('created_at', depuis))],
+    ['chope levée', 'chopes levées', await compter('chopes', (q) => q.gte('created_at', depuis))],
+    ['vote aux sondages', 'votes aux sondages', await compter('votes', (q) => q.gte('created_at', depuis))],
+    ['quête lancée', 'quêtes lancées', await compter('quetes', (q) => q.gte('cree_le', depuis))],
+    ['partant aux quêtes', 'partants aux quêtes', await compter('partants_quete', (q) => q.gte('cree_le', depuis))],
+  ].filter(([, , n]) => n > 0)
+  return [`- **Le Campement** : ${dire(['nouveau Porteur', 'nouveaux Porteurs', nouveaux])} depuis 24 h (${premier.size} au total) ; depuis 24 h : ${activite.length ? activite.map(dire).join(', ') : 'aucune activité'}. Ouvert à tous : ses inscrits sont les nouveaux comptes.`]
+}
+
 async function passage() {
   const { VITE_SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: cle } = process.env
   if (!url || !cle) throw new Error('VITE_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY absents : lancer avec --env-file=.env')
   const supabase = createClient(url, cle)
   const depuis = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  const semaine = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString()
   const compter = async (table, filtre) => {
     const { count, error } = await filtre(supabase.from(table).select('*', { count: 'exact', head: true }))
     if (error) throw new Error(`${table} : ${error.message}`)
@@ -114,6 +174,8 @@ async function passage() {
   ecrireRapport([
     `- **Nouveau depuis 24 h** : ${nouveau.length ? nouveau.map(dire).join(', ') : 'rien'}.`,
     `- **En attente dans le Hub** : ${attente.length ? attente.map(dire).join(', ') : 'rien'}.`,
+    ...(await echo(supabase, compter, depuis, semaine)),
+    ...(await campement(supabase, compter, depuis)),
     ...(await telecharger(data)),
   ])
 }
