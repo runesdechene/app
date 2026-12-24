@@ -82,14 +82,37 @@
   scroll-margin-left: var(--bord, 16px);
 }
 
+/* Les nouvelles s'estompent sur les bords. Au téléphone, par l'opacité seule : un filtre se
+   recalcule à chaque image du défilement et faisait ramer les petits téléphones (Uriel, 24/12). */
 @supports (animation-timeline: view()) {
   .element {
     animation: brume linear both;
     animation-timeline: view(inline);
   }
+
+  [data-ordinateur] .element {
+    animation-name: brume-desaturee;
+  }
 }
 
 @keyframes brume {
+  0%,
+  12% {
+    opacity: 0.4;
+  }
+
+  44%,
+  56% {
+    opacity: 1;
+  }
+
+  88%,
+  100% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes brume-desaturee {
   0%,
   12% {
     opacity: 0.4;

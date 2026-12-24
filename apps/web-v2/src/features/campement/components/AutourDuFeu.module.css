@@ -194,7 +194,8 @@
   }
 }
 
-/* En ligne : un point vert qui bat. */
+/* En ligne : un point vert qui bat. L'onde est un calque à part qui grandit et s'efface : une ombre
+   animée se repeignait à chaque image et faisait ramer les petits téléphones (Uriel, 24/12). */
 .point {
   position: absolute;
   right: 0;
@@ -205,17 +206,27 @@
   border: 2px solid var(--color-fond);
   border-radius: 50%;
   background: var(--color-succes);
+}
+
+.point::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-succes) 50%, transparent);
   animation: pouls 2.4s ease-out infinite;
 }
 
 @keyframes pouls {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-succes) 50%, transparent);
+    opacity: 1;
+    scale: 1;
   }
 
   70%,
   100% {
-    box-shadow: 0 0 0 8px transparent;
+    opacity: 0;
+    scale: 2.45;
   }
 }
 
@@ -250,7 +261,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .passant,
-  .point,
+  .point::after,
   .tete[data-conteur],
   .tete[data-conteur]::before,
   .tete[data-conteur]::after {
