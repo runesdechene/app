@@ -5,7 +5,7 @@
  *            Toucher une tête dorée ouvre son récit (comme une story, Uriel 21/12) ; une autre tête ouvre
  *            sa petite bulle : son titre, son niveau, son mot du jour (un texte ou un vocal, sur lequel on
  *            réagit), « Revoir son récit » s'il en a un, « Voir son profil », « @Mentionner » (le Registre,
- *            « @Nom » déjà écrit), « Murmurer ». Dans ma
+ *            « @Nom » déjà écrit, en réponse à son mot s'il en a un, 676), « Murmurer ». Dans ma
  *            bulle, écrire ou dire mon mot. Sous l'heure de passage, le début du mot, ou son vocal à écouter.
  * POURQUOI — le camp montre qu'il vit ; de là, on va vers quelqu'un en un geste.
  */
@@ -31,7 +31,7 @@ import { placer, type Place } from '../lib/bulle'
 import { REGISTRE, useOuvrirLeTchat } from '../hooks/useOuvrirLeTchat'
 import { Bulle, Choix } from './Bulle'
 import { MotAuCamp, type Facon } from './MotAuCamp'
-import { MotVoix } from './MotVoix'
+import { MotVoix } from '@/shared/ui/MotVoix'
 import styles from './AutourDuFeu.module.css'
 
 // L'identifiant, pas la personne : la bulle suit le camp relu (une réaction, un mot posé).
@@ -192,7 +192,7 @@ export function AutourDuFeu({
               icone={registre}
               onClick={() => {
                 setOuverte(null)
-                ouvrirLeTchat(REGISTRE, present.id)
+                ouvrirLeTchat(REGISTRE, present.id, present.mot !== null)
               }}
             >
               @Mentionner

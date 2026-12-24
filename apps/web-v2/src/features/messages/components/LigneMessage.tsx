@@ -36,7 +36,8 @@ import { aLaTaille } from '@/shared/lib/image'
 import { Avatar } from '@/shared/ui/Avatar'
 import { Envols } from '@/shared/ui/Envols'
 import { Feuille } from '@/shared/ui/Feuille'
-import type { Mention, Message } from '../api/lireRegistre'
+import { MotVoix } from '@/shared/ui/MotVoix'
+import { estUnMot, type Mention, type Message } from '../api/lireRegistre'
 import { useAppuiLong } from '@/shared/hooks/useAppuiLong'
 import { useGlisserPourRepondre } from '../hooks/useGlisserPourRepondre'
 import { allerAuMessage, idDuMessage } from '../lib/allerAuMessage'
@@ -83,6 +84,9 @@ export function LigneMessage({
   const [ancre, setAncre] = useState<DOMRect | null>(null)
   const texte = m.texte
   const photo = m.photo
+  // Un mot posé au feu (676) : « au feu » en tête, sa voix s'il en a une ; il ne se modifie pas ici.
+  const mot = estUnMot(m)
+  const modifiable = !mot && encoreModifiable(m.quand)
   const appui = useAppuiLong(
     texte !== null
       ? () => {
@@ -117,6 +121,7 @@ export function LigneMessage({
       data-moi={m.moi || undefined}
       data-suite={suite || undefined}
       data-mentionne={m.mentionneMoi || undefined}
+      data-mot={mot || undefined}
       data-glisse={glisse.decalage > 0 ? true : undefined}
       style={{
         '--glisse': `${String(glisse.decalage)}px`,
@@ -156,7 +161,7 @@ export function LigneMessage({
         ))}
       <div className={styles.colonne}>
         <div className={styles.bulle}>
-          {!suite && (balise || !m.moi) && (
+          {(mot || (!suite && (balise || !m.moi))) && (
             <span className={styles.entete}>
               {!m.moi && (
                 <Link className={styles.nom} to={`/messages/explorateur/${m.auteur.id}`}>
@@ -170,6 +175,7 @@ export function LigneMessage({
                   {`#${balise.toUpperCase()}`}
                 </span>
               )}
+              {mot && <span className={styles.auFeu}>mot du feu</span>}
             </span>
           )}
           {m.repond && (
@@ -184,7 +190,8 @@ export function LigneMessage({
               <strong>{m.repond.nom}</strong> {m.repond.texte ?? 'Message retiré'}
             </button>
           )}
-          {m.cite && (
+          {mot && m.cite?.voix && <MotVoix src={m.cite.voix} nom={m.auteur.nom} clair />}
+          {m.cite && !mot && (
             <span className={styles.cite}>
               {m.cite.emotion && <Signe cle={m.cite.emotion} />} <strong>{m.cite.nom}</strong>{' '}
               {m.cite.texte ?? 'un vocal'}
@@ -298,7 +305,7 @@ export function LigneMessage({
                     faire: () => void navigator.clipboard.writeText(texte),
                   },
                 ]),
-            ...(m.moi && encoreModifiable(m.quand)
+            ...(m.moi && modifiable
               ? [
                   {
                     nom: 'Modifier',
@@ -340,7 +347,7 @@ export function LigneMessage({
         <FeuilleMessage
           etape={actions}
           texte={texte}
-          modifiable={encoreModifiable(m.quand)}
+          modifiable={modifiable}
           maximum={500}
           onModifier={(t) => onModifier(m.id, t)}
           onRetirer={() => onRetirer(m.id, photo)}

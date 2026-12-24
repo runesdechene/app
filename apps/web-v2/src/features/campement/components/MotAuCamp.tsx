@@ -1,7 +1,7 @@
 /**
  * QUOI     — la feuille de mon mot au camp, ouverte depuis ma bulle du coin du feu : écrire un très
  *            court texte, ou enregistrer un vocal. Le mot dure 24 h ou jusqu'au suivant ; le mien
- *            posé, je peux le retirer.
+ *            posé, je peux le retirer. Il part aussi au Registre, où il reste (migration 676).
  * POURQUOI — un mot par personne, comme une story : on dit ce qu'on fait, sans écrire un récit. Le
  *            vocal part dès qu'on arrête d'enregistrer (maquette du 17/12).
  */
@@ -29,6 +29,8 @@ export function MotAuCamp({
   return (
     <Feuille titre={titre} onFermer={onFermer}>
       <h2 className={styles.titre}>{titre}</h2>
+      {/* 676 : le feu le garde 24 h, le Registre le garde (Uriel, 24/12). */}
+      <p className={styles.reste}>Il part aussi au Registre, et y reste.</p>
       {facon === 'ecrire' ? (
         <Ecrire monMot={monMot} onFini={onFermer} />
       ) : (

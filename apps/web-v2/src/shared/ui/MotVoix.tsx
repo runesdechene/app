@@ -8,8 +8,8 @@
  *            décodé (`useOnde`), la durée de `<audio>` en secours.
  */
 import { useRef, useState } from 'react'
-import { BARRES, useOnde } from '../hooks/useOnde'
-import { minutes } from '../lib/onde'
+import { BARRES, useOnde } from '@/shared/hooks/useOnde'
+import { minutes } from '@/shared/lib/onde'
 import styles from './MotVoix.module.css'
 
 // Tant que le son n'est pas décodé (ou si le navigateur ne sait pas le décoder), une courbe calme.

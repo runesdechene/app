@@ -156,6 +156,7 @@ export const DA_SHOWCASED = [
   'Insigne',
   'Interrupteur',
   'LieuCarte',
+  'MotVoix',
   'GeluleBientot',
   'Pastille',
   'PastilleChoix',

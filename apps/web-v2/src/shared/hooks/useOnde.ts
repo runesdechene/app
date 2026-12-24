@@ -4,7 +4,7 @@
  *            décoder la donne à coup sûr, et la courbe avec. Un vocal du camp pèse quelques Ko.
  */
 import { useQuery } from '@tanstack/react-query'
-import { pics } from '../lib/onde'
+import { pics } from '@/shared/lib/onde'
 
 export const BARRES = 20 // maquette
 

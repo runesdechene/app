@@ -87,8 +87,23 @@
   box-shadow: none;
 }
 
+/* Un mot posé au feu (mig 676) : la bulle plus pâle, un filet doré, comme l'anneau d'un récit. */
+.ligne[data-mot] .bulle {
+  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-or-sombre) 45%, transparent);
+}
+
 .ligne[data-moi][data-suite] .bulle {
   border-top-right-radius: var(--radius-vignette);
+}
+
+.auFeu {
+  color: var(--color-texte-pale);
+  font-family: var(--font-corps);
+  font-size: var(--pilule-size);
+  font-weight: var(--weight-gras);
+  text-transform: uppercase;
+  letter-spacing: var(--libelle-tracking);
 }
 
 /* Le nom, puis « » » et le salon du message sur le fil unique (#PORTEURS, #BUGS). */

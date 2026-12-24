@@ -29,6 +29,7 @@ import { FeuilleDeSignalement } from '@/shared/ui/FeuilleDeSignalement'
 import { IconButton } from '@/shared/ui/IconButton'
 import { Interrupteur } from '@/shared/ui/Interrupteur'
 import { LieuCarte } from '@/shared/ui/LieuCarte'
+import { MotVoix } from '@/shared/ui/MotVoix'
 import { GeluleBientot } from '@/shared/ui/GeluleBientot'
 import { Pastille } from '@/shared/ui/Pastille'
 import { PastilleChoix } from '@/shared/ui/PastilleChoix'
@@ -185,6 +186,13 @@ export function DaBriques() {
         <div className={styles.rangee}>
           <PastilleAEssayer />
           <Text variant="legende">un toucher applaudit, un appui long choisit une émotion</Text>
+        </div>
+      </DaSection>
+
+      <DaSection name="MotVoix">
+        <div className={styles.rangee}>
+          <MotVoix src="/da/vocal.webm" nom="Luna" clair />
+          <Text variant="legende">un mot du feu en vocal, au camp comme au Registre</Text>
         </div>
       </DaSection>
 

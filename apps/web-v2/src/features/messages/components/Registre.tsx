@@ -22,7 +22,7 @@ import { flushSync } from 'react-dom'
 import { useSearchParams } from 'react-router'
 import { useGlisser } from '@/shared/hooks/useGlisser'
 import { Pastille } from '@/shared/ui/Pastille'
-import { CANAUX_FIXES, type Canal, type Mention, type Message } from '../api/lireRegistre'
+import { CANAUX_FIXES, estUnMot, type Canal, type Mention, type Message } from '../api/lireRegistre'
 import { envoyerUnePhoto } from '../api/registre'
 import { useColleEnBas } from '../hooks/useColleEnBas'
 import { useEnRemontant } from '../hooks/useEnRemontant'
@@ -75,17 +75,27 @@ export function Registre() {
   const mentionne = adresse.get('mention')
   const qui = useCorrespondant(mentionne)
   const depart = qui ? { id: qui.id, nom: qui.nom } : undefined
+  // `&repond=mot` : la réponse vise son mot du feu, parti au Registre (migration 676).
+  const auMot = adresse.get('repond') === 'mot'
   // On attend de savoir si j'ai le canal des Porteurs : le fil se lit d'un coup, avec lui.
   if (canaux === null || (mentionne && !depart))
     return <div className={styles.registre} aria-busy="true" />
   return (
     <div className={styles.registre}>
-      <Fil canaux={[...CANAUX_FIXES, ...canaux.map((c) => c.id)]} depart={depart} />
+      <Fil canaux={[...CANAUX_FIXES, ...canaux.map((c) => c.id)]} depart={depart} auMot={auMot} />
     </div>
   )
 }
 
-function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined }) {
+function Fil({
+  canaux,
+  depart,
+  auMot,
+}: {
+  canaux: Canal[]
+  depart: Mention | undefined
+  auMot: boolean
+}) {
   const glisser = useGlisser()
   const [montres, setMontres] = useState<ReadonlySet<Canal>>(() => new Set(canaux))
   const [canal, setCanal] = useState<Canal>('general') // à qui j'écris
@@ -101,6 +111,16 @@ function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined 
     retirerPhoto,
   } = useRegistre(canaux, montres)
   const [reponse, setReponse] = useState<Message | null>(null)
+  // Venu d'un mot du feu : une fois le fil lu, on répond à son dernier mot, là où il est.
+  const [motVise, setMotVise] = useState(auMot)
+  if (motVise && depart && messages) {
+    const cible = messages.filter((m) => estUnMot(m) && m.auteur.id === depart.id).at(-1)
+    setMotVise(false)
+    if (cible) {
+      setReponse(cible)
+      setCanal(cible.canal)
+    }
+  }
   // Une photo jointe (migration 642) : le fichier choisi et son aperçu, jusqu'à l'envoi.
   const [photo, setPhoto] = useState<{ fichier: File; apercu: string } | null>(null)
   const [envoiPhoto, setEnvoiPhoto] = useState<'en cours' | 'raté' | null>(null)
@@ -254,7 +274,8 @@ function Fil({ canaux, depart }: { canaux: Canal[]; depart: Mention | undefined 
       {reponse && (
         <div className={styles.reponse}>
           <p>
-            Répondre à <strong>{reponse.auteur.nom}</strong> · {reponse.texte}
+            Répondre à <strong>{reponse.auteur.nom}</strong> ·{' '}
+            {reponse.texte || (estUnMot(reponse) ? 'un vocal' : '')}
           </p>
           <button
             type="button"

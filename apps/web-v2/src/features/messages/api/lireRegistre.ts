@@ -30,6 +30,7 @@ export type MessageCite = { id: number; nom: string; texte: string | null }
 // Un mot dure 24 h : la réponse en garde l'auteur, le texte ou la voix ; l'émotion que j'y ai mise
 // se lit à chaque fois (migration 632).
 export type MotCite = {
+  auteur: string
   nom: string
   texte: string | null
   voix: string | null
@@ -81,6 +82,7 @@ function lireReaction(v: unknown): Reaction {
 function lireMotCite(v: unknown): MotCite {
   const c = objet(v)
   return {
+    auteur: chaine(c.auteur),
     nom: chaine(c.nom),
     texte: ouNull(chaine)(c.texte),
     voix: ouNull(chaine)(c.voix),
@@ -116,3 +118,6 @@ function lireMessage(v: unknown): Message {
 }
 
 export const lireRegistre = liste(lireMessage)
+
+// Un mot posé au feu, parti aussi au Registre (migration 676) : il se cite lui-même.
+export const estUnMot = (m: Message) => m.cite?.auteur === m.auteur.id

@@ -187,11 +187,30 @@ test('un appui long sur le message d’un autre ouvre les émotions, sans le mod
 test('une réponse à un mot du coin du feu le cite, avec l’émotion qu’on y a mise', () => {
   monter({
     ...message([], null),
-    cite: { nom: 'Luna', texte: 'lit Pline', voix: null, emotion: 'emu' },
+    cite: { auteur: 'u5', nom: 'Luna', texte: 'lit Pline', voix: null, emotion: 'emu' },
   })
   expect(screen.getByText('Luna')).toBeInTheDocument()
   expect(screen.getByText(/lit Pline/)).toBeInTheDocument()
   expect(document.querySelector(`img[src="${emu}"]`)).not.toBeNull()
+})
+
+test('mon mot du feu, parti au Registre : il le dit, et ne se modifie pas ici', () => {
+  monter({
+    ...message([], null, true),
+    texte: 'En route pour Blandy',
+    quand: new Date().toISOString(),
+    cite: {
+      auteur: GAUTIER.id,
+      nom: 'Gautier',
+      texte: 'En route pour Blandy',
+      voix: null,
+      emotion: null,
+    },
+  })
+  expect(screen.getByText('mot du feu')).toBeInTheDocument()
+  expect(screen.getAllByText('En route pour Blandy')).toHaveLength(1)
+  fireEvent.contextMenu(screen.getByText('En route pour Blandy'))
+  expect(screen.queryByRole('menuitem', { name: 'Modifier' })).toBeNull()
 })
 
 test('le menu d’un message y répond', async () => {
