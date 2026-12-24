@@ -102,9 +102,17 @@ test('sur la vitrine, elle n’attend pas l’invitation de position', () => {
   expect(screen.getByText(TITRE)).toBeInTheDocument()
 })
 
-test('dans Instagram, elle dit d’ouvrir le vrai navigateur', () => {
+test('dans Instagram sur iPhone, un bouton rouvre la page dans Safari', () => {
   surLeTelephone(`${IPHONE} Instagram 360.0`)
   render(<InvitationInstaller />)
-  expect(screen.getByText(/ouvre cette page dans ton navigateur/i)).toBeInTheDocument()
+  const lien = screen.getByRole('link', { name: 'Ouvrir dans Safari' })
+  expect(lien.getAttribute('href')).toBe(`x-safari-${window.location.href}`)
   expect(screen.queryByRole('img', { name: 'Partager' })).toBeNull()
+})
+
+test('dans Instagram sur Android, un bouton rouvre la page dans Chrome', () => {
+  surLeTelephone(`${ANDROID} Instagram 360.0`)
+  render(<InvitationInstaller />)
+  const lien = screen.getByRole('link', { name: 'Ouvrir dans Chrome' })
+  expect(lien.getAttribute('href')).toMatch(/^intent:\/\/.*package=com\.android\.chrome;end$/)
 })

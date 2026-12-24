@@ -89,6 +89,20 @@ export function dansInstagram() {
   return /Instagram|FBAN|FBAV/.test(navigator.userAgent)
 }
 
+// Depuis Instagram, le lien qui rouvre la page dans le vrai navigateur : `x-safari-` sur iPhone
+// (iOS 17 et plus), l'intent de Chrome sur Android. Ailleurs, rien : les trois points suffisent.
+export function lienVersLeNavigateur(): { nom: string; href: string } | null {
+  const { host, pathname, search, href } = window.location
+  if (surIPhone()) return { nom: 'Safari', href: `x-safari-${href}` }
+  if (/Android/.test(navigator.userAgent)) {
+    return {
+      nom: 'Chrome',
+      href: `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`,
+    }
+  }
+  return null
+}
+
 // Safari ne sait pas installer de lui-même : on montre le geste.
 export function surIPhone() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent)

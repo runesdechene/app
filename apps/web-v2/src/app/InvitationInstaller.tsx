@@ -21,6 +21,7 @@ import {
   estInstallee,
   installation,
   installer,
+  lienVersLeNavigateur,
   repousserInvitation,
   surIPhone,
 } from './installation'
@@ -46,10 +47,7 @@ export function InvitationInstaller({ apresLaPosition = true }: { apresLaPositio
       <div className={styles.texte}>
         <p className={styles.titre}>{TITRE}</p>
         {instagram ? (
-          <p className={styles.explication}>
-            Ouvre cette page dans ton navigateur (les trois points, en haut à droite) : c’est là
-            qu’elle s’installe.
-          </p>
+          <DepuisInstagram />
         ) : iPhone ? (
           <p className={styles.explication}>
             Touche <img className={styles.partager} src={partager} alt="Partager" />, puis « Sur
@@ -80,5 +78,26 @@ export function InvitationInstaller({ apresLaPosition = true }: { apresLaPositio
         }}
       />
     </div>
+  )
+}
+
+// Le navigateur d'Instagram n'installe rien : un bouton rouvre la page dans Safari ou Chrome.
+function DepuisInstagram() {
+  const lien = lienVersLeNavigateur()
+  if (!lien) {
+    return (
+      <p className={styles.explication}>
+        Ouvre cette page dans ton navigateur (les trois points, en haut à droite) : c’est là qu’elle
+        s’installe.
+      </p>
+    )
+  }
+  return (
+    <>
+      <p className={styles.explication}>
+        Instagram ne sait pas installer d’appli : ouvre la page dans {lien.nom}.
+      </p>
+      <Button href={lien.href}>Ouvrir dans {lien.nom}</Button>
+    </>
   )
 }
