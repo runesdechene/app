@@ -10496,6 +10496,10 @@ export type Database = {
         Args: { p_emotion?: string; p_recit: string }
         Returns: undefined
       }
+      reagir_au_voeu: {
+        Args: { p_emotion?: string; p_voeu: string }
+        Returns: undefined
+      }
       recalc_place_content_points: {
         Args: { p_place_id: string }
         Returns: undefined

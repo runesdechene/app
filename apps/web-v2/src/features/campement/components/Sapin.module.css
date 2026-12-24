@@ -24,6 +24,13 @@
   font-size: var(--camp-porte-texte-size);
 }
 
+/* Le nom et la pastille d'émotions sur une ligne. */
+.signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .decrocher {
   flex: none;
   display: grid;
