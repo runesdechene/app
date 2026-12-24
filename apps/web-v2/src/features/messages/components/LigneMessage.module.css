@@ -87,10 +87,11 @@
   box-shadow: none;
 }
 
-/* Un mot posé au feu (mig 676) : la bulle plus pâle, un filet doré, comme l'anneau d'un récit. */
+/* Un mot posé au feu (mig 676) : un bout de parchemin, comme la bulle d'une tête au camp, et un
+   filet doré, comme l'anneau d'un récit (Uriel, 24/12 : « renforcer le style différent »). */
 .ligne[data-mot] .bulle {
-  background: color-mix(in srgb, var(--color-sur-accent) 50%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-or-sombre) 45%, transparent);
+  background: var(--color-camp-bulle) url('@/assets/ui/fond-parchemin-nu.webp') center / cover; /* le parchemin nu */
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-or-sombre) 70%, transparent);
 }
 
 .ligne[data-moi][data-suite] .bulle {
@@ -98,7 +99,7 @@
 }
 
 .auFeu {
-  color: var(--color-texte-pale);
+  color: var(--color-or-sombre);
   font-family: var(--font-corps);
   font-size: var(--pilule-size);
   font-weight: var(--weight-gras);
@@ -188,6 +189,12 @@
   line-height: var(--dense-leading);
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+/* Le texte d'un mot du feu à la plume, droit (jamais d'italique). */
+.ligne[data-mot] .texte {
+  font-family: var(--font-inscription);
+  font-size: var(--camp-reliure-size);
 }
 
 /* L'heure à la fin du texte, poussée en bas à droite ; si la ligne est pleine, elle passe dessous. */
