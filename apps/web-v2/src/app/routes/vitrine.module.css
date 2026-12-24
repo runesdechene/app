@@ -7,6 +7,24 @@
   inset: 0;
 }
 
+/* L'invitation à installer : en haut sur téléphone, pour laisser voir « Commencer mon périple » ;
+   en bas à droite sur PC. Le reste de la bande laisse passer les gestes. */
+.installer {
+  position: fixed;
+  inset: calc(env(safe-area-inset-top) + var(--space-2)) 0 auto;
+  z-index: 5;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  @media (width >= 1024px) {
+    inset: auto var(--space-6) var(--space-6) auto;
+    width: 412px;
+  }
+}
+
 .invitation {
   position: absolute;
   bottom: calc(env(safe-area-inset-bottom) + var(--space-6));

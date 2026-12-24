@@ -94,3 +94,17 @@ test('rien tant que l’invitation de position attend', () => {
   render(<InvitationInstaller />)
   expect(screen.queryByText(TITRE)).toBeNull()
 })
+
+test('sur la vitrine, elle n’attend pas l’invitation de position', () => {
+  position.autorisation = 'a-demander'
+  proposerInstallation()
+  render(<InvitationInstaller apresLaPosition={false} />)
+  expect(screen.getByText(TITRE)).toBeInTheDocument()
+})
+
+test('dans Instagram, elle dit d’ouvrir le vrai navigateur', () => {
+  surLeTelephone(`${IPHONE} Instagram 360.0`)
+  render(<InvitationInstaller />)
+  expect(screen.getByText(/ouvre cette page dans ton navigateur/i)).toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: 'Partager' })).toBeNull()
+})

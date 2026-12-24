@@ -17,8 +17,10 @@ import { Link, Outlet, useParams } from 'react-router'
 import { RecitFragment } from '@/features/fragments/components/RecitFragment'
 import { Onboarding } from '@/features/onboarding/components/Onboarding'
 import { ApercuLieu } from '@/features/vitrine/components/ApercuLieu'
+import { Vitrine } from '@/features/vitrine/components/Vitrine'
 import { useConnecte } from '@/features/vitrine/hooks/useVitrine'
 import { useSurOrdinateur } from '@/shared/hooks/useSurOrdinateur'
+import { InvitationInstaller } from '../InvitationInstaller'
 import styles from './vitrine.module.css'
 
 // La carte des visiteurs (MapLibre) se charge à part : la vitrine s'affiche d'abord.
@@ -31,6 +33,18 @@ function CarteVisiteur() {
     <Suspense fallback={null}>
       <CarteVisiteurChargee />
     </Suspense>
+  )
+}
+
+// La vitrine, et l'invitation à installer dès l'arrivée, sans compte (Uriel, 24/12).
+export function RouteVitrine() {
+  return (
+    <>
+      <Vitrine />
+      <div className={styles.installer}>
+        <InvitationInstaller apresLaPosition={false} />
+      </div>
+    </>
   )
 }
 

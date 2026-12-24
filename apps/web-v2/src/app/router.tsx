@@ -11,7 +11,6 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { Conditions } from '@/features/legal/components/Conditions'
 import { Confidentialite } from '@/features/legal/components/Confidentialite'
 import { Mentions } from '@/features/legal/components/Mentions'
-import { Vitrine } from '@/features/vitrine/components/Vitrine'
 import { DaPage } from './da/DaPage'
 import { TabRoute } from './navigation/TabRoute'
 import { RootLayout } from './RootLayout'
@@ -36,6 +35,7 @@ import {
   RouteApercuFragment,
   RouteApercuLieu,
   RouteCarteVisiteur,
+  RouteVitrine,
   RouteOnboarding,
 } from './routes/vitrine'
 import { RouteFragment, RouteHistoireFragment } from './routes/fragments'
@@ -51,7 +51,7 @@ import { Shell } from './shell/Shell'
 
 export const routes: RouteObject[] = [
   // La vitrine et l'entrée : avant la garde d'accès, on y arrive sans compte.
-  { path: '/bienvenue', Component: Vitrine },
+  { path: '/bienvenue', Component: RouteVitrine },
   {
     path: '/bienvenue/carte',
     Component: RouteCarteVisiteur,

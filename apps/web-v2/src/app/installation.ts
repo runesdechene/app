@@ -84,6 +84,11 @@ export function estInstallee() {
   return window.matchMedia('(display-mode: standalone)').matches
 }
 
+// Le navigateur d'Instagram ou de Facebook n'installe rien : il faut sortir vers le vrai.
+export function dansInstagram() {
+  return /Instagram|FBAN|FBAV/.test(navigator.userAgent)
+}
+
 // Safari ne sait pas installer de lui-même : on montre le geste.
 export function surIPhone() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent)

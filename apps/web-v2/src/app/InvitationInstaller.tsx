@@ -8,6 +8,8 @@
  *            la croix la fait taire jusqu'à la prochaine, et « Installer l'appli » du menu du
  *            profil la fait revenir (installation.ts). Elle attend que l'invitation de position
  *            soit passée : jamais deux invitations à la fois. L'icône est celle du manifeste.
+ *            Sur la vitrine, pas d'invitation de position : elle n'attend rien (Uriel, 24/12). Dans
+ *            le navigateur d'Instagram, rien ne s'installe : elle dit d'ouvrir le vrai.
  */
 import { useSyncExternalStore } from 'react'
 import partager from '@/assets/ui/partager-encre.svg'
@@ -15,6 +17,7 @@ import { invitationPositionVue } from '@/features/carte/lib/invitationPosition'
 import { useAutorisationPosition } from '@/shared/hooks/useAutorisationPosition'
 import { Button } from '@/shared/ui/Button'
 import {
+  dansInstagram,
   estInstallee,
   installation,
   installer,
@@ -25,13 +28,16 @@ import styles from './InvitationInstaller.module.css'
 
 const TITRE = 'Installer Runes de Chêne'
 
-export function InvitationInstaller() {
+export function InvitationInstaller({ apresLaPosition = true }: { apresLaPosition?: boolean }) {
   const possible = useSyncExternalStore(installation.suivre, installation.possible)
   const repoussee = useSyncExternalStore(installation.suivre, installation.repoussee)
   const { autorisation } = useAutorisationPosition()
   const iPhone = surIPhone()
-  const positionEnAttente = autorisation === 'a-demander' && !invitationPositionVue()
-  if (repoussee || positionEnAttente || estInstallee() || !(possible || iPhone)) return null
+  const instagram = dansInstagram()
+  const positionEnAttente =
+    apresLaPosition && autorisation === 'a-demander' && !invitationPositionVue()
+  if (repoussee || positionEnAttente || estInstallee() || !(possible || iPhone || instagram))
+    return null
 
   return (
     // Pas un <aside> : la coquille réserve `> aside` à son panneau de détail.
@@ -39,7 +45,12 @@ export function InvitationInstaller() {
       <img className={styles.icone} src="/icon-512.png" alt="" />
       <div className={styles.texte}>
         <p className={styles.titre}>{TITRE}</p>
-        {iPhone ? (
+        {instagram ? (
+          <p className={styles.explication}>
+            Ouvre cette page dans ton navigateur (les trois points, en haut à droite) : c’est là
+            qu’elle s’installe.
+          </p>
+        ) : iPhone ? (
           <p className={styles.explication}>
             Touche <img className={styles.partager} src={partager} alt="Partager" />, puis « Sur
             l’écran d’accueil » : la carte en plein écran, et les notifications.
