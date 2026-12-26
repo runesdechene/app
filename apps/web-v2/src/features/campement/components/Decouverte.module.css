@@ -66,6 +66,24 @@
   );
 }
 
+/* Sans Fragment : la porte reste visible, mais ne s'ouvre pas. */
+.porte:disabled {
+  cursor: default;
+  scale: 1;
+}
+
+/* Le cadenas, petit, dans la phrase, estompé comme ceux du décor. */
+.cadenas {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  opacity: 0.75;
+  mask: var(--icone) center / contain no-repeat;
+}
+
 .nom {
   font-family: var(--font-titre);
   font-size: var(--camp-porte-size);
